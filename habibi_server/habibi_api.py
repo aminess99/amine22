@@ -39,6 +39,7 @@ image = (
         "fastapi[standard]",
         "python-multipart",
     )
+    .env({"HF_HOME": "/cache/hf", "CACHED_PATH_CACHE_ROOT": "/cache/cached_path", "TORCH_HOME": "/cache/torch"})
     .add_local_dir(os.path.join(os.path.dirname(__file__), "voices"), "/voices")
 )
 
@@ -53,7 +54,7 @@ MAX_TEXT_CHARS = 3000
 @app.cls(
     image=image,
     gpu="L4",
-    volumes={"/root/.cache": cache},
+    volumes={"/cache": cache},
     secrets=[modal.Secret.from_name("habibi-api-key")],
     scaledown_window=300,  # keep the GPU warm 5 min after the last request
     timeout=600,
