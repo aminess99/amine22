@@ -16,6 +16,7 @@ Endpoints (header  x-api-key: <API_KEY>):
 """
 
 import io
+import json
 import os
 import tempfile
 import threading
@@ -30,6 +31,8 @@ image = (
     .run_commands("git clone --depth 1 https://github.com/OpenBMB/VoxCPM.git /voxcpm", "pip install -e /voxcpm")
     .pip_install("fastapi[standard]", "python-multipart", "soundfile")
     .env({"HF_HOME": "/cache/hf", "MODELSCOPE_CACHE": "/cache/modelscope"})
+    .add_local_dir(os.path.join(os.path.dirname(__file__), "voices"), "/voices")
+    .add_local_dir(os.path.join(os.path.dirname(__file__), "web_voxcpm"), "/web")
 )
 
 app = modal.App("voxcpm-api")
@@ -60,6 +63,12 @@ class VoxCPMTTS:
         kwargs = {"lora_weights_path": LORA_DIR} if self.has_lora else {}
         self.model = VoxCPM.from_pretrained(base, load_denoiser=False, optimize=False, **kwargs)
         print(f"base={base} darija_lora={self.has_lora}")
+        # saved reference voices (same voices/ folder as the Habibi server)
+        self.voices = {}
+        if os.path.exists("/voices/voices.json"):
+            for name, v in json.load(open("/voices/voices.json", encoding="utf-8")).items():
+                if os.path.exists(os.path.join("/voices", v["file"])):
+                    self.voices[name] = (os.path.join("/voices", v["file"]), v["text"])
         self.sr = self.model.tts_model.sample_rate
         self.lock = threading.Lock()
         cache.commit()
@@ -74,10 +83,16 @@ class VoxCPMTTS:
     @modal.asgi_app()
     def web(self):
         from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
-        from fastapi.responses import Response
+        from fastapi.middleware.cors import CORSMiddleware
+        from fastapi.responses import FileResponse, Response
         from pydantic import BaseModel
 
         api = FastAPI(title="VoxCPM2 API")
+        api.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+        @api.get("/", include_in_schema=False)
+        def site():
+            return FileResponse("/web/index.html", media_type="text/html")
 
         def check(key, text):
             if key != os.environ["API_KEY"]:
@@ -87,7 +102,8 @@ class VoxCPMTTS:
 
         @api.get("/health")
         def health():
-            return {"ok": True, "sample_rate": self.sr, "models": ["base"] + (["darija"] if self.has_lora else [])}
+            return {"ok": True, "sample_rate": self.sr, "models": ["base"] + (["darija"] if self.has_lora else []),
+                    "voices": list(self.voices)}
 
         @api.post("/tts-clone")
         def tts_clone(
@@ -97,13 +113,24 @@ class VoxCPMTTS:
             seed: int = Form(42),
             cfg: float = Form(2.0),
             model: str = Form("darija"),
-            ref_audio: UploadFile = File(...),
+            voice: str = Form(""),
+            ref_audio: UploadFile = File(None),
             x_api_key: str = Header(None),
         ):
             check(x_api_key, text)
-            suffix = os.path.splitext(ref_audio.filename or "")[1] or ".wav"
+            if ref_audio is None:
+                if voice not in self.voices:
+                    raise HTTPException(400, f"send ref_audio or a saved voice: {list(self.voices)}")
+                path, saved_text = self.voices[voice]
+                ref_text = ref_text or saved_text
+                with open(path, "rb") as f:
+                    data = f.read()
+                suffix = ".wav"
+            else:
+                data = ref_audio.file.read()
+                suffix = os.path.splitext(ref_audio.filename or "")[1] or ".wav"
             with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
-                tmp.write(ref_audio.file.read())
+                tmp.write(data)
             full_text = f"({style}){text}" if style.strip() else text
             kwargs = {"text": full_text, "reference_wav_path": tmp.name, "cfg_value": cfg,
                       "inference_timesteps": 10, "seed": seed}
