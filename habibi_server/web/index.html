@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صوت الدارجة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f3ea,#10201b);--card:light-dark(#ffffff,#182c25);--ink:light-dark(#14211c,#eef3ef);
+  --mute:light-dark(#5d6b65,#9fb3aa);--line:light-dark(#e2dccd,#2a443a);
+  --green:#0b5d45;--green2:#0e7a5a;--red:#c1272d;--sand:#e9c46a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Naskh Arabic",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--green);color:#fff;padding:28px max(5vw,16px) 64px;position:relative;overflow:hidden}
+header svg{position:absolute;inset:0;width:100%;height:100%;opacity:.13}
+header h1{font:700 clamp(28px,6vw,44px)/1.15 "Noto Kufi Arabic",sans-serif;margin:0;position:relative}
+header p{margin:6px 0 0;opacity:.9;position:relative}
+main{max-width:860px;margin:-40px auto 40px;padding:0 16px;display:grid;gap:16px;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 24px #0000000f}
+label{display:block;font:600 15px "Noto Kufi Arabic",sans-serif;margin-bottom:8px}
+textarea,input[type=text],input[type=password],select{width:100%;font:17px/1.6 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:170px;resize:vertical}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid var(--sand);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px;margin-top:6px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:6px 12px;font:14px inherit;font-family:inherit;cursor:pointer;min-height:36px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);padding:12px;font:15px "Noto Kufi Arabic",sans-serif;cursor:pointer;min-height:46px}
+.seg button.on{background:var(--green);color:#fff}
+.go{width:100%;border:0;border-radius:14px;background:var(--red);color:#fff;font:700 20px "Noto Kufi Arabic",sans-serif;padding:16px;cursor:pointer;min-height:58px}
+.go:disabled{opacity:.6;cursor:wait}
+.hide{display:none}
+.msg{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+.err{background:#c1272d1a;color:light-dark(#8a1c20,#ff9a9e)}
+.info{background:#0b5d451a}
+audio{width:100%;margin-top:10px}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item:first-child{border-top:0;padding-top:0}
+.item p{margin:0;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.item a{color:var(--green2);font:600 14px "Noto Kufi Arabic",sans-serif}
+.tag{display:inline-block;background:var(--sand);color:#3a2b00;border-radius:6px;padding:0 8px;font-size:13px;margin-inline-end:6px}
+details summary{cursor:pointer;font:600 15px "Noto Kufi Arabic",sans-serif;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--green)}
+@media (prefers-reduced-motion:no-preference){.spin{display:inline-block;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<header>
+  <svg aria-hidden="true"><defs><pattern id="z" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M28 2l7 19 19 7-19 7-7 19-7-19-19-7 19-7z" fill="none" stroke="#fff" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="url(#z)"/></svg>
+  <h1>صوت الدارجة</h1>
+  <p>كتب النص بالدارجة، ختار الصوت، وسمع النتيجة فثواني.</p>
+</header>
+<main>
+  <section class="card" id="keyCard">
+    <label for="key">مفتاح الدخول (API key)</label>
+    <input type="password" id="key" autocomplete="off" placeholder="حط المفتاح ديالك هنا">
+    <div class="meta"><span>كيتسجل غير فهاد المتصفح.</span><button class="chip" id="saveKey" type="button">حفظ</button></div>
+  </section>
+
+  <section class="card">
+    <label for="text">النص</label>
+    <textarea id="text">السلام عليكم، مرحبا بيكم فحلقة جديدة من تمغربيت. اليوم غادي نهضرو على مشروع كبير بزاف كيتبنى فشمال المغرب.</textarea>
+    <div class="meta"><span id="count"></span><button class="chip" id="clear" type="button">مسح</button></div>
+    <div class="chips" id="samples"></div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <div>
+        <label for="model">النموذج</label>
+        <select id="model">
+          <option value="MAR_FT">مغربي، مدرب على صوت تمغربيت</option>
+          <option value="MAR">مغربي، الأصلي</option>
+          <option value="EGY">مصري</option>
+          <option value="IRQ">عراقي</option>
+          <option value="ALG">جزائري</option>
+          <option value="MSA">فصحى</option>
+        </select>
+      </div>
+      <div>
+        <label for="speed">السرعة: <span id="speedV">1.0</span></label>
+        <input type="range" id="speed" min="0.7" max="1.3" step="0.05" value="1">
+      </div>
+    </div>
+    <div style="margin-top:16px">
+      <label>الصوت</label>
+      <div class="seg" role="tablist">
+        <button type="button" class="on" data-v="saved">صوت تمغربيت</button>
+        <button type="button" data-v="upload">صوت آخر (رفع ملف)</button>
+      </div>
+      <div id="uploadBox" class="hide" style="margin-top:12px">
+        <input type="file" id="ref" accept="audio/*">
+        <div class="meta"><span>مقطع واضح من 5 حتى 12 ثانية، بلا موسيقى.</span></div>
+        <input type="text" id="refText" placeholder="شنو كيتقال فالمقطع؟ (اختياري، إلا خليتيه خاوي كيتكتب بوحدو)" style="margin-top:8px">
+      </div>
+    </div>
+  </section>
+
+  <button class="go" id="go" type="button">ولّد الصوت</button>
+  <div id="status"></div>
+
+  <section class="card hide" id="histCard">
+    <label>الأصوات اللي تولدو</label>
+    <div id="hist"></div>
+  </section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const names={MAR_FT:'مغربي مدرب',MAR:'مغربي أصلي',EGY:'مصري',IRQ:'عراقي',ALG:'جزائري',MSA:'فصحى'};
+const samples=[
+ ['ترحيب','السلام عليكم، مرحبا بيكم فحلقة جديدة من تمغربيت.'],
+ ['إعلان','عرض خاص غير هاد السيمانة! كل المنتوجات بنص الثمن، ما تضيعش الفرصة وزور المحل ديالنا دابا.'],
+ ['خاتمة','فالأخير، إلا عجبكم الفيديو، ما تنساوش تشاركوه مع صحابكم، وتلاقاو معانا فالحلقة الجاية.']];
+let mode='saved',n=0;
+$('key').value=store.get('habibi_key');
+if($('key').value)$('keyCard').querySelector('.meta span').textContent='المفتاح محفوظ ✓';
+$('samples').innerHTML=samples.map((s,i)=>`<button class="chip" type="button" data-i="${i}">${s[0]}</button>`).join('');
+$('samples').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined){$('text').value=samples[i][1];count()}});
+const count=()=>{$('count').textContent=$('text').value.length+' / 3000 حرف'};count();
+$('text').addEventListener('input',count);
+$('clear').addEventListener('click',()=>{$('text').value='';count();$('text').focus()});
+$('saveKey').addEventListener('click',()=>{store.set('habibi_key',$('key').value.trim());$('keyCard').querySelector('.meta span').textContent='المفتاح محفوظ ✓'});
+$('speed').addEventListener('input',()=>{$('speedV').textContent=(+$('speed').value).toFixed(2)});
+document.querySelector('.seg').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;mode=v;
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('uploadBox').classList.toggle('hide',v!=='upload')});
+const status=(html,cls)=>{$('status').innerHTML=html?`<div class="msg ${cls}">${html}</div>`:''};
+$('go').addEventListener('click',async()=>{
+  const key=$('key').value.trim(),text=$('text').value.trim(),model=$('model').value,speed=+$('speed').value;
+  if(!key)return status('حط مفتاح الدخول اللول.','err');
+  if(!text)return status('كتب شي نص.','err');
+  if(text.length>3000)return status('النص طويل بزاف، الحد هو 3000 حرف.','err');
+  if(mode==='upload'&&!$('ref').files[0])return status('ختار ملف الصوت المرجعي.','err');
+  store.set('habibi_key',key);
+  const t0=Date.now();$('go').disabled=true;
+  const tick=setInterval(()=>status(`<span class="spin">⟳</span> كيتولد الصوت… ${Math.round((Date.now()-t0)/1000)} ثانية. أول طلب كياخد حتى دقيقة حيت السيرفر كيفيق.`,'info'),500);
+  try{
+    let r;
+    if(mode==='saved'){
+      r=await fetch('/tts',{method:'POST',headers:{'content-type':'application/json','x-api-key':key},body:JSON.stringify({text,dialect:model,voice:'tamgharbit',speed})});
+    }else{
+      const f=new FormData();f.append('text',text);f.append('dialect',model);f.append('speed',speed);
+      f.append('ref_text',$('refText').value.trim());f.append('ref_audio',$('ref').files[0]);
+      r=await fetch('/tts-clone',{method:'POST',headers:{'x-api-key':key},body:f});
+    }
+    if(r.status===401)throw new Error('المفتاح غالط.');
+    if(!r.ok){let d='';try{d=(await r.json()).detail}catch(e){}throw new Error('وقع مشكل فالسيرفر ('+r.status+') '+(d?esc(JSON.stringify(d)):''))}
+    const url=URL.createObjectURL(await r.blob()),secs=((Date.now()-t0)/1000).toFixed(1);
+    n++;$('histCard').classList.remove('hide');
+    const el=document.createElement('div');el.className='item';
+    el.innerHTML=`<p><span class="tag">${esc(names[model])}</span>${esc(text.slice(0,140))}${text.length>140?'…':''}</p><audio controls src="${url}"></audio><a href="${url}" download="sawt_${n}.wav">تحميل الملف</a> <span style="color:var(--mute);font-size:13px">· ${secs} ثانية</span>`;
+    $('hist').prepend(el);clearInterval(tick);status('');
+    try{el.querySelector('audio').play()}catch(e){}
+  }catch(e){clearInterval(tick);status(esc(e.message||'ما قدرتش نوصل للسيرفر.'),'err')}
+  finally{clearInterval(tick);$('go').disabled=false}
+});
+}
+</script>
+</body>
+</html>

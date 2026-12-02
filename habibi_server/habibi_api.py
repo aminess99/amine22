@@ -44,6 +44,7 @@ image = (
     )
     .env({"HF_HOME": "/cache/hf", "CACHED_PATH_CACHE_ROOT": "/cache/cached_path", "TORCH_HOME": "/cache/torch"})
     .add_local_dir(os.path.join(os.path.dirname(__file__), "voices"), "/voices")
+    .add_local_dir(os.path.join(os.path.dirname(__file__), "web"), "/web")
 )
 
 app = modal.App("habibi-tts-api")
@@ -148,7 +149,7 @@ class HabibiTTS:
     def web(self):
         from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
         from fastapi.middleware.cors import CORSMiddleware
-        from fastapi.responses import Response
+        from fastapi.responses import FileResponse, Response
         from pydantic import BaseModel
 
         api = FastAPI(title="Habibi-TTS API")
@@ -169,6 +170,10 @@ class HabibiTTS:
             dialect: str = "MSA"
             voice: str
             speed: float = 1.0
+
+        @api.get("/", include_in_schema=False)
+        def site():
+            return FileResponse("/web/index.html", media_type="text/html")
 
         @api.get("/health")
         def health():
@@ -193,7 +198,7 @@ class HabibiTTS:
         def tts_clone(
             text: str = Form(...),
             dialect: str = Form("MSA"),
-            ref_text: str = Form(...),
+            ref_text: str = Form(""),
             speed: float = Form(1.0),
             ref_audio: UploadFile = File(...),
             x_api_key: str = Header(None),
