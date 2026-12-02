@@ -1,0 +1,26 @@
+<!-- مثال لواجهة الموقع: يستدعي /api/tts في سيرفر Replit (وليس Modal مباشرة، حتى يبقى المفتاح سريًا) -->
+<textarea id="text" rows="4" placeholder="اكتب النص هنا"></textarea>
+<select id="dialect">
+  <option value="MSA">الفصحى</option>
+  <option value="EGY">المصرية</option>
+  <option value="IRQ">العراقية</option>
+  <option value="MAR">المغربية</option>
+  <option value="ALG">الجزائرية</option>
+</select>
+<button onclick="speak()">توليد الصوت</button>
+<audio id="player" controls></audio>
+<script>
+async function speak() {
+  const r = await fetch("/api/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text: document.getElementById("text").value,
+      dialect: document.getElementById("dialect").value,
+      voice: "karim",
+    }),
+  });
+  if (!r.ok) return alert(await r.text());
+  document.getElementById("player").src = URL.createObjectURL(await r.blob());
+}
+</script>
