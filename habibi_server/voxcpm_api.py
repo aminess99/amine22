@@ -1,0 +1,122 @@
+"""
+VoxCPM2 TTS API on Modal (Apache-2.0, 48 kHz, voice cloning + text style control).
+
+Deploy (Replit Shell, inside habibi_server/):
+    python3 -m modal deploy voxcpm_api.py
+
+Uses the same secret as the Habibi server (habibi-api-key / API_KEY).
+
+Endpoints (header  x-api-key: <API_KEY>):
+    GET  /health
+    POST /tts-clone   multipart: text, [style], [ref_text], [seed], [cfg], file ref_audio  -> audio/wav
+          - with ref_text  -> "ultimate cloning" (closest to the reference voice)
+          - without        -> "controllable cloning" (style in parentheses works best here)
+    POST /tts-design  JSON {"text": "...", "description": "young man, energetic advertising voice", "seed": 1}
+"""
+
+import io
+import os
+import tempfile
+import threading
+
+import modal
+
+image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .apt_install("ffmpeg")
+    .pip_install("voxcpm", "fastapi[standard]", "python-multipart", "soundfile")
+    .env({"HF_HOME": "/cache/hf", "MODELSCOPE_CACHE": "/cache/modelscope"})
+)
+
+app = modal.App("voxcpm-api")
+cache = modal.Volume.from_name("voxcpm-cache", create_if_missing=True)
+MAX_TEXT_CHARS = 2000
+
+
+@app.cls(
+    image=image,
+    gpu="L4",
+    volumes={"/cache": cache},
+    secrets=[modal.Secret.from_name("habibi-api-key")],
+    scaledown_window=300,
+    timeout=600,
+    max_containers=3,
+)
+@modal.concurrent(max_inputs=5)
+class VoxCPMTTS:
+    @modal.enter()
+    def setup(self):
+        from voxcpm import VoxCPM
+
+        self.model = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False)
+        self.sr = self.model.tts_model.sample_rate
+        self.lock = threading.Lock()
+        cache.commit()
+
+    def _wav(self, wav):
+        import soundfile as sf
+
+        buf = io.BytesIO()
+        sf.write(buf, wav, self.sr, format="WAV")
+        return buf.getvalue()
+
+    @modal.asgi_app()
+    def web(self):
+        from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+        from fastapi.responses import Response
+        from pydantic import BaseModel
+
+        api = FastAPI(title="VoxCPM2 API")
+
+        def check(key, text):
+            if key != os.environ["API_KEY"]:
+                raise HTTPException(401, "invalid api key")
+            if not text.strip() or len(text) > MAX_TEXT_CHARS:
+                raise HTTPException(400, f"text must be 1..{MAX_TEXT_CHARS} characters")
+
+        @api.get("/health")
+        def health():
+            return {"ok": True, "sample_rate": self.sr}
+
+        @api.post("/tts-clone")
+        def tts_clone(
+            text: str = Form(...),
+            style: str = Form(""),
+            ref_text: str = Form(""),
+            seed: int = Form(42),
+            cfg: float = Form(2.0),
+            ref_audio: UploadFile = File(...),
+            x_api_key: str = Header(None),
+        ):
+            check(x_api_key, text)
+            suffix = os.path.splitext(ref_audio.filename or "")[1] or ".wav"
+            with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
+                tmp.write(ref_audio.file.read())
+            full_text = f"({style}){text}" if style.strip() else text
+            kwargs = {"text": full_text, "reference_wav_path": tmp.name, "cfg_value": cfg,
+                      "inference_timesteps": 10, "seed": seed}
+            if ref_text.strip():
+                kwargs.update(prompt_wav_path=tmp.name, prompt_text=ref_text)
+            try:
+                with self.lock:
+                    wav = self.model.generate(**kwargs)
+            finally:
+                os.unlink(tmp.name)
+            return Response(self._wav(wav), media_type="audio/wav")
+
+        class DesignRequest(BaseModel):
+            text: str
+            description: str
+            seed: int = 42
+            cfg: float = 2.0
+
+        @api.post("/tts-design")
+        def tts_design(req: DesignRequest, x_api_key: str = Header(None)):
+            check(x_api_key, req.text)
+            with self.lock:
+                wav = self.model.generate(
+                    text=f"({req.description}){req.text}", cfg_value=req.cfg, inference_timesteps=10, seed=req.seed
+                )
+            return Response(self._wav(wav), media_type="audio/wav")
+
+        return api
