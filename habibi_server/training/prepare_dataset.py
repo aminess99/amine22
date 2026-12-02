@@ -85,7 +85,11 @@ def main():
         if not os.path.exists(clean):
             resample_24k_mono(src, clean)
 
-        segments, _ = model.transcribe(clean, language="ar", vad_filter=True, beam_size=5)
+        clean16 = os.path.join(work, f"{name}_16k.wav")
+        if not os.path.exists(clean16):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", clean, "-ac", "1", "-ar", "16000", clean16], check=True)
+        audio16, _ = sf.read(clean16, dtype="float32")
+        segments, _ = model.transcribe(audio16, language="ar", vad_filter=True, beam_size=5)
         audio, sr = sf.read(clean)
         for i, c in enumerate(merge_segments(list(segments))):
             s = max(0, int((c["start"] - 0.1) * sr))
