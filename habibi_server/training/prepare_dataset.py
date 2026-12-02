@@ -1,0 +1,112 @@
+"""
+Prepare a single-speaker TTS fine-tuning dataset from long recordings.
+
+Steps:
+  1. (optional) remove background music with Demucs (keeps the vocals stem)
+  2. transcribe with faster-whisper (Arabic) to get timed segments
+  3. merge segments into 3-12 s clips, cut them as 24 kHz mono WAV
+  4. write metadata.csv  (audio_file|text, absolute paths) for F5-TTS
+     and review.tsv (clip, duration, text) for manual correction
+
+Usage:
+  python prepare_dataset.py --inputs raw/*.wav --out dataset [--no-demucs]
+"""
+
+import argparse
+import csv
+import os
+import subprocess
+import sys
+
+import soundfile as sf
+
+
+def separate_vocals(path, workdir):
+    name = os.path.splitext(os.path.basename(path))[0]
+    out = os.path.join(workdir, "htdemucs", name, "vocals.wav")
+    if not os.path.exists(out):
+        subprocess.run(
+            [sys.executable, "-m", "demucs", "--two-stems", "vocals", "-n", "htdemucs", "-o", workdir, path],
+            check=True,
+        )
+    return out
+
+
+def resample_24k_mono(src, dst):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", "1", "-ar", "24000", dst], check=True)
+
+
+def merge_segments(segments, min_len=3.0, max_len=12.0, max_gap=0.6):
+    clips, cur = [], None
+    for s in segments:
+        text = s.text.strip()
+        if not text:
+            continue
+        if cur is None:
+            cur = {"start": s.start, "end": s.end, "text": text}
+            continue
+        gap = s.start - cur["end"]
+        if (s.end - cur["start"]) <= max_len and gap <= max_gap and (cur["end"] - cur["start"]) < min_len:
+            cur["end"], cur["text"] = s.end, cur["text"] + " " + text
+        else:
+            clips.append(cur)
+            cur = {"start": s.start, "end": s.end, "text": text}
+    if cur:
+        clips.append(cur)
+    return [c for c in clips if min_len * 0.6 <= c["end"] - c["start"] <= max_len + 3]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--inputs", nargs="+", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--no-demucs", action="store_true")
+    ap.add_argument("--whisper-model", default="large-v3-turbo")
+    ap.add_argument("--device", default="cpu")
+    args = ap.parse_args()
+
+    from faster_whisper import WhisperModel
+
+    out = os.path.abspath(args.out)
+    wav_dir = os.path.join(out, "wavs")
+    work = os.path.join(out, "_work")
+    os.makedirs(wav_dir, exist_ok=True)
+    os.makedirs(work, exist_ok=True)
+
+    model = WhisperModel(
+        args.whisper_model, device=args.device, compute_type="int8" if args.device == "cpu" else "float16"
+    )
+
+    rows = []
+    for path in args.inputs:
+        name = os.path.splitext(os.path.basename(path))[0]
+        src = path if args.no_demucs else separate_vocals(path, work)
+        clean = os.path.join(work, f"{name}_24k.wav")
+        if not os.path.exists(clean):
+            resample_24k_mono(src, clean)
+
+        segments, _ = model.transcribe(clean, language="ar", vad_filter=True, beam_size=5)
+        audio, sr = sf.read(clean)
+        for i, c in enumerate(merge_segments(list(segments))):
+            s = max(0, int((c["start"] - 0.1) * sr))
+            e = min(len(audio), int((c["end"] + 0.15) * sr))
+            clip = os.path.join(wav_dir, f"{name}_{i:04d}.wav")
+            sf.write(clip, audio[s:e], sr)
+            rows.append((clip, round((e - s) / sr, 2), c["text"]))
+        print(f"{name}: {sum(1 for r in rows if os.path.basename(r[0]).startswith(name))} clips")
+
+    with open(os.path.join(out, "metadata.csv"), "w", encoding="utf-8", newline="") as f:
+        f.write("audio_file|text\n")
+        for clip, _, text in rows:
+            f.write(f"{clip}|{text.replace('|', ' ')}\n")
+    with open(os.path.join(out, "review.tsv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t")
+        w.writerow(["clip", "seconds", "text"])
+        for clip, dur, text in rows:
+            w.writerow([os.path.basename(clip), dur, text])
+    total = sum(r[1] for r in rows)
+    print(f"done: {len(rows)} clips, {total / 60:.1f} minutes -> {out}")
+
+
+if __name__ == "__main__":
+    main()
