@@ -8,7 +8,8 @@ Uses the same secret as the Habibi server (habibi-api-key / API_KEY).
 
 Endpoints (header  x-api-key: <API_KEY>):
     GET  /health
-    POST /tts-clone   multipart: text, [style], [ref_text], [seed], [cfg], file ref_audio  -> audio/wav
+    POST /tts-clone   multipart: text, [style], [ref_text], [seed], [cfg], [model], file ref_audio  -> audio/wav
+          - model "darija" (default, our LoRA if trained) or "base" (original VoxCPM2)
           - with ref_text  -> "ultimate cloning" (closest to the reference voice)
           - without        -> "controllable cloning" (style in parentheses works best here)
     POST /tts-design  JSON {"text": "...", "description": "young man, energetic advertising voice", "seed": 1}
@@ -24,19 +25,25 @@ import modal
 image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("ffmpeg")
-    .pip_install("voxcpm", "fastapi[standard]", "python-multipart", "soundfile")
+    .apt_install("git")
+    # same code as the trainer (training/train_voxcpm_modal.py), so LoRA checkpoints load
+    .run_commands("git clone --depth 1 https://github.com/OpenBMB/VoxCPM.git /voxcpm", "pip install -e /voxcpm")
+    .pip_install("fastapi[standard]", "python-multipart", "soundfile")
     .env({"HF_HOME": "/cache/hf", "MODELSCOPE_CACHE": "/cache/modelscope"})
 )
 
 app = modal.App("voxcpm-api")
 cache = modal.Volume.from_name("voxcpm-cache", create_if_missing=True)
+# LoRA fine-tuned on our Darija data (training/train_voxcpm_modal.py)
+finetune = modal.Volume.from_name("voxcpm-finetune", create_if_missing=True)
+LORA_DIR = "/vft/ckpts/darija/latest"
 MAX_TEXT_CHARS = 2000
 
 
 @app.cls(
     image=image,
     gpu="L4",
-    volumes={"/cache": cache},
+    volumes={"/cache": cache, "/vft": finetune},
     secrets=[modal.Secret.from_name("habibi-api-key")],
     scaledown_window=300,
     timeout=600,
@@ -48,7 +55,11 @@ class VoxCPMTTS:
     def setup(self):
         from voxcpm import VoxCPM
 
-        self.model = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False)
+        self.has_lora = os.path.exists(os.path.join(LORA_DIR, "lora_config.json"))
+        base = "/vft/VoxCPM2" if os.path.exists("/vft/VoxCPM2/config.json") else "openbmb/VoxCPM2"
+        kwargs = {"lora_weights_path": LORA_DIR} if self.has_lora else {}
+        self.model = VoxCPM.from_pretrained(base, load_denoiser=False, optimize=False, **kwargs)
+        print(f"base={base} darija_lora={self.has_lora}")
         self.sr = self.model.tts_model.sample_rate
         self.lock = threading.Lock()
         cache.commit()
@@ -76,7 +87,7 @@ class VoxCPMTTS:
 
         @api.get("/health")
         def health():
-            return {"ok": True, "sample_rate": self.sr}
+            return {"ok": True, "sample_rate": self.sr, "models": ["base"] + (["darija"] if self.has_lora else [])}
 
         @api.post("/tts-clone")
         def tts_clone(
@@ -85,6 +96,7 @@ class VoxCPMTTS:
             ref_text: str = Form(""),
             seed: int = Form(42),
             cfg: float = Form(2.0),
+            model: str = Form("darija"),
             ref_audio: UploadFile = File(...),
             x_api_key: str = Header(None),
         ):
@@ -99,6 +111,8 @@ class VoxCPMTTS:
                 kwargs.update(prompt_wav_path=tmp.name, prompt_text=ref_text)
             try:
                 with self.lock:
+                    if self.has_lora:
+                        self.model.set_lora_enabled(model == "darija")
                     wav = self.model.generate(**kwargs)
             finally:
                 os.unlink(tmp.name)
@@ -109,11 +123,14 @@ class VoxCPMTTS:
             description: str
             seed: int = 42
             cfg: float = 2.0
+            model: str = "darija"
 
         @api.post("/tts-design")
         def tts_design(req: DesignRequest, x_api_key: str = Header(None)):
             check(x_api_key, req.text)
             with self.lock:
+                if self.has_lora:
+                    self.model.set_lora_enabled(req.model == "darija")
                 wav = self.model.generate(
                     text=f"({req.description}){req.text}", cfg_value=req.cfg, inference_timesteps=10, seed=req.seed
                 )
