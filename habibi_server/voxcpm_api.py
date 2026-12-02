@@ -122,7 +122,9 @@ class VoxCPMTTS:
                 if voice not in self.voices:
                     raise HTTPException(400, f"send ref_audio or a saved voice: {list(self.voices)}")
                 path, saved_text = self.voices[voice]
-                ref_text = ref_text or saved_text
+                # style works only in "controllable cloning" (no transcript); otherwise use the
+                # transcript for the closest copy of the voice ("ultimate cloning")
+                ref_text = ref_text or ("" if style.strip() else saved_text)
                 with open(path, "rb") as f:
                     data = f.read()
                 suffix = ".wav"

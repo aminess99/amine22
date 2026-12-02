@@ -80,11 +80,14 @@ input[type=range]{width:100%;accent-color:var(--green)}
       <input type="text" id="refText" placeholder="شنو كيتقال فالمقطع؟ (اختياري، ولكن كيعطي شبه أكبر)" style="margin-top:8px">
     </div>
     <div id="designBox" class="hide" style="margin-top:12px">
-      <input type="text" id="desc" placeholder="مثلا: راجل شاب، صوت دافي وهادئ" value="راجل شاب مغربي، صوت دافي وواضح">
+      <div class="chips" id="voicesP" style="margin-top:0"></div>
+      <input type="text" id="desc" placeholder="ولا كتب الوصف بالإنجليزية: young man, warm calm voice" value="young man, warm and clear voice" style="margin-top:10px" dir="ltr">
+      <div class="meta"><span>⚠️ الوصف خاصو يكون بالإنجليزية، بالعربية ما كيخدمش مزيان.</span></div>
     </div>
     <div style="margin-top:16px">
       <label for="style">الأسلوب (اختياري)</label>
-      <input type="text" id="style" placeholder="مثلا: صوت إعلاني متحمس / هادئ وحزين / سريع">
+      <input type="text" id="style" placeholder="ختار من لتحت، ولا كتب بالإنجليزية: excited, fast" dir="ltr">
+      <div class="meta"><span>الأسلوب كيبدل شوية فالسرعة والنبرة، ولكن كينقص الشبه مع الصوت الأصلي.</span></div>
       <div class="chips" id="styles"></div>
     </div>
     <div class="row" style="margin-top:16px">
@@ -116,14 +119,17 @@ const samples=[
  ['ترحيب','السلام عليكم، مرحبا بيكم فحلقة جديدة من تمغربيت.'],
  ['إعلان','عرض خاص غير هاد السيمانة! كل المنتوجات بنص الثمن، ما تضيعش الفرصة وزور المحل ديالنا دابا.'],
  ['خاتمة','فالأخير، إلا عجبكم الفيديو، ما تنساوش تشاركوه مع صحابكم، وتلاقاو معانا فالحلقة الجاية.']];
-const styles=['صوت إعلاني متحمس','هادئ ودافي','جدي بحال الأخبار','فرحان وكيضحك'];
+const styles=[['إعلاني متحمس','energetic advertising voice, excited'],['هادئ ودافي','calm and warm'],['جدي بحال الأخبار','serious news anchor'],['فرحان','happy and cheerful'],['سريع','speaking fast'],['بطيء','speaking slowly'],['همس','whispering softly']];
+const presets=[['راجل شاب','young man, warm and clear voice'],['راجل كبير','old man, deep low voice'],['امرأة شابة','young woman, soft gentle voice'],['امرأة كبيرة','middle-aged woman, calm mature voice'],['طفل','little child, happy voice'],['مذيع','professional male news anchor, confident voice']];
 let mode='saved',n=0;
 $('key').value=store.get('voxcpm_key')||store.get('habibi_key');
 if($('key').value)$('keyMsg').textContent='المفتاح محفوظ ✓';
 $('samples').innerHTML=samples.map((s,i)=>`<button class="chip" type="button" data-i="${i}">${s[0]}</button>`).join('');
-$('styles').innerHTML=styles.map(s=>`<button class="chip" type="button">${s}</button>`).join('');
+$('styles').innerHTML=styles.map((s,i)=>`<button class="chip" type="button" data-i="${i}">${s[0]}</button>`).join('');
+$('voicesP').innerHTML=presets.map((s,i)=>`<button class="chip" type="button" data-i="${i}">${s[0]}</button>`).join('');
+$('voicesP').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined)$('desc').value=presets[i][1]});
 $('samples').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined){$('text').value=samples[i][1];count()}});
-$('styles').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')$('style').value=e.target.textContent});
+$('styles').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined)$('style').value=styles[i][1]});
 const count=()=>{$('count').textContent=$('text').value.length+' / 2000 حرف'};count();
 $('text').addEventListener('input',count);
 $('clear').addEventListener('click',()=>{$('text').value='';count();$('text').focus()});
