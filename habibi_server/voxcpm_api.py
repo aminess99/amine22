@@ -152,7 +152,9 @@ class VoxCPMTTS:
             description: str
             seed: int = 42
             cfg: float = 2.0
-            model: str = "darija"
+            # the Darija LoRA was trained on one speaker and pulls designed voices toward him,
+            # so voice design uses the original model by default
+            model: str = "base"
 
         @api.post("/tts-design")
         def tts_design(req: DesignRequest, x_api_key: str = Header(None)):

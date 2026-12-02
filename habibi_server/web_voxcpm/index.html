@@ -93,7 +93,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
     <div class="row" style="margin-top:16px">
       <div id="modelBox" class="hide">
         <label for="model">النموذج</label>
-        <select id="model"><option value="darija">مدرب على الدارجة</option><option value="base">VoxCPM2 الأصلي</option></select>
+        <select id="model"><option value="darija">مدرب على الدارجة (للاستنساخ)</option><option value="base">VoxCPM2 الأصلي</option></select>
       </div>
       <div>
         <label for="cfg">قوة الالتزام بالنص والأسلوب: <span id="cfgV">2.0</span></label>
@@ -137,7 +137,7 @@ $('saveKey').addEventListener('click',()=>{store.set('voxcpm_key',$('key').value
 $('cfg').addEventListener('input',()=>{$('cfgV').textContent=(+$('cfg').value).toFixed(1)});
 document.querySelector('.seg').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;mode=v;
   document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  $('uploadBox').classList.toggle('hide',v!=='upload');$('designBox').classList.toggle('hide',v!=='design')});
+  $('uploadBox').classList.toggle('hide',v!=='upload');$('designBox').classList.toggle('hide',v!=='design');$('model').disabled=v==='design'});
 fetch('/health').then(r=>r.json()).then(h=>{if((h.models||[]).includes('darija'))$('modelBox').classList.remove('hide')}).catch(()=>{});
 const status=(html,cls)=>{$('status').innerHTML=html?`<div class="msg ${cls}">${html}</div>`:''};
 $('go').addEventListener('click',async()=>{
@@ -154,7 +154,7 @@ $('go').addEventListener('click',async()=>{
     let r,label;
     if(mode==='design'){
       const d=$('desc').value.trim()+(style?'، '+style:'');label='تصميم: '+d;
-      r=await fetch('/tts-design',{method:'POST',headers:{'content-type':'application/json','x-api-key':key},body:JSON.stringify({text,description:d,cfg,model})});
+      r=await fetch('/tts-design',{method:'POST',headers:{'content-type':'application/json','x-api-key':key},body:JSON.stringify({text,description:d,cfg,model:'base'})});
     }else{
       const f=new FormData();f.append('text',text);f.append('style',style);f.append('cfg',cfg);f.append('model',model);
       if(mode==='saved'){f.append('voice','tamgharbit');label='صوت تمغربيت'}
