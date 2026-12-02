@@ -15,6 +15,9 @@ Endpoints (all need header  x-api-key: <API_KEY>):
     POST /tts-clone  multipart/form    -> audio/wav
          fields: text, dialect, ref_text, speed ; file: ref_audio
 
+    dialect "MAR_FT" = our Moroccan model fine-tuned on our own voice data
+    (checkpoint from the "habibi-finetune" volume, see training/train_modal.py).
+
 Licensing: only the Specialized checkpoints released under Apache-2.0
 (MSA, EGY, IRQ, MAR, ALG) are enabled, so the API can be used commercially.
 The Unified / SAU / UAE checkpoints are CC-BY-NC-SA and are NOT exposed here.
@@ -45,16 +48,21 @@ image = (
 
 app = modal.App("habibi-tts-api")
 cache = modal.Volume.from_name("habibi-tts-cache", create_if_missing=True)
+# Fine-tuned checkpoints written by training/train_modal.py
+finetune = modal.Volume.from_name("habibi-finetune", create_if_missing=True)
 
 # Commercial-use (Apache-2.0) specialized checkpoints and their training steps.
 DIALECT_STEPS = {"MSA": 200000, "EGY": 100000, "IRQ": 100000, "MAR": 100000, "ALG": 100000}
+# Our own fine-tuned models: name -> (checkpoint on the finetune volume, base dialect for the vocab)
+FINETUNED = {"MAR_FT": ("/ft/ckpts/tamgharbit/model_last.pt", "MAR")}
+ALL_DIALECTS = list(DIALECT_STEPS) + list(FINETUNED)
 MAX_TEXT_CHARS = 3000
 
 
 @app.cls(
     image=image,
     gpu="L4",
-    volumes={"/cache": cache},
+    volumes={"/cache": cache, "/ft": finetune},
     secrets=[modal.Secret.from_name("habibi-api-key")],
     scaledown_window=300,  # keep the GPU warm 5 min after the last request
     timeout=600,
@@ -95,9 +103,15 @@ class HabibiTTS:
             from f5_tts.infer.utils_infer import load_model
             from hydra.utils import get_class
 
-            step = DIALECT_STEPS[dialect]
-            ckpt = str(cached_path(f"hf://SWivid/Habibi-TTS/Specialized/{dialect}/model_{step}.safetensors"))
-            vocab = str(cached_path(f"hf://SWivid/Habibi-TTS/Specialized/{dialect}/vocab.txt"))
+            if dialect in FINETUNED:
+                ckpt, base = FINETUNED[dialect]
+                if not os.path.exists(ckpt):
+                    raise FileNotFoundError(f"fine-tuned checkpoint not found: {ckpt}")
+            else:
+                base = dialect
+                step = DIALECT_STEPS[dialect]
+                ckpt = str(cached_path(f"hf://SWivid/Habibi-TTS/Specialized/{dialect}/model_{step}.safetensors"))
+            vocab = str(cached_path(f"hf://SWivid/Habibi-TTS/Specialized/{base}/vocab.txt"))
             model_cls = get_class(f"f5_tts.model.{self.model_cfg.model.backbone}")
             self.models[dialect] = load_model(
                 model_cls,
@@ -143,8 +157,8 @@ class HabibiTTS:
         def check(key, text, dialect, speed):
             if key != os.environ["API_KEY"]:
                 raise HTTPException(401, "invalid api key")
-            if dialect not in DIALECT_STEPS:
-                raise HTTPException(400, f"dialect must be one of {list(DIALECT_STEPS)}")
+            if dialect not in ALL_DIALECTS:
+                raise HTTPException(400, f"dialect must be one of {ALL_DIALECTS}")
             if not text.strip() or len(text) > MAX_TEXT_CHARS:
                 raise HTTPException(400, f"text must be 1..{MAX_TEXT_CHARS} characters")
             if not 0.5 <= speed <= 2.0:
@@ -164,7 +178,7 @@ class HabibiTTS:
         def voices(x_api_key: str = Header(None)):
             if x_api_key != os.environ["API_KEY"]:
                 raise HTTPException(401, "invalid api key")
-            return {"voices": list(self.voices), "dialects": list(DIALECT_STEPS)}
+            return {"voices": list(self.voices), "dialects": ALL_DIALECTS}
 
         @api.post("/tts")
         def tts(req: TTSRequest, x_api_key: str = Header(None)):
