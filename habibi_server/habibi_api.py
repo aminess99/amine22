@@ -57,7 +57,10 @@ MAX_TEXT_CHARS = 3000
     secrets=[modal.Secret.from_name("habibi-api-key")],
     scaledown_window=300,  # keep the GPU warm 5 min after the last request
     timeout=600,
+    max_containers=3,  # at most 3 GPUs at once (cost cap); raise it for more traffic
+    # min_containers=1,  # uncomment to keep one GPU always on (no cold start, paid 24/7)
 )
+@modal.concurrent(max_inputs=5)  # one GPU accepts 5 requests; they queue on the GPU lock
 class HabibiTTS:
     @modal.enter()
     def setup(self):
