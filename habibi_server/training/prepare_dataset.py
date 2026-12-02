@@ -36,24 +36,20 @@ def resample_24k_mono(src, dst):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", "1", "-ar", "24000", dst], check=True)
 
 
-def merge_segments(segments, min_len=3.0, max_len=12.0, max_gap=0.6):
-    clips, cur = [], None
-    for s in segments:
-        text = s.text.strip()
-        if not text:
-            continue
-        if cur is None:
-            cur = {"start": s.start, "end": s.end, "text": text}
-            continue
-        gap = s.start - cur["end"]
-        if (s.end - cur["start"]) <= max_len and gap <= max_gap and (cur["end"] - cur["start"]) < min_len:
-            cur["end"], cur["text"] = s.end, cur["text"] + " " + text
-        else:
-            clips.append(cur)
-            cur = {"start": s.start, "end": s.end, "text": text}
-    if cur:
-        clips.append(cur)
-    return [c for c in clips if min_len * 0.6 <= c["end"] - c["start"] <= max_len + 3]
+def word_clips(segments, min_len=3.0, max_len=12.0, pause=0.3):
+    """Build clips from word timestamps: cut at pauses/punctuation once a clip is long enough."""
+    words = [w for s in segments for w in (s.words or []) if w.word.strip()]
+    clips, cur = [], []
+    for i, w in enumerate(words):
+        cur.append(w)
+        dur = cur[-1].end - cur[0].start
+        nxt = words[i + 1] if i + 1 < len(words) else None
+        gap = (nxt.start - w.end) if nxt else 99
+        punct = w.word.strip()[-1:] in ".,!?،؟؛"
+        if (dur >= min_len and (gap >= pause or punct)) or dur >= max_len or nxt is None:
+            clips.append({"start": cur[0].start, "end": cur[-1].end, "text": "".join(x.word for x in cur).strip()})
+            cur = []
+    return [c for c in clips if 1.5 <= c["end"] - c["start"] <= max_len + 1]
 
 
 def main():
@@ -89,9 +85,9 @@ def main():
         if not os.path.exists(clean16):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", clean, "-ac", "1", "-ar", "16000", clean16], check=True)
         audio16, _ = sf.read(clean16, dtype="float32")
-        segments, _ = model.transcribe(audio16, language="ar", vad_filter=True, beam_size=5)
+        segments, _ = model.transcribe(audio16, language="ar", vad_filter=True, beam_size=5, word_timestamps=True)
         audio, sr = sf.read(clean)
-        for i, c in enumerate(merge_segments(list(segments))):
+        for i, c in enumerate(word_clips(list(segments))):
             s = max(0, int((c["start"] - 0.1) * sr))
             e = min(len(audio), int((c["end"] + 0.15) * sr))
             clip = os.path.join(wav_dir, f"{name}_{i:04d}.wav")
