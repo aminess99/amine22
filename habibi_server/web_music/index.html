@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو الأغاني</title>
+<style>
+  :root { --bg:#160f24; --card:#221837; --line:#3a2d58; --txt:#f2edfb; --mut:#a99cc4; --acc:#c060ff; --acc2:#ff7ab8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--txt); }
+  .wrap { max-width:720px; margin:0 auto; padding:18px 14px 60px; }
+  h1 { font-size:24px; margin:6px 0 2px; background:linear-gradient(90deg,var(--acc),var(--acc2)); -webkit-background-clip:text; color:transparent; }
+  .sub { color:var(--mut); font-size:14px; margin-bottom:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px; }
+  label { display:block; font-weight:600; margin:10px 0 6px; font-size:15px; }
+  input, textarea, select { width:100%; background:#140d22; color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:16px; font-family:inherit; }
+  textarea { min-height:190px; line-height:1.7; resize:vertical; }
+  #style { min-height:70px; direction:ltr; text-align:left; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; }
+  .chip { background:#2d2047; border:1px solid var(--line); color:var(--txt); border-radius:999px; padding:7px 12px; font-size:14px; cursor:pointer; }
+  .chip.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .row { display:flex; gap:10px; }
+  .row > div { flex:1; }
+  .hint { color:var(--mut); font-size:13px; margin-top:5px; }
+  button.go { width:100%; margin-top:14px; padding:14px; font-size:18px; font-weight:700; border:0; border-radius:12px; color:#fff; background:linear-gradient(90deg,var(--acc),var(--acc2)); cursor:pointer; }
+  button.go:disabled { opacity:.5; }
+  #status { margin-top:10px; color:var(--mut); font-size:14px; min-height:20px; }
+  .item { border-top:1px solid var(--line); padding:10px 0; }
+  .item:first-child { border-top:0; }
+  .item b { font-size:14px; }
+  .item .meta { color:var(--mut); font-size:12px; margin:3px 0 6px; direction:ltr; text-align:right; }
+  audio { width:100%; }
+  a.dl { color:var(--acc2); font-size:14px; }
+  .check { display:flex; align-items:center; gap:8px; margin-top:10px; }
+  .check input { width:auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎵 استوديو الأغاني</h1>
+  <div class="sub">ACE-Step 1.5: كتب الكلمات واختار النوع، والموديل كيصاوب أغنية كاملة بالموسيقى والصوت.</div>
+
+  <div class="card">
+    <label>مفتاح API</label>
+    <input id="key" type="password" placeholder="API key">
+  </div>
+
+  <div class="card">
+    <label>الكلمات</label>
+    <div class="chips" id="samples"></div>
+    <textarea id="lyrics" placeholder="[verse]&#10;...&#10;[chorus]&#10;..."></textarea>
+    <div class="hint">قسّم الكلمات بـ [verse] و [chorus] و [bridge]. خليها فارغة أو فعّل «بلا كلام» باش تخرج موسيقى بوحدها.</div>
+    <div class="check"><input type="checkbox" id="instr"><span>بلا كلام (موسيقى فقط)</span></div>
+
+    <label>النوع والأسلوب (بالإنجليزية أحسن)</label>
+    <div class="chips" id="styles"></div>
+    <textarea id="style" placeholder="moroccan chaabi, male vocal, violin, darbuka, upbeat"></textarea>
+
+    <div class="row">
+      <div>
+        <label>لغة الغناء</label>
+        <select id="lang">
+          <option value="ar">عربية / دارجة</option>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+        </select>
+      </div>
+      <div>
+        <label>المدة: <span id="durv">60</span> ثانية</label>
+        <input id="dur" type="range" min="15" max="240" step="5" value="60">
+      </div>
+    </div>
+    <label>Seed (‎-1 = عشوائي)</label>
+    <input id="seed" type="number" value="-1">
+
+    <button class="go" id="go">🎶 صاوب الأغنية</button>
+    <div id="status"></div>
+  </div>
+
+  <div class="card">
+    <label>الأغاني ديالك</label>
+    <div id="hist"><div class="hint">مازال ما كاين حتى أغنية.</div></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+$('key').value = localStorage.getItem('music_key') || localStorage.getItem('habibi_key') || '';
+$('key').onchange = () => localStorage.setItem('music_key', $('key').value.trim());
+$('dur').oninput = () => $('durv').textContent = $('dur').value;
+
+const SAMPLES = {
+  'دارجة شعبي': {
+    lyrics: `[verse]
+آ لبلاد آ لبلاد يا لي فيك تربّينا
+فيك الضحكة والزين وفيك الخير علينا
+من طنجة للكويرة كلنا خوت وحبابنا
+يد فيد نبنيوها وما ننساو جدودنا
+
+[chorus]
+يا بلادي يا بلادي نتي الروح ونتي الدار
+فيك الفرحة كتلاقينا تحت الشمس وتحت الدار`,
+    style: 'moroccan chaabi, male vocal, violin, darbuka, bendir, festive, upbeat, wedding'
+  },
+  'فصحى طرب': {
+    lyrics: `[verse]
+يا قمرًا في الليلِ يسري
+حدّثِ النجمَ بأمري
+إنني ما زلتُ أهوى
+رغمَ أنّ البعدَ عمري
+
+[chorus]
+يا حبيبَ الروحِ عُدْ لي
+إنّ قلبي ليسَ يدري`,
+    style: 'classical arabic tarab, female vocal, oud, qanun, strings, slow, emotional'
+  },
+  'راب مغربي': {
+    lyrics: `[verse]
+كنكتب فالليل والضو طافي
+الحلم كبير والطريق ماشي صافي
+من الحومة طلعت بالكلمة والقلم
+وكل نهار كنزيد خطوة للقدام
+
+[chorus]
+ما نحبسش ما نحبسش
+الطموح ف الدم ما كيتنفسش`,
+    style: 'moroccan rap, trap beat, male vocal, 808 bass, dark, 90 bpm'
+  },
+};
+const STYLES = {
+  'شعبي': 'moroccan chaabi, violin, darbuka, bendir, festive, upbeat',
+  'گناوة': 'gnawa, guembri, qraqeb, trance, hypnotic, male vocal',
+  'راي': 'algerian rai, synth, accordion, drum machine, emotional male vocal',
+  'خليجي': 'khaleeji, oud, arabic percussion, clapping, male vocal',
+  'طرب': 'classical arabic tarab, oud, qanun, strings, slow',
+  'پوپ عربي': 'arabic pop, modern production, catchy, female vocal',
+  'راب': 'arabic rap, trap beat, 808 bass, male vocal',
+  'أناشيد': 'nasheed, a cappella, male choir, no instruments, spiritual',
+  'هادئ': 'acoustic, guitar, soft piano, calm, warm',
+};
+for (const [name, v] of Object.entries(SAMPLES)) {
+  const b = document.createElement('button'); b.className = 'chip'; b.textContent = name;
+  b.onclick = () => { $('lyrics').value = v.lyrics; $('style').value = v.style; $('instr').checked = false; };
+  $('samples').appendChild(b);
+}
+for (const [name, v] of Object.entries(STYLES)) {
+  const b = document.createElement('button'); b.className = 'chip'; b.textContent = name;
+  b.onclick = () => { $('style').value = v; };
+  $('styles').appendChild(b);
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function status(t) { $('status').textContent = t; }
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', 'x-api-key': $('key').value.trim(), ...(opts.headers || {}) } });
+  const txt = await r.text();
+  let j; try { j = JSON.parse(txt); } catch { j = { detail: txt }; }
+  if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+  return j;
+}
+
+$('go').onclick = async () => {
+  const key = $('key').value.trim();
+  if (!key) { status('دخّل مفتاح API.'); return; }
+  localStorage.setItem('music_key', key);
+  const style = $('style').value.trim();
+  if (!style) { status('كتب النوع/الأسلوب.'); return; }
+  $('go').disabled = true;
+  const t0 = Date.now();
+  const tick = setInterval(() => status(`⏳ كيتصاوب... ${Math.round((Date.now() - t0) / 1000)} ثانية (أول مرة السيرفر كيفيق وكياخد وقت)`), 1000);
+  try {
+    const body = { lyrics: $('lyrics').value, style, language: $('lang').value,
+                   duration: +$('dur').value, seed: +$('seed').value, instrumental: $('instr').checked };
+    const { task_id } = await api('/song', { method: 'POST', body: JSON.stringify(body) });
+    let res;
+    for (;;) {
+      await sleep(4000);
+      res = await api('/song/' + task_id);
+      if (res.status === 'done') break;
+      if (res.status === 'failed') throw new Error(res.error || 'failed');
+    }
+    clearInterval(tick);
+    status(`✅ تصاوبات ف ${Math.round((Date.now() - t0) / 1000)} ثانية`);
+    addSong(res, body);
+  } catch (e) {
+    clearInterval(tick);
+    status('❌ ' + e.message);
+  } finally {
+    $('go').disabled = false;
+  }
+};
+
+function addSong(res, body) {
+  const url = res.audio + '&key=' + encodeURIComponent($('key').value.trim());
+  const h = $('hist');
+  if (h.querySelector('.hint')) h.innerHTML = '';
+  const d = document.createElement('div'); d.className = 'item';
+  const m = res.metas || {};
+  const first = (body.lyrics.split('\n').find(l => l.trim() && !l.startsWith('[')) || 'موسيقى').slice(0, 40);
+  d.innerHTML = `<b></b><div class="meta"></div><audio controls preload="none"></audio>
+    <a class="dl" download="song.mp3">⬇️ تحميل</a>`;
+  d.querySelector('b').textContent = first;
+  d.querySelector('.meta').textContent = [body.style.slice(0, 60), m.bpm && (m.bpm + ' bpm'), m.keyscale, m.duration && (Math.round(m.duration) + 's')].filter(Boolean).join(' · ');
+  d.querySelector('audio').src = url;
+  d.querySelector('a').href = url;
+  h.prepend(d);
+}
+</script>
+</body>
+</html>
