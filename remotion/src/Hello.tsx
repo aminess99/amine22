@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-const font = new FontFace('Cairo', `url(${staticFile('Cairo.ttf')})`);
+const font = new FontFace('Cairo', `url(${staticFile('fonts/Cairo.ttf')})`);
 font.load().then(f => document.fonts.add(f));
 export const Hello: React.FC = () => {
   const f = useCurrentFrame(); const {fps} = useVideoConfig();
