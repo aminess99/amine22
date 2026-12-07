@@ -39,18 +39,18 @@ export const Shade: React.FC<{strong?: boolean}> = ({strong}) => (
     style={{
       background: strong
         ? 'rgba(0,10,30,.38)'
-        : 'linear-gradient(0deg,rgba(0,10,25,.75) 0%,rgba(0,10,25,.18) 40%,rgba(0,0,0,0) 62%)',
+        : 'linear-gradient(0deg,rgba(6,15,32,.75) 0%,rgba(6,15,32,.18) 40%,rgba(0,0,0,0) 62%)',
     }}
   />
 );
 
 export const NavyBg: React.FC<{opacity?: number}> = ({opacity = 1}) => (
   <AbsoluteFill style={{opacity}}>
-    <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 40%,#032550 0%,${C.navy} 45%,${C.navy2} 100%)`}} />
+    <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 40%,#132B52 0%,${C.navy} 45%,${C.navy2} 100%)`}} />
     <AbsoluteFill
       style={{
         backgroundImage:
-          'linear-gradient(rgba(48,168,216,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(48,168,216,.07) 1px,transparent 1px)',
+          'linear-gradient(rgba(245,184,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(245,184,0,.05) 1px,transparent 1px)',
         backgroundSize: '80px 80px',
       }}
     />
@@ -75,7 +75,7 @@ export const LowerThird: React.FC<{t: number; tin: number; tout: number; title: 
     >
       <div
         style={{
-          background: 'rgba(1,20,43,.84)', padding: '18px 30px 20px', borderRadius: '6px 0 0 6px',
+          background: 'rgba(10,24,48,.84)', padding: '18px 30px 20px', borderRadius: '6px 0 0 6px',
           clipPath: `inset(0 0 0 ${(1 - p) * 100}%)`, direction: 'rtl', textAlign: 'right',
         }}
       >
@@ -103,12 +103,12 @@ export const StatCard: React.FC<{
     <div
       style={{
         position: 'absolute', ...(v ? {left: 0, right: 0, margin: '0 auto', width: 'max-content', top: 300} : {left: 110, top: 120}),
-        background: 'rgba(1,25,55,.86)', border: `2px solid rgba(180,227,20,${0.35 + 0.5 * Math.sin(Math.PI * done)})`,
+        background: 'rgba(10,24,48,.86)', border: `2px solid rgba(245,184,0,${0.35 + 0.5 * Math.sin(Math.PI * done)})`,
         borderRadius: 22, padding: '34px 54px 36px', textAlign: 'center', boxShadow: '0 30px 80px rgba(0,0,0,.45)',
         opacity: cl(p * 2.2) * (1 - out), transform: `scale(${0.6 + 0.4 * back(p)})`,
       }}
     >
-      <div style={{display: 'inline-block', background: C.lime, color: '#06203a', fontSize: 24, fontWeight: 700, padding: '4px 20px', borderRadius: 30, marginBottom: 8}}>
+      <div style={{display: 'inline-block', background: C.lime, color: '#0A1830', fontSize: 24, fontWeight: 700, padding: '4px 20px', borderRadius: 30, marginBottom: 8}}>
         {pill}
       </div>
       <div
@@ -144,18 +144,12 @@ export const Caption: React.FC<{t: number; tin: number; tout: number; children: 
 };
 
 /* ---------- global overlays ---------- */
+// film grain: 24 pre-generated noise frames looped (no per-frame computation)
 export const Grain: React.FC<{opacity?: number}> = ({opacity = 0.08}) => {
   const f = useCurrentFrame();
-  const {width, height} = useVideoConfig();
   return (
     <AbsoluteFill style={{opacity, mixBlendMode: 'overlay', pointerEvents: 'none'}}>
-      <svg width={width} height={height}>
-        <filter id={`g${f}`}>
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={f % 97} stitchTiles="stitch" />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect width="100%" height="100%" filter={`url(#g${f})`} />
-      </svg>
+      <Img src={staticFile(`grain/g${f % 24}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
     </AbsoluteFill>
   );
 };
@@ -164,16 +158,16 @@ export const Vignette: React.FC = () => (
   <AbsoluteFill style={{background: 'radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)', pointerEvents: 'none'}} />
 );
 
+// channel logo watermark (أرشيبال)
 export const Mark: React.FC = () => {
   const v = useV();
   return (
-    <div
+    <Img
+      src={staticFile('brand/logo_light.png')}
       style={{
-        position: 'absolute', top: v ? 70 : 44, left: v ? 60 : 54, width: 54, height: 54, borderRadius: '50%',
-        border: `5px solid ${C.lime}`, opacity: 0.9, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        position: 'absolute', top: v ? 90 : 40, left: v ? 50 : 50, width: v ? 230 : 200, opacity: 0.92,
+        filter: 'drop-shadow(0 4px 14px rgba(0,0,0,.55))',
       }}
-    >
-      <div style={{width: 24, height: 24, borderRadius: '50%', background: C.blue}} />
-    </div>
+    />
   );
 };

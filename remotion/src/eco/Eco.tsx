@@ -8,7 +8,7 @@ import {pushCut} from '@remotion/transitions/push-cut';
 import {filmBurn} from '@remotion/transitions/film-burn';
 import {zoomBlur} from '@remotion/transitions/zoom-blur';
 import {blurSlide} from '@remotion/transitions/blur-slide';
-import {TL, FPS, B, TR, fr, sceneLen, TOTAL} from './util';
+import {TL, FPS, B, TR, fr, TOTAL} from './util';
 import {Grain, Vignette, Mark} from './parts';
 import {S1, S2, S3, S4, S5, S6, S7, S8, S9, CTA_TYPE} from './Scenes';
 
@@ -102,16 +102,31 @@ export const Eco: React.FC = () => {
   return (
     <AbsoluteFill style={{background: '#000', fontFamily: 'Cairo, Almarai, sans-serif', color: '#fff', direction: 'rtl'}}>
       <AbsoluteFill style={{filter: 'contrast(1.06) saturate(1.08)'}}>
-        <TransitionSeries>
-          {SCENES.map((Comp, i) => (
-            <React.Fragment key={i}>
-              <TransitionSeries.Sequence durationInFrames={sceneLen(i)}>
-                <Comp />
-              </TransitionSeries.Sequence>
-              {i < 8 ? <TransitionSeries.Transition presentation={TRANS[i]} timing={linearTiming({durationInFrames: TR[i]})} /> : null}
-            </React.Fragment>
-          ))}
-        </TransitionSeries>
+        {/* plain scene bodies (fast) */}
+        {SCENES.map((Comp, i) => {
+          const from = i === 0 ? 0 : fr(B[i]) + TR[i - 1] / 2;
+          const to = i === 8 ? TOTAL : fr(B[i + 1]) - TR[i] / 2;
+          return (
+            <Sequence key={'s' + i} from={from} durationInFrames={to - from}>
+              <Comp at={from} />
+            </Sequence>
+          );
+        })}
+        {/* shader transitions, mounted only for their own few frames */}
+        {TRANS.map((pres, j) => {
+          const T = TR[j];
+          const st = fr(B[j + 1]) - T / 2;
+          const A1 = SCENES[j], B1 = SCENES[j + 1];
+          return (
+            <Sequence key={'t' + j} from={st} durationInFrames={T}>
+              <TransitionSeries>
+                <TransitionSeries.Sequence durationInFrames={T}><A1 at={st} /></TransitionSeries.Sequence>
+                <TransitionSeries.Transition presentation={pres} timing={linearTiming({durationInFrames: T})} />
+                <TransitionSeries.Sequence durationInFrames={T}><B1 at={st} /></TransitionSeries.Sequence>
+              </TransitionSeries>
+            </Sequence>
+          );
+        })}
       </AbsoluteFill>
       <Vignette />
       <Grain />

@@ -11,7 +11,7 @@ export const back = (x: number) => {
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 };
 export const C = {
-  navy: '#011937', navy2: '#00142B', lime: '#B4E314', sky: '#30A8D8', blue: '#1848D8', red: '#E0283C',
+  navy: '#0A1830', navy2: '#060F20', lime: '#F5B800', sky: '#E8EDF5', blue: '#0A1830', red: '#F5B800',
 };
 
 // Scene boundaries in seconds (b[i] = start of scene i, last = end)
