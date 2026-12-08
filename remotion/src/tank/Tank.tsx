@@ -9,7 +9,7 @@ import {filmBurn} from '@remotion/transitions/film-burn';
 import {zoomBlur} from '@remotion/transitions/zoom-blur';
 import {blurSlide} from '@remotion/transitions/blur-slide';
 import {Grain, Vignette, Mark} from '../eco/parts';
-import {ShotView, Shot, FPS} from './shots';
+import {ShotView, Shot, FPS, animSpeed} from './shots';
 import DATA from './shots.json';
 
 loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000'});
@@ -52,14 +52,16 @@ firstIdx.forEach((i, k) => CUES.push({s: W[k % 4], t: SHOTS[i].s, v: 0.5}));
 SHOTS.forEach((sh, i) => {
   const d = sh.e - sh.s;
   const ov = sh.ov || {};
-  if (sh.k === 'counter') { CUES.push({s: 'impact_soft', t: sh.s + 0.05, v: 0.35}, {s: 'pop', t: sh.s + 0.15, v: 0.3}); if (d > 1.8) CUES.push({s: 'ding', t: sh.s + Math.min(1.6, d * 0.65), v: 0.25}); }
-  if (sh.k === 'icons') { CUES.push({s: 'pop2', t: sh.s + 0.1, v: 0.3}); if (sh.keep !== undefined && sh.keep < sh.n) CUES.push({s: 'impact', t: sh.s + sh.dimAt, v: 0.4}); }
-  if (sh.k === 'cards' || sh.k === 'flags') sh.items.forEach((_: unknown, j: number) => { const tt = sh.s + (sh.at0 ?? 0.2) + j * (sh.gap ?? 0.35); if (tt < sh.e) CUES.push({s: 'pop2', t: tt, v: 0.2}); });
+  const sp = animSpeed(sh); // animations are sped up to fit short shots: keep their sounds on the beat
+  const A = (x: number) => sh.s + x / sp;
+  if (sh.k === 'counter') { CUES.push({s: 'impact_soft', t: sh.s + 0.05, v: 0.35}, {s: 'pop', t: sh.s + 0.15, v: 0.3}); if (d > 1.8) CUES.push({s: 'ding', t: A(Math.min(1.6, d * 0.65)), v: 0.25}); }
+  if (sh.k === 'icons') { CUES.push({s: 'pop2', t: sh.s + 0.1, v: 0.3}); if (sh.keep !== undefined && sh.keep < sh.n) CUES.push({s: 'impact', t: A(sh.dimAt), v: 0.4}); }
+  if (sh.k === 'cards' || sh.k === 'flags') sh.items.forEach((_: unknown, j: number) => { const tt = A((sh.k === 'cards' ? 0.2 : sh.at0 ?? 0.2) + j * (sh.gap ?? (sh.k === 'cards' ? 0.45 : 0.35))); if (tt < sh.e) CUES.push({s: 'pop2', t: tt, v: 0.2}); });
   if (sh.k === 'title') CUES.push({s: 'whoosh_swipe', t: sh.s + 0.05, v: 0.3});
   if (sh.k === 'sat') CUES.push({s: 'whoosh_air', t: sh.s + 0.1, v: 0.35}, {s: 'pling', t: sh.s + d * 0.55, v: 0.3});
-  if (sh.k === 'map') (sh.pins || []).forEach((p: {at?: number}) => CUES.push({s: 'pling', t: sh.s + (p.at ?? 0.3), v: 0.25}));
-  if (sh.k === 'timeline') sh.items.forEach((_: unknown, j: number) => CUES.push({s: 'click', t: sh.s + (sh.at0 ?? 0.3) + j * (sh.gap ?? 0.45), v: 0.35}));
-  if (sh.k === 'bar') CUES.push({s: 'riser_energy', t: sh.s + 1.6, v: 0.2});
+  if (sh.k === 'map') (sh.pins || []).forEach((p: {at?: number}) => CUES.push({s: 'pling', t: A(p.at ?? 0.3), v: 0.25}));
+  if (sh.k === 'timeline') sh.items.forEach((_: unknown, j: number) => CUES.push({s: 'click', t: A((sh.at0 ?? 0.3) + j * (sh.gap ?? 0.45)), v: 0.35}));
+  if (sh.k === 'bar') CUES.push({s: 'riser_energy', t: A(1.6), v: 0.2});
   if (ov.badge) CUES.push({s: ov.red ? 'impact_soft' : 'pop', t: sh.s + 0.3, v: 0.25});
   if (ov.stat) CUES.push({s: 'pop', t: sh.s + 0.3, v: 0.3}, {s: 'ding', t: sh.s + Math.min(1.7, Math.max(0.8, d * 0.6)), v: 0.2});
   if (ov.chapter) CUES.push({s: 'impact_soft', t: sh.s + 0.2, v: 0.4});

@@ -28,7 +28,8 @@ const Photo: React.FC<{src: string; t: number; d: number; cam?: number[]; pos?: 
 
 /* ---------- satellite still map with pins / lines / boxes ---------- */
 type Pin = {p: string; l?: string; at?: number; big?: boolean};
-const MapShot: React.FC<{t: number; d: number; map: string; cam: number[]; pins?: Pin[]; lines?: [string, string, number][]; dark?: number}> = ({t, d, map, cam, pins = [], lines = [], dark = 0.15}) => {
+const MapShot: React.FC<{t: number; ta?: number; d: number; map: string; cam: number[]; pins?: Pin[]; lines?: [string, string, number][]; dark?: number}> = ({t, ta, d, map, cam, pins = [], lines = [], dark = 0.15}) => {
+  const tp = ta ?? t;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const m = (META as any)[map];
   const k = eio(lin(t, 0, Math.max(d, 0.1)));
@@ -48,7 +49,7 @@ const MapShot: React.FC<{t: number; d: number; map: string; cam: number[]; pins?
         {lines.map(([a, b, at], i) => {
           const [x1, y1] = P(a);
           const [x2, y2] = P(b);
-          const p = eo(lin(t, at, at + 1.2));
+          const p = eo(lin(tp, at, at + 1.2));
           const mx = (x1 + x2) / 2;
           const my = Math.min(y1, y2) - Math.hypot(x2 - x1, y2 - y1) * 0.25;
           const len = Math.hypot(x2 - x1, y2 - y1) * 1.25;
@@ -60,8 +61,8 @@ const MapShot: React.FC<{t: number; d: number; map: string; cam: number[]; pins?
       {pins.map((pin, i) => {
         const [x, y] = P(pin.p);
         const at = pin.at ?? 0.3 + i * 0.4;
-        const p = lin(t, at, at + 0.45);
-        const pulse = (t - at) % 1.4;
+        const p = lin(tp, at, at + 0.45);
+        const pulse = Math.max(0, tp - at) % 1.4;
         return (
           <div key={i} style={{position: 'absolute', left: x, top: y, opacity: cl(p * 2)}}>
             <div style={{position: 'absolute', left: -60 * lin(pulse, 0, 1.4), top: -60 * lin(pulse, 0, 1.4), width: 120 * lin(pulse, 0, 1.4), height: 120 * lin(pulse, 0, 1.4), borderRadius: '50%', border: `4px solid ${GOLD}`, opacity: 1 - lin(pulse, 0, 1.4)}} />
@@ -120,8 +121,8 @@ export const Badge: React.FC<{t: number; text: string; red?: boolean}> = ({t, te
 };
 
 export const Lower: React.FC<{t: number; d: number; h: string; s?: string}> = ({t, d, h, s}) => {
-  const p = eo(lin(t, 0.25, 0.85));
-  const out = lin(t, d - 0.4, d - 0.1);
+  const p = eo(lin(t, 0.1, 0.1 + Math.min(0.6, d * 0.35)));
+  const out = lin(t, d - Math.min(0.4, d * 0.15), d - 0.05);
   return (
     <div style={{position: 'absolute', right: 90, bottom: 110, display: 'flex', direction: 'ltr', opacity: cl(p * 2) * (1 - out), transform: `translateX(${(1 - p) * -40}px)`}}>
       <div style={{background: 'rgba(10,24,48,.88)', padding: '16px 32px 18px', borderRadius: '8px 0 0 8px', direction: 'rtl', textAlign: 'right', clipPath: `inset(0 0 0 ${(1 - p) * 100}%)`}}>
@@ -157,9 +158,9 @@ export const Cap: React.FC<{t: number; d: number; text: string}> = ({t, d, text}
 };
 
 /* ---------- chapter card (top centre) ---------- */
-const Chapter: React.FC<{t: number; n: string; l: string}> = ({t, n, l}) => {
+const Chapter: React.FC<{t: number; d: number; n: string; l: string}> = ({t, d, n, l}) => {
   const p = eo(lin(t, 0.15, 0.65));
-  const out = lin(t, 2.7, 3.1);
+  const out = lin(t, Math.min(2.7, d - 0.5), Math.min(3.1, d - 0.12));
   return (
     <div style={{position: 'absolute', top: 70, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: cl(p * 1.5) * (1 - out)}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 26, background: 'rgba(10,24,48,.9)', padding: '14px 40px 16px', borderRadius: 18, borderBottom: `6px solid ${GOLD}`, transform: `translateY(${(1 - p) * -40}px)`, boxShadow: '0 20px 60px rgba(0,0,0,.45)'}}>
@@ -181,25 +182,55 @@ const Leak: React.FC<{t: number}> = ({t}) => {
   );
 };
 
+/* ---------- timing: how long each animation needs, and how much to speed it up to fit the shot ---------- */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const animNeed = (shot: any): number => {
+  const d = shot.e - shot.s;
+  const k = shot.k;
+  let need = 0;
+  if (k === 'counter') need = Math.min(1.6, Math.max(0.6, d * 0.65)) + 0.3 + (shot.sub ? 0.9 : 0.5);
+  if (k === 'icons') { need = 1.45; if (shot.keep !== undefined && shot.keep < shot.n) need = Math.max(need, (shot.dimAt ?? 99) + 1.0); }
+  if (k === 'cards') need = 0.2 + (shot.items.length - 1) * (shot.gap ?? 0.45) + 0.5;
+  if (k === 'flags') need = (shot.at0 ?? 0.2) + (shot.items.length - 1) * (shot.gap ?? 0.35) + 0.5;
+  if (k === 'timeline') need = (shot.at0 ?? 0.3) + (shot.items.length - 1) * (shot.gap ?? 0.45) + 0.4;
+  if (k === 'bar') need = shot.goal ? 2.9 : 1.6;
+  if (k === 'compare') need = 1.3 + (Math.max(shot.a.rows.length, shot.b.rows.length) - 1) * 0.35;
+  if (k === 'title') need = 1.0;
+  if (k === 'map') {
+    (shot.pins || []).forEach((p: {at?: number}, i: number) => { need = Math.max(need, (p.at ?? 0.3 + i * 0.4) + 0.45); });
+    (shot.lines || []).forEach((l: [string, string, number]) => { need = Math.max(need, l[2] + 1.2); });
+  }
+  return need;
+};
+// >1 means the animation is played faster so that it finishes and holds ~0.6 s before the cut
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const animSpeed = (shot: any): number => {
+  const d = shot.e - shot.s;
+  const need = animNeed(shot);
+  return need ? Math.max(1, need / Math.max(d - 0.6, 0.4)) : 1;
+};
+
 /* ---------- dispatcher ---------- */
 export const ShotView: React.FC<{shot: Shot; at: number}> = ({shot, at}) => {
   const f = useCurrentFrame();
   const t = (f + at) / FPS - shot.s; // seconds since shot start
   const d = shot.e - shot.s;
   const k = shot.k;
+  const sp = animSpeed(shot);
+  const ta = t * sp; // animation clock (camera moves keep real time where they use d)
   let body: React.ReactNode = null;
   if (k === 'img') body = <Photo src={shot.src} t={t} d={d} cam={shot.cam} pos={shot.pos} dim={shot.dim} />;
   else if (k === 'clip') body = <Clip t0={at / FPS - shot.s} src={shot.src} from={shot.from} t={t} d={d} />;
-  else if (k === 'map') body = <MapShot t={t} d={d} map={shot.map} cam={shot.cam} pins={shot.pins} lines={shot.lines} dark={shot.dark} />;
+  else if (k === 'map') body = <MapShot t={t} ta={ta} d={d} map={shot.map} cam={shot.cam} pins={shot.pins} lines={shot.lines} dark={shot.dark} />;
   else if (k === 'sat') body = <SatZoom t={t} d={d} src={shot.src} len={shot.len} l={shot.l} />;
-  else if (k === 'icons') body = <Icons t={t} d={d} n={shot.n} keep={shot.keep} dimAt={shot.dimAt} label={shot.label} />;
-  else if (k === 'counter') body = <Counter t={t} d={d} to={shot.to} f={shot.f} pre={shot.pre} suf={shot.suf} label={shot.label} sub={shot.sub} bg={shot.bg} />;
-  else if (k === 'cards') body = <Cards t={t} d={d} items={shot.items} title={shot.title} gap={shot.gap} />;
-  else if (k === 'timeline') body = <Timeline t={t} d={d} items={shot.items} hi={shot.hi} gap={shot.gap} at0={shot.at0} />;
-  else if (k === 'bar') body = <Bar t={t} d={d} from={shot.from} to={shot.to} goal={shot.goal} label={shot.label} sub={shot.sub} />;
-  else if (k === 'title') body = <Title t={t} d={d} text={shot.text} sub={shot.sub} bg={shot.bg} big={shot.big} />;
-  else if (k === 'compare') body = <Compare t={t} d={d} a={shot.a} b={shot.b} />;
-  else if (k === 'flags') body = <Flags t={t} d={d} items={shot.items} title={shot.title} gap={shot.gap} at0={shot.at0} />;
+  else if (k === 'icons') body = <Icons t={ta} d={d} n={shot.n} keep={shot.keep} dimAt={shot.dimAt} label={shot.label} />;
+  else if (k === 'counter') body = <Counter t={ta} d={d} to={shot.to} f={shot.f} pre={shot.pre} suf={shot.suf} label={shot.label} sub={shot.sub} bg={shot.bg} />;
+  else if (k === 'cards') body = <Cards t={ta} d={d} items={shot.items} title={shot.title} gap={shot.gap} />;
+  else if (k === 'timeline') body = <Timeline t={ta} d={d} items={shot.items} hi={shot.hi} gap={shot.gap} at0={shot.at0} />;
+  else if (k === 'bar') body = <Bar t={ta} d={d} from={shot.from} to={shot.to} goal={shot.goal} label={shot.label} sub={shot.sub} />;
+  else if (k === 'title') body = <Title t={ta} d={d} text={shot.text} sub={shot.sub} bg={shot.bg} big={shot.big} />;
+  else if (k === 'compare') body = <Compare t={ta} d={d} a={shot.a} b={shot.b} />;
+  else if (k === 'flags') body = <Flags t={ta} d={d} items={shot.items} title={shot.title} gap={shot.gap} at0={shot.at0} />;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const ov: any = shot.ov || {};
   const fx: string = shot.fx || '';
@@ -222,7 +253,7 @@ export const ShotView: React.FC<{shot: Shot; at: number}> = ({shot, at}) => {
       {ov.stat ? <Stat t={t} d={d} {...ov.stat} /> : null}
       {ov.cap ? <Cap t={t} d={d} text={ov.cap} /> : null}
       {ov.badge ? <Badge t={t} text={ov.badge} red={ov.red} /> : null}
-      {ov.chapter ? <Chapter t={t} n={ov.chapter[0]} l={ov.chapter[1]} /> : null}
+      {ov.chapter ? <Chapter t={t} d={d} n={ov.chapter[0]} l={ov.chapter[1]} /> : null}
     </AbsoluteFill>
   );
 };
