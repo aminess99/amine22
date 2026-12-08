@@ -12,7 +12,7 @@ const fadeIn = (t: number, a = 0, b = 0.45) => eo(lin(t, a, b));
 export const BgCtx = React.createContext<{src?: string; t: number; d: number}>({t: 0, d: 1});
 const Bg: React.FC = () => {
   const {src, t, d} = React.useContext(BgCtx);
-  if (!src) return <Bg />;
+  if (!src) return <NavyBg />;
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
       <Img src={staticFile('tank/img/' + src)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.06 + 0.08 * (t / Math.max(d, 1))})`, filter: 'brightness(.42) saturate(.9) blur(3px)'}} />
