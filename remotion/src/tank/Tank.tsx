@@ -74,7 +74,7 @@ SHOTS.forEach((sh, i) => {
   // soft whoosh on every ordinary cut
   if (i > 0 && !isFirst.has(i) && !sh.fx && sh.k !== 'title') CUES.push({s: i % 2 ? 'whoosh_swipe' : 'whoosh_air', t: sh.s, v: 0.1});
 });
-CUES.push({s: 'boom_low', t: 0.02, v: 0.5});
+CUES.push({s: 'boom_low', t: 0.02, v: 0.3});
 CUES.push({s: 'riser', t: SHOTS.filter((x) => x.sec === 3).slice(-1)[0].s + 0.5, v: 0.3});
 CUES.push({s: 'impact_big', t: SHOTS.filter((x) => x.sec === 9 && x.k === 'title')[0].s + 0.1, v: 0.5});
 // drop whooshes that land on top of another cue
