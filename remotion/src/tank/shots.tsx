@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
 import {C, cl, eo, eio, lin, back} from '../eco/util';
-import {Icons, Counter, Cards, Timeline, Bar, Title, Compare, Flags} from './mg';
+import {Icons, Counter, Cards, Timeline, Bar, Title, Compare, Flags, BgCtx} from './mg';
 import META from './satmeta.json';
 
 export const FPS = 30;
@@ -39,8 +39,10 @@ const MapShot: React.FC<{t: number; d: number; map: string; cam: number[]; pins?
   const left = Math.min(0, Math.max(1920 - m.w * s, 960 - fx * m.w * s));
   const top = Math.min(0, Math.max(1080 - m.h * s, 540 - fy * m.h * s));
   const P = (name: string) => [left + m.pts[name][0] * m.w * s, top + m.pts[name][1] * m.h * s];
+  const tilt = 16 - 8 * k;
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
+     <AbsoluteFill style={{transform: `perspective(1600px) rotateX(${tilt}deg) scale(1.16)`, transformOrigin: '50% 60%'}}>
       <Img src={staticFile(`tank/sat/${map}.jpg`)} style={{position: 'absolute', left, top, width: m.w * s, height: m.h * s, filter: `brightness(${1 - dark}) saturate(1.1)`}} />
       <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
         {lines.map(([a, b, at], i) => {
@@ -72,6 +74,8 @@ const MapShot: React.FC<{t: number; d: number; map: string; cam: number[]; pins?
           </div>
         );
       })}
+     </AbsoluteFill>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 22%)'}} />
       <div style={{position: 'absolute', right: 24, bottom: 14, fontSize: 18, color: 'rgba(255,255,255,.75)', fontFamily: 'sans-serif', direction: 'ltr'}}>Imagery: Esri, Maxar, Earthstar Geographics</div>
     </AbsoluteFill>
   );
@@ -96,11 +100,11 @@ const SatZoom: React.FC<{t: number; d: number; src: string; len: number; l: stri
 };
 
 /* ---------- real footage ---------- */
-const Clip: React.FC<{src: string; from?: number; vol?: number; t: number; d: number}> = ({src, from = 0, vol = 0.22, t, d}) => {
+const Clip: React.FC<{src: string; from?: number; t: number; d: number; t0: number}> = ({src, from = 0, t, d, t0}) => {
   const s = 1.02 + 0.04 * eio(lin(t, 0, Math.max(d, 0.1)));
   return (
     <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
-      <OffthreadVideo src={staticFile(`tank/clip/${src}.mp4`)} startFrom={Math.round(from * FPS)} volume={vol} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${s})`}} />
+      <OffthreadVideo src={staticFile(`tank/clip/${src}.mp4`)} startFrom={Math.round((from + Math.max(0, t0)) * FPS)} muted style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${s})`}} />
     </AbsoluteFill>
   );
 };
@@ -131,7 +135,7 @@ export const Lower: React.FC<{t: number; d: number; h: string; s?: string}> = ({
 
 export const Stat: React.FC<{t: number; d: number; to: number; f?: string; pre?: string; suf?: string; l: string}> = ({t, d, to, f = 'int', pre = '', suf = '', l}) => {
   const p = lin(t, 0.3, 0.8);
-  const c = eo(lin(t, 0.35, 1.7));
+  const c = eo(lin(t, 0.35, Math.min(1.7, Math.max(0.8, d * 0.6))));
   const out = lin(t, d - 0.4, d - 0.15);
   const v = f === 'int' ? Math.round(to * c).toLocaleString('en-US') : (to * c).toFixed(+f);
   return (
@@ -152,6 +156,31 @@ export const Cap: React.FC<{t: number; d: number; text: string}> = ({t, d, text}
   );
 };
 
+/* ---------- chapter card (top centre) ---------- */
+const Chapter: React.FC<{t: number; n: string; l: string}> = ({t, n, l}) => {
+  const p = eo(lin(t, 0.15, 0.65));
+  const out = lin(t, 2.7, 3.1);
+  return (
+    <div style={{position: 'absolute', top: 70, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: cl(p * 1.5) * (1 - out)}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 26, background: 'rgba(10,24,48,.9)', padding: '14px 40px 16px', borderRadius: 18, borderBottom: `6px solid ${GOLD}`, transform: `translateY(${(1 - p) * -40}px)`, boxShadow: '0 20px 60px rgba(0,0,0,.45)'}}>
+        <div style={{fontSize: 40, fontWeight: 700, color: 'rgba(255,255,255,.7)'}}>الفصل</div>
+        <div style={{fontSize: 74, fontWeight: 900, color: GOLD, direction: 'ltr', lineHeight: 1}}>{n}</div>
+        <div style={{width: 4, height: 64, background: 'rgba(255,255,255,.3)'}} />
+        <div style={{fontSize: 62, fontWeight: 900, color: '#fff', clipPath: `inset(0 0 0 ${(1 - eo(lin(t, 0.4, 1.0))) * 100}%)`}}>{l}</div>
+      </div>
+    </div>
+  );
+};
+
+/* ---------- light leak sweep ---------- */
+const Leak: React.FC<{t: number}> = ({t}) => {
+  const p = lin(t, 0, 1.4);
+  const o = Math.sin(Math.PI * p) * 0.75;
+  return (
+    <AbsoluteFill style={{mixBlendMode: 'screen', opacity: o, background: `radial-gradient(ellipse 60% 90% at ${-20 + 140 * p}% 40%, rgba(255,190,90,.95) 0%, rgba(255,120,40,.5) 35%, rgba(0,0,0,0) 70%)`}} />
+  );
+};
+
 /* ---------- dispatcher ---------- */
 export const ShotView: React.FC<{shot: Shot; at: number}> = ({shot, at}) => {
   const f = useCurrentFrame();
@@ -160,26 +189,40 @@ export const ShotView: React.FC<{shot: Shot; at: number}> = ({shot, at}) => {
   const k = shot.k;
   let body: React.ReactNode = null;
   if (k === 'img') body = <Photo src={shot.src} t={t} d={d} cam={shot.cam} pos={shot.pos} dim={shot.dim} />;
-  else if (k === 'clip') body = <Clip src={shot.src} from={shot.from} vol={shot.vol} t={t} d={d} />;
+  else if (k === 'clip') body = <Clip t0={at / FPS - shot.s} src={shot.src} from={shot.from} t={t} d={d} />;
   else if (k === 'map') body = <MapShot t={t} d={d} map={shot.map} cam={shot.cam} pins={shot.pins} lines={shot.lines} dark={shot.dark} />;
   else if (k === 'sat') body = <SatZoom t={t} d={d} src={shot.src} len={shot.len} l={shot.l} />;
   else if (k === 'icons') body = <Icons t={t} d={d} n={shot.n} keep={shot.keep} dimAt={shot.dimAt} label={shot.label} />;
   else if (k === 'counter') body = <Counter t={t} d={d} to={shot.to} f={shot.f} pre={shot.pre} suf={shot.suf} label={shot.label} sub={shot.sub} bg={shot.bg} />;
   else if (k === 'cards') body = <Cards t={t} d={d} items={shot.items} title={shot.title} gap={shot.gap} />;
-  else if (k === 'timeline') body = <Timeline t={t} d={d} items={shot.items} hi={shot.hi} />;
-  else if (k === 'bar') body = <Bar t={t} d={d} from={shot.from} to={shot.to} label={shot.label} sub={shot.sub} />;
+  else if (k === 'timeline') body = <Timeline t={t} d={d} items={shot.items} hi={shot.hi} gap={shot.gap} at0={shot.at0} />;
+  else if (k === 'bar') body = <Bar t={t} d={d} from={shot.from} to={shot.to} goal={shot.goal} label={shot.label} sub={shot.sub} />;
   else if (k === 'title') body = <Title t={t} d={d} text={shot.text} sub={shot.sub} bg={shot.bg} big={shot.big} />;
   else if (k === 'compare') body = <Compare t={t} d={d} a={shot.a} b={shot.b} />;
-  else if (k === 'flags') body = <Flags t={t} d={d} items={shot.items} title={shot.title} />;
+  else if (k === 'flags') body = <Flags t={t} d={d} items={shot.items} title={shot.title} gap={shot.gap} at0={shot.at0} />;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const ov: any = shot.ov || {};
+  const fx: string = shot.fx || '';
+  // punch-in with motion blur, or decaying camera shake
+  let tr = '';
+  let blur = 0;
+  if (fx === 'punch') { const q = eo(lin(t, 0, 0.35)); tr = `scale(${1.18 - 0.18 * q})`; blur = 10 * (1 - q); }
+  if (fx === 'shake') {
+    const a = 16 * Math.max(0, 1 - lin(t, 0.05, 0.7)) * (t > 0.05 ? 1 : 0);
+    tr = `translate(${a * Math.sin(t * 71)}px,${a * Math.cos(t * 53)}px) scale(1.03)`;
+    blur = a / 8;
+  }
   return (
     <AbsoluteFill>
-      {body}
+      <AbsoluteFill style={{transform: tr || undefined, filter: blur > 0.2 ? `blur(${blur}px)` : undefined}}>
+        <BgCtx.Provider value={{src: shot.bg, t, d}}>{body}</BgCtx.Provider>
+      </AbsoluteFill>
+      {fx === 'leak' ? <Leak t={t} /> : null}
       {ov.lower ? <Lower t={t} d={d} h={ov.lower[0]} s={ov.lower[1]} /> : null}
       {ov.stat ? <Stat t={t} d={d} {...ov.stat} /> : null}
       {ov.cap ? <Cap t={t} d={d} text={ov.cap} /> : null}
       {ov.badge ? <Badge t={t} text={ov.badge} red={ov.red} /> : null}
+      {ov.chapter ? <Chapter t={t} n={ov.chapter[0]} l={ov.chapter[1]} /> : null}
     </AbsoluteFill>
   );
 };

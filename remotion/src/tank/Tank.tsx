@@ -49,41 +49,97 @@ type Cue = {s: string; t: number; v: number; len?: number};
 const CUES: Cue[] = [];
 const W = ['whoosh_deep', 'whoosh_k', 'whoosh_fast', 'whoosh_air'];
 firstIdx.forEach((i, k) => CUES.push({s: W[k % 4], t: SHOTS[i].s, v: 0.5}));
-SHOTS.forEach((sh) => {
+SHOTS.forEach((sh, i) => {
   const d = sh.e - sh.s;
-  if (sh.k === 'counter') { CUES.push({s: 'pop', t: sh.s + 0.15, v: 0.35}); if (d > 1.8) CUES.push({s: 'ding', t: sh.s + 1.65, v: 0.28}); }
-  if (sh.k === 'icons') { CUES.push({s: 'pop2', t: sh.s + 0.1, v: 0.3}); if (sh.keep !== undefined) CUES.push({s: 'impact', t: sh.s + sh.dimAt, v: 0.45}); }
-  if (sh.k === 'cards' || sh.k === 'flags') sh.items.forEach((_: unknown, j: number) => { const tt = sh.s + 0.2 + j * (sh.gap ?? 0.35); if (tt < sh.e) CUES.push({s: 'pop2', t: tt, v: 0.22}); });
+  const ov = sh.ov || {};
+  if (sh.k === 'counter') { CUES.push({s: 'impact_soft', t: sh.s + 0.05, v: 0.35}, {s: 'pop', t: sh.s + 0.15, v: 0.3}); if (d > 1.8) CUES.push({s: 'ding', t: sh.s + Math.min(1.6, d * 0.65), v: 0.25}); }
+  if (sh.k === 'icons') { CUES.push({s: 'pop2', t: sh.s + 0.1, v: 0.3}); if (sh.keep !== undefined && sh.keep < sh.n) CUES.push({s: 'impact', t: sh.s + sh.dimAt, v: 0.4}); }
+  if (sh.k === 'cards' || sh.k === 'flags') sh.items.forEach((_: unknown, j: number) => { const tt = sh.s + (sh.at0 ?? 0.2) + j * (sh.gap ?? 0.35); if (tt < sh.e) CUES.push({s: 'pop2', t: tt, v: 0.2}); });
   if (sh.k === 'title') CUES.push({s: 'whoosh_swipe', t: sh.s + 0.05, v: 0.3});
-  if (sh.k === 'sat') CUES.push({s: 'whoosh_air', t: sh.s + 0.1, v: 0.35}, {s: 'pling', t: sh.s + (sh.e - sh.s) * 0.55, v: 0.3});
+  if (sh.k === 'sat') CUES.push({s: 'whoosh_air', t: sh.s + 0.1, v: 0.35}, {s: 'pling', t: sh.s + d * 0.55, v: 0.3});
   if (sh.k === 'map') (sh.pins || []).forEach((p: {at?: number}) => CUES.push({s: 'pling', t: sh.s + (p.at ?? 0.3), v: 0.25}));
-  if (sh.k === 'timeline') sh.items.forEach((_: unknown, j: number) => CUES.push({s: 'click', t: sh.s + 0.3 + j * 0.45, v: 0.35}));
-  if (sh.ov && sh.ov.badge) CUES.push({s: sh.ov.red ? 'impact_soft' : 'pop', t: sh.s + 0.3, v: 0.25});
-  if (sh.ov && sh.ov.stat) CUES.push({s: 'pop', t: sh.s + 0.3, v: 0.3}, {s: 'ding', t: sh.s + 1.7, v: 0.22});
-  if (sh.k === 'img' && /welder|barrel|factory_line|armor/.test(sh.src)) CUES.push({s: 'metal', t: sh.s + 0.15, v: 0.18});
+  if (sh.k === 'timeline') sh.items.forEach((_: unknown, j: number) => CUES.push({s: 'click', t: sh.s + (sh.at0 ?? 0.3) + j * (sh.gap ?? 0.45), v: 0.35}));
+  if (sh.k === 'bar') CUES.push({s: 'riser_energy', t: sh.s + 1.6, v: 0.2});
+  if (ov.badge) CUES.push({s: ov.red ? 'impact_soft' : 'pop', t: sh.s + 0.3, v: 0.25});
+  if (ov.stat) CUES.push({s: 'pop', t: sh.s + 0.3, v: 0.3}, {s: 'ding', t: sh.s + Math.min(1.7, Math.max(0.8, d * 0.6)), v: 0.2});
+  if (ov.chapter) CUES.push({s: 'impact_soft', t: sh.s + 0.2, v: 0.4});
+  if (sh.fx === 'shake') CUES.push({s: 'impact', t: sh.s + 0.05, v: 0.5});
+  if (sh.fx === 'punch') CUES.push({s: 'impact_big', t: sh.s, v: 0.55}, {s: 'boom_low', t: sh.s, v: 0.5});
+  if (sh.fx === 'leak') CUES.push({s: 'riser', t: sh.s, v: 0.22}, {s: 'impact_soft', t: sh.s + 0.05, v: 0.3});
+  if (sh.k === 'img' && /welder|barrel|hull|grind|weld|sparks/.test(sh.src)) CUES.push({s: 'metal', t: sh.s + 0.15, v: 0.16});
+  if (sh.k === 'clip' && sh.src !== 'honor' && sh.src !== 'paladin') CUES.push({s: 'tracks', t: sh.s, v: 0.13, len: d});
+  if (sh.k === 'clip' && sh.src === 'paladin') CUES.push({s: 'cannon3', t: sh.s + 0.8, v: 0.22});
+  if (/tank_fire|wheeled_fire|far_target|antidrone_gun/.test(sh.src || '')) CUES.push({s: 'cannon1', t: sh.s + 0.08, v: 0.25});
+  if (/engine_bench|engine_smoke|engine_bay/.test(sh.src || '')) CUES.push({s: 'abrams', t: sh.s, v: 0.1, len: d});
+  // soft whoosh on every ordinary cut
+  if (i > 0 && !isFirst.has(i) && !sh.fx && sh.k !== 'title') CUES.push({s: i % 2 ? 'whoosh_swipe' : 'whoosh_air', t: sh.s, v: 0.1});
 });
-// hand-placed accents
 CUES.push({s: 'boom_low', t: 0.02, v: 0.5});
-CUES.push({s: 'impact_big', t: SHOTS.find((x) => x.k === 'img' && x.src === 'hangar_reveal.jpg' && x.sec === 1 && x.dim)!.s, v: 0.6});
-CUES.push({s: 'abrams', t: SHOTS.find((x) => x.src === 'dv_9709624.jpg')!.s, v: 0.18, len: 6});
-CUES.push({s: 'cannon3', t: SHOTS.find((x) => x.src === 'dv_9709624.jpg')!.s + 3.2, v: 0.25});
 CUES.push({s: 'riser', t: SHOTS.filter((x) => x.sec === 3).slice(-1)[0].s + 0.5, v: 0.3});
 CUES.push({s: 'impact_big', t: SHOTS.filter((x) => x.sec === 9 && x.k === 'title')[0].s + 0.1, v: 0.5});
+// drop whooshes that land on top of another cue
+const CUE2 = CUES.filter((c) => !(c.v <= 0.1 && /whoosh/.test(c.s) && CUES.some((o) => o !== c && o.v > 0.1 && Math.abs(o.t - c.t) < 0.25)));
 
 const Sfx: React.FC<{c: Cue}> = ({c}) => (
-  <Sequence from={Math.max(0, fr(c.t - (PEAK[c.s] ?? 0)))} durationInFrames={c.len ? fr(c.len) : undefined} layout="none">
+  <Sequence from={Math.max(0, fr(c.t - (PEAK[c.s] ?? 0)))} durationInFrames={c.len ? Math.max(1, fr(c.len)) : undefined} layout="none">
     <Audio src={staticFile(['cannon1', 'cannon3', 'metal', 'tracks', 'abrams'].includes(c.s) ? `tank/sfx/${c.s}.wav` : `sfx/${c.s}.wav`)} volume={c.v} />
   </Sequence>
 );
 
+/* ---------------- music: one bed per section, ducked under the voice ---------------- */
 const voice = SECS.map((s) => [s.a, s.a + s.d]);
-const musicVol = (f: number) => {
-  const t = f / FPS;
+// short "breath" of silence just before big numbers
+const DIPS = SHOTS.filter((x) => x.k === 'counter' || x.fx === 'punch').map((x) => x.s);
+const duckAt = (t: number) => {
   let dist = 99;
   for (const [a, b] of voice) dist = Math.min(dist, t < a ? a - t : t > b ? t - b : 0);
-  const duck = interpolate(dist, [0, 0.4], [0.13, 0.32], {extrapolateRight: 'clamp'});
-  const fade = interpolate(t, [0, 1.5, DATA.end - 3, DATA.end], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  return duck * fade;
+  let v = interpolate(dist, [0, 0.4], [0.16, 0.4], {extrapolateRight: 'clamp'});
+  for (const x of DIPS) if (t > x - 0.5 && t < x + 0.1) v *= interpolate(t, [x - 0.5, x - 0.35, x - 0.05, x + 0.1], [1, 0.15, 0.15, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return v;
+};
+const BEDS: {sec: number; f: string; off: number; gain: number}[] = [
+  {sec: 1, f: 'pulse', off: 0, gain: 1}, {sec: 2, f: 'dark_n', off: 20, gain: 1}, {sec: 3, f: 'heroic', off: 0, gain: 0.9},
+  {sec: 4, f: 'strings', off: 0, gain: 1}, {sec: 5, f: 'dark_n', off: 300, gain: 1}, {sec: 6, f: 'rumble', off: 0, gain: 1.1},
+  {sec: 7, f: 'pulse', off: 40, gain: 1}, {sec: 8, f: 'heroic', off: 30, gain: 0.9}, {sec: 9, f: 'epicloop', off: 0, gain: 0.85},
+];
+const Bed: React.FC<{b: (typeof BEDS)[number]}> = ({b}) => {
+  const sec = SECS.find((x) => x.i === b.sec)!;
+  const next = SECS.find((x) => x.i === b.sec + 1);
+  const start = Math.max(0, sec.a - 0.6);
+  const end = next ? next.a + 0.9 : DATA.end;
+  const len = end - start;
+  return (
+    <Sequence from={fr(start)} durationInFrames={fr(len)} layout="none">
+      <Audio src={staticFile(`tank/music/${b.f}.mp3`)} loop trimBefore={fr(b.off)}
+        volume={(f) => {
+          const tl = f / FPS;
+          const fade = interpolate(tl, [0, 1.0, len - 1.4, len], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+          const end2 = b.sec === 9 ? interpolate(start + tl, [DATA.end - 3, DATA.end], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 1;
+          return duckAt(start + tl) * fade * end2 * b.gain;
+        }} />
+    </Sequence>
+  );
+};
+
+/* ---------------- ambience: room tone of the place on screen ---------------- */
+type Seg = {a: string; s: number; e: number};
+const AMB: Seg[] = [];
+SHOTS.forEach((sh) => {
+  const a = sh.amb as string | null;
+  if (!a) return;
+  const last = AMB[AMB.length - 1];
+  if (last && last.a === a && sh.s - last.e < 0.3) last.e = sh.e;
+  else AMB.push({a, s: sh.s, e: sh.e});
+});
+const AMBV: Record<string, number> = {factory: 0.5, desert: 0.55, port: 0.5, room: 0.6};
+const Amb: React.FC<{g: Seg; k: number}> = ({g, k}) => {
+  const len = g.e - g.s + 0.4;
+  return (
+    <Sequence from={fr(Math.max(0, g.s - 0.2))} durationInFrames={fr(len)} layout="none">
+      <Audio src={staticFile(`tank/amb/${g.a}.mp3`)} loop trimBefore={fr((k * 13.7) % 30)}
+        volume={(f) => AMBV[g.a] * interpolate(f / FPS, [0, 0.4, len - 0.4, len], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />
+    </Sequence>
+  );
 };
 
 export const Tank: React.FC = () => (
@@ -124,10 +180,11 @@ export const Tank: React.FC = () => (
     <Mark />
     {SECS.map((s) => (
       <Sequence key={'v' + s.i} from={fr(s.a)} layout="none">
-        <Audio src={staticFile(`tank/voice/s${s.i}.wav`)} volume={1} />
+        <Audio src={staticFile(`tank/voice_n/s${s.i}.wav`)} volume={1} />
       </Sequence>
     ))}
-    <Audio src={staticFile('tank/music/dark.mp3')} volume={musicVol} trimBefore={fr(20)} />
-    {CUES.map((c, k) => <Sfx key={'x' + k} c={c} />)}
+    {BEDS.map((b) => <Bed key={'m' + b.sec} b={b} />)}
+    {AMB.map((g, k) => <Amb key={'a' + k} g={g} k={k} />)}
+    {CUE2.map((c, k) => <Sfx key={'x' + k} c={c} />)}
   </AbsoluteFill>
 );

@@ -14,3 +14,13 @@ Satellite imagery: Esri World Imagery — Esri, Maxar, Earthstar Geographics
 Music: "Darkest Thursday" — kjartan_abel, CC BY, via Freesound
 SFX: "M1A2 Abrams Accelerating.wav" — flyguy85, CC BY (Freesound); tracked vehicle — cognito perceptu (CC0); howitzer shots — qubodup (CC0); "Axe Drop 1 Front" — Starvolt (CC0); other SFX Freesound CC0
 Some illustrations are AI-generated (marked "تصور فني").
+
+--- v2 ---
+Music (CC BY, via Freesound/Openverse):
+- "Cinematic Pulsing Atmosphere" — PatrickLieberkind (CC BY 4.0)
+- "Deep Cinematic Rumble Stereo" — PatrickLieberkind (CC BY 4.0)
+- "Epic_Heroic_Orchestral_Dramatic" — SoundFlakes (CC BY 4.0)
+- "Epic Orchestral Strings" — TheoJT (CC BY 4.0)
+- "Epic Orchestra - LOOP" — joshuaempyre (CC BY 4.0)
+Ambience (CC0, Freesound): factory — kyles; desert wind — dhallcomposer; harbour — felix.blume; room tone — mzui
+Images: most stills in v2 are AI-generated illustrations (not real photographs of the events described).
