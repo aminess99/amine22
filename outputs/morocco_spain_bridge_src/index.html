@@ -9,8 +9,7 @@ html,body{margin:0;background:#0A1830}
 </head><body>
 <script type="module">
 import * as THREE from 'three';
-import { Water } from 'three/addons/objects/Water.js';
-import { Sky } from 'three/addons/objects/Sky.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -41,19 +40,19 @@ const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const eo = x => 1 - Math.pow(1 - x, 3);
 const win = (t, a, b, f = 0.5) => Math.min(prog(t, a, a + f), 1 - prog(t, b - f, b));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const E = 0.0045;                                   // vertical exaggeration: metres -> scene units (km)
+const E = 6 / 900;                                   // vertical exaggeration: metres -> scene units (km)
 function hAt(x, z) {                                // real elevation/bathymetry in metres
   const i = (x - HM.x0) / HM.dx, j = (z - HM.z0) / HM.dx;
   const i0 = clamp(Math.floor(i), 0, HM.nx - 2), j0 = clamp(Math.floor(j), 0, HM.nz - 2), fi = clamp(i - i0), fj = clamp(j - j0);
   const g = (a, b) => HB[b * HM.nx + a];
   return g(i0, j0) * (1 - fi) * (1 - fj) + g(i0 + 1, j0) * fi * (1 - fj) + g(i0, j0 + 1) * (1 - fi) * fj + g(i0 + 1, j0 + 1) * fi * fj;
 }
-const yAt = (x, z) => Math.max(0, hAt(x, z)) * E;
+const yAt = (x, z) => (hAt(x, z) > 0 ? 0.42 : 0);
 
 // ---------- renderer / composer ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.55;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const out = document.createElement('canvas'); out.width = W; out.height = H; out.id = 'out';
@@ -62,41 +61,28 @@ const ctx = out.getContext('2d'); document.body.appendChild(out);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 2000);
 
-// ---------- sunset sky + environment ----------
-const sunDir = V(-0.5, 0.16, 0.85).normalize();
-const sky = new Sky(); sky.scale.setScalar(1500); scene.add(sky);
-Object.assign(sky.material.uniforms, {});
-sky.material.uniforms.turbidity.value = 7; sky.material.uniforms.rayleigh.value = 2.2;
-sky.material.uniforms.mieCoefficient.value = 0.006; sky.material.uniforms.mieDirectionalG.value = 0.86;
-sky.material.uniforms.sunPosition.value.copy(sunDir);
+// ---------- stylized look (brand navy + sand + gold) ----------
+const NAVY = 0x0A1830;
+scene.background = new THREE.Color(NAVY);
+scene.fog = new THREE.Fog(NAVY, 80, 170);
+const sunDir = V(-30, 40, 25).normalize();
 const pmrem = new THREE.PMREMGenerator(renderer);
-const skyScene = new THREE.Scene(); const sky2 = new Sky(); sky2.scale.setScalar(1500); sky2.material.uniforms.sunPosition.value.copy(sunDir);
-sky2.material.uniforms.turbidity.value = 7; sky2.material.uniforms.rayleigh.value = 2.2; skyScene.add(sky2);
-scene.environment = pmrem.fromScene(skyScene).texture;
-scene.fog = new THREE.FogExp2(0xc9bcae, 0.0032);
-
-const sun = new THREE.DirectionalLight(0xffcf9a, 4.2);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4;
 scene.add(sun, sun.target);
-scene.add(new THREE.HemisphereLight(0x8fb0e0, 0x3a2a1a, 0.9));
+scene.add(new THREE.HemisphereLight(0x9fb8e8, 0x0a1830, 0.9));
 
-// ---------- real terrain (land + seabed) ----------
-{
-  const st = 2, nx = Math.floor((HM.nx - 1) / st) + 1, nz = Math.floor((HM.nz - 1) / st) + 1;
-  const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), c = new THREE.Color();
-  const ramp = [[-1400, 0x06213d], [-600, 0x0d3a5e], [-150, 0x1f5f73], [-20, 0x4f8c85], [-2, 0xb9a77c], [0, 0xcdb88c], [40, 0xb9a46f], [200, 0x7f8a4c], [500, 0x6a6f3f], [900, 0x8b7656], [1300, 0xb3a894]];
-  const colorFor = h => { for (let k = 0; k < ramp.length - 1; k++) if (h <= ramp[k + 1][0]) { const f = clamp((h - ramp[k][0]) / (ramp[k + 1][0] - ramp[k][0])); return c.setHex(ramp[k][1]).lerp(new THREE.Color(ramp[k + 1][1]), f); } return c.setHex(ramp.at(-1)[1]); };
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const h = HB[(j * st) * HM.nx + i * st], k = (j * nx + i) * 3;
-    pos[k] = HM.x0 + i * st * HM.dx; pos[k + 1] = h * E + (h > 0 ? 0.02 : 0); pos[k + 2] = HM.z0 + j * st * HM.dx;
-    colorFor(h); const n = 0.94 + 0.12 * Math.sin(i * 12.9898 + j * 78.233) * Math.sin(i * 3.1 + j * 1.7); col[k] = c.r * n; col[k + 1] = c.g * n; col[k + 2] = c.b * n;
-  }
-  const idx = new Uint32Array((nx - 1) * (nz - 1) * 6); let q = 0;
-  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1; idx.set([a, d, b, b, d, e], q); q += 6; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
-  const terrain = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }));
-  terrain.castShadow = terrain.receiveShadow = true; scene.add(terrain);
+// ---------- land (Natural Earth coastline, flat extrude) ----------
+const geo = await (await fetch('geo.json')).json();
+const landMat = new THREE.MeshStandardMaterial({ color: 0xd9c8a0, roughness: 0.95 });
+const coastMat = new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.9 });
+for (const name in geo) for (const poly of geo[name]) {
+  const shape = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: 1.0, bevelEnabled: false });
+  g.rotateX(-Math.PI / 2); g.translate(0, -0.6, 0);
+  const m = new THREE.Mesh(g, landMat); m.receiveShadow = true; scene.add(m);
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([...poly, poly[0]].map(([x, z]) => V(x, 0.42, z))), coastMat));
 }
 
 // ---------- water ----------
@@ -110,9 +96,10 @@ const nmap = (() => {
     img.data[k] = (n.x * .5 + .5) * 255; img.data[k + 1] = (n.y * .5 + .5) * 255; img.data[k + 2] = (n.z * .5 + .5) * 255; img.data[k + 3] = 255; }
   x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 })();
-const water = new Water(new THREE.PlaneGeometry(600, 600), { textureWidth: 1024, textureHeight: 1024, waterNormals: nmap, sunDirection: sunDir.clone(), sunColor: 0xffd7a8, waterColor: 0x082c4f, distortionScale: 0.7, fog: true });
-water.rotation.x = -Math.PI / 2; water.material.transparent = true; water.renderOrder = 2;
-water.material.uniforms.size.value = 90; scene.add(water);
+nmap.repeat.set(90, 90);
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x14457e, roughness: 0.3, metalness: 0.2, normalMap: nmap, normalScale: new THREE.Vector2(0.3, 0.3), transparent: true, opacity: 0.93, depthWrite: false });
+const water = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), waterMat);
+water.rotation.x = -Math.PI / 2; water.renderOrder = 2; water.receiveShadow = true; scene.add(water);
 
 // ---------- routes (route chosen on the shallowest crossing in the real data) ----------
 const NA = V(12.017, 0, -11.056), NB = V(13.639, 0, 3.507);
@@ -341,9 +328,8 @@ const grade = new ShaderPass({
   fragmentShader: `uniform sampler2D tDiffuse; uniform float time; varying vec2 vUv;
     float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + time*7.0) * 43758.5453); }
     void main(){ vec4 c = texture2D(tDiffuse, vUv);
-      c.rgb = mix(c.rgb, c.rgb*vec3(1.04,1.0,0.95), 0.6);                  // warm grade
-      float v = smoothstep(0.95, 0.35, length(vUv-0.5)); c.rgb *= mix(0.72, 1.0, v); // vignette
-      c.rgb += (rnd(vUv) - 0.5) * 0.025;                                      // film grain
+            float v = smoothstep(0.95, 0.35, length(vUv-0.5)); c.rgb *= mix(0.8, 1.0, v); // vignette
+      c.rgb += (rnd(vUv) - 0.5) * 0.012;                                      // film grain
       gl_FragColor = c; }` });
 composer.addPass(grade);
 composer.addPass(new OutputPass());
@@ -405,7 +391,7 @@ window.renderAt = (frame) => {
   if (hook) hookCam(tr); else cam(t);
   hero.visible = sign.visible = hook;
   if (hook) { const P = routePt(heroS(tr)).addScaledVector(RPERP, HERO_LANE); hero.position.set(P.x, DECK + 0.025, P.z); hero.rotation.y = -Math.atan2(RDIR.z, RDIR.x); }
-  water.material.uniforms.time.value = t * 0.6;
+  nmap.offset.set(tr * 0.02, tr * 0.013);
 
   // shadow frustum follows what the camera looks at
   const dist = camera.position.distanceTo(camTarget), half = clamp(dist * 0.55, 4, 70);
@@ -413,7 +399,7 @@ window.renderAt = (frame) => {
   Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 260 }); sun.shadow.camera.updateProjectionMatrix();
 
   const cut = Math.max(win(t, 10.0, 13.9, .6), win(t, 16.6, 22.2, .7), win(t, 34.0, 99, 1.0) * 0.9);
-  water.material.uniforms.alpha.value = 1 - 0.72 * cut;
+  waterMat.opacity = 0.93 - 0.68 * cut;
 
   setDraw(narrowLine, eo(prog(t, L[1] + 1.2, L[1] + 2.8)));
   narrowLine.material.opacity = 1 - prog(t, 14.0, 14.6);
@@ -439,6 +425,9 @@ window.renderAt = (frame) => {
   // traffic
   const tv = hook || t > L[4] + 3.8; carBody.visible = carLight.visible = carTail.visible = tv;
   if (tv) cars.forEach((c, i) => {
+    const sAt = tt => ((c.s0 + c.v * (tt - SHIFT - 20)) % 1 + 1) % 1;
+    if (hook && c.dir > 0) { const d0 = sAt(0) - heroS(0), d1 = sAt(HOOK_END) - heroS(HOOK_END);
+      if (Math.min(d0, d1) < 0.014 && Math.max(d0, d1) > -0.008) { carBody.setMatrixAt(i, mtx.makeScale(0, 0, 0)); carLight.setMatrixAt(i, mtx); carTail.setMatrixAt(i, mtx); return; } }
     const s = ((c.s0 + c.v * (t - 20)) % 1 + 1) % 1, lane = hook ? c.dir * 0.145 : c.lane, p = routePt(s).addScaledVector(RPERP, lane), ang = -Math.atan2(RDIR.z, RDIR.x);
     mtx.makeRotationY(ang).setPosition(p.x, DECK + 0.045, p.z); carBody.setMatrixAt(i, mtx);
     const f = routePt(s).addScaledVector(RDIR, 0.046 * c.dir).addScaledVector(RPERP, lane), b = routePt(s).addScaledVector(RDIR, -0.046 * c.dir).addScaledVector(RPERP, lane);
@@ -493,7 +482,7 @@ window.renderAt = (frame) => {
 
   subtitle(t); watermark();
   if (t > 38.6) { ctx.save(); ctx.globalAlpha = 0.7 * prog(t, 38.6, 39.2); ctx.font = '700 20px Cairo'; ctx.direction = 'ltr'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
-    ctx.fillText('Terrain & bathymetry: AWS Terrain Tiles (SRTM, ETOPO1, GMTED). Bridge is a conceptual illustration, not to scale.', 40, H - 18); ctx.restore(); }
+    ctx.fillText('Depth profiles: AWS Terrain Tiles (ETOPO1). Coastlines: Natural Earth. Bridge is a conceptual illustration, not to scale.', 40, H - 18); ctx.restore(); }
   if (tr < 0.5) { ctx.fillStyle = `rgba(0,0,0,${1 - tr / 0.5})`; ctx.fillRect(0, 0, W, H); }
   const fl = Math.max(0, 1 - Math.abs(tr - HOOK_END) / 0.25); if (fl > 0) { ctx.fillStyle = `rgba(255,248,235,${fl * 0.9})`; ctx.fillRect(0, 0, W, H); }
 };
