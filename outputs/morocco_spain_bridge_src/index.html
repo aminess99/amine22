@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;src:url(font/files/cairo-arabic-900-normal.woff2) format('woff2');font-weight:900}
+@font-face{font-family:Cairo;src:url(font/files/cairo-arabic-700-normal.woff2) format('woff2');font-weight:700}
+html,body{margin:0;background:#0A1830}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+const W = 1920, H = 1080, FPS = 30, DUR = 41.6;
+const NAVY = 0x0A1830, GOLD = 0xF5B800;
+const geo = await (await fetch('geo.json')).json();
+const LINES = await (await fetch('lines.json')).json();
+const SUBS = [
+  'واش عمرك تخيلتي تخرج من طنجة بالطوموبيل وتوصل لإسبانيا بلا بابور؟',
+  'بين المغرب وإسبانيا كاين غير مضيق جبل طارق، وأضيق نقطة فيه فيها تقريباً 14 كيلومتر.',
+  'ولكن المشكل هو العمق: تما كيوصل البحر لحوالي 900 متر.',
+  'لهذا المهندسين كيفضلو طريق أطول، من رأس ملاباطا حدا طنجة حتى لقرب طريفة: تقريباً 28 كيلومتر، والعمق فيه حوالي 300 متر.',
+  'الفكرة هي نبنيو أبراج عملاقة فوق قاع البحر، وبيناتها كابلات كتشد الجسر.',
+  'والمسافة بين البراج خاصها تكون كبيرة، باش البواخر الكبار يدوزو من تحت، حيت هاد المضيق من أكثر الممرات ازدحاماً فالعالم.',
+  'ولكن بسبب العمق والتيارات القوية، المشروع اللي كيتدرس رسمياً اليوم هو نفق، والجسر باقي فكرة كبيرة.'
+];
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const win = (t, a, b, f = 0.5) => Math.min(prog(t, a, a + f), 1 - prog(t, b - f, b)); // fade in/out window
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const out = document.createElement('canvas'); out.width = W; out.height = H; out.id = 'out';
+const ctx = out.getContext('2d');
+document.body.appendChild(out);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(NAVY);
+scene.fog = new THREE.Fog(NAVY, 80, 170);
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 500);
+scene.add(new THREE.HemisphereLight(0x9fb8e8, 0x0a1830, 0.9));
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.2); sun.position.set(-30, 40, 25); scene.add(sun);
+
+// ---------- land ----------
+const landMat = new THREE.MeshStandardMaterial({ color: 0xd9c8a0, roughness: 0.95 });
+const coastMat = new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.9 });
+for (const name in geo) for (const poly of geo[name]) {
+  const shape = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: 1.0, bevelEnabled: false });
+  g.rotateX(-Math.PI / 2); g.translate(0, -0.6, 0);
+  scene.add(new THREE.Mesh(g, landMat));
+  const lg = new THREE.BufferGeometry().setFromPoints([...poly, poly[0]].map(([x, z]) => V(x, 0.42, z)));
+  scene.add(new THREE.Line(lg, coastMat));
+}
+
+// ---------- water with procedural normal map ----------
+const nmap = (() => {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+  const img = x.createImageData(N, N), h = (i, j) => {
+    const u = i / N * Math.PI * 2, v = j / N * Math.PI * 2;
+    return Math.sin(u * 3 + v * 2) * .5 + Math.sin(u * 5 - v * 4 + 1) * .3 + Math.sin(-u * 7 + v * 9 + 2) * .15 + Math.sin(u * 11 + v * 13) * .08;
+  };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const dx = h(i + 1, j) - h(i - 1, j), dy = h(i, j + 1) - h(i, j - 1);
+    const n = V(-dx * 2.5, -dy * 2.5, 1).normalize(), k = (j * N + i) * 4;
+    img.data[k] = (n.x * .5 + .5) * 255; img.data[k + 1] = (n.y * .5 + .5) * 255; img.data[k + 2] = (n.z * .5 + .5) * 255; img.data[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(90, 90); return t;
+})();
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x14457e, roughness: 0.28, metalness: 0.25, normalMap: nmap, normalScale: new THREE.Vector2(0.35, 0.35), transparent: true, opacity: 0.93, depthWrite: false });
+const water = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), waterMat);
+water.rotation.x = -Math.PI / 2; water.renderOrder = 2; scene.add(water);
+
+// ---------- routes ----------
+const NA = V(12.017, 0, -11.056), NB = V(13.639, 0, 3.507);       // narrowest (Spain -> Morocco)
+const RM = V(-12.964, 0, 14.896), RS = V(-10.044, 0, -12.176);    // Malabata (MA) -> near Tarifa (ES)
+const RLEN = RM.distanceTo(RS), RDIR = RS.clone().sub(RM).normalize(), RPERP = V(-RDIR.z, 0, RDIR.x);
+const routePt = s => RM.clone().lerp(RS, s);
+const sillDepth = s => 2.0 * Math.pow(Math.sin(Math.PI * clamp(s)), 0.55) * (1 + 0.08 * Math.sin(s * 23));
+const narrowDepth = s => 6.0 * Math.pow(Math.sin(Math.PI * clamp(s)), 0.45) * (1 + 0.05 * Math.sin(s * 31));
+
+function goldPath(a, b, y, r = 0.09) {
+  const g = new THREE.TubeGeometry(new THREE.LineCurve3(V(a.x, y, a.z), V(b.x, y, b.z)), 64, r, 8);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: GOLD, transparent: true }));
+  m.renderOrder = 3; scene.add(m); return m;
+}
+const narrowLine = goldPath(NA, NB, 0.12, 0.13);
+const sillLine = goldPath(RM, RS, 0.12, 0.13);
+const setDraw = (m, p) => { const n = m.geometry.index.count; m.geometry.setDrawRange(0, Math.floor(n * p / 3) * 3); m.visible = p > 0.001; };
+
+// ---------- cross-section panels ----------
+function panel(a, b, depthFn, maxH = 6.6) {
+  const len = a.distanceTo(b), cw = 2048, ch = Math.round(cw * maxH / len);
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, 'rgba(40,120,200,0.85)'); g.addColorStop(1, 'rgba(8,30,70,0.9)');
+  x.fillStyle = g; x.fillRect(0, 0, cw, ch);
+  x.beginPath(); x.moveTo(0, ch);
+  for (let i = 0; i <= 200; i++) { const s = i / 200; x.lineTo(s * cw, depthFn(s) / maxH * ch); }
+  x.lineTo(cw, ch); x.closePath();
+  const sg = x.createLinearGradient(0, 0, 0, ch); sg.addColorStop(0, '#a3814c'); sg.addColorStop(1, '#3d2d18');
+  x.fillStyle = sg; x.fill();
+  x.beginPath(); for (let i = 0; i <= 200; i++) { const s = i / 200; x[i ? 'lineTo' : 'moveTo'](s * cw, depthFn(s) / maxH * ch); }
+  x.strokeStyle = '#F5B800'; x.lineWidth = 6; x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(0, 0, cw, 5);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(len, maxH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+  const mid = a.clone().lerp(b, .5); m.position.set(mid.x, -maxH / 2, mid.z);
+  m.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); m.renderOrder = 1; scene.add(m); return m;
+}
+const narrowPanel = panel(NA, NB, narrowDepth);
+const sillPanel = panel(RM, RS, sillDepth);
+
+// ---------- bridge ----------
+const towerMat = new THREE.MeshStandardMaterial({ color: 0xeeeae2, roughness: 0.6, transparent: true });
+const cableMat = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.9, roughness: 0.3, emissive: 0x332200, transparent: true });
+const deckMat = new THREE.MeshStandardMaterial({ color: 0xc9ced6, roughness: 0.5, transparent: true });
+const NSPAN = 7, TOP = 2.3, DECK = 0.55, HALF = 0.3;
+const towers = [];
+for (let k = 1; k < NSPAN; k++) {
+  const s = k / NSPAN, p = routePt(s), d = sillDepth(s), g = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, TOP + d, 0.11), towerMat);
+    leg.position.set(0, (TOP - d) / 2, side * HALF); g.add(leg);
+  }
+  for (const y of [DECK - 0.12, TOP - 0.25]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, HALF * 2 + 0.1), towerMat); b.position.y = y; g.add(b); }
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 0.4, 16), towerMat); foot.position.y = -d; g.add(foot);
+  g.position.copy(p); g.rotation.y = -Math.atan2(RDIR.z, RDIR.x); g.userData = { s, h: TOP + d };
+  scene.add(g); towers.push(g);
+}
+const deck = new THREE.Group(); deck.position.copy(routePt(0)); deck.rotation.y = -Math.atan2(RDIR.z, RDIR.x); scene.add(deck);
+const deckBox = new THREE.Mesh(new THREE.BoxGeometry(1, 0.08, HALF * 2 + 0.05).translate(0.5, DECK, 0), deckMat); deck.add(deckBox);
+const deckEdge = new THREE.Mesh(new THREE.BoxGeometry(1, 0.03, 0.03).translate(0.5, DECK + 0.05, 0), cableMat); deck.add(deckEdge);
+const cableY = s => { const u = s * NSPAN, k = Math.floor(Math.min(u, NSPAN - 1e-6)), f = u - k;
+  const endA = k === 0 ? DECK + 0.05 : TOP, endB = k === NSPAN - 1 ? DECK + 0.05 : TOP, low = DECK + 0.18;
+  return f < .5 ? low + (endA - low) * Math.pow(1 - 2 * f, 2) : low + (endB - low) * Math.pow(2 * f - 1, 2); };
+const cables = [], hangerPts = [];
+for (const side of [-1, 1]) {
+  const pts = []; for (let i = 0; i <= 700; i++) { const s = i / 700, p = routePt(s).addScaledVector(RPERP, side * HALF); pts.push(V(p.x, cableY(s), p.z)); }
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 1400, 0.03, 6), cableMat); scene.add(m); cables.push(m);
+  for (let i = 1; i < 140; i++) { const s = i / 140, p = routePt(s).addScaledVector(RPERP, side * HALF); hangerPts.push(V(p.x, DECK + 0.04, p.z), V(p.x, cableY(s), p.z)); }
+}
+const hangers = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(hangerPts), new THREE.LineBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0 }));
+scene.add(hangers);
+
+// ---------- tunnel ----------
+const tpts = []; for (let i = 0; i <= 120; i++) { const s = i / 120, p = routePt(s); tpts.push(V(p.x, -sillDepth(s) - 0.55 - 0.2 * Math.sin(Math.PI * s), p.z)); }
+tpts[0].y = 0.3; tpts[120].y = 0.3;
+const tunnel = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tpts), 600, 0.14, 10), new THREE.MeshBasicMaterial({ color: 0x5fe0ff, transparent: true, depthTest: false, fog: false }));
+tunnel.renderOrder = 5; scene.add(tunnel);
+
+// ---------- ship ----------
+const ship = new THREE.Group(); scene.add(ship);
+const box = (w, h, d, c, x, y, z, parent = ship) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: .6 })); m.position.set(x, y, z); parent.add(m); return m; };
+box(1.7, 0.14, 0.3, 0x1b2a44, 0, 0.05, 0); box(1.7, 0.05, 0.3, 0x9b1c1c, 0, -0.04, 0);
+const bow = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.14, 3, 1), new THREE.MeshStandardMaterial({ color: 0x1b2a44 })); bow.rotation.y = Math.PI / 2; bow.position.set(-0.86, 0.05, 0); bow.scale.set(1, 1, 1); ship.add(bow);
+const cc = [0xc0392b, 0x2e6fd8, 0xe67e22, 0xecf0f1, 0x27ae60, 0xF5B800];
+for (let i = 0; i < 9; i++) for (let l = 0; l < 2; l++) box(0.14, 0.08, 0.26, cc[(i * 3 + l * 5) % 6], -0.62 + i * 0.15, 0.16 + l * 0.085, 0);
+box(0.16, 0.24, 0.28, 0xf4f4f4, 0.72, 0.24, 0); box(0.06, 0.12, 0.06, 0x222222, 0.72, 0.42, 0);
+const wake = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, depthWrite: false }));
+wake.rotation.x = -Math.PI / 2; wake.position.set(1.9, 0.02, 0); ship.add(wake);
+ship.rotation.y = -Math.atan2(RPERP.z, RPERP.x) + Math.PI; // sail roughly perpendicular to the bridge, westward
+
+// ---------- camera keyframes [t, pos, target] ----------
+const M = routePt(0.5);
+const K = [
+  [0.0, V(-4, 70, 62), V(0, 0, -2)],
+  [4.4, V(-2, 50, 44), V(0, 0, -2)],
+  [9.6, V(20, 22, 22), V(12.8, 0, -3.8)],
+  [10.6, V(34, 1.6, -1.5), V(12.8, -2.8, -3.8)],
+  [13.5, V(31, 1.3, -4.5), V(12.8, -2.8, -3.8)],
+  [15.6, V(-4, 30, 34), V(-8, 0, 0)],
+  [17.4, V(-36, 1.6, 3), V(M.x, -1.2, M.z)],
+  [21.7, V(-35, 1.4, -1), V(M.x, -1.2, M.z)],
+  [23.0, V(-30, 11, 24), V(M.x, 0, M.z)],
+  [26.3, V(-27, 9, 18), V(M.x, 0.5, M.z)],
+  [27.4, V(M.x + 6.5, 0.9, M.z + 3.2), V(M.x - 2, 0.7, M.z - 0.6)],
+  [32.9, V(M.x + 5.2, 1.1, M.z + 2.4), V(M.x - 3, 0.7, M.z - 0.9)],
+  [35.0, V(-34, 13, 26), V(M.x, -1.4, M.z)],
+  [41.6, V(-30, 11, 22), V(M.x, -1.4, M.z)],
+];
+function cam(t) {
+  let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+  const [ta, pa, la] = K[i], [tb, pb, lb] = K[i + 1], f = eio(prog(t, ta, tb));
+  camera.position.copy(pa).lerp(pb, f); camera.lookAt(la.clone().lerp(lb, f));
+}
+
+// ---------- HUD ----------
+await document.fonts.load('900 40px Cairo'); await document.fonts.load('700 40px Cairo');
+const proj = p => { const v = p.clone().project(camera); return v.z < 1 ? [(v.x * .5 + .5) * W, (-v.y * .5 + .5) * H] : null; };
+function label(text, p, a, { size = 40, weight = 700, pin = true, color = '#fff' } = {}) {
+  if (a <= 0) return; const s = proj(p); if (!s) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.font = `${weight} ${size}px Cairo`;
+  if (pin) { ctx.fillStyle = '#F5B800'; ctx.beginPath(); ctx.arc(s[0], s[1], 7, 0, 7); ctx.fill(); ctx.strokeStyle = '#0A1830'; ctx.lineWidth = 3; ctx.stroke(); }
+  ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 12; ctx.fillStyle = color;
+  ctx.fillText(text, s[0], s[1] - (pin ? 22 : 0)); ctx.restore();
+}
+function pill(text, x, y, a, size = 46) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.direction = 'rtl'; ctx.font = `900 ${size}px Cairo`;
+  const w = ctx.measureText(text).width + 50, h = size * 1.45, k = 0.85 + 0.15 * eo(a);
+  ctx.translate(x, y); ctx.scale(k, k);
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 20; ctx.fillStyle = '#F5B800';
+  ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, h / 2); ctx.fill();
+  ctx.shadowBlur = 0; ctx.fillStyle = '#0A1830'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 3); ctx.restore();
+}
+function pill3(text, p, a, dy = -60) { const s = proj(p); if (s) pill(text, s[0], s[1] + dy, a); }
+function depthArrow(top, bottom, text, a) {
+  const s1 = proj(top), s2 = proj(bottom); if (!s1 || !s2 || a <= 0) return;
+  const ye = s1[1] + (s2[1] - s1[1]) * eo(a);
+  ctx.save(); ctx.globalAlpha = Math.min(1, a * 2); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.setLineDash([12, 10]);
+  ctx.beginPath(); ctx.moveTo(s1[0], s1[1]); ctx.lineTo(s1[0], ye); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(s1[0], ye + 4); ctx.lineTo(s1[0] - 13, ye - 18); ctx.lineTo(s1[0] + 13, ye - 18); ctx.fill(); ctx.restore();
+  pill(text, s1[0] + 150, (s1[1] + s2[1]) / 2, prog(a, 0.5, 1));
+}
+function subtitle(t) {
+  const i = LINES.findIndex(([a, b]) => t >= a - 0.1 && t <= b + 0.25); if (i < 0) return;
+  const [a, b] = LINES[i], al = Math.min(prog(t, a - 0.1, a + 0.1), 1 - prog(t, b + 0.1, b + 0.25));
+  ctx.save(); ctx.direction = 'rtl'; ctx.font = '700 44px Cairo'; ctx.textAlign = 'center';
+  const words = SUBS[i].split(' '), rows = []; let r = '';
+  for (const w of words) { const n = r ? r + ' ' + w : w; if (ctx.measureText(n).width > 1500 && r) { rows.push(r); r = w; } else r = n; } rows.push(r);
+  ctx.globalAlpha = al; const lh = 64, y0 = H - 70 - (rows.length - 1) * lh;
+  rows.forEach((row, k) => {
+    const w = ctx.measureText(row).width + 44;
+    ctx.fillStyle = 'rgba(10,24,48,.72)'; ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, y0 + k * lh - 44, w, 60, 12); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(row, W / 2, y0 + k * lh);
+  });
+  ctx.restore();
+}
+function watermark() {
+  ctx.save(); ctx.globalAlpha = 0.85; ctx.direction = 'rtl'; ctx.font = '900 38px Cairo'; ctx.textAlign = 'left';
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 8; ctx.fillStyle = '#fff'; ctx.fillText('أرشيبال', 92, 76);
+  ctx.fillRect(56, 44, 18, 40); ctx.fillStyle = '#F5B800'; ctx.beginPath(); ctx.arc(65, 41, 9, Math.PI, 0); ctx.fill(); ctx.fillRect(64, 22, 2, 12);
+  ctx.restore();
+}
+
+// ---------- timeline ----------
+const L = LINES.map(([a]) => a);
+window.renderAt = (frame) => {
+  const t = frame / FPS;
+  cam(t);
+  nmap.offset.set(t * 0.02, t * 0.013);
+
+  // water transparency for cutaway shots
+  const cut = Math.max(win(t, 10.0, 13.9, .6), win(t, 16.6, 22.2, .7), win(t, 34.0, 99, 1.0) * 0.9);
+  waterMat.opacity = 0.93 - 0.68 * cut;
+
+  // routes
+  setDraw(narrowLine, eo(prog(t, L[1] + 1.2, L[1] + 2.8)));
+  narrowLine.material.opacity = 1 - prog(t, 14.0, 14.6);
+  setDraw(sillLine, eo(prog(t, 14.1, 15.6)));
+  sillLine.material.opacity = 1 - prog(t, 22.6, 23.4);
+
+  narrowPanel.material.opacity = win(t, 10.1, 13.9, .5);
+  narrowPanel.visible = narrowPanel.material.opacity > 0;
+  sillPanel.material.opacity = Math.max(win(t, 16.8, 22.4, .6), 0.85 * prog(t, 34.2, 35.2));
+  sillPanel.visible = sillPanel.material.opacity > 0;
+
+  // bridge build
+  towers.forEach((g, i) => {
+    const p = eo(prog(t, L[4] + 0.1 + i * 0.32, L[4] + 1.2 + i * 0.32));
+    g.position.y = -(g.userData.h + 0.3) * (1 - p); g.visible = p > 0;
+  });
+  const dp = eio(prog(t, L[4] + 1.4, L[4] + 3.6));
+  deck.scale.x = Math.max(1e-3, RLEN * dp); deck.visible = dp > 0;
+  const cp = eio(prog(t, L[4] + 2.2, L[4] + 4.2));
+  cables.forEach(c => setDraw(c, cp));
+  const ghost = 1 - 0.75 * prog(t, 35.0, 36.5);
+  towerMat.opacity = deckMat.opacity = cableMat.opacity = ghost;
+  hangers.material.opacity = 0.7 * prog(t, L[4] + 3.6, L[4] + 4.4) * ghost;
+  hangers.visible = hangers.material.opacity > 0.001;
+
+  // ship sails under the bridge
+  const sp = prog(t, 26.0, 33.5), sd = RPERP.clone().multiplyScalar(-1);
+  ship.position.copy(M).addScaledVector(sd, -6 + 14 * sp).addScaledVector(RDIR, -0.4); ship.position.y = 0.06;
+  ship.visible = t > 25.5 && t < 34.2;
+
+  setDraw(tunnel, eio(prog(t, 35.4, 38.0)));
+
+  renderer.render(scene, camera);
+
+  // ---- 2D overlay ----
+  ctx.clearRect(0, 0, W, H); ctx.drawImage(renderer.domElement, 0, 0);
+  const ov = Math.max(win(t, 0.6, 10.2, .6), win(t, 14.0, 16.4, .4), win(t, 22.6, 26.8, .5), win(t, 35.2, 99, .8));
+  label('المغرب', V(-1, 0.6, 17), ov, { size: 64, weight: 900, pin: false });
+  label('إسبانيا', V(-8, 0.6, -30), ov, { size: 64, weight: 900, pin: false });
+  label('طنجة', V(-18.9, 0.5, 19.9), ov);
+  label('طريفة', V(-0.36, 0.5, -6.97), ov);
+  label('جبل طارق', V(22.5, 0.5, -21), ov * win(t, 0, 16.4, .4));
+  label('سبتة', V(25.2, 0.5, 6.9), ov * win(t, 0, 16.4, .4));
+  label('مضيق جبل طارق', V(2, 0.2, -1), ov * win(t, 1.2, 10, .6), { size: 36, pin: false, color: '#bfe3ff' });
+  label('رأس ملاباطا', V(-12.96, 0.5, 14.9), Math.max(win(t, 14.2, 16.4, .4), win(t, 22.6, 26.8, .5)));
+
+  pill3('14 كم', V(12.8, 0.2, -3.8), win(t, L[1] + 2.4, 10.2, .4));
+  const nm = NA.clone().lerp(NB, .5);
+  depthArrow(V(nm.x, 0, nm.z), V(nm.x, -narrowDepth(.5) + .1, nm.z), '≈ 900 م', prog(t, L[2] + 0.4, L[2] + 1.6) * win(t, 10, 13.9, .3));
+  pill3('≈ 28 كم', V(M.x, 0.2, M.z), win(t, 15.0, 16.6, .4));
+  depthArrow(V(M.x, 0, M.z), V(M.x, -sillDepth(.5) + .05, M.z), '≈ 300 م', prog(t, 18.6, 19.8) * win(t, 17, 22.2, .3));
+  const tl = win(t, 36.4, 99, .5);
+  pill3('النفق: المشروع اللي كيتدرس', routePt(0.62).setY(-2.6), tl, 40);
+  label('الجسر: فكرة', routePt(0.35).setY(2.6), tl, { size: 40, pin: false, color: '#F5B800' });
+
+  subtitle(t); watermark();
+  // fade in from navy at the start
+  if (t < 0.6) { ctx.fillStyle = `rgba(10,24,48,${1 - t / 0.6})`; ctx.fillRect(0, 0, W, H); }
+};
+window.__dbg = { towers, deck, cables, hangers, tunnel, sillPanel, ship };
+window.FRAMES = Math.round(FPS * DUR);
+window.ready = true;
+</script></body></html>
