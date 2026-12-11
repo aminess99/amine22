@@ -5,14 +5,24 @@
 @font-face{font-family:Cairo;src:url(font/files/cairo-arabic-700-normal.woff2) format('woff2');font-weight:700}
 html,body{margin:0;background:#0A1830}
 </style>
-<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 </head><body>
 <script type="module">
 import * as THREE from 'three';
+import { Water } from 'three/addons/objects/Water.js';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
 const W = 1920, H = 1080, FPS = 30, DUR = 41.6;
-const NAVY = 0x0A1830, GOLD = 0xF5B800;
-const geo = await (await fetch('geo.json')).json();
+const GOLD = 0xF5B800;
 const LINES = await (await fetch('lines.json')).json();
+const HM = await (await fetch('height.json')).json();
+const HB = new Float32Array(await (await fetch('height.bin')).arrayBuffer());
 const SUBS = [
   'واش عمرك تخيلتي تخرج من طنجة بالطوموبيل وتوصل لإسبانيا بلا بابور؟',
   'بين المغرب وإسبانيا كاين غير مضيق جبل طارق، وأضيق نقطة فيه فيها تقريباً 14 كيلومتر.',
@@ -28,168 +38,259 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
 const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const eo = x => 1 - Math.pow(1 - x, 3);
-const win = (t, a, b, f = 0.5) => Math.min(prog(t, a, a + f), 1 - prog(t, b - f, b)); // fade in/out window
+const win = (t, a, b, f = 0.5) => Math.min(prog(t, a, a + f), 1 - prog(t, b - f, b));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const E = 0.0045;                                   // vertical exaggeration: metres -> scene units (km)
+function hAt(x, z) {                                // real elevation/bathymetry in metres
+  const i = (x - HM.x0) / HM.dx, j = (z - HM.z0) / HM.dx;
+  const i0 = clamp(Math.floor(i), 0, HM.nx - 2), j0 = clamp(Math.floor(j), 0, HM.nz - 2), fi = clamp(i - i0), fj = clamp(j - j0);
+  const g = (a, b) => HB[b * HM.nx + a];
+  return g(i0, j0) * (1 - fi) * (1 - fj) + g(i0 + 1, j0) * fi * (1 - fj) + g(i0, j0 + 1) * (1 - fi) * fj + g(i0 + 1, j0 + 1) * fi * fj;
+}
+const yAt = (x, z) => Math.max(0, hAt(x, z)) * E;
 
-// ---------- renderer ----------
+// ---------- renderer / composer ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.55;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const out = document.createElement('canvas'); out.width = W; out.height = H; out.id = 'out';
-const ctx = out.getContext('2d');
-document.body.appendChild(out);
+const ctx = out.getContext('2d'); document.body.appendChild(out);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(NAVY);
-scene.fog = new THREE.Fog(NAVY, 80, 170);
-const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 500);
-scene.add(new THREE.HemisphereLight(0x9fb8e8, 0x0a1830, 0.9));
-const sun = new THREE.DirectionalLight(0xfff0d8, 2.2); sun.position.set(-30, 40, 25); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 2000);
 
-// ---------- land ----------
-const landMat = new THREE.MeshStandardMaterial({ color: 0xd9c8a0, roughness: 0.95 });
-const coastMat = new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.9 });
-for (const name in geo) for (const poly of geo[name]) {
-  const shape = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
-  const g = new THREE.ExtrudeGeometry(shape, { depth: 1.0, bevelEnabled: false });
-  g.rotateX(-Math.PI / 2); g.translate(0, -0.6, 0);
-  scene.add(new THREE.Mesh(g, landMat));
-  const lg = new THREE.BufferGeometry().setFromPoints([...poly, poly[0]].map(([x, z]) => V(x, 0.42, z)));
-  scene.add(new THREE.Line(lg, coastMat));
+// ---------- sunset sky + environment ----------
+const sunDir = V(-0.5, 0.16, 0.85).normalize();
+const sky = new Sky(); sky.scale.setScalar(1500); scene.add(sky);
+Object.assign(sky.material.uniforms, {});
+sky.material.uniforms.turbidity.value = 7; sky.material.uniforms.rayleigh.value = 2.2;
+sky.material.uniforms.mieCoefficient.value = 0.006; sky.material.uniforms.mieDirectionalG.value = 0.86;
+sky.material.uniforms.sunPosition.value.copy(sunDir);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const skyScene = new THREE.Scene(); const sky2 = new Sky(); sky2.scale.setScalar(1500); sky2.material.uniforms.sunPosition.value.copy(sunDir);
+sky2.material.uniforms.turbidity.value = 7; sky2.material.uniforms.rayleigh.value = 2.2; skyScene.add(sky2);
+scene.environment = pmrem.fromScene(skyScene).texture;
+scene.fog = new THREE.FogExp2(0xc9bcae, 0.0032);
+
+const sun = new THREE.DirectionalLight(0xffcf9a, 4.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+scene.add(new THREE.HemisphereLight(0x8fb0e0, 0x3a2a1a, 0.9));
+
+// ---------- real terrain (land + seabed) ----------
+{
+  const st = 2, nx = Math.floor((HM.nx - 1) / st) + 1, nz = Math.floor((HM.nz - 1) / st) + 1;
+  const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), c = new THREE.Color();
+  const ramp = [[-1400, 0x06213d], [-600, 0x0d3a5e], [-150, 0x1f5f73], [-20, 0x4f8c85], [-2, 0xb9a77c], [0, 0xcdb88c], [40, 0xb9a46f], [200, 0x7f8a4c], [500, 0x6a6f3f], [900, 0x8b7656], [1300, 0xb3a894]];
+  const colorFor = h => { for (let k = 0; k < ramp.length - 1; k++) if (h <= ramp[k + 1][0]) { const f = clamp((h - ramp[k][0]) / (ramp[k + 1][0] - ramp[k][0])); return c.setHex(ramp[k][1]).lerp(new THREE.Color(ramp[k + 1][1]), f); } return c.setHex(ramp.at(-1)[1]); };
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const h = HB[(j * st) * HM.nx + i * st], k = (j * nx + i) * 3;
+    pos[k] = HM.x0 + i * st * HM.dx; pos[k + 1] = h * E + (h > 0 ? 0.02 : 0); pos[k + 2] = HM.z0 + j * st * HM.dx;
+    colorFor(h); const n = 0.94 + 0.12 * Math.sin(i * 12.9898 + j * 78.233) * Math.sin(i * 3.1 + j * 1.7); col[k] = c.r * n; col[k + 1] = c.g * n; col[k + 2] = c.b * n;
+  }
+  const idx = new Uint32Array((nx - 1) * (nz - 1) * 6); let q = 0;
+  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1; idx.set([a, d, b, b, d, e], q); q += 6; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
+  const terrain = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }));
+  terrain.castShadow = terrain.receiveShadow = true; scene.add(terrain);
 }
 
-// ---------- water with procedural normal map ----------
+// ---------- water ----------
 const nmap = (() => {
   const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
-  const img = x.createImageData(N, N), h = (i, j) => {
-    const u = i / N * Math.PI * 2, v = j / N * Math.PI * 2;
-    return Math.sin(u * 3 + v * 2) * .5 + Math.sin(u * 5 - v * 4 + 1) * .3 + Math.sin(-u * 7 + v * 9 + 2) * .15 + Math.sin(u * 11 + v * 13) * .08;
-  };
+  const WV = []; let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 48; k++) { const kx = Math.round((rnd() * 2 - 1) * 14), ky = Math.round((rnd() * 2 - 1) * 14); if (!kx && !ky) continue; WV.push([kx, ky, rnd() * 6.283, 1 / Math.hypot(kx, ky)]); }
+  const img = x.createImageData(N, N), h = (i, j) => { const u = i / N * Math.PI * 2, v = j / N * Math.PI * 2; let s = 0; for (const [a, b, ph, am] of WV) s += Math.sin(a * u + b * v + ph) * am; return s * 0.35; };
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const dx = h(i + 1, j) - h(i - 1, j), dy = h(i, j + 1) - h(i, j - 1);
-    const n = V(-dx * 2.5, -dy * 2.5, 1).normalize(), k = (j * N + i) * 4;
-    img.data[k] = (n.x * .5 + .5) * 255; img.data[k + 1] = (n.y * .5 + .5) * 255; img.data[k + 2] = (n.z * .5 + .5) * 255; img.data[k + 3] = 255;
-  }
-  x.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(90, 90); return t;
+    const n = V(-(h(i + 1, j) - h(i - 1, j)) * 3, -(h(i, j + 1) - h(i, j - 1)) * 3, 1).normalize(), k = (j * N + i) * 4;
+    img.data[k] = (n.x * .5 + .5) * 255; img.data[k + 1] = (n.y * .5 + .5) * 255; img.data[k + 2] = (n.z * .5 + .5) * 255; img.data[k + 3] = 255; }
+  x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 })();
-const waterMat = new THREE.MeshStandardMaterial({ color: 0x14457e, roughness: 0.28, metalness: 0.25, normalMap: nmap, normalScale: new THREE.Vector2(0.35, 0.35), transparent: true, opacity: 0.93, depthWrite: false });
-const water = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), waterMat);
-water.rotation.x = -Math.PI / 2; water.renderOrder = 2; scene.add(water);
+const water = new Water(new THREE.PlaneGeometry(600, 600), { textureWidth: 1024, textureHeight: 1024, waterNormals: nmap, sunDirection: sunDir.clone(), sunColor: 0xffd7a8, waterColor: 0x082c4f, distortionScale: 0.7, fog: true });
+water.rotation.x = -Math.PI / 2; water.material.transparent = true; water.renderOrder = 2;
+water.material.uniforms.size.value = 90; scene.add(water);
 
-// ---------- routes ----------
-const NA = V(12.017, 0, -11.056), NB = V(13.639, 0, 3.507);       // narrowest (Spain -> Morocco)
-const RM = V(-12.964, 0, 14.896), RS = V(-10.044, 0, -12.176);    // Malabata (MA) -> near Tarifa (ES)
+// ---------- routes (route chosen on the shallowest crossing in the real data) ----------
+const NA = V(12.017, 0, -11.056), NB = V(13.639, 0, 3.507);
+let RM = V(-13.44, 0, 14.55), RS = V(-14.09, 0, -13.95);
+{ const d = RS.clone().sub(RM).normalize();
+  while (hAt(RM.x, RM.z) < 1) RM.addScaledVector(d, -0.05);
+  while (hAt(RS.x, RS.z) < 1) RS.addScaledVector(d, 0.05);
+  RM.addScaledVector(d, -0.2); RS.addScaledVector(d, 0.2); }
 const RLEN = RM.distanceTo(RS), RDIR = RS.clone().sub(RM).normalize(), RPERP = V(-RDIR.z, 0, RDIR.x);
+console.log('route length km', RLEN.toFixed(1));
 const routePt = s => RM.clone().lerp(RS, s);
-const sillDepth = s => 2.0 * Math.pow(Math.sin(Math.PI * clamp(s)), 0.55) * (1 + 0.08 * Math.sin(s * 23));
-const narrowDepth = s => 6.0 * Math.pow(Math.sin(Math.PI * clamp(s)), 0.45) * (1 + 0.05 * Math.sin(s * 31));
+const depthOn = (a, b) => s => { const p = a.clone().lerp(b, s); return Math.max(0, -hAt(p.x, p.z)) * E; };
+const sillDepth = depthOn(RM, RS), narrowDepth = depthOn(NA, NB);
+const argmax = f => { let b = 0, bs = 0; for (let i = 0; i <= 400; i++) { const v = f(i / 400); if (v > b) { b = v; bs = i / 400; } } return [bs, b]; };
+const [nS, nMax] = argmax(narrowDepth), [sS, sMax] = argmax(sillDepth);
+console.log('max depth m', (nMax / E).toFixed(0), (sMax / E).toFixed(0));
 
-function goldPath(a, b, y, r = 0.09) {
-  const g = new THREE.TubeGeometry(new THREE.LineCurve3(V(a.x, y, a.z), V(b.x, y, b.z)), 64, r, 8);
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: GOLD, transparent: true }));
+function goldPath(a, b, r) {
+  const pts = []; for (let i = 0; i <= 80; i++) { const p = a.clone().lerp(b, i / 80); pts.push(V(p.x, yAt(p.x, p.z) + 0.12, p.z)); }
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, r, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(GOLD).multiplyScalar(2.6), transparent: true, toneMapped: false }));
   m.renderOrder = 3; scene.add(m); return m;
 }
-const narrowLine = goldPath(NA, NB, 0.12, 0.13);
-const sillLine = goldPath(RM, RS, 0.12, 0.13);
+const narrowLine = goldPath(NA, NB, 0.12), sillLine = goldPath(RM, RS, 0.12);
 const setDraw = (m, p) => { const n = m.geometry.index.count; m.geometry.setDrawRange(0, Math.floor(n * p / 3) * 3); m.visible = p > 0.001; };
 
-// ---------- cross-section panels ----------
-function panel(a, b, depthFn, maxH = 6.6) {
+// ---------- cross-section panels from the real profile ----------
+function panel(a, b, depthFn, maxH) {
   const len = a.distanceTo(b), cw = 2048, ch = Math.round(cw * maxH / len);
   const c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, 'rgba(40,120,200,0.85)'); g.addColorStop(1, 'rgba(8,30,70,0.9)');
+  const g = x.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, 'rgba(50,140,210,0.8)'); g.addColorStop(1, 'rgba(6,30,70,0.92)');
   x.fillStyle = g; x.fillRect(0, 0, cw, ch);
-  x.beginPath(); x.moveTo(0, ch);
-  for (let i = 0; i <= 200; i++) { const s = i / 200; x.lineTo(s * cw, depthFn(s) / maxH * ch); }
-  x.lineTo(cw, ch); x.closePath();
-  const sg = x.createLinearGradient(0, 0, 0, ch); sg.addColorStop(0, '#a3814c'); sg.addColorStop(1, '#3d2d18');
-  x.fillStyle = sg; x.fill();
-  x.beginPath(); for (let i = 0; i <= 200; i++) { const s = i / 200; x[i ? 'lineTo' : 'moveTo'](s * cw, depthFn(s) / maxH * ch); }
-  x.strokeStyle = '#F5B800'; x.lineWidth = 6; x.stroke();
-  x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(0, 0, cw, 5);
+  const path = () => { x.beginPath(); for (let i = 0; i <= 300; i++) { const s = i / 300; x[i ? 'lineTo' : 'moveTo'](s * cw, depthFn(s) / maxH * ch); } };
+  path(); x.lineTo(cw, ch); x.lineTo(0, ch); x.closePath();
+  const sg = x.createLinearGradient(0, 0, 0, ch); sg.addColorStop(0, '#b08a52'); sg.addColorStop(1, '#3a2914'); x.fillStyle = sg; x.fill();
+  for (let k = 0; k < 6; k++) { x.globalAlpha = .12; x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i <= 300; i++) { const s = i / 300; x[i ? 'lineTo' : 'moveTo'](s * cw, depthFn(s) / maxH * ch + 30 + k * 40); } x.stroke(); }
+  x.globalAlpha = 1; path(); x.strokeStyle = '#F5B800'; x.lineWidth = 7; x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.95)'; x.fillRect(0, 0, cw, 5);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(len, maxH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(len, maxH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false, toneMapped: false }));
   const mid = a.clone().lerp(b, .5); m.position.set(mid.x, -maxH / 2, mid.z);
   m.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); m.renderOrder = 1; scene.add(m); return m;
 }
-const narrowPanel = panel(NA, NB, narrowDepth);
-const sillPanel = panel(RM, RS, sillDepth);
+const narrowPanel = panel(NA, NB, narrowDepth, nMax + 0.9);
+const sillPanel = panel(RM, RS, sillDepth, nMax + 0.9);
 
 // ---------- bridge ----------
-const towerMat = new THREE.MeshStandardMaterial({ color: 0xeeeae2, roughness: 0.6, transparent: true });
-const cableMat = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.9, roughness: 0.3, emissive: 0x332200, transparent: true });
-const deckMat = new THREE.MeshStandardMaterial({ color: 0xc9ced6, roughness: 0.5, transparent: true });
-const NSPAN = 7, TOP = 2.3, DECK = 0.55, HALF = 0.3;
+const towerMat = new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.55, metalness: 0.05, transparent: true });
+const cableMat = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.95, roughness: 0.25, emissive: 0x2a1a00, transparent: true });
+const deckMat = new THREE.MeshStandardMaterial({ color: 0x8d949e, roughness: 0.45, metalness: 0.4, transparent: true });
+const roadMat = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.8, transparent: true });
+const glowW = new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 4.4, 2.4), toneMapped: false, transparent: true });
+const glowR = new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 0.4, 0.25), toneMapped: false, transparent: true });
+const NSPAN = 7, TOP = 2.4, DECK = 0.55, HALF = 0.32;
 const towers = [];
+const legGeo = (h, b, t) => { const g = new THREE.CylinderGeometry(t, b, h, 4, 1); g.rotateY(Math.PI / 4); return g; };
 for (let k = 1; k < NSPAN; k++) {
   const s = k / NSPAN, p = routePt(s), d = sillDepth(s), g = new THREE.Group();
   for (const side of [-1, 1]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, TOP + d, 0.11), towerMat);
-    leg.position.set(0, (TOP - d) / 2, side * HALF); g.add(leg);
+    const up = new THREE.Mesh(legGeo(TOP - 0.1, 0.085, 0.055), towerMat); up.position.set(0, (TOP - 0.1) / 2 + 0.05, side * HALF); up.rotation.x = side * 0.035; g.add(up);
+    const low = new THREE.Mesh(legGeo(d + 0.15, 0.13, 0.09), towerMat); low.position.set(0, -d / 2 + 0.02, side * (HALF + 0.02)); g.add(low);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), glowR); cap.position.set(0, TOP + 0.02, side * (HALF - 0.04)); cap.userData.blink = true; g.add(cap);
   }
-  for (const y of [DECK - 0.12, TOP - 0.25]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, HALF * 2 + 0.1), towerMat); b.position.y = y; g.add(b); }
-  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 0.4, 16), towerMat); foot.position.y = -d; g.add(foot);
+  for (const [y, w] of [[DECK - 0.1, 0.1], [1.35, 0.07], [TOP - 0.22, 0.09]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.09, w, HALF * 2), towerMat); b.position.y = y; g.add(b); }
+  const caisson = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 0.35, 24), towerMat); caisson.position.y = -d + 0.1; g.add(caisson);
+  const fender = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 24), towerMat); fender.position.y = 0.03; g.add(fender);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   g.position.copy(p); g.rotation.y = -Math.atan2(RDIR.z, RDIR.x); g.userData = { s, h: TOP + d };
   scene.add(g); towers.push(g);
 }
 const deck = new THREE.Group(); deck.position.copy(routePt(0)); deck.rotation.y = -Math.atan2(RDIR.z, RDIR.x); scene.add(deck);
-const deckBox = new THREE.Mesh(new THREE.BoxGeometry(1, 0.08, HALF * 2 + 0.05).translate(0.5, DECK, 0), deckMat); deck.add(deckBox);
-const deckEdge = new THREE.Mesh(new THREE.BoxGeometry(1, 0.03, 0.03).translate(0.5, DECK + 0.05, 0), cableMat); deck.add(deckEdge);
+const addDeck = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; deck.add(m); return m; };
+addDeck(new THREE.BoxGeometry(1, 0.05, HALF * 2 - 0.02).translate(0.5, DECK, 0), roadMat);
+for (const side of [-1, 1]) addDeck(new THREE.BoxGeometry(1, 0.08, 0.05).translate(0.5, DECK - 0.02, side * (HALF - 0.03)), deckMat);
+addDeck(new THREE.BoxGeometry(1, 0.06, HALF * 1.5).translate(0.5, DECK - 0.07, 0), deckMat);
 const cableY = s => { const u = s * NSPAN, k = Math.floor(Math.min(u, NSPAN - 1e-6)), f = u - k;
-  const endA = k === 0 ? DECK + 0.05 : TOP, endB = k === NSPAN - 1 ? DECK + 0.05 : TOP, low = DECK + 0.18;
+  const endA = k === 0 ? DECK + 0.05 : TOP, endB = k === NSPAN - 1 ? DECK + 0.05 : TOP, low = DECK + 0.16;
   return f < .5 ? low + (endA - low) * Math.pow(1 - 2 * f, 2) : low + (endB - low) * Math.pow(2 * f - 1, 2); };
 const cables = [], hangerPts = [];
 for (const side of [-1, 1]) {
-  const pts = []; for (let i = 0; i <= 700; i++) { const s = i / 700, p = routePt(s).addScaledVector(RPERP, side * HALF); pts.push(V(p.x, cableY(s), p.z)); }
-  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 1400, 0.03, 6), cableMat); scene.add(m); cables.push(m);
-  for (let i = 1; i < 140; i++) { const s = i / 140, p = routePt(s).addScaledVector(RPERP, side * HALF); hangerPts.push(V(p.x, DECK + 0.04, p.z), V(p.x, cableY(s), p.z)); }
+  const pts = []; for (let i = 0; i <= 900; i++) { const s = i / 900, p = routePt(s).addScaledVector(RPERP, side * (HALF - 0.04)); pts.push(V(p.x, cableY(s), p.z)); }
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 1800, 0.022, 6), cableMat); m.castShadow = true; scene.add(m); cables.push(m);
+  for (let i = 1; i < 260; i++) { const s = i / 260, p = routePt(s).addScaledVector(RPERP, side * (HALF - 0.04)); hangerPts.push(V(p.x, DECK + 0.03, p.z), V(p.x, cableY(s), p.z)); }
 }
-const hangers = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(hangerPts), new THREE.LineBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0 }));
+const hangers = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(hangerPts), new THREE.LineBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: 0 }));
 scene.add(hangers);
+// deck lamps
+const NL = 160, lamps = new THREE.InstancedMesh(new THREE.SphereGeometry(0.008, 6, 4), glowW, NL * 2), mtx = new THREE.Matrix4();
+for (let i = 0; i < NL; i++) for (const [k, side] of [[0, -1], [1, 1]]) { const p = routePt((i + .5) / NL).addScaledVector(RPERP, side * (HALF - 0.01)); mtx.makeTranslation(p.x, DECK + 0.06, p.z); lamps.setMatrixAt(i * 2 + k, mtx); }
+scene.add(lamps);
+// traffic
+const NC = 170, carBody = new THREE.InstancedMesh(new THREE.BoxGeometry(0.075, 0.032, 0.036), new THREE.MeshStandardMaterial({ roughness: .35, metalness: .6, transparent: true }), NC);
+const carLight = new THREE.InstancedMesh(new THREE.SphereGeometry(0.011, 6, 4), glowW, NC), carTail = new THREE.InstancedMesh(new THREE.SphereGeometry(0.01, 6, 4), glowR, NC);
+const cars = []; const pal = [0xffffff, 0x1d1d1d, 0xb02020, 0x2a55a8, 0x9aa3ad, 0xd8d2c4, 0x1f6b4f];
+for (let i = 0; i < NC; i++) { const dir = i % 2 ? 1 : -1; cars.push({ dir, lane: dir * (0.07 + 0.075 * ((i >> 1) % 2)), s0: Math.random(), v: (0.012 + Math.random() * 0.006) * dir }); carBody.setColorAt(i, new THREE.Color(pal[i % pal.length])); }
+carBody.castShadow = true; scene.add(carBody, carLight, carTail);
 
 // ---------- tunnel ----------
-const tpts = []; for (let i = 0; i <= 120; i++) { const s = i / 120, p = routePt(s); tpts.push(V(p.x, -sillDepth(s) - 0.55 - 0.2 * Math.sin(Math.PI * s), p.z)); }
-tpts[0].y = 0.3; tpts[120].y = 0.3;
-const tunnel = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tpts), 600, 0.14, 10), new THREE.MeshBasicMaterial({ color: 0x5fe0ff, transparent: true, depthTest: false, fog: false }));
+const tpts = []; for (let i = 0; i <= 160; i++) { const s = i / 160, p = routePt(s); tpts.push(V(p.x, -sillDepth(s) - 0.45 - 0.25 * Math.sin(Math.PI * s), p.z)); }
+tpts[0].y = yAt(RM.x, RM.z) + 0.1; tpts[160].y = yAt(RS.x, RS.z) + 0.1;
+const tunnel = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tpts), 700, 0.13, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 4.4, 6.0), transparent: true, depthTest: false, fog: false, toneMapped: false }));
 tunnel.renderOrder = 5; scene.add(tunnel);
 
-// ---------- ship ----------
+// ---------- container ship ----------
 const ship = new THREE.Group(); scene.add(ship);
-const box = (w, h, d, c, x, y, z, parent = ship) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: .6 })); m.position.set(x, y, z); parent.add(m); return m; };
-box(1.7, 0.14, 0.3, 0x1b2a44, 0, 0.05, 0); box(1.7, 0.05, 0.3, 0x9b1c1c, 0, -0.04, 0);
-const bow = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.14, 3, 1), new THREE.MeshStandardMaterial({ color: 0x1b2a44 })); bow.rotation.y = Math.PI / 2; bow.position.set(-0.86, 0.05, 0); bow.scale.set(1, 1, 1); ship.add(bow);
-const cc = [0xc0392b, 0x2e6fd8, 0xe67e22, 0xecf0f1, 0x27ae60, 0xF5B800];
-for (let i = 0; i < 9; i++) for (let l = 0; l < 2; l++) box(0.14, 0.08, 0.26, cc[(i * 3 + l * 5) % 6], -0.62 + i * 0.15, 0.16 + l * 0.085, 0);
-box(0.16, 0.24, 0.28, 0xf4f4f4, 0.72, 0.24, 0); box(0.06, 0.12, 0.06, 0x222222, 0.72, 0.42, 0);
-const wake = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, depthWrite: false }));
-wake.rotation.x = -Math.PI / 2; wake.position.set(1.9, 0.02, 0); ship.add(wake);
-ship.rotation.y = -Math.atan2(RPERP.z, RPERP.x) + Math.PI; // sail roughly perpendicular to the bridge, westward
+const shipLen = 1.9, beam = 0.3;
+const hullShape = new THREE.Shape(); hullShape.moveTo(-shipLen / 2, -beam / 2); hullShape.lineTo(shipLen / 2 - 0.35, -beam / 2);
+hullShape.quadraticCurveTo(shipLen / 2, -beam / 2, shipLen / 2 + 0.03, 0); hullShape.quadraticCurveTo(shipLen / 2, beam / 2, shipLen / 2 - 0.35, beam / 2);
+hullShape.lineTo(-shipLen / 2, beam / 2); hullShape.lineTo(-shipLen / 2 - 0.02, 0); hullShape.closePath();
+const ext = (h, c, y, sc = 1) => { const g = new THREE.ExtrudeGeometry(hullShape, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: .5, metalness: .2 })); m.position.y = y; m.scale.set(sc, 1, sc); m.castShadow = m.receiveShadow = true; ship.add(m); return m; };
+ext(0.06, 0x7a1616, -0.04); ext(0.13, 0x16233a, 0.02); ext(0.012, 0xb8b8b8, 0.15, 0.98);
+const cpal = [0xb83227, 0x2c5ea8, 0xd9822b, 0xdedede, 0x2a7a4b, 0x8b4b9e, 0xF5B800, 0x5a5f66];
+const NBX = 16 * 4 * 3, boxes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.085, 0.05, 0.062), new THREE.MeshStandardMaterial({ roughness: .7 }), NBX);
+let bi = 0; for (let i = 0; i < 16; i++) for (let r = 0; r < 4; r++) for (let l = 0; l < 3; l++) {
+  const x = 0.62 - i * 0.092; if (x > 0.5 && r % 3 === 0) { boxes.setMatrixAt(bi, mtx.makeScale(0, 0, 0)); bi++; continue; }
+  boxes.setMatrixAt(bi, mtx.makeTranslation(x, 0.19 + l * 0.052, -0.098 + r * 0.065)); boxes.setColorAt(bi, new THREE.Color(cpal[(i * 7 + r * 3 + l * 5) % 8]).multiplyScalar(0.85 + 0.3 * ((i * 13 + r * 7 + l) % 5) / 5)); bi++; }
+boxes.castShadow = true; ship.add(boxes);
+const sup = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.3, 0.26), new THREE.MeshStandardMaterial({ color: 0xf1f1ee, roughness: .5 })); sup.position.set(-0.84, 0.3, 0); sup.castShadow = true; ship.add(sup);
+const wing = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, 0.34), sup.material); wing.position.set(-0.83, 0.43, 0); ship.add(wing);
+for (let r = 0; r < 3; r++) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.014, 0.22), glowW); w.position.set(-0.774, 0.24 + r * 0.06, 0); ship.add(w); }
+const funnel = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.1), new THREE.MeshStandardMaterial({ color: 0x1d1d1d })); funnel.position.set(-0.93, 0.48, 0); ship.add(funnel);
+const navG = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 3, 0.4), toneMapped: false })); navG.position.set(-0.8, 0.44, 0.17); ship.add(navG);
+const navR = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), glowR); navR.position.set(-0.8, 0.44, -0.17); ship.add(navR);
+// deterministic foam wake (world space)
+const NW = 900, wPos = new Float32Array(NW * 3), wA = new Float32Array(NW);
+const wGeo = new THREE.BufferGeometry(); wGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3)); wGeo.setAttribute('alpha', new THREE.BufferAttribute(wA, 1));
+const foam = new THREE.Points(wGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { scale: { value: H / 2 } },
+  vertexShader: `attribute float alpha; varying float vA; uniform float scale; void main(){ vA=alpha; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize = 0.05*scale/-mv.z; gl_Position=projectionMatrix*mv; }`,
+  fragmentShader: `varying float vA; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(vec3(1.), vA*smoothstep(.5,.1,d)*.55); }` }));
+foam.renderOrder = 3; scene.add(foam);
+const SHIP_T0 = 25.4, SHIP_T1 = 34.2, shipDir = RPERP.clone().multiplyScalar(-1);
+const MID = routePt(sS);
+const shipAt = t => MID.clone().addScaledVector(shipDir, -6.5 + 2.15 * (t - SHIP_T0)).addScaledVector(RDIR, -0.5);
+ship.rotation.y = -Math.atan2(shipDir.z, shipDir.x);
+const hash = i => { const s = Math.sin(i * 127.1) * 43758.5453; return s - Math.floor(s); };
 
-// ---------- camera keyframes [t, pos, target] ----------
-const M = routePt(0.5);
+// ---------- camera keyframes ----------
+const M = MID;
 const K = [
-  [0.0, V(-4, 70, 62), V(0, 0, -2)],
-  [4.4, V(-2, 50, 44), V(0, 0, -2)],
-  [9.6, V(20, 22, 22), V(12.8, 0, -3.8)],
-  [10.6, V(34, 1.6, -1.5), V(12.8, -2.8, -3.8)],
-  [13.5, V(31, 1.3, -4.5), V(12.8, -2.8, -3.8)],
-  [15.6, V(-4, 30, 34), V(-8, 0, 0)],
-  [17.4, V(-36, 1.6, 3), V(M.x, -1.2, M.z)],
-  [21.7, V(-35, 1.4, -1), V(M.x, -1.2, M.z)],
-  [23.0, V(-30, 11, 24), V(M.x, 0, M.z)],
-  [26.3, V(-27, 9, 18), V(M.x, 0.5, M.z)],
-  [27.4, V(M.x + 6.5, 0.9, M.z + 3.2), V(M.x - 2, 0.7, M.z - 0.6)],
-  [32.9, V(M.x + 5.2, 1.1, M.z + 2.4), V(M.x - 3, 0.7, M.z - 0.9)],
-  [35.0, V(-34, 13, 26), V(M.x, -1.4, M.z)],
-  [41.6, V(-30, 11, 22), V(M.x, -1.4, M.z)],
+  [0.0, V(-4, 72, 64), V(0, 0, -2)],
+  [4.4, V(-2, 52, 46), V(0, 0, -2)],
+  [9.6, V(22, 24, 24), V(12.8, 0, -3.8)],
+  [10.6, V(34, 1.8, -1.5), V(12.8, -2.4, -3.8)],
+  [13.5, V(31, 1.5, -4.5), V(12.8, -2.4, -3.8)],
+  [15.6, V(-4, 32, 36), V(-9, 0, 0)],
+  [17.4, V(-38, 1.6, 2), V(M.x, -0.9, M.z)],
+  [21.7, V(-37, 1.4, -1.5), V(M.x, -0.9, M.z)],
+  [23.0, V(-31, 11, 24), V(M.x, 0, M.z)],
+  [26.3, V(-28, 9, 18), V(M.x, 0.5, M.z)],
+  [27.4, V(M.x + 6.2, 0.95, M.z + 3.4), V(M.x - 2, 0.75, M.z - 0.5)],
+  [32.9, V(M.x + 5.0, 1.15, M.z + 2.5), V(M.x - 3, 0.7, M.z - 0.9)],
+  [35.0, V(-35, 13, 27), V(M.x, -1.0, M.z)],
+  [41.6, V(-31, 11, 23), V(M.x, -1.0, M.z)],
 ];
+const camTarget = V();
 function cam(t) {
   let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
   const [ta, pa, la] = K[i], [tb, pb, lb] = K[i + 1], f = eio(prog(t, ta, tb));
-  camera.position.copy(pa).lerp(pb, f); camera.lookAt(la.clone().lerp(lb, f));
+  camera.position.copy(pa).lerp(pb, f); camTarget.copy(la).lerp(lb, f);
+  camera.position.y += 0.03 * Math.sin(t * 1.3) * (camera.position.y < 3 ? 1 : 0);   // handheld float near water
+  camera.lookAt(camTarget);
 }
+
+// ---------- post-processing ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.5, 0.5, 2.2); composer.addPass(bloom);
+const bokeh = new BokehPass(scene, camera, { focus: 6, aperture: 0.004, maxblur: 0.006 }); composer.addPass(bokeh);
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time; varying vec2 vUv;
+    float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + time*7.0) * 43758.5453); }
+    void main(){ vec4 c = texture2D(tDiffuse, vUv);
+      c.rgb = mix(c.rgb, c.rgb*vec3(1.04,1.0,0.95), 0.6);                  // warm grade
+      float v = smoothstep(0.95, 0.35, length(vUv-0.5)); c.rgb *= mix(0.72, 1.0, v); // vignette
+      c.rgb += (rnd(vUv) - 0.5) * 0.025;                                      // film grain
+      gl_FragColor = c; }` });
+composer.addPass(grade);
+composer.addPass(new OutputPass());
 
 // ---------- HUD ----------
 await document.fonts.load('900 40px Cairo'); await document.fonts.load('700 40px Cairo');
@@ -198,7 +299,7 @@ function label(text, p, a, { size = 40, weight = 700, pin = true, color = '#fff'
   if (a <= 0) return; const s = proj(p); if (!s) return;
   ctx.save(); ctx.globalAlpha = a; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.font = `${weight} ${size}px Cairo`;
   if (pin) { ctx.fillStyle = '#F5B800'; ctx.beginPath(); ctx.arc(s[0], s[1], 7, 0, 7); ctx.fill(); ctx.strokeStyle = '#0A1830'; ctx.lineWidth = 3; ctx.stroke(); }
-  ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 12; ctx.fillStyle = color;
+  ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 14; ctx.fillStyle = color;
   ctx.fillText(text, s[0], s[1] - (pin ? 22 : 0)); ctx.restore();
 }
 function pill(text, x, y, a, size = 46) {
@@ -227,7 +328,7 @@ function subtitle(t) {
   ctx.globalAlpha = al; const lh = 64, y0 = H - 70 - (rows.length - 1) * lh;
   rows.forEach((row, k) => {
     const w = ctx.measureText(row).width + 44;
-    ctx.fillStyle = 'rgba(10,24,48,.72)'; ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, y0 + k * lh - 44, w, 60, 12); ctx.fill();
+    ctx.fillStyle = 'rgba(10,24,48,.75)'; ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, y0 + k * lh - 44, w, 60, 12); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.fillText(row, W / 2, y0 + k * lh);
   });
   ctx.restore();
@@ -241,75 +342,101 @@ function watermark() {
 
 // ---------- timeline ----------
 const L = LINES.map(([a]) => a);
+const shipMats = []; ship.traverse(o => { if (o.material && !shipMats.includes(o.material)) shipMats.push(o.material); });
 window.renderAt = (frame) => {
   const t = frame / FPS;
   cam(t);
-  nmap.offset.set(t * 0.02, t * 0.013);
+  water.material.uniforms.time.value = t * 0.6;
 
-  // water transparency for cutaway shots
+  // shadow frustum follows what the camera looks at
+  const dist = camera.position.distanceTo(camTarget), half = clamp(dist * 0.55, 4, 70);
+  sun.target.position.copy(camTarget); sun.position.copy(camTarget).addScaledVector(sunDir, 120);
+  Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 260 }); sun.shadow.camera.updateProjectionMatrix();
+
   const cut = Math.max(win(t, 10.0, 13.9, .6), win(t, 16.6, 22.2, .7), win(t, 34.0, 99, 1.0) * 0.9);
-  waterMat.opacity = 0.93 - 0.68 * cut;
+  water.material.uniforms.alpha.value = 1 - 0.72 * cut;
 
-  // routes
   setDraw(narrowLine, eo(prog(t, L[1] + 1.2, L[1] + 2.8)));
   narrowLine.material.opacity = 1 - prog(t, 14.0, 14.6);
   setDraw(sillLine, eo(prog(t, 14.1, 15.6)));
   sillLine.material.opacity = 1 - prog(t, 22.6, 23.4);
-
-  narrowPanel.material.opacity = win(t, 10.1, 13.9, .5);
-  narrowPanel.visible = narrowPanel.material.opacity > 0;
-  sillPanel.material.opacity = Math.max(win(t, 16.8, 22.4, .6), 0.85 * prog(t, 34.2, 35.2));
-  sillPanel.visible = sillPanel.material.opacity > 0;
+  narrowPanel.material.opacity = win(t, 10.1, 13.9, .5); narrowPanel.visible = narrowPanel.material.opacity > 0;
+  sillPanel.material.opacity = Math.max(win(t, 16.8, 22.4, .6), 0.85 * prog(t, 34.2, 35.2)); sillPanel.visible = sillPanel.material.opacity > 0;
 
   // bridge build
   towers.forEach((g, i) => {
     const p = eo(prog(t, L[4] + 0.1 + i * 0.32, L[4] + 1.2 + i * 0.32));
     g.position.y = -(g.userData.h + 0.3) * (1 - p); g.visible = p > 0;
+    g.children.forEach(c => { if (c.userData.blink) c.visible = Math.sin(t * 5 + i) > -0.2; });
   });
   const dp = eio(prog(t, L[4] + 1.4, L[4] + 3.6));
   deck.scale.x = Math.max(1e-3, RLEN * dp); deck.visible = dp > 0;
-  const cp = eio(prog(t, L[4] + 2.2, L[4] + 4.2));
-  cables.forEach(c => setDraw(c, cp));
+  lamps.count = Math.floor(NL * dp) * 2; lamps.visible = dp > 0;
+  const cp = eio(prog(t, L[4] + 2.2, L[4] + 4.2)); cables.forEach(c => setDraw(c, cp));
   const ghost = 1 - 0.75 * prog(t, 35.0, 36.5);
-  towerMat.opacity = deckMat.opacity = cableMat.opacity = ghost;
-  hangers.material.opacity = 0.7 * prog(t, L[4] + 3.6, L[4] + 4.4) * ghost;
-  hangers.visible = hangers.material.opacity > 0.001;
+  for (const m of [towerMat, deckMat, cableMat, roadMat, glowW, glowR, carBody.material]) m.opacity = ghost;
+  hangers.material.opacity = 0.7 * prog(t, L[4] + 3.6, L[4] + 4.4) * ghost; hangers.visible = hangers.material.opacity > 0.001;
 
-  // ship sails under the bridge
-  const sp = prog(t, 26.0, 33.5), sd = RPERP.clone().multiplyScalar(-1);
-  ship.position.copy(M).addScaledVector(sd, -6 + 14 * sp).addScaledVector(RDIR, -0.4); ship.position.y = 0.06;
-  ship.visible = t > 25.5 && t < 34.2;
+  // traffic
+  const tv = t > L[4] + 3.8; carBody.visible = carLight.visible = carTail.visible = tv;
+  if (tv) cars.forEach((c, i) => {
+    const s = ((c.s0 + c.v * (t - 20)) % 1 + 1) % 1, p = routePt(s).addScaledVector(RPERP, c.lane), ang = -Math.atan2(RDIR.z, RDIR.x);
+    mtx.makeRotationY(ang).setPosition(p.x, DECK + 0.045, p.z); carBody.setMatrixAt(i, mtx);
+    const f = routePt(s).addScaledVector(RDIR, 0.04 * c.dir).addScaledVector(RPERP, c.lane), b = routePt(s).addScaledVector(RDIR, -0.04 * c.dir).addScaledVector(RPERP, c.lane);
+    carLight.setMatrixAt(i, mtx.makeTranslation(f.x, DECK + 0.045, f.z)); carTail.setMatrixAt(i, mtx.makeTranslation(b.x, DECK + 0.045, b.z));
+  });
+  carBody.instanceMatrix.needsUpdate = carLight.instanceMatrix.needsUpdate = carTail.instanceMatrix.needsUpdate = true;
 
+  // ship + wake
+  ship.visible = foam.visible = t > SHIP_T0 && t < SHIP_T1;
+  if (ship.visible) {
+    ship.position.copy(shipAt(t)); ship.position.y = 0.01 + 0.008 * Math.sin(t * 2.1); ship.rotation.z = 0.01 * Math.sin(t * 1.7);
+    for (let i = 0; i < NW; i++) {
+      const te = SHIP_T0 + (i / NW) * (SHIP_T1 - SHIP_T0), age = t - te;
+      if (age < 0 || age > 3.2) { wA[i] = 0; continue; }
+      const p = shipAt(te).addScaledVector(shipDir, -shipLen / 2), side = hash(i) > .5 ? 1 : -1, spread = 0.05 + age * 0.12 * (0.6 + hash(i + 7) * 0.8);
+      const q = p.addScaledVector(RDIR.clone(), side * spread * (hash(i + 3) > 0.3 ? 1 : hash(i + 5)));
+      wPos[i * 3] = q.x; wPos[i * 3 + 1] = 0.015; wPos[i * 3 + 2] = q.z; wA[i] = (1 - age / 3.2) * (0.5 + 0.5 * hash(i + 11));
+    }
+    wGeo.attributes.position.needsUpdate = wGeo.attributes.alpha.needsUpdate = true;
+  }
   setDraw(tunnel, eio(prog(t, 35.4, 38.0)));
 
-  renderer.render(scene, camera);
+  // depth of field only in the close-up
+  const dofOn = t > 26.8 && t < 33.6; bokeh.enabled = dofOn;
+  if (dofOn) bokeh.uniforms.focus.value = camera.position.distanceTo(ship.position);
+  bokeh.uniforms.aperture.value = 0.0025 * win(t, 26.8, 33.6, .6);
+  grade.uniforms.time.value = t;
+
+  composer.render();
 
   // ---- 2D overlay ----
   ctx.clearRect(0, 0, W, H); ctx.drawImage(renderer.domElement, 0, 0);
   const ov = Math.max(win(t, 0.6, 10.2, .6), win(t, 14.0, 16.4, .4), win(t, 22.6, 26.8, .5), win(t, 35.2, 99, .8));
-  label('المغرب', V(-1, 0.6, 17), ov, { size: 64, weight: 900, pin: false });
-  label('إسبانيا', V(-8, 0.6, -30), ov, { size: 64, weight: 900, pin: false });
-  label('طنجة', V(-18.9, 0.5, 19.9), ov);
-  label('طريفة', V(-0.36, 0.5, -6.97), ov);
-  label('جبل طارق', V(22.5, 0.5, -21), ov * win(t, 0, 16.4, .4));
-  label('سبتة', V(25.2, 0.5, 6.9), ov * win(t, 0, 16.4, .4));
-  label('مضيق جبل طارق', V(2, 0.2, -1), ov * win(t, 1.2, 10, .6), { size: 36, pin: false, color: '#bfe3ff' });
-  label('رأس ملاباطا', V(-12.96, 0.5, 14.9), Math.max(win(t, 14.2, 16.4, .4), win(t, 22.6, 26.8, .5)));
+  const at = (x, z, dy = 0.3) => V(x, yAt(x, z) + dy, z);
+  label('المغرب', at(-1, 17, 1.2), ov, { size: 64, weight: 900, pin: false });
+  label('إسبانيا', at(-8, -30, 1.2), ov, { size: 64, weight: 900, pin: false });
+  label('طنجة', at(-18.9, 19.9), ov);
+  label('طريفة', at(-0.36, -6.97), ov);
+  label('جبل طارق', at(22.5, -21), ov * win(t, 0, 16.4, .4));
+  label('سبتة', at(25.2, 6.9), ov * win(t, 0, 16.4, .4));
+  label('مضيق جبل طارق', V(2, 0.2, -1), ov * win(t, 1.2, 10, .6), { size: 36, pin: false, color: '#d6efff' });
+  label('رأس ملاباطا', at(-12.96, 14.9), Math.max(win(t, 14.2, 16.4, .4), win(t, 22.6, 26.8, .5)));
 
   pill3('14 كم', V(12.8, 0.2, -3.8), win(t, L[1] + 2.4, 10.2, .4));
-  const nm = NA.clone().lerp(NB, .5);
-  depthArrow(V(nm.x, 0, nm.z), V(nm.x, -narrowDepth(.5) + .1, nm.z), '≈ 900 م', prog(t, L[2] + 0.4, L[2] + 1.6) * win(t, 10, 13.9, .3));
-  pill3('≈ 28 كم', V(M.x, 0.2, M.z), win(t, 15.0, 16.6, .4));
-  depthArrow(V(M.x, 0, M.z), V(M.x, -sillDepth(.5) + .05, M.z), '≈ 300 م', prog(t, 18.6, 19.8) * win(t, 17, 22.2, .3));
+  const np = NA.clone().lerp(NB, nS), sp = routePt(sS);
+  depthArrow(V(np.x, 0, np.z), V(np.x, -nMax + .05, np.z), '≈ 900 م', prog(t, L[2] + 0.4, L[2] + 1.6) * win(t, 10, 13.9, .3));
+  pill3('≈ 28 كم', V(sp.x, 0.2, sp.z), win(t, 15.0, 16.6, .4));
+  depthArrow(V(sp.x, 0, sp.z), V(sp.x, -sMax + .03, sp.z), '≈ 300 م', prog(t, 18.6, 19.8) * win(t, 17, 22.2, .3));
   const tl = win(t, 36.4, 99, .5);
-  pill3('النفق: المشروع اللي كيتدرس', routePt(0.62).setY(-2.6), tl, 40);
-  label('الجسر: فكرة', routePt(0.35).setY(2.6), tl, { size: 40, pin: false, color: '#F5B800' });
+  pill3('النفق: المشروع اللي كيتدرس', routePt(0.62).setY(-2.4), tl, 40);
+  label('الجسر: فكرة', routePt(0.35).setY(2.8), tl, { size: 40, pin: false, color: '#F5B800' });
 
   subtitle(t); watermark();
-  // fade in from navy at the start
+  if (t > 38.6) { ctx.save(); ctx.globalAlpha = 0.7 * prog(t, 38.6, 39.2); ctx.font = '700 20px Cairo'; ctx.direction = 'ltr'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+    ctx.fillText('Terrain & bathymetry: AWS Terrain Tiles (SRTM, ETOPO1, GMTED). Bridge is a conceptual illustration, not to scale.', 40, H - 18); ctx.restore(); }
   if (t < 0.6) { ctx.fillStyle = `rgba(10,24,48,${1 - t / 0.6})`; ctx.fillRect(0, 0, W, H); }
 };
-window.__dbg = { towers, deck, cables, hangers, tunnel, sillPanel, ship };
 window.FRAMES = Math.round(FPS * DUR);
 window.ready = true;
 </script></body></html>
