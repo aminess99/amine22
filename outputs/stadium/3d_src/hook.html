@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;src:url(font/files/cairo-arabic-900-normal.woff2) format('woff2');font-weight:900}
+@font-face{font-family:Cairo;src:url(font/files/cairo-arabic-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Cairo;src:url(font/files/cairo-latin-900-normal.woff2) format('woff2');font-weight:900;unicode-range:U+0000-00FF}
+@font-face{font-family:Cairo;src:url(font/files/cairo-latin-700-normal.woff2) format('woff2');font-weight:700;unicode-range:U+0000-00FF}
+html,body{margin:0;background:#0A1830}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { buildStadium, bowlPt, GOLD, NAVY } from './stadium.js';
+
+const W = 1920, H = 1080, FPS = 30, DUR = 27.0;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const win = (t, a, b, f = 0.3) => Math.min(prog(t, a, a + f), 1 - prog(t, b - f, b));
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const lerp = (a, b, f) => a + (b - a) * f;
+
+// speech segments measured from the voice track (seconds, video time)
+const SUBS = [
+  [1.21, 2.88, 'مية وخمسطاش ألف واحد…'], [3.65, 4.88, 'كيغوتو فنفس الثانية.'],
+  [5.2, 7.27, 'ملعب بسقف بحال خيمة ديال الموسم،'], [7.59, 9.0, 'كيتبنى دابا حدا الدار البيضاء،'],
+  [9.18, 10.8, 'بأكثر من خمسة مليار درهم…'], [11.12, 13.35, 'والمغرب باغي يدير فيه نهائي كأس العالم.'],
+  [13.67, 16.3, 'الكل كيقول: غادي يكون أكبر ملعب فالعالم.'], [16.62, 17.5, 'ولكن الحقيقة…'],
+  [18.42, 19.3, 'ماشي بالضبط هاكا.'], [19.62, 22.04, 'فهاد الفيديو غادي نوريك الرقم اللي ما كيقولوهش،'],
+  [22.36, 23.64, 'وشحال غادي يكلف بصح…'], [23.96, 24.5, 'خليك معايا.'],
+];
+const FREEZE0 = 17.5, FREEZE1 = 19.45;
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const out = document.createElement('canvas'); out.width = W; out.height = H; out.id = 'out';
+const ctx = out.getContext('2d'); document.body.appendChild(out);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.5, 9000);
+scene.fog = new THREE.Fog(NAVY, 900, 3800);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.12;
+// night sky dome: navy, warm city glow on the south-west horizon (Casablanca)
+const sky = new THREE.Mesh(new THREE.SphereGeometry(8000, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `varying vec3 vP; float h(vec2 p){ return fract(sin(dot(p, vec2(41.3,289.1)))*43758.5); }
+    void main(){ vec3 d = normalize(vP); float e = clamp(d.y,0.,1.);
+      vec3 c = mix(vec3(0.075,0.13,0.25), vec3(0.016,0.035,0.085), pow(e,0.45));
+      float glow = pow(max(0., dot(normalize(vec2(d.x,d.z)), normalize(vec2(-0.8,0.6)))), 6.) * exp(-e*14.);
+      c += vec3(0.35,0.2,0.08)*glow;
+      vec2 g = floor(vec2(atan(d.z,d.x)*300., e*500.)); float s = step(0.9975, h(g)) * smoothstep(0.08,0.3,e);
+      c += vec3(0.8)*s; gl_FragColor = vec4(c,1.); }` }));
+scene.add(sky);
+const moon = new THREE.DirectionalLight(0x9fb4e0, 0.4); moon.position.set(300, 500, -200);
+moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); moon.shadow.bias = -0.0005; moon.shadow.normalBias = 0.5;
+Object.assign(moon.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 10, far: 1500 });
+scene.add(moon, moon.target);
+const hemi = new THREE.HemisphereLight(0x3a5b9a, 0x0a1830, 0.25); scene.add(hemi);
+
+const ST = buildStadium(scene);
+
+// ---------- money stacks (stylized banknotes) ----------
+const billTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#2f6f8f'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#f5b800'; x.fillRect(0, 50, 256, 26);
+  x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 4; x.strokeRect(8, 8, 240, 112); x.fillStyle = '#e8f1f5'; x.beginPath(); x.arc(200, 64, 26, 0, 7); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const money = new THREE.Group(); scene.add(money);
+const NB = 6 * 60, bills = new THREE.InstancedMesh(new THREE.BoxGeometry(24, 0.8, 11.4), [
+  new THREE.MeshStandardMaterial({ color: 0x7fa9b8, roughness: 0.8 }), new THREE.MeshStandardMaterial({ color: 0x7fa9b8, roughness: 0.8 }),
+  new THREE.MeshStandardMaterial({ map: billTex, roughness: 0.6 }), new THREE.MeshStandardMaterial({ map: billTex }),
+  new THREE.MeshStandardMaterial({ color: 0x7fa9b8, roughness: 0.8 }), new THREE.MeshStandardMaterial({ color: 0x7fa9b8, roughness: 0.8 })], NB);
+bills.castShadow = true; money.add(bills); money.position.set(240, 0, 40);
+const stackPos = [[0, 0], [27, 3], [-26, 4], [3, 15], [29, 18], [-23, 19]];
+const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler();
+function setMoney(p, t) {
+  let k = 0;
+  for (let s = 0; s < 6; s++) for (let i = 0; i < 60; i++, k++) {
+    const target = (i + 0.5) * 0.85, drop = clamp((p * 75 - s * 4 - i * 0.9) / 6);
+    const y = drop >= 1 ? target : (drop <= 0 ? -100 : target + (1 - eo(drop)) * 60);
+    e3.set(0, (Math.sin(s * 9.1 + i * 3.7) * 0.12), 0); q.setFromEuler(e3);
+    mtx.compose(V(stackPos[s][0] + Math.sin(i * 7.7 + s) * 0.3, y, stackPos[s][1] + Math.cos(i * 5.3) * 0.3), q, V(1, 1, 1));
+    bills.setMatrixAt(k, mtx);
+  }
+  bills.instanceMatrix.needsUpdate = true; money.visible = p > 0;
+}
+
+// ---------- trophy (generic golden cup, not a real trophy design) ----------
+const trophy = new THREE.Group(); scene.add(trophy);
+{ const pts = [[0, 0], [3.2, 0], [3.2, 0.8], [2.2, 1.2], [2.4, 2.6], [1.1, 3.2], [0.8, 5.8], [1.8, 7.0], [3.6, 9.2], [4.0, 11.6], [3.4, 12.0], [0, 12.0]].map(([x, y]) => new THREE.Vector2(x, y));
+  const cup = new THREE.Mesh(new THREE.LatheGeometry(pts, 64), new THREE.MeshStandardMaterial({ color: 0xffc83a, metalness: 1, roughness: 0.22, envMapIntensity: 1.2 }));
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.4, 1.6, 48), new THREE.MeshStandardMaterial({ color: 0x0f5a32, roughness: 0.4, metalness: 0.3 })); base.position.y = 0.8; cup.position.y = 1.6;
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(6, 6.5, 1.2, 64), new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: 0.5 })); ped.position.y = -0.4;
+  trophy.add(cup, base, ped); trophy.traverse(o => o.castShadow = true); trophy.position.set(0, 0.6, 0); }
+const spot = new THREE.SpotLight(0xfff0d0, 0, 120, 0.35, 0.6, 1); spot.position.set(0, 60, 0); spot.target = trophy; scene.add(spot);
+
+// ---------- comparison bars teaser (separate stage far away) ----------
+const BARX = 4000;
+const bars = new THREE.Group(); bars.position.set(BARX, 0, 0); scene.add(bars);
+const barData = [['كامب نو', 105], ['ميشيغان', 107.6], ['رونغرادو', 114], ['الحسن الثاني', 115], ['؟', 132]];
+const barMeshes = barData.map(([n, v], i) => {
+  const gold = i === 3, myst = i === 4;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(17, 1, 17).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: gold ? GOLD : (myst ? 0x55223a : 0xe9e4da), roughness: 0.5, metalness: gold ? 0.6 : 0.1, emissive: myst ? 0xff3030 : 0x000000, emissiveIntensity: 0 }));
+  m.position.x = (i - 2) * 30; m.castShadow = m.receiveShadow = true; bars.add(m); m.userData = { v, n }; return m;
+});
+const barFloor = new THREE.Mesh(new THREE.CircleGeometry(1800, 64), new THREE.MeshStandardMaterial({ color: 0x13254a, roughness: 0.8 })); barFloor.rotation.x = -Math.PI / 2; barFloor.receiveShadow = true; bars.add(barFloor);
+const barLight = new THREE.DirectionalLight(0xffffff, 2.2); barLight.position.set(BARX + 60, 120, 90); barLight.target.position.set(BARX, 0, 0); scene.add(barLight, barLight.target);
+const barH = v => v * 0.75;
+
+// ---------- camera shots ----------
+const Rp = (th, d, y) => { const [x, z] = bowlPt(th, d); return V(x, y, z); };
+const shots = [
+  // [t0, t1, fn(u) -> [pos, target, fov]]
+  [0, 1.2, u => [V(lerp(-60, -40, u), lerp(900, 330, eio(u)), lerp(900, 420, eio(u))), V(0, 40, 0), 42]],
+  [1.2, 4.95, u => [Rp(lerp(1.75, 2.55, u), lerp(-20, 8, u), lerp(10, 22, eio(u))), V(Math.sin(u * 2) * 10, lerp(18, 34, u), 0), lerp(62, 54, u)]],
+  [6.3, 7.45, u => [V(lerp(-30, -18, u), 22, lerp(20, 14, u)), Rp(1.4 + u * 0.25, 50, 75), 58]],
+  [7.45, 9.15, u => [V(lerp(-160, -420, eio(u)), lerp(110, 340, eio(u)), lerp(260, 640, eio(u))), V(lerp(0, 120, u), 0, lerp(0, -40, u)), 40]],
+  [9.15, 10.95, u => [V(lerp(390, 370, u), lerp(45, 62, u), lerp(170, 150, u)), V(lerp(225, 220, u), lerp(22, 28, u), lerp(40, 35, u)), 44]],
+  [10.95, 13.55, u => [V(34 * Math.cos(1.2 + u * 0.9), lerp(5, 10, u), 34 * Math.sin(1.2 + u * 0.9)), V(0, lerp(8.5, 9.5, u), 0), lerp(30, 26, u)]],
+  [13.55, 23.8, u => { const a = 0.4 + u * 0.6; return [V(520 * Math.cos(a), lerp(230, 140, u), 520 * Math.sin(a)), V(0, 20, 0), lerp(38, 30, u)]; }],
+  [23.8, 24.6, u => [V(lerp(260, 120, eio(u)), lerp(90, 60, eio(u)), lerp(160, 60, eio(u))), V(0, 25, 0), lerp(40, 60, u)]],
+  [24.6, 27.0, u => { const a = 2.2 + u * 0.2; return [V(430 * Math.cos(a), lerp(330, 300, u), 430 * Math.sin(a)), V(0, 0, 0), 36]; }],
+];
+// shot overrides for the freeze / teaser segments
+const barShot = u => [V(BARX + lerp(-35, 15, eio(u)), lerp(42, 52, u), lerp(215, 200, u)), V(BARX + lerp(-4, 8, u), 46, 0), 42];
+const moneyShot = u => [V(lerp(360, 340, u), lerp(70, 55, u), lerp(120, 110, u)), V(225, lerp(26, 24, u), 40), 44];
+const camT = V();
+function setCam(t) {
+  let pose = null;
+  if (t >= 19.5 && t < 22.2) pose = barShot(prog(t, 19.5, 22.2));
+  else if (t >= 22.2 && t < 23.8) pose = moneyShot(prog(t, 22.2, 23.8));
+  else { const s = shots.find(([a, b]) => t >= a && t < b) || shots[shots.length - 1]; pose = s[2](prog(t, s[0], s[1])); }
+  camera.position.copy(pose[0]); camT.copy(pose[1]); camera.lookAt(camT); camera.fov = pose[2]; camera.updateProjectionMatrix();
+}
+
+// ---------- post ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.55, 0.5, 1.15); composer.addPass(bloom);
+const bokeh = new BokehPass(scene, camera, { focus: 30, aperture: 0.0, maxblur: 0.008 }); composer.addPass(bokeh);
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, sat: { value: 1 }, blur: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time, sat, blur; varying vec2 vUv;
+    float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + time*7.0) * 43758.5453); }
+    void main(){ vec4 c = vec4(0.);
+      if (blur > 0.0) { for (int i=-6;i<=6;i++) c += texture2D(tDiffuse, vUv + vec2(float(i)*blur, 0.)); c /= 13.; } else c = texture2D(tDiffuse, vUv);
+      float l = dot(c.rgb, vec3(0.299,0.587,0.114)); c.rgb = mix(vec3(l), c.rgb, sat);
+      float v = smoothstep(0.95, 0.35, length(vUv-0.5)); c.rgb *= mix(0.72, 1.0, v);
+      c.rgb += (rnd(vUv) - 0.5) * 0.014; gl_FragColor = c; }` });
+composer.addPass(grade);
+composer.addPass(new OutputPass());
+
+// ---------- HUD ----------
+for (const w of [700, 900]) { await document.fonts.load(`${w} 40px Cairo`, 'أب'); await document.fonts.load(`${w} 40px Cairo`, '0123'); }
+const moussem = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = 'moussem.webp'; });
+const proj = p => { const v = p.clone().project(camera); return v.z < 1 ? [(v.x * .5 + .5) * W, (-v.y * .5 + .5) * H] : null; };
+function txt(s, x, y, { size = 60, weight = 900, color = '#fff', a = 1, align = 'center', shadow = 18, scale = 1, rot = 0 } = {}) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale); ctx.direction = 'rtl'; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.font = `${weight} ${size}px Cairo`; ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = shadow; ctx.fillStyle = color; ctx.fillText(s, 0, 0); ctx.restore();
+}
+function pill(text, x, y, a, size = 46, bg = '#F5B800', fg = '#0A1830') {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.5); ctx.direction = 'rtl'; ctx.font = `900 ${size}px Cairo`;
+  const w = ctx.measureText(text).width + 56, h = size * 1.5, k = 0.8 + 0.2 * eo(a);
+  ctx.translate(x, y); ctx.scale(k, k); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 24; ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, h / 2); ctx.fill();
+  ctx.shadowBlur = 0; ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 3); ctx.restore();
+}
+function subtitle(t) {
+  const s = SUBS.find(([a, b]) => t >= a - 0.08 && t <= b + 0.2); if (!s) return;
+  const [a, b, str] = s, al = Math.min(prog(t, a - 0.08, a + 0.05), 1 - prog(t, b + 0.05, b + 0.2));
+  ctx.save(); ctx.globalAlpha = al; ctx.direction = 'rtl'; ctx.font = '700 46px Cairo'; ctx.textAlign = 'center';
+  const w = ctx.measureText(str).width + 48; ctx.fillStyle = 'rgba(10,24,48,.78)'; ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, H - 132, w, 66, 14); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(str, W / 2, H - 84); ctx.restore();
+}
+function watermark() {
+  ctx.save(); ctx.globalAlpha = 0.85; ctx.direction = 'rtl'; ctx.font = '900 38px Cairo'; ctx.textAlign = 'left';
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 8; ctx.fillStyle = '#fff'; ctx.fillText('أرشيبال', 92, 76);
+  ctx.fillRect(56, 44, 18, 40); ctx.fillStyle = '#F5B800'; ctx.beginPath(); ctx.arc(65, 41, 9, Math.PI, 0); ctx.fill(); ctx.fillRect(64, 22, 2, 12);
+  ctx.restore();
+}
+function tag() { txt('تصور توضيحي', W - 60, 70, { size: 26, weight: 700, a: 0.8, align: 'right', shadow: 8 }); }
+const fmt = n => Math.round(n).toLocaleString('en-US');
+
+let frozen = null;
+window.renderAt = (frame) => {
+  const tr = frame / FPS;
+  const inImage = tr >= 4.95 && tr < 6.3;
+  const isFrozen = tr >= FREEZE0 && tr < FREEZE1;
+  const t = isFrozen ? FREEZE0 - 0.001 : tr;     // 3D time stops during the freeze
+
+  // stadium state
+  const night = 1, crowdOn = t < 17.5 || t > 23.8;
+  ST.set({ build: 1, night, crowd: crowdOn ? 1 : 0, phones: t < 4.95 ? 1 : (t > 23.8 ? 1 : (t < 17.5 ? 0.6 : 0)), time: t,
+    flood: (t >= 22.2 && t < 23.8) ? 0.25 : 1, roofGlow: 1 });
+  setMoney(t >= 9.15 && t < 10.95 ? prog(t, 9.15, 10.4) : (t >= 22.2 && t < 23.8 ? 1 : 0), t);
+  trophy.visible = t >= 10.95 && t < 13.55; spot.intensity = trophy.visible ? 600 : 0;
+  trophy.rotation.y = t * 0.6;
+  bars.visible = barLight.visible = t >= 19.5 && t < 22.2; ST.group.visible = !bars.visible;
+  barMeshes.forEach((m, i) => { const p = eo(prog(t, 19.6 + i * 0.32, 20.3 + i * 0.32)); m.scale.y = Math.max(0.01, barH(m.userData.v) * p); m.material.emissiveIntensity = i === 4 ? 0.35 + 0.25 * Math.sin(t * 9) : 0; });
+
+  setCam(t);
+  // DOF on trophy close-up
+  bokeh.enabled = trophy.visible; if (trophy.visible) { bokeh.uniforms.focus.value = camera.position.distanceTo(trophy.position); bokeh.uniforms.aperture.value = 0.00025; }
+  grade.uniforms.time.value = tr;
+  grade.uniforms.sat.value = isFrozen ? 1 - 0.95 * prog(tr, FREEZE0, FREEZE0 + 0.12) : 1;
+  // whip blur around cuts
+  const cuts = [1.2, 4.95, 6.3, 7.45, 9.15, 10.95, 13.55, 19.5, 22.2, 23.8, 24.6];
+  const wb = Math.max(...cuts.map(c => Math.max(0, 1 - Math.abs(tr - c) / 0.12)));
+  grade.uniforms.blur.value = wb * 0.006;
+
+  ctx.clearRect(0, 0, W, H);
+  if (inImage) {
+    // Ken Burns into the tent peak (match cut to the roof lattice)
+    const u = eio(prog(tr, 4.95, 6.3)), iw = moussem.width, ih = moussem.height;
+    const z = lerp(1.0, 2.6, u), cx = lerp(iw / 2, 330, u), cy = lerp(ih / 2, 330, u);
+    const sw = iw / z, sh = sw * H / W;
+    ctx.drawImage(moussem, clamp(cx - sw / 2, 0, iw - sw), clamp(cy - sh / 2, 0, ih - sh), sw, sh, 0, 0, W, H);
+    const ww = Math.max(0, 1 - Math.abs(tr - 4.95) / 0.12) + Math.max(0, 1 - Math.abs(tr - 6.3) / 0.12);
+    if (ww > 0) { ctx.fillStyle = `rgba(255,248,235,${0.35 * ww})`; ctx.fillRect(0, 0, W, H); }
+  } else {
+    if (isFrozen && frozen && tr > FREEZE0 + 0.15) { ctx.drawImage(frozen, 0, 0); }
+    else { composer.render(); ctx.drawImage(renderer.domElement, 0, 0); if (isFrozen) { frozen = frozen || document.createElement('canvas'); frozen.width = W; frozen.height = H; frozen.getContext('2d').drawImage(renderer.domElement, 0, 0); } }
+  }
+
+  // ---- HUD ----
+  // 115,000 counter
+  if (tr >= 1.15 && tr < 4.95) {
+    const n = 115000 * eo(prog(tr, 1.2, 2.9)), a = prog(tr, 1.15, 1.3) * (1 - prog(tr, 4.75, 4.95));
+    const sc = 1 + 0.08 * Math.max(0, 1 - Math.abs(tr - 2.9) / 0.2);
+    txt(fmt(n), W / 2, H / 2 - 40, { size: 190, color: '#F5B800', a, scale: sc, shadow: 40 });
+    txt('متفرج', W / 2, H / 2 + 90, { size: 58, a: a * prog(tr, 2.9, 3.2) });
+  }
+  if (tr >= 7.6 && tr < 9.15) {
+    const s = proj(V(-1400, 0, 300)); const a = win(tr, 7.6, 9.15, 0.2);
+    pill('الدار البيضاء ← 38 كم', W * 0.3, H * 0.28, a, 44);
+    const st = proj(V(0, 70, 0)); if (st) { ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#F5B800'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(st[0], st[1] + 40, 110, 0, 7); ctx.stroke(); ctx.restore(); }
+  }
+  if (tr >= 9.15 && tr < 10.95) {
+    const a = win(tr, 9.3, 10.95, 0.15);
+    txt('أكثر من ' + Math.max(1, Math.round(5 * eo(prog(tr, 9.3, 10.2)))) + ' مليار درهم', W / 2, H * 0.2, { size: 104, color: '#F5B800', a, shadow: 30, scale: 1 + 0.06 * Math.max(0, 1 - Math.abs(tr - 10.2) / 0.15) });
+  }
+  if (tr >= 11.0 && tr < 13.55) pill('نهائي كأس العالم 2030؟', W / 2, H * 0.2, win(tr, 11.1, 13.55, 0.2), 58);
+  if (tr >= 13.67 && tr < 19.5) {
+    const a = prog(tr, 13.67, 13.9) * (1 - prog(tr, 19.3, 19.5));
+    const words = 'أكبر ملعب فالعالم'; const shown = Math.ceil(words.length * prog(tr, 13.8, 14.9));
+    txt(words.slice(0, shown), W / 2, H * 0.2, { size: 150, a, shadow: 40 });
+    if (tr >= 18.13) {
+      const p = prog(tr, 18.13, 18.3), k = lerp(2.2, 1, eo(p));
+      ctx.save(); ctx.font = '900 150px Cairo'; const fw = ctx.measureText(words).width, aw = ctx.measureText('أكبر').width; ctx.restore();
+      const xr = W / 2 + fw / 2, y = H * 0.2 + 8;
+      ctx.save(); ctx.globalAlpha = p; ctx.strokeStyle = '#e1262d'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(xr + 6, y); ctx.lineTo(xr - aw * eo(p) - 6, y); ctx.stroke(); ctx.restore();
+      txt('؟', xr - aw / 2, H * 0.2 - 120, { size: 170, color: '#e1262d', a: p, scale: k, shadow: 30, rot: 0.2 });
+    }
+  }
+  if (bars.visible) {
+    barMeshes.forEach((m, i) => {
+      const p = prog(t, 20.0 + i * 0.32, 20.4 + i * 0.32); const top = m.position.clone().add(bars.position); top.y = m.scale.y + 6;
+      const s = proj(top); if (s) txt(i === 4 ? '؟' : fmt(m.userData.v * 1000), s[0], s[1] - 30, { size: i === 4 ? 90 : 40, color: i === 3 ? '#F5B800' : (i === 4 ? '#ff4b4b' : '#fff'), a: p });
+      const b = m.position.clone().add(bars.position); b.y = 0; b.z += 12; const s2 = proj(b); if (s2) txt(m.userData.n, s2[0], s2[1] + 24, { size: 32, weight: 700, a: p, color: i === 3 ? '#F5B800' : '#fff' });
+    });
+  }
+  if (tr >= 22.2 && tr < 23.8) txt('شحال من مليار؟', W / 2, H * 0.22, { size: 110, color: '#F5B800', a: win(tr, 22.3, 23.8, 0.15), shadow: 30 });
+  // title card
+  if (tr >= 24.6) {
+    const a = prog(tr, 24.6, 24.9);
+    ctx.save(); ctx.globalAlpha = 0.55 * a; ctx.fillStyle = '#0A1830'; ctx.fillRect(0, 0, W, H); ctx.restore();
+    txt('ملعب الحسن الثاني', W / 2, H / 2 - 50, { size: 150, color: '#F5B800', a, scale: lerp(1.15, 1, eo(prog(tr, 24.6, 25.2))), shadow: 40 });
+    txt('واش بصح أكبر ملعب فالعالم؟', W / 2, H / 2 + 90, { size: 64, a: prog(tr, 25.0, 25.4) });
+  }
+  const fl = Math.max(0, 1 - Math.abs(tr - 24.6) / 0.22) + 0.8 * Math.max(0, 1 - Math.abs(tr - 1.2) / 0.15);
+  if (fl > 0) { ctx.fillStyle = `rgba(255,248,235,${Math.min(0.9, fl * 0.9)})`; ctx.fillRect(0, 0, W, H); }
+  subtitle(tr); watermark(); if (!inImage && !bars.visible) tag();
+  if (tr < 0.6) { ctx.fillStyle = `rgba(0,0,0,${1 - tr / 0.6})`; ctx.fillRect(0, 0, W, H); }
+  if (tr > 26.4) { ctx.fillStyle = `rgba(0,0,0,${prog(tr, 26.4, 27)})`; ctx.fillRect(0, 0, W, H); }
+};
+window.FRAMES = Math.round(FPS * DUR);
+window.ready = true;
+</script></body></html>
