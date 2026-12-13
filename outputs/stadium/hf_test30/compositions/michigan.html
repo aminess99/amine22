@@ -1,0 +1,32 @@
+<template>
+<style>@font-face{font-family:Cairo;font-weight:700;src:url('assets/fonts/cairo-arabic-700-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Cairo;font-weight:900;src:url('assets/fonts/cairo-arabic-900-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Cairo;font-weight:700;src:url('assets/fonts/cairo-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:Cairo;font-weight:900;src:url('assets/fonts/cairo-latin-900-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+#root{position:absolute;inset:0;overflow:hidden;font-family:Cairo,sans-serif;direction:rtl;background:#0A1830;}
+.cam{position:absolute;inset:0;}
+.bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;}
+.shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(10,24,48,0) 55%,rgba(10,24,48,.55) 100%);}
+.tag{position:absolute;top:96px;left:50%;transform:translateX(-50%);}
+.tagbox{background:#0A1830;color:#fff;font-weight:900;font-size:46px;line-height:1;padding:18px 34px 22px 34px;border-right:8px solid #F5B800;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.num{position:absolute;top:220px;right:150px;}
+.numbox{background:rgba(10,24,48,.92);border-right:8px solid #F5B800;padding:14px 36px 18px 36px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.numv{min-width:440px;direction:ltr;color:#F5B800;font-weight:900;font-size:110px;line-height:1.05;}
+.numc{color:#fff;font-weight:700;font-size:36px;line-height:1.2;}
+.note{position:absolute;bottom:200px;left:50%;transform:translateX(-50%);}
+.notebox{background:#F5B800;color:#0A1830;font-weight:900;font-size:40px;padding:10px 30px 14px;white-space:nowrap;}
+.credit{position:absolute;bottom:34px;right:40px;color:rgba(255,255,255,.8);font-size:24px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.8);}
+</style>
+<div id="root" data-composition-id="michigan" data-width="1920" data-height="1080">
+<div id="michigan-cam" class="cam"><img id="michigan-bg" class="bg" src="assets/img/michigan.jpg" style="object-position:50% 50%"><div class="shade"></div><div id="michigan-tag1" class="tag clip" data-start="0.2" data-duration="5.74"><div id="michigan-tag1b" class="tagbox">ميشيغان — أمريكا</div></div><div id="michigan-note1" class="note clip" data-start="2.85" data-duration="3.0900000000000003"><div id="michigan-note1b" class="notebox">ديال كرة القدم الأمريكية</div></div><div id="michigan-num1" class="num clip" data-start="1.4" data-duration="4.540000000000001"><div id="michigan-num1b" class="numbox"><div id="michigan-num1v" class="numv">107,601</div><div id="michigan-num1c" class="numc">متفرج</div></div></div><div class="credit" data-layout-ignore style="direction:ltr">Lectrician2 / Wikimedia Commons / CC BY-SA 4.0</div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const D = 5.94;
+// whip in / whip out
+tl.fromTo("#michigan-cam", { x: 260, filter: "blur(28px)" }, { x: 0, filter: "blur(0px)", duration: 0.26, ease: "power3.out" }, 0);
+tl.to("#michigan-cam", { x: -260, filter: "blur(28px)", duration: 0.22, ease: "power3.in" }, D - 0.22);
+tl.fromTo("#michigan-bg",{scale:1.0},{scale:1.08,duration:D,ease:"none"},0);tl.fromTo("#michigan-tag1b",{y:-30,opacity:0},{y:0,opacity:1,duration:0.3,ease:"power3.out"},0.2);tl.fromTo("#michigan-note1b",{y:30,opacity:0},{y:0,opacity:1,duration:0.3,ease:"power3.out"},2.85);tl.fromTo("#michigan-num1b",{scale:0.85,opacity:0},{scale:1,opacity:1,duration:0.3,ease:"back.out(1.6)"},1.4);{const o={v:0},el=document.querySelector("#michigan-num1v");tl.fromTo(o,{v:0},{v:107601,duration:1.1,ease:"power2.out",onUpdate:()=>{el.textContent=""+Math.round(o.v).toLocaleString("en-US");}},1.5);}
+window.__timelines["michigan"] = tl;
+</script>
+</template>
