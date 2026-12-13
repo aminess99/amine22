@@ -113,7 +113,7 @@ export function buildStadium(scene) {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshStandardMaterial({ map: gt, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; ground.receiveShadow = true; S.add(ground); parts.ground = ground;
   // plaza (lighter stone ellipse) + ring road
-  const plaza = new THREE.Mesh(ring([[60, 0.02], [190, 0.02]], null, 160), new THREE.MeshStandardMaterial({ color: 0xece3cf, roughness: 0.9 }));
+  const plaza = new THREE.Mesh(ring([[60, 0.02], [190, 0.02]], null, 160), new THREE.MeshStandardMaterial({ color: 0xb3a68d, roughness: 0.95 }));
   plaza.receiveShadow = true; S.add(plaza);
   const road = new THREE.Mesh(ring([[190, 0.04], [206, 0.04]], null, 160), new THREE.MeshStandardMaterial({ color: 0x4a4f57, roughness: 0.9 }));
   road.receiveShadow = true; S.add(road);
@@ -164,35 +164,31 @@ export function buildStadium(scene) {
   for (const p of [[[29.9, 15.6], [29.9, 16.6]], [[55.9, 37], [55.9, 38]]]) parts.led.add(new THREE.Mesh(ring(p, null, 200), ledMat));
   parts.ledMat = ledMat;
 
-  // roof: tent-like lattice canopy
-  const roofY = (th, d) => 62 + 14 * Math.sin(Math.PI * clamp01((d - 8) / 90)) + 5.5 * Math.pow(0.5 + 0.5 * Math.cos(12 * th), 2.2) * Math.sin(Math.PI * clamp01((d - 8) / 90));
-  const roofProf = []; for (let i = 0; i <= 24; i++) roofProf.push([8 + 84 * i / 24, 0]);
-  const rg = ring(roofProf, (th, d) => roofY(th, d), 288);
-  const lat = latticeTex('#ffffff'); lat.repeat.set(1 / 7, 1 / 7);
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0xf3e6c4, map: lat, alphaMap: lat, alphaTest: 0.35, transparent: false, side: THREE.DoubleSide, metalness: 0.6, roughness: 0.35, emissive: 0xffc83a, emissiveMap: lat, emissiveIntensity: 0 });
-  const roof = new THREE.Mesh(rg, roofMat); roof.castShadow = true; S.add(roof);
-  const memMat = new THREE.MeshStandardMaterial({ color: 0xfaf6ec, transparent: true, opacity: 0.35, side: THREE.DoubleSide, roughness: 0.6, depthWrite: false, emissive: 0xffd27a, emissiveIntensity: 0 });
-  const membrane = new THREE.Mesh(ring(roofProf, (th, d) => roofY(th, d) - 0.6, 288), memMat); S.add(membrane);
-  // radial ribs (tent poles feel)
-  const ribPts = [];
-  for (let k = 0; k < 48; k++) { const th = k / 48 * 6.2832; for (let i = 0; i < 24; i++) { const d0 = 8 + 84 * i / 24, d1 = 8 + 84 * (i + 1) / 24; const [a, b] = bowlPt(th, d0), [c, e] = bowlPt(th, d1); ribPts.push(V(a, roofY(th, d0) + 0.3, b), V(c, roofY(th, d1) + 0.3, e)); } }
+  // roof + facade = ONE white tent envelope (as in the official design): ~10 sharp peaks on the
+  // outer ring, skin sweeping down to the ground, small opening over the pitch, fine horizontal lines.
+  const NPK = 10, DI = 10, DP = 84, DG = 126, HB = 61, AMP = 48;
+  const pk = th => { let f = ((NPK * th / (2 * Math.PI)) % 1 + 1) % 1; f = Math.abs(f - 0.5) * 2; return Math.pow(f, 1.25) * (0.75 + 0.25 * f); }; // cusp at each peak (cone tip)
+  const roofY = (th, d) => {
+    if (d <= DP) { const v = (d - DI) / (DP - DI); return 64 + (HB - 64) * Math.sin(v * 1.5708) + AMP * Math.pow(v, 1.4) * pk(th); }
+    const u = (d - DP) / (DG - DP); return HB * (1 - Math.pow(u, 1.5)) + AMP * Math.pow(1 - u, 1.35) * pk(th);
+  };
+  const tProf = []; for (let i = 0; i <= 60; i++) { const d = DI + (DG - DI) * i / 60; tProf.push([d, 0]); }
+  const tentG = ring(tProf, (th, d) => roofY(th, d), 480);
+  const lines = canvasTex(64, 256, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(120,125,135,0.55)'; for (let y = 0; y < h; y += 32) c.fillRect(0, y, w, 5); });
+  lines.repeat.set(1 / 40, 1 / 8);
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: lines, roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide, emissive: 0xffd9a0, emissiveIntensity: 0 });
+  const roof = new THREE.Mesh(tentG, roofMat); roof.castShadow = true; roof.receiveShadow = true;
+  // gold rim around the opening (brand accent)
+  const rimPts = []; for (let i = 0; i <= 480; i++) { const th = i / 480 * 6.2832, [x, z] = bowlPt(th, DI); rimPts.push(V(x, roofY(th, DI) + 0.2, z)); }
   const ribMat = new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.9 });
-  const ribs = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ribPts), ribMat); S.add(ribs);
-  // inner edge light ring (floodlights)
-  const flood = new THREE.Mesh(ring([[8, 0], [10, 0]], (th, d) => roofY(th, d) - 0.8, 288), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 6, 5.4), toneMapped: false, side: THREE.DoubleSide, transparent: true, opacity: 0 }));
-  S.add(flood);
-  parts.roof = new THREE.Group(); parts.roof.add(roof, membrane, ribs, flood); S.add(parts.roof);
+  const ribs = new THREE.Line(new THREE.BufferGeometry().setFromPoints(rimPts), ribMat);
+  const memMat = new THREE.MeshBasicMaterial({ visible: false });
+  const flood = new THREE.Mesh(ring([[DI, 0], [DI + 2, 0]], (th, d) => roofY(th, d) - 0.8, 288), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 6, 5.4), toneMapped: false, side: THREE.DoubleSide, transparent: true, opacity: 0 }));
+  parts.roof = new THREE.Group(); parts.roof.add(roof, ribs, flood); S.add(parts.roof);
   Object.assign(parts, { roofMat, memMat, ribMat, flood, roofY });
-
-  // facade: lattice skin from ground to the roof edge + glowing core behind it
-  const facProf = []; for (let i = 0; i <= 10; i++) facProf.push([88 + 4 * i / 10, 0]);
-  const fg = ring(facProf, (th, d) => ((d - 88) / 4) * roofY(th, 92), 288);
-  const flat = latticeTex('#ffffff'); flat.repeat.set(1 / 7, 1 / 7);
-  const facMat = new THREE.MeshStandardMaterial({ color: 0xf1ead8, map: flat, alphaMap: flat, alphaTest: 0.35, side: THREE.DoubleSide, metalness: 0.5, roughness: 0.4, emissive: 0xffc83a, emissiveMap: flat, emissiveIntensity: 0 });
-  const fac = new THREE.Mesh(fg, facMat); fac.castShadow = true;
-  const coreMat = new THREE.MeshStandardMaterial({ color: 0x8c8578, roughness: 0.9, emissive: 0xff9a2a, emissiveIntensity: 0 });
-  const core = new THREE.Mesh(ring([[85, 0], [85, 56]], null, 144), coreMat);
-  parts.facade = new THREE.Group(); parts.facade.add(fac, core); S.add(parts.facade);
+  // facade kept as an (empty) group so the build animation API stays the same
+  const facMat = new THREE.MeshBasicMaterial({ visible: false }), coreMat = new THREE.MeshStandardMaterial({ visible: false });
+  parts.facade = new THREE.Group(); S.add(parts.facade);
   Object.assign(parts, { facMat, coreMat });
 
   // crowd phone lights (points on the tiers)
@@ -242,13 +238,13 @@ function setState(P, st) {
   const b = st.build ?? 1, n = st.night ?? 0;
   const grow = (g, a, z) => { const p = clamp01((b - a) / (z - a)); g.visible = p > 0.001; g.scale.y = Math.max(0.001, p); };
   grow(P.tier1, 0.05, 0.3); grow(P.slabs, 0.1, 0.55); grow(P.tier2, 0.3, 0.55); grow(P.tier3, 0.5, 0.75);
-  const rp = clamp01((b - 0.75) / 0.2); P.roof.visible = rp > 0.001; P.roof.scale.set(1, Math.max(0.001, rp), 1);
-  P.roofMat.opacity = 1; P.memMat.opacity = (0.35 - 0.2 * n) * rp;
+  const rp = clamp01((b - 0.75) / 0.25); P.roof.visible = rp > 0.001; P.roof.scale.set(1, Math.max(0.001, rp), 1);
+  P.roofMat.opacity = 1; P.memMat.opacity = (0.2 - 0.08 * n) * rp;
   const fp = clamp01((b - 0.9) / 0.1); P.facade.visible = fp > 0.001; P.facade.scale.y = Math.max(0.001, fp);
   P.cranes.visible = b < 0.97; P.cranes.children.forEach((c, i) => c.userData.jib.rotation.y = c.userData.rot + 0.15 * Math.sin((st.time || 0) * 0.4 + i));
   // night look
-  const gk = 1 - 0.62 * n; P.ground.material.color.setRGB(gk, gk, gk * 1.05);
-  P.roofMat.emissiveIntensity = 0.3 * n * (st.roofGlow ?? 1); P.facMat.emissiveIntensity = 0.45 * n * (st.roofGlow ?? 1);
+  const gk = 0.7 - 0.38 * n; P.ground.material.color.setRGB(gk * 0.72, gk * 0.92, gk * 0.6);
+  P.roofMat.emissiveIntensity = 0.12 * n * (st.roofGlow ?? 1); P.facMat.emissiveIntensity = 0.45 * n * (st.roofGlow ?? 1);
   P.memMat.emissiveIntensity = 0.04 * n; P.coreMat.emissiveIntensity = 0.6 * n;
   P.flood.material.opacity = n * (st.flood ?? 1); P.ledMat.opacity = n * (st.flood ?? 1);
   P.pitch.material.emissiveIntensity = 0.22 * n * (st.flood ?? 1);
