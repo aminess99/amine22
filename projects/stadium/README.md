@@ -42,3 +42,19 @@ ffmpeg -i stadium/3d/hook_video.mp4 -i stadium/vo/hook_mix2.wav -i hfs/main.mp4 
 - `sfx/mixkit/` مقطوعين لـ 6.5 ثانية (الميكس كيستعمل غير أول 6 ثواني).
 - `stadium/vo/gen.py` و `stadium/main/ai/muse.py` كيعيطو لـ OpenRouter بمفتاح وهمي (`Bearer x`): الپروكسي كيزيد المفتاح الحقيقي.
 - حقوق الصور: `outputs/stadium/youtube_description.txt`.
+
+## التصيّب على Modal (GPU)
+
+`modal/render_modal.py`: صورة فيها Node 22 + Chromium (playwright) + ffmpeg + hyperframes@0.10.41 + three@0.170.0، الدوال على `T4` (بدّل بـ `STADIUM_GPU=L4`)، `min_containers=0` يعني ما كاين حتى جهاز شاعل ديما.
+
+```bash
+pip install 'modal[api-proxy-support]'          # فـ Claude Code cloud خاص python-socks باش يدوز من الپروكسي
+export SSL_CERT_FILE=/root/.ccr/ca-bundle.crt    # غير فـ Claude Code cloud
+modal run modal/render_modal.py::probe          # شوف واش WebGL كيمشي على NVIDIA ولا SwiftShader
+modal run modal/render_modal.py::test_panel     # لقطة panel (2.7s) + الوقت لكل صورة
+modal run modal/render_modal.py::full --hook-chunks 6 --main-chunks 12
+```
+
+النتيجة فـ `out_modal/final.mp4` + `out_modal/report.json` (الأوقات والتكلفة التقريبية).
+`render.mjs` ولّا كيقبل `GL_ARGS` (flags ديال Chrome) و `CHROME_PATH`؛ بلاهم كيبقى على SwiftShader بحال قبل.
+الجزء الرئيسي كيتقسم بـ `hyperframes render --start/--end`، والصوت ديالو كيتزاد من `assets/audio.wav` مرة وحدة من بعد الجمع.

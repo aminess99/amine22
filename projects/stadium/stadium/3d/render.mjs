@@ -16,13 +16,16 @@ const server = http.createServer((req, res) => {
 
 const only = process.argv[2]; // optional: comma list of frames for stills
 const F0 = +(process.env.F0 || 0), F1 = process.env.F1 ? +process.env.F1 : null;
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader'] });
+// GL_ARGS: Chrome GL flags (space-separated). Default = CPU (SwiftShader). On a GPU box e.g. GL_ARGS='--use-angle=vulkan --enable-features=Vulkan'
+const GL_ARGS = (process.env.GL_ARGS || '--use-gl=angle --use-angle=swiftshader-webgl --enable-unsafe-swiftshader').split(/\s+/).filter(Boolean);
+const browser = await chromium.launch({ args: GL_ARGS, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 page.on('console', m => console.log('page:', m.text()));
 page.on('pageerror', e => console.log('ERR', e.message));
 await page.goto(`http://localhost:${PORT}/${PAGE}`);
 await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
 const total = await page.evaluate('window.FRAMES');
+console.log('gl:', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g && g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'n/a'; }));
 
 const grab = async f => {
   const b64 = await page.evaluate(f => { window.renderAt(f); return document.getElementById('out').toDataURL('image/jpeg', 0.95).split(',')[1]; }, f);
