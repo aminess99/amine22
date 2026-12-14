@@ -1,2 +1,4 @@
 out_modal/
 .hyperframes/
+out_cpu/
+node_modules
