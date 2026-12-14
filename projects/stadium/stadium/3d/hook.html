@@ -39,6 +39,8 @@ const SUBS = [
   [22.36, 23.64, 'وشحال غادي يكلف بصح…'], [23.96, 24.5, 'خليك معايا.'],
 ];
 const FREEZE0 = 17.5, FREEZE1 = 19.45;
+// ?hud=1 : draw only the 2D layer (text, photos, flashes) on a transparent canvas — the 3D comes from Blender
+const HUD = new URLSearchParams(location.search).has('hud');
 
 // ---------- renderer ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -236,7 +238,8 @@ window.renderAt = (frame) => {
     const z = lerp(1.0, 1.08, prog(tr, 24.6, 27)), iw = popImg.width, ih = popImg.height, sw = iw / z, sh = sw * H / W;
     ctx.drawImage(popImg, (iw - sw) / 2, (ih - sh) * 0.7, sw, sh, 0, 0, W, H);
   } else {
-    if (isFrozen && frozen && tr > FREEZE0 + 0.15) { ctx.drawImage(frozen, 0, 0); }
+    if (HUD) { /* 3D layer rendered in Blender */ }
+    else if (isFrozen && frozen && tr > FREEZE0 + 0.15) { ctx.drawImage(frozen, 0, 0); }
     else { composer.render(); ctx.drawImage(renderer.domElement, 0, 0); if (isFrozen) { frozen = frozen || document.createElement('canvas'); frozen.width = W; frozen.height = H; frozen.getContext('2d').drawImage(renderer.domElement, 0, 0); } }
   }
 
@@ -291,6 +294,26 @@ window.renderAt = (frame) => {
   if (tr >= 24.6) txt('التصميم الرسمي: Populous', W - 60, 70, { size: 26, weight: 700, a: 0.85 * prog(tr, 24.6, 24.9), align: 'right', shadow: 8 });
   if (tr < 0.6) { ctx.fillStyle = `rgba(0,0,0,${1 - tr / 0.6})`; ctx.fillRect(0, 0, W, H); }
   if (tr > 26.4) { ctx.fillStyle = `rgba(0,0,0,${prog(tr, 26.4, 27)})`; ctx.fillRect(0, 0, W, H); }
+  // per-frame state for the Blender port (three.js coords, Y up)
+  window.lastState = { f: frame, tr, t, inImage, isFrozen, photo: inImage || tr >= 24.6,
+    cam: camera.position.toArray(), tgt: camT.toArray(), fov: camera.fov,
+    crowd: crowdOn ? 1 : 0, phones: ST.parts.phoneMat.uniforms.amp.value, flood: (t >= 22.2 && t < 23.8) ? 0.25 : 1,
+    money: money.visible ? (t >= 9.15 && t < 10.95 ? prog(t, 9.15, 10.4) : 1) : 0,
+    trophy: trophy.visible, trophyRot: trophy.rotation.y, bars: bars.visible,
+    barY: barMeshes.map(m => m.scale.y), myst: barMeshes[4].material.emissiveIntensity,
+    dof: trophy.visible ? camera.position.distanceTo(trophy.position) : 0,
+    sat: grade.uniforms.sat.value, blur: grade.uniforms.blur.value };
+};
+// one-off dump of everything random/procedural so Blender gets the exact same scene
+window.dumpScene = () => {
+  const P = ST.parts, url = t => t.image.toDataURL('image/png');
+  const inst = (m) => { const out = [], M = new THREE.Matrix4(); for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); out.push(M.toArray()); } return out; };
+  return { tex: { seatEmpty: url(P.seatEmpty), seatCrowd: url(P.seatCrowd), pitch: url(P.pitch.material.map), ground: url(P.ground.material.map),
+                  lines: url(P.roofMat.map), bill: billTex.image.toDataURL('image/png') },
+    trees: inst(ST.group.children.find(o => o.isInstancedMesh && o.count === 420)),
+    park: inst(ST.group.children.find(o => o.isInstancedMesh && o.count === 24)),
+    phones: { pos: Array.from(P.phones.geometry.attributes.position.array, v => +v.toFixed(2)), phase: Array.from(P.phones.geometry.attributes.phase.array, v => +v.toFixed(3)) },
+    roads: P.roads.map(m => ({ pos: m.position.toArray(), rotZ: m.rotation.z, L: m.geometry.parameters.width, w: m.geometry.parameters.height })) };
 };
 window.FRAMES = Math.round(FPS * DUR);
 window.ready = true;
