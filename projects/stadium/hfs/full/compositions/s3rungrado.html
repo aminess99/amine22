@@ -1,0 +1,39 @@
+<template>
+<style>@font-face{font-family:Cairo;font-weight:700;src:url('assets/fonts/cairo-arabic-700-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Cairo;font-weight:900;src:url('assets/fonts/cairo-arabic-900-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Cairo;font-weight:700;src:url('assets/fonts/cairo-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212;}
+@font-face{font-family:Cairo;font-weight:900;src:url('assets/fonts/cairo-latin-900-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212;}
+#root{position:absolute;inset:0;overflow:hidden;font-family:Cairo,sans-serif;direction:rtl;background:#0A1830;}
+.cam{position:absolute;inset:0;}
+.bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;}
+.board{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#13284d 0%,#0A1830 70%);}
+.dim{position:absolute;inset:0;background:rgba(10,24,48,.55);}
+.shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(10,24,48,0) 55%,rgba(10,24,48,.55) 100%);}
+.tag{position:absolute;top:96px;left:50%;transform:translateX(-50%);}
+.tagbox{background:#0A1830;color:#fff;font-weight:900;font-size:46px;line-height:1;padding:18px 34px 22px 34px;border-right:8px solid #F5B800;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.num{position:absolute;top:220px;right:150px;}
+.numbox{background:rgba(10,24,48,.92);border-right:8px solid #F5B800;padding:14px 36px 18px 36px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.numv{min-width:440px;direction:ltr;color:#F5B800;font-weight:900;font-size:110px;line-height:1.05;}
+.numc{color:#fff;font-weight:700;font-size:36px;line-height:1.2;}
+.note{position:absolute;bottom:200px;left:50%;transform:translateX(-50%);}
+.notebox{background:#F5B800;color:#0A1830;font-weight:900;font-size:40px;padding:10px 30px 14px;white-space:nowrap;}
+.credit{position:absolute;bottom:34px;right:40px;color:rgba(255,255,255,.8);font-size:24px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.8);}
+.card{position:absolute;background:#fff;color:#0A1830;border-top:8px solid #F5B800;box-shadow:0 16px 40px rgba(0,0,0,.4);text-align:center;font-weight:900;}
+.lbl{position:absolute;color:#fff;font-weight:900;font-size:38px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.9);}
+.row{position:absolute;right:300px;display:flex;align-items:center;gap:30px;color:#fff;font-weight:900;font-size:56px;white-space:nowrap;}
+.ico{width:84px;height:84px;border-radius:42px;display:flex;align-items:center;justify-content:center;flex:none;}
+</style>
+<div id="root" data-composition-id="s3rungrado" data-width="1920" data-height="1080">
+<div id="s3rungrado-cam" class="cam" style=""><div id="s3rungrado-drift" class="cam">
+<img id="s3rungrado-bg1" class="bg clip" data-start="0" data-duration="6.12" src="assets/img/rungrado_real.jpg" style="object-position:50% 50%;"><div class="shade"></div><div id="s3rungrado-tag1" class="tag clip" data-start="0.2" data-duration="5.92"><div id="s3rungrado-tag1b" class="tagbox">رونغرادو — كوريا الشمالية</div></div><div id="s3rungrado-num1" class="num clip" data-start="1.4" data-duration="4.72" style="top:220px"><div id="s3rungrado-num1b" class="numbox"><div id="s3rungrado-num1v" class="numv">≈ 114,000</div><div id="s3rungrado-num1c" class="numc">متفرج (كيتقال)</div></div></div><div id="s3rungrado-note1" class="note clip" data-start="2.3" data-duration="3.82" style="bottom:200px"><div id="s3rungrado-note1b" class="notebox" style="background:#F5B800;color:#0A1830">أكبر ملعب ديال الكورة دابا</div></div><div class="credit" data-layout-ignore style="direction:rtl">KCNA</div>
+</div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const D = 6.12;
+tl.fromTo("#s3rungrado-cam",{x:200,scale:1.24,filter:"blur(28px)"},{x:0,scale:1,filter:"blur(0px)",duration:0.26,ease:"power3.out"},0);tl.to("#s3rungrado-cam",{x:-200,scale:1.24,filter:"blur(28px)",duration:0.22,ease:"power3.in"},5.90);
+tl.fromTo("#s3rungrado-drift",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
+tl.fromTo("#s3rungrado-bg1",{scale:1.0},{scale:1.08,duration:6.12,ease:"none"},0);tl.fromTo("#s3rungrado-tag1b",{y:-30,opacity:0},{y:0,opacity:1,duration:0.3,ease:"power3.out"},0.2);tl.fromTo("#s3rungrado-num1b",{scale:0.85,opacity:0},{scale:1,opacity:1,duration:0.3,ease:"back.out(1.6)"},1.4);{const o={v:0},el=document.querySelector("#s3rungrado-num1v");tl.fromTo(o,{v:0},{v:114000,duration:1.1,ease:"power2.out",onUpdate:()=>{el.textContent="≈ "+Math.round(o.v).toLocaleString("en-US");}},1.50);}tl.fromTo("#s3rungrado-note1b",{y:30,opacity:0},{y:0,opacity:1,duration:0.3,ease:"power3.out"},2.3);
+window.__timelines["s3rungrado"] = tl;
+</script>
+</template>

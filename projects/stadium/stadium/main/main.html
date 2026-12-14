@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;src:url(font/files/cairo-arabic-900-normal.woff2) format('woff2');font-weight:900}
+@font-face{font-family:Cairo;src:url(font/files/cairo-arabic-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Cairo;src:url(font/files/cairo-latin-900-normal.woff2) format('woff2');font-weight:900;unicode-range:U+0000-00FF,U+2190-21FF,U+2248}
+@font-face{font-family:Cairo;src:url(font/files/cairo-latin-700-normal.woff2) format('woff2');font-weight:700;unicode-range:U+0000-00FF,U+2190-21FF,U+2248}
+html,body{margin:0;background:#0A1830}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { buildStadium, bowlPt, NAVY } from './stadium.js';
+
+const W = 1920, H = 1080, FPS = 30;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const lerp = (a, b, f) => a + (b - a) * f;
+const win = (t, a, b, f = 0.3) => Math.min(prog(t, a, a + f), 1 - prog(t, b - f, b));
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const GOLDC = '#F5B800', NAVYC = '#0A1830', RED = '#e1262d';
+
+// ---------- section timeline ----------
+const SUBS = await (await fetch('subs.json')).json();
+const TIM = await (await fetch('timing.json')).json();
+const META = await (await fetch('wm/meta.json')).json().catch(() => ({}));
+const ORDER = ['s1', 's2', 's3', 's4', 's5', 's6', 's7'], GAP = 0.7, LEAD = 0.5;
+const SEC = {}; { let t = LEAD; for (const k of ORDER) { SEC[k] = t; t += TIM[k].dur + GAP; } SEC.end = t; }
+const DUR = SEC.end + 3.0;
+window.SECTIONS = SEC;
+const CHAPTERS = { s1: 'فين كاين؟', s2: 'التصميم: خيمة ديال الموسم', s3: 'واش بصح أكبر ملعب فالعالم؟', s4: 'فين وصلات الأشغال؟', s5: 'شحال كيكلف؟ وواش يستاهل؟', s6: 'نهائي مونديال 2030؟', s7: 'الخلاصة' };
+
+// ---------- assets ----------
+const files = {};
+const loadImg = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+const wmFile = t => META[t] ? 'wm/' + META[t].file : null;
+const credit = t => { const m = META[t]; if (!m) return ''; let a = m.artist.replace(/\s+/g, ' ').slice(0, 48); return `${a} / Wikimedia Commons / ${m.lic}`; };
+
+// ---------- clips ----------
+const clips = [];  // {t0,t1,draw(t,u,a)}
+const at = (k, t) => SEC[k] + t;
+const SUB = {
+  'File:A1 Rabat-Casa tollstation.jpg': { ai: 'a1_toll' }, 'File:A1 Rabat.jpg': { ai: 'a1_highway' },
+  'File:Aerial view of Narendra Modi Stadium.jpg': { wm: 'File:Narendra Modi Stadium view from the gallery.jpg' },
+  'File:Arena da Amazônia (Aerial View).jpg': { ai: 'stadium_amazon' }, 'File:Estádio Nacional de Brasília 2022.jpg': { ai: 'stadium_brasilia' },
+  'File:Back 100 Dirham.jpg': { ai: 'dirhams' }, 'File:Dirhams marocains (MAD).jpeg': { ai: 'dirhams' },
+  'File:Estadio Santiago Bernabéu Madrid.jpg': { ai: 'stadium_city' }, 'File:NOU CAMP.jpg': { wm: 'File:Camp Nou aerial (cropped).jpg' },
+  'File:Gradins du Stade Mohammed-V.jpg': { wm: 'File:Mohammed V stadium.jpg' }, 'File:Wydad Casablanca vs Raja de Casablanca, April 10 2011-10.jpg': { wm: 'File:Mohammed V stadium.jpg' },
+  'File:Moussem de Tan-Tan.jpg': { ai: 'moussem' }, 'File:Tbourida 1.jpg': { ai: 'tbourida' }, 'File:Tbourida au coucher de soleil.jpg': { ai: 'tbourida' },
+  'File:North Korea — Pyongyang, Rungrado May Day Stadium (1027891102).jpg': { ai: 'rungrado' },
+  'File:Tifo des supporters du Raja 25-01-2015 (2).jpg': { ai: 'fans' },
+  'File:Fouzi Lekjaa.jpg': { ai: 'site_sunset', blur: 10, dark: 0.55 },   // no photo of a real person: blurred background behind the quote card
+};
+const resolve = k => { const r = SUB[k]; if (!r) return { key: k, src: wmFile(k), ai: false }; if (r.wm) return { key: r.wm, src: wmFile(r.wm), ai: false }; return { key: 'ai:' + r.ai, src: `ai/${r.ai}.webp`, ai: true, blur: r.blur, dark: r.dark }; };
+function img(key, k, t0, t1, kb = [0.5, 0.5, 1.0, 0.5, 0.5, 1.12], opt = {}) {
+  let src; if (opt.ai) src = `ai/${key}.webp`; else { const r = resolve(key); key = r.key; src = r.src; if (r.ai) opt = { ...opt, ai: true, blur: r.blur ?? opt.blur, dark: r.dark ?? opt.dark }; }
+  const c = { t0: at(k, t0), t1: at(k, t1), type: 'img', key, src, kb, opt }; clips.push(c); return c;
+}
+const VIDS = await (await fetch('wm/frames/vids.json')).json().catch(() => ({}));
+function vid(key, k, t0, t1, opt = {}) {  // pre-extracted 30fps jpg frames in wm/frames/<dir>/
+  const v = VIDS[key]; if (!v) return opt.fallback ? img(opt.fallback, k, t0, t1, opt.kb, opt) : null;
+  const c = { t0: at(k, t0), t1: at(k, t1), type: 'vid', key, dir: v.dir, n: v.n, kb: opt.vkb || [0.5, 0.5, 1.0, 0.5, 0.5, 1.06], opt }; clips.push(c); return c;
+}
+function gfx(k, t0, t1, fn, opt = {}) { const c = { t0: at(k, t0), t1: at(k, t1), type: 'gfx', fn, opt }; clips.push(c); return c; }
+function s3d(k, t0, t1, shot, opt = {}) { const c = { t0: at(k, t0), t1: at(k, t1), type: '3d', shot, opt }; clips.push(c); return c; }
+const overlays = [];   // {t0,t1,fn(t,a)}
+function ov(k, t0, t1, fn) { overlays.push({ t0: at(k, t0), t1: at(k, t1), fn }); }
+
+// ---------- 2D helpers ----------
+const out = document.createElement('canvas'); out.width = W; out.height = H; out.id = 'out';
+const ctx = out.getContext('2d'); document.body.appendChild(out);
+function txt(s, x, y, { size = 60, weight = 900, color = '#fff', a = 1, align = 'center', shadow = 18, scale = 1, dir = 'rtl', base = 'middle' } = {}) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(scale, scale); ctx.direction = dir; ctx.textAlign = align; ctx.textBaseline = base;
+  ctx.font = `${weight} ${size}px Cairo`; ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = shadow; ctx.fillStyle = color; ctx.fillText(s, 0, 0); ctx.restore();
+}
+const tw = (s, size, weight = 900) => { ctx.save(); ctx.font = `${weight} ${size}px Cairo`; ctx.direction = 'rtl'; const w = ctx.measureText(s).width; ctx.restore(); return w; };
+function pill(text, x, y, a, size = 46, bg = GOLDC, fg = NAVYC) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.5); ctx.direction = 'rtl'; ctx.font = `900 ${size}px Cairo`;
+  const w = ctx.measureText(text).width + 56, h = size * 1.5, k = 0.85 + 0.15 * eo(a);
+  ctx.translate(x, y); ctx.scale(k, k); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 24; ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, h / 2); ctx.fill();
+  ctx.shadowBlur = 0; ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 3); ctx.restore();
+}
+function panel(x, y, w, h, a, { r = 26, fill = 'rgba(10,24,48,.86)', border = GOLDC } = {}) {
+  if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 40; ctx.fillStyle = fill;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.shadowBlur = 0;
+  if (border) { ctx.fillStyle = border; ctx.fillRect(x + w - 10, y + 18, 6, h - 36); }
+  ctx.restore();
+}
+// stat card: title, big number, note (slides in from the right)
+function statCard(a, title, num, note, { x = W - 140, y = 250, color = GOLDC } = {}) {
+  if (a <= 0) return; const w = 700, h = note ? 330 : 260, dx = (1 - eo(a)) * 120;
+  panel(x - w + dx, y, w, h, a);
+  txt(title, x - 60 + dx, y + 70, { size: 46, a, align: 'right', shadow: 0 });
+  txt(num, x - 60 + dx, y + 170, { size: 104, a, align: 'right', color, shadow: 0, dir: 'ltr' });
+  if (note) txt(note, x - 60 + dx, y + 270, { size: 34, weight: 700, a, align: 'right', color: '#cfd8ea', shadow: 0 });
+}
+const fmt = n => Math.round(n).toLocaleString('en-US');
+
+// ---------- images (cover + Ken Burns) ----------
+function drawCover(im, kb, u, a = 1, blur = 0, dark = 0) {
+  if (!im) { ctx.fillStyle = '#13254a'; ctx.fillRect(0, 0, W, H); return; }
+  const iw = im.width, ih = im.height, s0 = Math.max(W / iw, H / ih);
+  const cx = lerp(kb[0], kb[3], u), cy = lerp(kb[1], kb[4], u), z = lerp(kb[2], kb[5], u);
+  const s = s0 * z, dw = iw * s, dh = ih * s;
+  let x = W / 2 - cx * dw, y = H / 2 - cy * dh;
+  x = clamp(x, W - dw, 0); y = clamp(y, H - dh, 0);
+  ctx.save(); ctx.globalAlpha = a; if (blur) ctx.filter = `blur(${blur}px)`;
+  ctx.drawImage(im, x, y, dw, dh); ctx.restore();
+  if (dark) { ctx.save(); ctx.globalAlpha = a * dark; ctx.fillStyle = NAVYC; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+}
+
+// ---------- map ----------
+const MAP = await (await fetch('map.json')).json();
+function drawMap(view, a, { hi = [], dim = 1 } = {}) {
+  // view: [lon, lat, pixelsPerDegree]
+  const [lon0, lat0, k] = view, kx = k * Math.cos(lat0 * Math.PI / 180);
+  const P = (lo, la) => [W / 2 + (lo - lon0) * kx, H / 2 - (la - lat0) * k];
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#0d2a55'; ctx.fillRect(0, 0, W, H);
+  // subtle sea grid
+  ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1;
+  for (let lo = -20; lo <= 6; lo += 1) { const [x] = P(lo, 0); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let la = 20; la <= 46; la += 1) { const [, y] = P(0, la); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  for (const pass of [0, 1]) for (const { id, ring } of MAP) {
+    const moroc = id === 'MA' || id === 'EH', h = hi.includes(id) || (moroc && hi.includes('MA'));
+    ctx.beginPath(); ring.forEach(([lo, la], i) => { const [x, y] = P(lo, la); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
+    if (pass === 0) { ctx.fillStyle = h ? '#e3cf9f' : (moroc ? '#d9c8a0' : '#8a8f9a'); ctx.globalAlpha = a * (h || moroc ? 1 : 0.55 * dim); ctx.fill(); }
+    else if (!moroc) { ctx.strokeStyle = 'rgba(10,24,48,.6)'; ctx.lineWidth = 1.5; ctx.globalAlpha = a; ctx.stroke(); }
+  }
+  ctx.restore(); return P;
+}
+function mapDot(P, lo, la, label, a, { color = '#fff', r = 9, size = 40, dy = -34, pulse = 0, t = 0, side = 0 } = {}) {
+  if (a <= 0) return; const [x, y] = P(lo, la);
+  ctx.save(); ctx.globalAlpha = a;
+  if (pulse) { const q = (t * 1.2) % 1; ctx.strokeStyle = color; ctx.globalAlpha = a * (1 - q); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, r + q * 40, 0, 7); ctx.stroke(); ctx.globalAlpha = a; }
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.strokeStyle = NAVYC; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+  txt(label, x + side, y + dy, { size, a, color: color === '#fff' ? '#fff' : color, align: side > 0 ? 'left' : side < 0 ? 'right' : 'center' });
+}
+
+// ---------- 3D ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(NAVY); scene.fog = new THREE.Fog(NAVY, 900, 3600);
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.5, 9000);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.4); sun.position.set(-300, 420, 260); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.6;
+Object.assign(sun.shadow.camera, { left: -280, right: 280, top: 280, bottom: -280, near: 10, far: 1500 }); scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0x9fb8e8, 0x0a1830, 0.9); scene.add(hemi);
+const ST = buildStadium(scene);
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.5, 0.5, 1.2); composer.addPass(bloom); composer.addPass(new OutputPass());
+const proj = p => { const v = p.clone().project(camera); return v.z < 1 ? [(v.x * .5 + .5) * W, (-v.y * .5 + .5) * H] : null; };
+const SHOTS = {
+  teaser: u => ({ pos: V(480 * Math.cos(0.9 + 0.35 * u), lerp(260, 200, u), 480 * Math.sin(0.9 + 0.35 * u)), tgt: V(0, 10, 0), fov: 36, st: { build: 1, night: 0, crowd: 0 } }),
+  roofbuild: u => ({ pos: V(330 * Math.cos(2.4 + 0.3 * u), lerp(150, 175, u), 330 * Math.sin(2.4 + 0.3 * u)), tgt: V(0, 30, 0), fov: 40, st: { build: lerp(0.72, 1.0, eio(clamp(u * 1.15))), night: 0, crowd: 0 } }),
+  orbit: u => ({ pos: V(400 * Math.cos(-0.6 + 0.9 * u), lerp(140, 120, u), 400 * Math.sin(-0.6 + 0.9 * u)), tgt: V(0, 25, 0), fov: 38, st: { build: 1, night: 0, crowd: 0 } }),
+  plane: u => ({ pos: V(lerp(-60, 60, u), lerp(900, 760, u), lerp(260, 180, u)), tgt: V(0, 0, 0), fov: 34, st: { build: 1, night: 0, crowd: 0 } }),
+  construction: u => ({ pos: V(360 * Math.cos(0.4 + 0.4 * u), lerp(170, 150, u), 360 * Math.sin(0.4 + 0.4 * u)), tgt: V(0, 12, 0), fov: 40, st: { build: 0.5, night: 0, crowd: 0 } }),
+  night: u => ({ pos: V(470 * Math.cos(2.0 + 0.3 * u), lerp(300, 230, u), 470 * Math.sin(2.0 + 0.3 * u)), tgt: V(0, 10, 0), fov: 36, st: { build: 1, night: 1, crowd: 1, phones: 1 } }),
+  panel: u => ({ pos: V(360 * Math.cos(1.1 + 0.15 * u), 120, 360 * Math.sin(1.1 + 0.15 * u)), tgt: V(0, 25, 0), fov: 30, st: { build: 1, night: 0, crowd: 0 } }),
+};
+function render3D(shot, u, t) {
+  const s = SHOTS[shot](u), n = s.st.night || 0;
+  ST.set({ ...s.st, time: t });
+  scene.environmentIntensity = 0.22 - 0.12 * n; sun.intensity = 1.7 * (1 - n) + 0.35 * n; sun.color.set(n ? 0x9fb4e0 : 0xfff0d8);
+  hemi.intensity = 0.55 - 0.35 * n; renderer.toneMappingExposure = 0.9;
+  camera.position.copy(s.pos); camera.lookAt(s.tgt); camera.fov = s.fov; camera.updateProjectionMatrix();
+  composer.render(); return renderer.domElement;
+}
+
+// ======================= SECTION CLIPS =======================
+const AI = { ai: true };
+// ---- S1: location ----
+gfx('s1', 0, 9.75, (t, u, a) => {
+  const z = eio(prog(t, at('s1', 0), at('s1', 3.2)));
+  const view = [lerp(-6.6, -7.2, z), lerp(32.6, 33.78, z), lerp(150, 1500, z)];
+  const P = drawMap(view, a, { hi: ['MA'] });
+  const q = prog(t, at('s1', 0.4), at('s1', 3.0));
+  mapDot(P, -7.589, 33.573, 'الدار البيضاء', a * q, { side: -20, dy: 0 });
+  mapDot(P, -6.841, 34.020, 'الرباط', a * q, { side: -20, dy: 0 });
+  mapDot(P, -7.121, 33.618, 'بنسليمان', a * prog(t, at('s1', 2.4), at('s1', 3.0)), { side: 20, dy: 0, size: 32, r: 6 });
+  const site = [-7.27, 33.74];
+  mapDot(P, site[0], site[1], 'المنصورية', a * prog(t, at('s1', 2.3), at('s1', 2.8)), { color: GOLDC, r: 13, pulse: 1, t, side: 24, dy: 0, size: 44 });
+  // distance line Casablanca -> site
+  const d = eo(prog(t, at('s1', 4.4), at('s1', 6.4)));
+  if (d > 0) {
+    const [x0, y0] = P(-7.589, 33.573), [x1, y1] = P(site[0], site[1]);
+    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = GOLDC; ctx.lineWidth = 6; ctx.setLineDash([18, 12]);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(lerp(x0, x1, d), lerp(y0, y1, d)); ctx.stroke(); ctx.restore();
+    pill('≈ 38 كم', (x0 + x1) / 2 + 40, (y0 + y1) / 2 + 70, a * prog(t, at('s1', 6.0), at('s1', 6.4)), 46);
+  }
+  txt('المحيط الأطلسي', W * 0.22, H * 0.25, { size: 40, weight: 700, color: '#9fc0ea', a: a * 0.8 });
+});
+gfx('s1', 9.6, 17.0, (t, u, a) => {
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#0d2a55'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  // 100 ha square = 1 km x 1 km, filled with 140 pitch icons (14 x 10)
+  const S = 720, x0 = W / 2 - S / 2 + 220, y0 = H / 2 - S / 2 + 10;
+  const p = eo(prog(t, at('s1', 9.7), at('s1', 10.6)));
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#d9c8a0'; ctx.fillRect(x0 + S / 2 * (1 - p), y0 + S / 2 * (1 - p), S * p, S * p);
+  ctx.strokeStyle = GOLDC; ctx.lineWidth = 5; ctx.strokeRect(x0 + S / 2 * (1 - p), y0 + S / 2 * (1 - p), S * p, S * p); ctx.restore();
+  const nShow = Math.floor(140 * prog(t, at('s1', 12.2), at('s1', 15.6)));
+  const cw = S / 10, ch = S / 14;
+  for (let i = 0; i < nShow; i++) {
+    const c = i % 10, r = Math.floor(i / 10), x = x0 + c * cw + 6, y = y0 + r * ch + 4;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#3a9a46'; ctx.fillRect(x, y, cw - 12, ch - 8);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.5; ctx.strokeRect(x + 3, y + 3, cw - 18, ch - 14);
+    ctx.beginPath(); ctx.moveTo(x + (cw - 12) / 2, y + 3); ctx.lineTo(x + (cw - 12) / 2, y + ch - 11); ctx.stroke(); ctx.restore();
+  }
+  txt('≈ 100 هكتار', 470, 380, { size: 96, color: GOLDC, a: a * prog(t, at('s1', 10.2), at('s1', 10.6)) });
+  txt('= 1 كم × 1 كم تقريباً', 470, 480, { size: 40, weight: 700, a: a * prog(t, at('s1', 10.6), at('s1', 11.0)) });
+  txt('≈ ' + nShow + ' تيران', 470, 640, { size: 80, a: a * prog(t, at('s1', 12.2), at('s1', 12.5)) });
+});
+img('File:A1 Rabat-Casa tollstation.jpg', 's1', 16.72, 24.4, [0.5, 0.5, 1.0, 0.56, 0.5, 1.15]);
+ov('s1', 17.4, 24.3, (t, a) => pill('الأوطوروت A1 (كازا – الرباط)', W - 420, 200, a, 44));
+ov('s1', 19.6, 24.3, (t, a) => pill('ميزانية الطرقان: مليارات الدراهم', W - 440, 300, a, 40, '#fff', NAVYC));
+s3d('s1', 24.3, 27.54 + 0.7, 'teaser');
+
+// ---- S2: design ----
+vid('File:La fantasia du maroc.webm', 's2', -0.1, 2.3, { fallback: 'File:Tbourida au coucher de soleil.jpg', kb: [0.5, 0.5, 1.05, 0.45, 0.5, 1.2] });
+img('File:Moussem de Tan-Tan.jpg', 's2', 2.16, 5.9, [0.5, 0.45, 1.0, 0.5, 0.35, 1.35]);
+ov('s2', 0.2, 5.6, (t, a) => pill('الموسم', W - 260, 290, a, 50));
+s3d('s2', 5.82, 11.4, 'roofbuild');
+ov('s2', 6.2, 11.2, (t, a) => pill('شبكة ألومنيوم بحال الخيمة', W - 440, 190, a, 44));
+s3d('s2', 11.3, 22.6, 'orbit');
+ov('s2', 11.6, 22.3, (t, a) => {
+  const a1 = a * prog(t, at('s2', 11.6), at('s2', 12.0)), a2 = a * prog(t, at('s2', 14.5), at('s2', 14.9)), a3 = a * prog(t, at('s2', 18.6), at('s2', 19.0));
+  panel(W - 760, 170, 640, 120, a1); txt('والعلو + شوي', W - 180, 215, { size: 46, a: a1, align: 'right', shadow: 0 }); txt('مكتب مغربي', W - 180, 262, { size: 30, weight: 700, a: a1, align: 'right', color: '#cfd8ea', shadow: 0 });
+  panel(W - 760, 310, 640, 120, a2); txt('Populous', W - 180, 355, { size: 46, a: a2, align: 'right', shadow: 0, dir: 'ltr' }); txt('شركة عالمية ديال تصميم الملاعب', W - 180, 402, { size: 30, weight: 700, a: a2, align: 'right', color: '#cfd8ea', shadow: 0 });
+  pill('ربحو المسابقة: مارس 2024', W - 440, 500, a3, 42);
+});
+s3d('s2', 22.48, 28.9, 'plane');
+ov('s2', 22.6, 28.7, (t, a) => pill('عصري… بروح مغربية', W / 2, 160, a, 50));
+img('File:Tbourida 1.jpg', 's2', 28.85, 36.76 + 0.7, [0.5, 0.5, 1.1, 0.5, 0.5, 1.2], { blur: 6, dark: 0.45 });
+ov('s2', 29.0, 36.76 + 0.6, (t, a) => {
+  const p = eo(prog(t, at('s2', 29.0), at('s2', 29.6))), c = prog(t, at('s2', 33.2), at('s2', 33.5));
+  const x = W / 2, y = H / 2 - 40, w = 560, h = 130, k = 0.7 + 0.3 * p + 0.06 * Math.max(0, 1 - Math.abs(t - at('s2', 33.4)) / 0.15);
+  ctx.save(); ctx.globalAlpha = a * p; ctx.translate(x, y); ctx.scale(k, k);
+  ctx.fillStyle = c > 0.5 ? '#3a3f4a' : RED; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 20); ctx.fill();
+  ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.font = '900 64px Cairo'; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(c > 0.5 ? 'مشترك ✓' : 'اشترك', 0, 4);
+  ctx.restore();
+  // cursor click
+  const cu = eo(prog(t, at('s2', 32.6), at('s2', 33.3))); if (cu > 0) { const cx = lerp(x + 520, x + 120, cu), cy = lerp(y + 260, y + 30, cu); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 26, cy + 64); ctx.lineTo(cx + 36, cy + 38); ctx.lineTo(cx + 62, cy + 30); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  txt('أرشيبال — المشاريع الكبار ديال المغرب بالأرقام', W / 2, H / 2 + 110, { size: 42, weight: 700, a: a * p });
+});
+
+// ---- S3: comparison ----
+img('File:Gradins du Stade Mohammed-V.jpg', 's3', -0.1, 7.3, [0.5, 0.5, 1.0, 0.5, 0.55, 1.15], { dark: 0.55 });
+ov('s3', 1.4, 7.1, (t, a) => {
+  const n = 115000 * eo(prog(t, at('s3', 3.2), at('s3', 4.6)));
+  txt('الطاقة الاستيعابية المعلنة', W / 2, H / 2 - 150, { size: 52, weight: 700, a });
+  txt(fmt(n), W / 2, H / 2, { size: 200, color: GOLDC, a: a * prog(t, at('s3', 3.1), at('s3', 3.3)), dir: 'ltr' });
+  txt('متفرج', W / 2, H / 2 + 140, { size: 56, a: a * prog(t, at('s3', 4.6), at('s3', 4.9)) });
+});
+const stad = (key, k, t0, t1, kb, title, num, note, numAt) => {
+  img(key, k, t0, t1, kb);
+  ov(k, t0 + 0.3, t1 - 0.1, (t, a) => statCard(a, title, typeof num === 'function' ? num(t) : num, note));
+};
+stad('File:Camp Nou aerial (cropped).jpg', 's3', 7.2, 14.9, [0.5, 0.5, 1.0, 0.5, 0.5, 1.18], 'كامب نو — برشلونة',
+  t => t < at('s3', 11.5) ? '≈ 99,000' : '≈ 105,000', 'بعد الإصلاح (الهدف)');
+stad('File:Michigan Stadium Aerial.jpg', 's3', 14.82, 20.85, [0.5, 0.5, 1.0, 0.55, 0.5, 1.15], 'ميشيغان — أمريكا', '107,601', 'ديال كرة القدم الأمريكية 🏈');
+stad('File:North Korea — Pyongyang, Rungrado May Day Stadium (1027891102).jpg', 's3', 20.76, 26.95, [0.5, 0.5, 1.0, 0.45, 0.5, 1.15], 'رونغرادو — كوريا الشمالية', '≈ 114,000', 'كيتعتبر أكبر ملعب ديال الكورة دابا');
+const BARS = [['كامب نو', 105000], ['ميشيغان', 107601], ['رونغرادو', 114000], ['الحسن الثاني', 115000], ['ناريندرا مودي', 132000]];
+function bars(t, a, n, t0, { india = false } = {}) {
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#0d2a55'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  const base = H - 230, top = 230, sc = (base - top) / 135000, bw = 190, gap = 110, N = n, x0 = W / 2 - (N * bw + (N - 1) * gap) / 2;
+  ctx.save(); ctx.globalAlpha = a * 0.4; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(140, base); ctx.lineTo(W - 140, base); ctx.stroke(); ctx.restore();
+  for (let i = 0; i < N; i++) {
+    const [name, v] = BARS[i], p = eo(prog(t, t0 + i * 0.35, t0 + 0.9 + i * 0.35)), h = v * sc * p, x = x0 + i * (bw + gap);
+    const hii = i === 3, ind = i === 4;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = hii ? GOLDC : ind ? '#e8e2d4' : '#9fb3cf'; if (hii) { ctx.shadowColor = GOLDC; ctx.shadowBlur = 30; }
+    ctx.beginPath(); ctx.roundRect(x, base - h, bw, h, [12, 12, 0, 0]); ctx.fill(); ctx.restore();
+    txt(fmt(v * p), x + bw / 2, base - h - 34, { size: 40, a: a * p, color: hii ? GOLDC : '#fff', dir: 'ltr' });
+    txt(name, x + bw / 2, base + 46, { size: 34, weight: 700, a: a * p, color: hii ? GOLDC : '#fff' });
+    if (ind) txt('كريكيت 🏏', x + bw / 2, base + 92, { size: 28, weight: 700, a: a * p, color: '#cfd8ea' });
+    if (i === 1) txt('🏈', x + bw / 2, base + 92, { size: 28, a: a * p });
+  }
+}
+gfx('s3', 26.88, 34.3, (t, u, a) => {
+  bars(t, a, 4, at('s3', 27.0));
+  if (t > at('s3', 30.98)) pill('أكبر ملعب ديال الكورة؟ 👑', W / 2, 140, a * prog(t, at('s3', 30.98), at('s3', 31.3)), 48);
+});
+img('File:Narendra Modi Stadium view from the gallery.jpg', 's3', 34.12, 40.4, [0.5, 0.5, 1.0, 0.5, 0.5, 1.15]);
+img('File:Aerial view of Narendra Modi Stadium.jpg', 's3', 40.32, 43.7, [0.5, 0.5, 1.0, 0.5, 0.45, 1.12]);
+ov('s3', 37.8, 43.5, (t, a) => statCard(a, 'ناريندرا مودي — الهند', '≈ 132,000', 'ملعب ديال الكريكيت 🏏'));
+gfx('s3', 43.58, 54.06 + 0.7, (t, u, a) => {
+  bars(t, a, 5, at('s3', 43.0));
+  const v = prog(t, at('s3', 45.9), at('s3', 46.3));
+  if (v > 0) {
+    ctx.save(); ctx.globalAlpha = a * v * 0.85; ctx.fillStyle = NAVYC; ctx.fillRect(0, 0, W, H); ctx.restore();
+    const r1 = a * prog(t, at('s3', 46.3), at('s3', 46.7)), r2 = a * prog(t, at('s3', 51.6), at('s3', 52.0));
+    panel(W / 2 - 620, H / 2 - 210, 1240, 170, r1, { border: RED }); txt('أكبر ملعب فالعالم (كل الرياضات)', W / 2 + 40, H / 2 - 125, { size: 54, a: r1, shadow: 0 }); txt('✗', W / 2 - 520, H / 2 - 125, { size: 90, color: RED, a: r1, dir: 'ltr' });
+    panel(W / 2 - 620, H / 2 + 20, 1240, 170, r2, { border: '#3bbf6a' }); txt('أكبر ملعب ديال كرة القدم (إلا تكمل بـ 115,000)', W / 2 + 40, H / 2 + 105, { size: 46, a: r2, shadow: 0 }); txt('✓', W / 2 - 520, H / 2 + 105, { size: 90, color: '#3bbf6a', a: r2, dir: 'ltr' });
+  }
+});
+
+// ---- S4: progress ----
+const TL = [['مارس 2024', 'اختيار التصميم', 1.14], ['غشت 2024', 'الحفر والتسوية', 4.08], ['2026', '≈ 30–40% من الأشغال', 8.3], ['آخر 2027', 'التسليم المبرمج', 18.5], ['بداية 2028', 'جاهز؟ (لقجع)', 22.1], ['2030', 'المونديال', 26.16]];
+function timeline(t, a, k, upto) {
+  const y = H - 300, x0 = W - 180, x1 = 180;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.restore();
+  TL.forEach(([d, l, ts], i) => {
+    if (i >= upto) return; const p = eo(prog(t, at(k, ts), at(k, ts + 0.5))); const x = lerp(x0, x1, i / (TL.length - 1));
+    if (i > 0) { const px = lerp(x0, x1, (i - 1) / (TL.length - 1)); ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = GOLDC; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(lerp(px, x, p), y); ctx.stroke(); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha = a * p; ctx.fillStyle = GOLDC; ctx.beginPath(); ctx.arc(x, y, 16, 0, 7); ctx.fill(); ctx.restore();
+    txt(d, x, y - 60, { size: 40, a: a * p, color: GOLDC }); txt(l, x, y + 56, { size: 30, weight: 700, a: a * p });
+  });
+}
+img('earthworks', 's4', -0.1, 8.4, [0.5, 0.5, 1.0, 0.5, 0.55, 1.2], { ai: true, dark: 0.55 });
+ov('s4', 0.0, 8.3, (t, a) => timeline(t, a, 's4', 2));
+s3d('s4', 8.3, 16.5, 'construction');
+ov('s4', 8.5, 16.3, (t, a) => {
+  const p = 0.35 * eo(prog(t, at('s4', 9.6), at('s4', 12.4)));
+  panel(W - 780, 160, 660, 200, a); txt('نسبة الإنجاز (تقديرات 2026)', W - 180, 215, { size: 36, weight: 700, a, align: 'right', shadow: 0 });
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(W - 720, 270, 520, 34); ctx.fillStyle = GOLDC; ctx.fillRect(W - 200 - 520 * p, 270, 520 * p, 34); ctx.restore();
+  txt('30–40%', W - 740, 287, { size: 40, a: a * prog(t, at('s4', 12.3), at('s4', 12.6)), color: GOLDC, align: 'right', dir: 'ltr' });
+  pill('الهيكل الرئيسي والمدرجات', W / 2, H - 260, a * prog(t, at('s4', 14.0), at('s4', 14.4)), 42);
+});
+img('crane_beam', 's4', 16.38, 18.6, [0.5, 0.5, 1.05, 0.55, 0.45, 1.2], { ai: true });
+ov('s4', 16.5, 18.5, (t, a) => pill('آلاف ديال الخدامة فالورش', W / 2, 160, a, 44));
+gfx('s4', 18.5, 22.2, (t, u, a) => { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#0d2a55'; ctx.fillRect(0, 0, W, H); ctx.restore(); timeline(t, a, 's4', 4); });
+img('File:Fouzi Lekjaa.jpg', 's4', 22.12, 27.8, [0.5, 0.3, 1.0, 0.5, 0.25, 1.1]);
+ov('s4', 22.4, 27.7, (t, a) => { statCard(a, 'فوزي لقجع', '«بداية 2028»', 'جاهز تقريباً جوج سنين قبل المونديال', { y: 300 }); });
+img('site_sunset', 's4', 27.72, 30.81 + 0.7, [0.5, 0.5, 1.0, 0.5, 0.5, 1.15], { ai: true });
+
+// ---- S5: cost ----
+img('File:Dirhams marocains (MAD).jpeg', 's5', -0.1, 9.5, [0.5, 0.5, 1.0, 0.5, 0.5, 1.2], { dark: 0.35 });
+ov('s5', 5.2, 9.4, (t, a) => { txt('أكثر من ' + Math.max(1, Math.round(5 * eo(prog(t, at('s5', 5.3), at('s5', 6.6))))) + ' مليار درهم', W / 2, H / 2 - 40, { size: 120, color: GOLDC, a }); txt('الميزانية اللي كتتعاود فالتقارير', W / 2, H / 2 + 80, { size: 44, weight: 700, a }); });
+img('File:Back 100 Dirham.jpg', 's5', 9.44, 22.7, [0.5, 0.5, 1.1, 0.5, 0.5, 1.25], { blur: 8, dark: 0.55 });
+ov('s5', 9.6, 22.6, (t, a) => {
+  const rows = [['صفقة البناء', '≈ 3 مليار درهم', 10.96], ['التهيئة الخارجية (غشت 2026)', '≈ 2.68 مليار درهم', 13.92], ['الطرقان المؤدية للملعب', 'عدة مليارات', 16.76]];
+  panel(W / 2 - 640, 190, 1280, 600, a, { border: null });
+  txt('ملي كتجمع الصفقات المعلنة', W / 2, 260, { size: 46, a, color: GOLDC, shadow: 0 });
+  rows.forEach(([l, v, ts], i) => { const p = a * prog(t, at('s5', ts), at('s5', ts + 0.4)), y = 370 + i * 110;
+    txt(l, W / 2 + 580, y, { size: 42, weight: 700, a: p, align: 'right', shadow: 0 }); txt(v, W / 2 - 580, y, { size: 44, a: p, align: 'left', shadow: 0 });
+    ctx.save(); ctx.globalAlpha = p * 0.3; ctx.fillStyle = '#fff'; ctx.fillRect(W / 2 - 580, y + 48, 1160, 2); ctx.restore(); });
+  const tp = a * prog(t, at('s5', 19.2), at('s5', 19.6));
+  txt('المجموع: أكبر من 5 مليار بزاف', W / 2, 720, { size: 54, a: tp, color: GOLDC, shadow: 0 });
+});
+gfx('s5', 22.64, 27.3, (t, u, a) => {
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#0d2a55'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  const p = eo(prog(t, at('s5', 22.8), at('s5', 23.3)));
+  txt('⚠', W / 2, H / 2 - 150, { size: 160, color: GOLDC, a: a * p, dir: 'ltr', scale: 0.8 + 0.2 * p });
+  txt('ما كاينش رقم رسمي نهائي', W / 2, H / 2 + 20, { size: 90, a: a * p });
+  txt('للتكلفة الكاملة ديال المشروع', W / 2, H / 2 + 130, { size: 50, weight: 700, a: a * p, color: '#cfd8ea' });
+});
+img('hospital', 's5', 27.2, 31.75, [0.5, 0.5, 1.0, 0.55, 0.5, 1.15], { ai: true });
+ov('s5', 28.2, 31.6, (t, a) => pill('الصحة؟', W - 240, 190, a, 54));
+img('classroom', 's5', 31.7, 34.9, [0.5, 0.5, 1.0, 0.45, 0.5, 1.15], { ai: true });
+ov('s5', 31.8, 34.8, (t, a) => pill('التعليم؟', W - 240, 190, a, 54));
+img('File:A1 Rabat.jpg', 's5', 34.84, 44.45, [0.5, 0.5, 1.0, 0.5, 0.5, 1.2]);
+ov('s5', 38.5, 44.3, (t, a) => { [['طرقان', 38.62], ['خدمة', 39.5], ['سياحة', 40.3], ['صورة المغرب 2030', 40.9]].forEach(([s, ts], i) => pill(s, W - 300 - (i === 3 ? 60 : 0), 180 + i * 110, a * prog(t, at('s5', ts), at('s5', ts + 0.3)), 46, i === 3 ? GOLDC : '#fff', NAVYC)); });
+img('File:Arena da Amazônia (Aerial View).jpg', 's5', 44.38, 48.7, [0.5, 0.5, 1.0, 0.5, 0.5, 1.15]);
+ov('s5', 44.6, 48.6, (t, a) => pill('مانوس، البرازيل — ملعب مونديال 2014', W / 2, 160, a, 40, '#fff', NAVYC));
+img('File:Estádio Nacional de Brasília 2022.jpg', 's5', 48.64, 54.3, [0.5, 0.5, 1.0, 0.5, 0.5, 1.15], { dark: 0.3 });
+ov('s5', 48.8, 50.3, (t, a) => pill('برازيليا — ملعب مونديال 2014', W / 2, 160, a, 40, '#fff', NAVYC));
+ov('s5', 50.32, 54.2, (t, a) => { panel(W / 2 - 700, H / 2 - 110, 1400, 220, a, { border: null }); txt('شكون غادي يعمّر 115,000 بلاصة', W / 2, H / 2 - 30, { size: 64, a, shadow: 0 }); txt('كل سيمانة؟', W / 2, H / 2 + 55, { size: 64, a, color: GOLDC, shadow: 0 }); });
+img('File:Wydad Casablanca vs Raja de Casablanca, April 10 2011-10.jpg', 's5', 54.26, 57.95, [0.5, 0.5, 1.0, 0.5, 0.5, 1.15]);
+img('File:Supporters du Raja 10-05-2014.jpg', 's5', 57.92, 61.01 + 0.7, [0.5, 0.5, 1.0, 0.5, 0.5, 1.15]);
+ov('s5', 54.5, 61.0, (t, a) => pill('الرجاء والوداد؟ (تقارير صحفية)', W / 2, 160, a, 42));
+
+// ---- S6: 2030 final ----
+gfx('s6', 0, 9.1, (t, u, a) => {
+  const z = eio(prog(t, at('s6', 0), at('s6', 3)));
+  const P = drawMap([lerp(-6, -5.5, z), lerp(34, 36.2, z), lerp(70, 95, z)], a, { hi: ['MA', 'ES', 'PT'] });
+  const st = (lo, la, name, ts) => mapDot(P, lo, la, name, a * prog(t, at('s6', ts), at('s6', ts + 0.4)), { color: GOLDC, r: 12, size: 46, pulse: 1, t });
+  st(-6.5, 32.6, 'المغرب', 2.0); st(-3.7, 40.2, 'إسبانيا', 3.7); st(-8.1, 39.6, 'البرتغال', 4.6);
+  if (t > at('s6', 6.8)) pill('فين غادي يكون النهائي؟', W / 2, 150, a * prog(t, at('s6', 6.8), at('s6', 7.2)), 52);
+});
+gfx('s6', 9.02, 14.65, (t, u, a) => {
+  const ims = [files['ai:stadium_city'], files['File:Camp Nou aerial (cropped).jpg']];
+  const pw = W / 3, labels = ['برنابيو — مدريد (توضيحي)', 'كامب نو — برشلونة', 'الحسن الثاني (تصور توضيحي)'];
+  for (let i = 0; i < 3; i++) {
+    const p = eo(prog(t, at('s6', 9.0 + i * 1.2), at('s6', 9.5 + i * 1.2))); if (p <= 0) continue;
+    const x = W - pw * (i + 1);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, 0, pw, H); ctx.clip(); ctx.globalAlpha = a * p;
+    if (i < 2) { const im = ims[i]; if (im) { const s = Math.max(pw / im.width, H / im.height) * 1.05; ctx.drawImage(im, x + pw / 2 - im.width * s / 2, H / 2 - im.height * s / 2, im.width * s, im.height * s); } else { ctx.fillStyle = '#13254a'; ctx.fillRect(x, 0, pw, H); } }
+    else { const c = render3D('panel', prog(t, at('s6', 11.4), at('s6', 14.7)), t); ctx.drawImage(c, W / 2 - pw / 2, 0, pw, H, x, 0, pw, H); }
+    ctx.restore();
+    txt(labels[i], x + pw / 2, H - 230, { size: 38, a: a * p, color: i === 2 ? GOLDC : '#fff' });
+  }
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = NAVYC; ctx.fillRect(W / 3 - 3, 0, 6, H); ctx.fillRect(2 * W / 3 - 3, 0, 6, H); ctx.restore();
+  pill('🇪🇸 ضد 🇲🇦', W / 2, 150, a * prog(t, at('s6', 12.0), at('s6', 12.4)), 46);
+});
+img('File:Fouzi Lekjaa.jpg', 's6', 14.58, 17.3, [0.5, 0.25, 1.1, 0.5, 0.3, 1.2]);
+ov('s6', 14.8, 17.2, (t, a) => statCard(a, 'فوزي لقجع', '«حظوظ قوية»', 'باش يحتضن الحسن الثاني النهائي', { y: 300 }));
+gfx('s6', 17.22, 23.2, (t, u, a) => {
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#0d2a55'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  const p = eo(prog(t, at('s6', 17.4), at('s6', 17.9)));
+  txt('⚠', W / 2, H / 2 - 150, { size: 160, color: GOLDC, a: a * p, dir: 'ltr' });
+  txt('الفيفا ما أعلنات حتى قرار رسمي', W / 2, H / 2 + 20, { size: 80, a: a * p });
+  txt('على بلاصة نهائي 2030', W / 2, H / 2 + 125, { size: 54, weight: 700, a: a * p, color: '#cfd8ea' });
+});
+img('File:Tifo des supporters du Raja 25-01-2015 (2).jpg', 's6', 23.1, 28.0 + 0.7, [0.5, 0.5, 1.0, 0.5, 0.5, 1.15]);
+ov('s6', 25.66, 28.0, (t, a) => { pill('معركة رياضية…', W / 2 + 230, 170, a, 46); pill('…وسياسية', W / 2 - 250, 170, a * prog(t, at('s6', 26.5), at('s6', 26.8)), 46, RED, '#fff'); });
+
+// ---- S7: conclusion ----
+s3d('s7', -0.1, 5.2, 'night');
+gfx('s7', 5.16, 10.9, (t, u, a) => {
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#0d2a55'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  const r1 = a * prog(t, at('s7', 4.0), at('s7', 4.4)), r2 = a * prog(t, at('s7', 8.4), at('s7', 8.8));
+  panel(W / 2 - 620, H / 2 - 210, 1240, 170, r1, { border: RED }); txt('أكبر ملعب فالعالم (كل الرياضات)', W / 2 + 40, H / 2 - 125, { size: 54, a: r1, shadow: 0 }); txt('✗', W / 2 - 520, H / 2 - 125, { size: 90, color: RED, a: r1, dir: 'ltr' });
+  panel(W / 2 - 620, H / 2 + 20, 1240, 170, r2, { border: '#3bbf6a' }); txt('أكبر ملعب ديال كرة القدم (إلا تكمل بـ 115,000)', W / 2 + 40, H / 2 + 105, { size: 46, a: r2, shadow: 0 }); txt('✓', W / 2 - 520, H / 2 + 105, { size: 90, color: '#3bbf6a', a: r2, dir: 'ltr' });
+});
+img('fans', 's7', 10.82, 17.45, [0.5, 0.5, 1.0, 0.5, 0.5, 1.15], { ai: true, dark: 0.35 });
+ov('s7', 11.0, 17.3, (t, a) => {
+  panel(W / 2 - 720, H / 2 - 170, 1440, 300, a, { border: null });
+  txt('💬 شنو رأيك؟', W / 2, H / 2 - 90, { size: 62, a, color: GOLDC, shadow: 0 });
+  txt('استثمار فالمستقبل… ولا فلوس كان خاصها تمشي لشي حاجة أخرى؟', W / 2, H / 2 + 10, { size: 44, weight: 700, a: a * prog(t, at('s7', 12.2), at('s7', 12.5)), shadow: 0 });
+  txt('كتب رأيك فالتعليقات 👇', W / 2, H / 2 + 90, { size: 44, a: a * prog(t, at('s7', 16.0), at('s7', 16.3)), shadow: 0 });
+});
+gfx('s7', 17.38, 27.21 + 3.8, (t, u, a) => {
+  ctx.save(); ctx.globalAlpha = a; const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0d2a55'); g.addColorStop(1, NAVYC); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+  const box = (x, y, label, sub, ts) => { const p = a * prog(t, at('s7', ts), at('s7', ts + 0.4)); ctx.save(); ctx.globalAlpha = p; ctx.strokeStyle = GOLDC; ctx.lineWidth = 5; ctx.setLineDash([16, 10]); ctx.strokeRect(x, y, 720, 405); ctx.restore(); txt(label, x + 360, y - 40, { size: 40, a: p }); txt(sub, x + 360, y + 202, { size: 36, weight: 700, a: p * 0.8, color: '#cfd8ea' }); };
+  box(W - 140 - 720, 300, 'كازا ضد الرباط فالملاعب', 'شوف هاد الفيديو', 17.6); box(140, 300, 'الفيديو الجاي', 'طنجة المتوسط ضد الجزيرة الخضراء', 21.8);
+  txt('أرشيبال', W / 2, 140, { size: 64, a, color: GOLDC });
+});
+
+// ======================= global overlays =======================
+await Promise.all(clips.filter(c => c.type === 'img').map(async c => { if (!(c.key in files)) files[c.key] = c.src ? await loadImg(c.src) : null; }));
+for (const k of ['File:Estadio Santiago Bernabéu Madrid.jpg', 'File:NOU CAMP.jpg']) { const r = resolve(k); if (!(r.key in files)) files[r.key] = await loadImg(r.src); }
+for (const w of [700, 900]) { await document.fonts.load(`${w} 40px Cairo`, 'أب'); await document.fonts.load(`${w} 40px Cairo`, '0123'); }
+
+const SUBL = []; for (const k of ORDER) for (const [a, b, s] of SUBS[k]) SUBL.push([SEC[k] + a, SEC[k] + b, s]);
+function subtitle(t) {
+  const s = SUBL.find(([a, b]) => t >= a - 0.05 && t <= b + 0.1); if (!s) return;
+  const [a, b, str] = s, al = Math.min(prog(t, a - 0.05, a + 0.08), 1 - prog(t, b + 0.02, b + 0.1));
+  ctx.save(); ctx.globalAlpha = al; ctx.direction = 'rtl'; ctx.font = '700 46px Cairo'; ctx.textAlign = 'center';
+  const w = ctx.measureText(str).width + 48; ctx.fillStyle = 'rgba(10,24,48,.8)'; ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, H - 142, w, 66, 14); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(str, W / 2, H - 94); ctx.restore();
+}
+function watermark() {
+  ctx.save(); ctx.globalAlpha = 0.85; ctx.direction = 'rtl'; ctx.font = '900 38px Cairo'; ctx.textAlign = 'left';
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 8; ctx.fillStyle = '#fff'; ctx.fillText('أرشيبال', 92, 76);
+  ctx.fillRect(56, 44, 18, 40); ctx.fillStyle = GOLDC; ctx.beginPath(); ctx.arc(65, 41, 9, Math.PI, 0); ctx.fill(); ctx.fillRect(64, 22, 2, 12); ctx.restore();
+}
+function chapter(t) {
+  for (const [i, k] of ORDER.entries()) {
+    const a = win(t, SEC[k] - 0.1, SEC[k] + 2.8, 0.35); if (a <= 0) continue;
+    const s = `${i + 1}. ${CHAPTERS[k]}`, w = tw(s, 44) + 70, x = W - 60 - w * eo(clamp(a * 1.4));
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = GOLDC; ctx.beginPath(); ctx.roundRect(x, 110, w + 60, 76, [38, 0, 0, 38]); ctx.fill(); ctx.restore();
+    txt(s, x + w - 30, 150, { size: 44, a, color: NAVYC, align: 'right', shadow: 0 });
+  }
+}
+function progressBar(t) {
+  const p = clamp(t / SEC.end), y = H - 8;
+  ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(0, y, W, 8); ctx.fillStyle = GOLDC; ctx.fillRect(W - W * p, y, W * p, 8);
+  ctx.fillStyle = NAVYC; for (const k of ORDER) { const x = W - W * (SEC[k] / SEC.end); ctx.fillRect(x - 2, y, 4, 8); } ctx.restore();
+}
+function tagFor(c) {
+  if (!c) return;
+  let s = '';
+  if (c.type === '3d') s = 'تصور توضيحي';
+  else if (c.type === 'img' && c.opt.ai) s = 'صورة توضيحية (ذكاء اصطناعي)';
+  else if (c.type === 'img' || c.type === 'vid') s = credit(c.key);
+  if (!s) return;
+  txt(s, W - 40, H - 40, { size: 22, weight: 700, a: 0.75, align: 'right', shadow: 6, dir: (c.type === 'img' || c.type === 'vid') && !c.opt.ai ? 'ltr' : 'rtl' });
+}
+
+const vcache = {};
+window.renderAt = async frame => {
+  const t = frame / FPS;
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = NAVYC; ctx.fillRect(0, 0, W, H);
+  const act = clips.filter(c => t >= c.t0 - 0.0001 && t < c.t1).sort((a, b) => a.t0 - b.t0);
+  for (const c of act) if (c.type === 'vid') { const i = Math.min(c.n, 1 + Math.floor((t - c.t0) * FPS)), p = `wm/frames/${c.dir}/f_${String(i).padStart(5, '0')}.jpg`; if (vcache[c.key]?.p !== p) vcache[c.key] = { p, im: await loadImg(p) }; }
+  let main = null;
+  for (const c of act) {
+    const u = prog(t, c.t0, c.t1), a = prog(t, c.t0, c.t0 + 0.28);   // newer clip fades in over the older one
+    if (c.type === 'img') drawCover(files[c.key], c.kb, eio(u) * 0.6 + u * 0.4, a, c.opt.blur || 0, c.opt.dark || 0);
+    else if (c.type === 'vid') drawCover(vcache[c.key]?.im, c.kb, u, a, 0, 0);
+    else if (c.type === 'gfx') c.fn(t, u, a);
+    else if (c.type === '3d') { const cv = render3D(c.shot, u, t); ctx.save(); ctx.globalAlpha = a; ctx.drawImage(cv, 0, 0); ctx.restore(); }
+    main = c;
+  }
+  // cut flash on each new clip
+  const fl = Math.max(0, ...clips.map(c => 1 - Math.abs(t - c.t0) / 0.1)); if (fl > 0) { ctx.fillStyle = `rgba(255,248,235,${0.18 * fl})`; ctx.fillRect(0, 0, W, H); }
+  for (const o of overlays) if (t >= o.t0 && t < o.t1) o.fn(t, win(t, o.t0, o.t1, 0.25));
+  tagFor(main); chapter(t); subtitle(t); watermark(); progressBar(t);
+  if (t > DUR - 0.8) { ctx.fillStyle = `rgba(0,0,0,${prog(t, DUR - 0.8, DUR)})`; ctx.fillRect(0, 0, W, H); }
+};
+window.FRAMES = Math.round(FPS * DUR);
+{ const q = new URLSearchParams(location.search); if (q.get('shot')) { const shot = q.get('shot'), d = +q.get('dur');
+  window.renderAt = async f => { const t = f / FPS; const cv = render3D(shot, t / d, t); ctx.clearRect(0, 0, W, H); ctx.drawImage(cv, 0, 0); };
+  window.FRAMES = Math.round(FPS * d); } }
+window.ready = true;
+</script></body></html>

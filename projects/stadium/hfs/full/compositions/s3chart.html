@@ -1,0 +1,39 @@
+<template>
+<style>@font-face{font-family:Cairo;font-weight:700;src:url('assets/fonts/cairo-arabic-700-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Cairo;font-weight:900;src:url('assets/fonts/cairo-arabic-900-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Cairo;font-weight:700;src:url('assets/fonts/cairo-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212;}
+@font-face{font-family:Cairo;font-weight:900;src:url('assets/fonts/cairo-latin-900-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212;}
+#root{position:absolute;inset:0;overflow:hidden;font-family:Cairo,sans-serif;direction:rtl;background:#0A1830;}
+.cam{position:absolute;inset:0;}
+.bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;}
+.board{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#13284d 0%,#0A1830 70%);}
+.dim{position:absolute;inset:0;background:rgba(10,24,48,.55);}
+.shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(10,24,48,0) 55%,rgba(10,24,48,.55) 100%);}
+.tag{position:absolute;top:96px;left:50%;transform:translateX(-50%);}
+.tagbox{background:#0A1830;color:#fff;font-weight:900;font-size:46px;line-height:1;padding:18px 34px 22px 34px;border-right:8px solid #F5B800;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.num{position:absolute;top:220px;right:150px;}
+.numbox{background:rgba(10,24,48,.92);border-right:8px solid #F5B800;padding:14px 36px 18px 36px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.numv{min-width:440px;direction:ltr;color:#F5B800;font-weight:900;font-size:110px;line-height:1.05;}
+.numc{color:#fff;font-weight:700;font-size:36px;line-height:1.2;}
+.note{position:absolute;bottom:200px;left:50%;transform:translateX(-50%);}
+.notebox{background:#F5B800;color:#0A1830;font-weight:900;font-size:40px;padding:10px 30px 14px;white-space:nowrap;}
+.credit{position:absolute;bottom:34px;right:40px;color:rgba(255,255,255,.8);font-size:24px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.8);}
+.card{position:absolute;background:#fff;color:#0A1830;border-top:8px solid #F5B800;box-shadow:0 16px 40px rgba(0,0,0,.4);text-align:center;font-weight:900;}
+.lbl{position:absolute;color:#fff;font-weight:900;font-size:38px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.9);}
+.row{position:absolute;right:300px;display:flex;align-items:center;gap:30px;color:#fff;font-weight:900;font-size:56px;white-space:nowrap;}
+.ico{width:84px;height:84px;border-radius:42px;display:flex;align-items:center;justify-content:center;flex:none;}
+</style>
+<div id="root" data-composition-id="s3chart" data-width="1920" data-height="1080">
+<div id="s3chart-cam" class="cam" style=""><div id="s3chart-drift" class="cam">
+<div class="board"></div><div id="s3chart-bar0" style="position:absolute;left:320px;top:344px;width:230px;height:376px;background:#8FA3C7;transform-origin:50% 100%;"></div><div id="s3chart-bv0" style="position:absolute;left:280px;width:310px;top:274px;text-align:center;direction:ltr;color:#fff;font-weight:900;font-size:48px;">105,000</div><div id="s3chart-bn0" style="position:absolute;left:280px;width:310px;top:738px;text-align:center;color:#cfd8ea;font-weight:700;font-size:40px;">كامب نو</div><div id="s3chart-bar1" style="position:absolute;left:670px;top:334px;width:230px;height:386px;background:#8FA3C7;transform-origin:50% 100%;"></div><div id="s3chart-bv1" style="position:absolute;left:630px;width:310px;top:264px;text-align:center;direction:ltr;color:#fff;font-weight:900;font-size:48px;">107,601</div><div id="s3chart-bn1" style="position:absolute;left:630px;width:310px;top:738px;text-align:center;color:#cfd8ea;font-weight:700;font-size:40px;">ميشيغان</div><div id="s3chart-bar2" style="position:absolute;left:1020px;top:312px;width:230px;height:408px;background:#8FA3C7;transform-origin:50% 100%;"></div><div id="s3chart-bv2" style="position:absolute;left:980px;width:310px;top:242px;text-align:center;direction:ltr;color:#fff;font-weight:900;font-size:48px;">114,000</div><div id="s3chart-bn2" style="position:absolute;left:980px;width:310px;top:738px;text-align:center;color:#cfd8ea;font-weight:700;font-size:40px;">رونغرادو</div><div id="s3chart-bar3" style="position:absolute;left:1370px;top:308px;width:230px;height:412px;background:#F5B800;transform-origin:50% 100%;"></div><div id="s3chart-bv3" style="position:absolute;left:1330px;width:310px;top:238px;text-align:center;direction:ltr;color:#F5B800;font-weight:900;font-size:48px;">115,000</div><div id="s3chart-bn3" style="position:absolute;left:1330px;width:310px;top:738px;text-align:center;color:#F5B800;font-weight:900;font-size:40px;">الحسن الثاني</div><div style="position:absolute;left:280px;width:1360px;top:720px;height:4px;background:#cfd8ea;"></div><div id="s3chart-ring" class="clip" data-start="4.1" data-duration="3.14" style="position:absolute;left:1340px;top:198px;width:290px;height:542px;"><div id="s3chart-ringb" style="width:100%;height:100%;border:5px solid #F5B800;border-radius:28px;"></div></div><div id="s3chart-tag1" class="tag clip" data-start="0.2" data-duration="7.04"><div id="s3chart-tag1b" class="tagbox">الطاقة الاستيعابية (متفرج)</div></div><div class="credit" data-layout-ignore style="direction:rtl">الأرقام: الطاقة المعلنة / التقديرات المتداولة</div>
+</div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const D = 7.24;
+tl.fromTo("#s3chart-cam",{x:200,scale:1.24,filter:"blur(28px)"},{x:0,scale:1,filter:"blur(0px)",duration:0.26,ease:"power3.out"},0);tl.to("#s3chart-cam",{x:-200,scale:1.24,filter:"blur(28px)",duration:0.22,ease:"power3.in"},7.02);
+tl.fromTo("#s3chart-drift",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
+tl.fromTo("#s3chart-bar0",{scaleY:0},{scaleY:1,duration:0.55,ease:"power3.out"},0.35);tl.fromTo(["#s3chart-bv0","#s3chart-bn0"],{opacity:0,y:20},{opacity:1,y:0,duration:0.3},0.65);tl.fromTo("#s3chart-bar1",{scaleY:0},{scaleY:1,duration:0.55,ease:"power3.out"},0.75);tl.fromTo(["#s3chart-bv1","#s3chart-bn1"],{opacity:0,y:20},{opacity:1,y:0,duration:0.3},1.05);tl.fromTo("#s3chart-bar2",{scaleY:0},{scaleY:1,duration:0.55,ease:"power3.out"},1.15);tl.fromTo(["#s3chart-bv2","#s3chart-bn2"],{opacity:0,y:20},{opacity:1,y:0,duration:0.3},1.45);tl.fromTo("#s3chart-bar3",{scaleY:0},{scaleY:1,duration:0.55,ease:"power3.out"},1.6);tl.fromTo(["#s3chart-bv3","#s3chart-bn3"],{opacity:0,y:20},{opacity:1,y:0,duration:0.3},1.90);tl.fromTo("#s3chart-ringb",{scale:1.25,opacity:0},{scale:1,opacity:1,duration:0.35,ease:"back.out(2)"},4.1);tl.fromTo("#s3chart-tag1b",{y:-30,opacity:0},{y:0,opacity:1,duration:0.3,ease:"power3.out"},0.2);
+window.__timelines["s3chart"] = tl;
+</script>
+</template>

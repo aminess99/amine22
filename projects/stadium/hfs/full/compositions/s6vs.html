@@ -1,0 +1,39 @@
+<template>
+<style>@font-face{font-family:Cairo;font-weight:700;src:url('assets/fonts/cairo-arabic-700-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Cairo;font-weight:900;src:url('assets/fonts/cairo-arabic-900-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Cairo;font-weight:700;src:url('assets/fonts/cairo-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212;}
+@font-face{font-family:Cairo;font-weight:900;src:url('assets/fonts/cairo-latin-900-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212;}
+#root{position:absolute;inset:0;overflow:hidden;font-family:Cairo,sans-serif;direction:rtl;background:#0A1830;}
+.cam{position:absolute;inset:0;}
+.bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;}
+.board{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#13284d 0%,#0A1830 70%);}
+.dim{position:absolute;inset:0;background:rgba(10,24,48,.55);}
+.shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(10,24,48,0) 55%,rgba(10,24,48,.55) 100%);}
+.tag{position:absolute;top:96px;left:50%;transform:translateX(-50%);}
+.tagbox{background:#0A1830;color:#fff;font-weight:900;font-size:46px;line-height:1;padding:18px 34px 22px 34px;border-right:8px solid #F5B800;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.num{position:absolute;top:220px;right:150px;}
+.numbox{background:rgba(10,24,48,.92);border-right:8px solid #F5B800;padding:14px 36px 18px 36px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.numv{min-width:440px;direction:ltr;color:#F5B800;font-weight:900;font-size:110px;line-height:1.05;}
+.numc{color:#fff;font-weight:700;font-size:36px;line-height:1.2;}
+.note{position:absolute;bottom:200px;left:50%;transform:translateX(-50%);}
+.notebox{background:#F5B800;color:#0A1830;font-weight:900;font-size:40px;padding:10px 30px 14px;white-space:nowrap;}
+.credit{position:absolute;bottom:34px;right:40px;color:rgba(255,255,255,.8);font-size:24px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.8);}
+.card{position:absolute;background:#fff;color:#0A1830;border-top:8px solid #F5B800;box-shadow:0 16px 40px rgba(0,0,0,.4);text-align:center;font-weight:900;}
+.lbl{position:absolute;color:#fff;font-weight:900;font-size:38px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.9);}
+.row{position:absolute;right:300px;display:flex;align-items:center;gap:30px;color:#fff;font-weight:900;font-size:56px;white-space:nowrap;}
+.ico{width:84px;height:84px;border-radius:42px;display:flex;align-items:center;justify-content:center;flex:none;}
+</style>
+<div id="root" data-composition-id="s6vs" data-width="1920" data-height="1080">
+<div id="s6vs-cam" class="cam" style=""><div id="s6vs-drift" class="cam">
+<div id="s6vs-a" style="position:absolute;right:0;top:0;width:1920px;height:1080px;overflow:hidden;"><img id="s6vs-ai" src="assets/img/bernabeu.jpg" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;"></div><div id="s6vs-b" style="position:absolute;left:0;top:0;width:960px;height:1080px;overflow:hidden;"><video id="s6vs-bv" src="assets/clips/panel.mp4" data-start="3.02" data-duration="2.54" data-track-index="0" muted playsinline style="position:absolute;left:-480px;top:0;width:1920px;height:1080px;object-fit:cover;"></video></div><div class="shade"></div><div id="s6vs-dv" class="clip" data-start="3.3" data-duration="2.26" style="position:absolute;left:957px;top:0;width:6px;height:1080px;background:#F5B800;"></div><div id="s6vs-l1" class="lbl" style="right:250px;top:300px;font-size:56px;text-align:center;"><div style="background:#0A1830;padding:8px 30px 14px;border-bottom:6px solid #fff;">إسبانيا</div><div style="font-size:36px;margin-top:10px;background:rgba(10,24,48,.8);padding:4px 20px 8px;">برنابيو · كامب نو</div></div><div id="s6vs-l2" class="lbl clip" data-start="3.1" data-duration="2.46" style="left:250px;top:300px;font-size:56px;text-align:center;"><div style="background:#F5B800;color:#0A1830;padding:8px 30px 14px;">المغرب</div><div style="font-size:36px;margin-top:10px;background:rgba(10,24,48,.8);padding:4px 20px 8px;">الحسن الثاني</div></div><div id="s6vs-vs" class="clip" data-start="3.2" data-duration="2.36" style="position:absolute;left:885px;top:465px;width:150px;height:150px;border-radius:75px;background:#0A1830;border:6px solid #F5B800;color:#fff;font-weight:900;font-size:60px;line-height:128px;text-align:center;direction:ltr;">VS</div><div id="s6vs-cr1" class="credit clip" data-start="0" data-duration="3.02" data-layout-ignore style="direction:rtl">برنابيو: تصور رسمي — Real Madrid</div><div id="s6vs-cr2" class="credit clip" data-start="3.02" data-duration="2.54" data-layout-ignore style="direction:rtl">الحسن الثاني: تصور توضيحي (3D)</div>
+</div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const D = 5.56;
+tl.fromTo("#s6vs-cam",{x:200,scale:1.24,filter:"blur(28px)"},{x:0,scale:1,filter:"blur(0px)",duration:0.26,ease:"power3.out"},0);tl.to("#s6vs-cam",{opacity:0,duration:0.3,ease:"power1.in"},5.26);
+tl.fromTo("#s6vs-drift",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
+tl.fromTo("#s6vs-ai",{scale:1.0},{scale:1.07,duration:D,ease:"none"},0);tl.fromTo("#s6vs-a",{width:1920},{width:960,duration:0.35,ease:"power3.out"},3.02);tl.fromTo("#s6vs-ai",{x:0},{x:-480,duration:0.35,ease:"power3.out"},3.02);tl.fromTo("#s6vs-b",{x:-300,opacity:0},{x:0,opacity:1,duration:0.35,ease:"power3.out"},3.02);tl.fromTo("#s6vs-l1",{opacity:0,y:20},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.30);tl.fromTo("#s6vs-l2",{opacity:0,y:20},{opacity:1,y:0,duration:0.3,ease:"power3.out"},3.10);tl.fromTo("#s6vs-vs",{scale:0,rotation:-90},{scale:1,rotation:0,duration:0.4,ease:"back.out(2)"},3.20);
+window.__timelines["s6vs"] = tl;
+</script>
+</template>

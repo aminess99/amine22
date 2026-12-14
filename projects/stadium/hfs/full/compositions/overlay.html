@@ -1,0 +1,21 @@
+<template>
+<style>@font-face{font-family:Cairo;font-weight:700;src:url('assets/fonts/cairo-arabic-700-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Cairo;font-weight:900;src:url('assets/fonts/cairo-arabic-900-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E;}
+@font-face{font-family:Cairo;font-weight:700;src:url('assets/fonts/cairo-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212;}
+@font-face{font-family:Cairo;font-weight:900;src:url('assets/fonts/cairo-latin-900-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212;}
+#root{position:absolute;inset:0;font-family:Cairo,sans-serif;direction:rtl;pointer-events:none;}
+.logo{position:absolute;top:34px;left:46px;color:#fff;font-weight:900;font-size:40px;text-shadow:0 0 4px rgba(0,0,0,.9),0 2px 12px rgba(0,0,0,.7);display:flex;align-items:center;gap:12px;direction:ltr;}
+.mina{width:16px;height:44px;background:#fff;border-radius:3px;position:relative;}
+.mina:before{content:'';position:absolute;top:-12px;left:2px;width:12px;height:12px;background:#F5B800;border-radius:6px 6px 0 0;}
+.cap{position:absolute;bottom:92px;left:0;right:0;text-align:center;}
+.capbox{display:inline-block;background:rgba(10,24,48,.82);color:#fff;font-weight:900;font-size:46px;padding:6px 28px 12px;border-radius:12px;}
+</style>
+<div id="root" data-composition-id="overlay" data-width="1920" data-height="1080" data-layout-allow-caption-zone>
+<div id="logo" class="logo clip" data-start="0" data-duration="260.30"><div class="mina"></div><span>أرشيبال</span></div>
+
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+window.__timelines["overlay"] = tl;
+</script>
+</template>
