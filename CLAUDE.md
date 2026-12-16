@@ -33,3 +33,11 @@ The owner brings the logos himself.
 ## Competitor lessons (2026-12)
 Read `outputs/stadium/competitor_analysis.md` before planning a new video: hook rules, question roadmap,
 named primary sources, "why" scenes, and the list of reusable editing components to build in our own style.
+
+## AI images (agreed 2026-12)
+Generate the illustrative images a video needs yourself with **MUSE Image** (`meta/muse-image` via OpenRouter):
+`python3 tools/muse.py OUT.webp "prompt" [1792x1024]` (the proxy adds the key).
+- Use them for scenes with no real photo available (generic places, people from behind/without identifiable faces, concepts).
+- Never for real people's faces (minister, King, named persons) or for logos — those come from the owner.
+- Tag each AI image on screen «ذكاء اصطناعي» and mention in the description that they are illustrations.
+- List the AI images planned in the script, next to the logos list, before the edit.

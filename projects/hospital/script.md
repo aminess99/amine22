@@ -125,6 +125,16 @@
 | Guinness World Records | الجزء 6 (≈5:20) | SVG / PNG شفاف |
 | منظمة الصحة العالمية (WHO) — اختياري | الجزء 8 (≈7:05) | SVG / PNG شفاف |
 
+## الصور اللي غادي نولّد بـ MUSE Image (ذكاء اصطناعي، مكتوب عليها «ذكاء اصطناعي»)
+| الصورة | فين | البرومبت (مختصر) |
+|---|---|---|
+| الرباط فالليل من الفوق، البرج كيبان من بعيد | المقدمة (خلفية) | night aerial of Rabat skyline, modern hospital tower in distance |
+| رواق ديال مستشفى عمومي عامر بالناس كيتسناو | الجزء 7 (≈6:20) | crowded public hospital waiting corridor in Morocco, people from behind, no faces |
+| قاعة عمليات حديثة | الجزء 4 (≈3:20) | modern operating room, surgical lights, empty, clean |
+| جهاز IRM / سكانير فقاعة حديثة | الجزء 4 (≈3:35) | modern MRI room, hospital, soft light |
+| طبيب ماشي فرواق، من التحت ولا من الضهر | الجزء 8 (≈7:30) | doctor walking away down a hospital corridor, back view |
+| حقيبة ومطار (هجرة الأطباء) | الجزء 8 (≈7:50) | doctor's white coat and suitcase at an airport gate, no person |
+
 ## الصور الحقيقية المطلوبة
 - المستشفى القديم ابن سينا (1954).
 - المستشفى الجديد (صورة حديثة ديال الورش ولا البناية) — للمقارنة مع الـ 3D.
