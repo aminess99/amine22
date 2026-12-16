@@ -1,0 +1,22 @@
+# Notes for Claude
+
+## Talking with the owner
+- Always answer in Moroccan Darija written in **Arabic script** (not Latin letters, not English).
+
+## Video projects: text effects (agreed 2026-12)
+Every new video gets animated text entrances/exits, kept light and tied to the voice-over.
+- **Entrance:** rise a little from below + fade, or scale 90% -> 100% in ~0.3 s; or words appear one by one right-to-left.
+- **Exit:** faster than the entrance (~0.2 s), fade + slight blur.
+- **Numbers:** count-up with a small "pop" when it lands (like the 115,000 in the stadium intro).
+- **Key word:** one word per sentence turns yellow (#F5B800) or gets underlined when it is spoken.
+- Rules:
+  1. Only 2–3 effect types per video, and the same effect for the same role (titles / numbers / notes).
+  2. Sync to the voice using the word timings (e.g. `projects/stadium/stadium/vo/words.json`).
+  3. Text must stay still and readable for at least ~1.5 s.
+- Implementation: HyperFrames + GSAP. **Split Arabic by words, never by letters** (letter splitting breaks the joined script).
+- Before applying to a full video, first build a small effect library and show a ~10 s test clip for approval.
+
+## Rendering on Modal (from this cloud container)
+- `pip install 'modal[api-proxy-support]'` and `export SSL_CERT_FILE=/root/.ccr/ca-bundle.crt`.
+- Hosts needed in the environment allowlist: `api.modal.com`, `input-plane.us-east.modal.com`, `duot2hadvvkdh.cloudfront.net`.
+- Apps: `projects/stadium/modal/render_modal.py` (Chrome/WebGL + HyperFrames), `projects/stadium/modal/blender_modal.py` (Blender Cycles on L4). See `projects/stadium/README.md`.

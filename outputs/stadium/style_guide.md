@@ -39,3 +39,9 @@ Analysis only. No content, images or text from the reference are reused.
   - HyperFrames (HTML + GSAP) for every graphic and transition.
   - Muse still images for the gallery and models, using our 3D stadium render as the shape reference.
   - Real Wikimedia photos for real places.
+
+## Text effects (agreed with the owner, for every next video)
+- Entrance: rise + fade or scale 90%→100% (~0.3 s), or word-by-word right-to-left. Exit: faster (~0.2 s), fade + slight blur.
+- Numbers count up with a small pop; one key word per sentence goes yellow (#F5B800) or underlined when spoken.
+- Max 2–3 effect types per video, one per role; synced to word timings; text readable ≥ 1.5 s.
+- Arabic is split by words, never letters. Show a ~10 s test clip before applying to the whole video.
