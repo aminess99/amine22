@@ -224,11 +224,11 @@ def end(sec):
 # ================================================================ s0 — hook
 S("s0", 0, 8.2).photocard("king_launch_2022_map.jpg", 1300, 866, y=150, push=(1.9, "52% 42%"), credit="الصورة: MAP") \
     .tag("5 ماي 2022 · انطلاق الأشغال", 0.3).nums([(33, PRE(""), "طابق", 6.5)], top=640)
-S("s0", 8.2, 11.1).video("hook.mp4", 0.0).tag("4 سنين من بعد…", 8.3)
-S("s0", 11.1, 17.7).photocard("minister_bjijou_map.jpg", 1100, 734, x=700, y=200, credit="الصورة: MAP Archive") \
+S("s0", 8.2, 11.1).video("hook.mp4", 1.2).tag("4 سنين من بعد…", 8.3)
+S("s0", 11.1, 17.7).photocard("minister_bjijou_map.jpg", 1000, 667, x=760, y=300, credit="الصورة: MAP Archive") \
     .tag("8 دجنبر 2026 · مجلس المستشارين", 11.2, sub="وزير الصحة يونس بجيجو") \
     .words([("هاد", 14.9), ("البرج", 15.6), ("غادي", 15.9), ("يدخل", 16.2), ("الخدمة", 16.4), ("هاد", 16.8), ("الشهر", 17.0)], keys=(5, 6), y=900)
-S("s0", 17.7, 24.6).video("hook.mp4", 2.9).nums([(1089, I(0), "سرير", 20.4), (6, PRE("+"), "مليار درهم", 23.6)], top=300)
+S("s0", 17.7, 24.6).video("hook.mp4", 4.1).nums([(1089, I(0), "سرير", 20.4), (6, PRE("+"), "مليار درهم", 23.6)], top=300)
 s = S("s0", 24.6, 32.4).board()
 s.raw('<img id="g0" src="assets/img/logo_guinness.png" style="position:absolute;left:810px;top:180px;width:300px;height:300px;">',
       'tl.fromTo("#g0",{opacity:0,scale:0.85},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.7)"},0.1);')

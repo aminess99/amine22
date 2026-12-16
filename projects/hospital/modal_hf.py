@@ -15,7 +15,9 @@ OUT = HERE / "out_hf"
 app = modal.App("hospital-hf")
 image = (
     modal.Image.from_registry("node:22-bookworm-slim", add_python="3.12")
-    .apt_install("ffmpeg", "ca-certificates", "fonts-noto-core", "fonts-noto-color-emoji")
+    .apt_install("ffmpeg", "ca-certificates", "fonts-noto-core", "fonts-noto-color-emoji", "libnss3", "libnspr4", "libatk1.0-0",
+                 "libatk-bridge2.0-0", "libcups2", "libdrm2", "libxkbcommon0", "libatspi2.0-0", "libxcomposite1", "libxdamage1",
+                 "libxfixes3", "libxrandr2", "libgbm1", "libpango-1.0-0", "libcairo2", "libasound2")
     .env({"HYPERFRAMES_NO_TELEMETRY": "1", "HYPERFRAMES_NO_UPDATE_CHECK": "1", "HYPERFRAMES_SKIP_SKILLS": "1"})
     .run_commands("mkdir -p /deps && cd /deps && npm init -y >/dev/null && npm install --no-audit --no-fund hyperframes@0.10.41",
                   "cd /deps && npx hyperframes browser ensure")
