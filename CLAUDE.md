@@ -20,3 +20,10 @@ Every new video gets animated text entrances/exits, kept light and tied to the v
 - `pip install 'modal[api-proxy-support]'` and `export SSL_CERT_FILE=/root/.ccr/ca-bundle.crt`.
 - Hosts needed in the environment allowlist: `api.modal.com`, `input-plane.us-east.modal.com`, `duot2hadvvkdh.cloudfront.net`.
 - Apps: `projects/stadium/modal/render_modal.py` (Chrome/WebGL + HyperFrames), `projects/stadium/modal/blender_modal.py` (Blender Cycles on L4). See `projects/stadium/README.md`.
+
+## Company logos (agreed 2026-12)
+When a video mentions a company/organisation, fetch its real logo instead of drawing one.
+- Sources, in order: Wikimedia Commons (prefer SVG, licence `PD-textlogo` / `PD-simple`), the company's official press/brand page, Simple Icons (CC0 SVG).
+- Do not use files that exist only as "non-free" on English Wikipedia.
+- Never alter a logo (colours, shape) and never imply sponsorship or endorsement; use it only to identify the company.
+- Record each logo's source and licence in the YouTube description credits.
