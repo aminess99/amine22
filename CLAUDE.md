@@ -22,8 +22,10 @@ Every new video gets animated text entrances/exits, kept light and tied to the v
 - Apps: `projects/stadium/modal/render_modal.py` (Chrome/WebGL + HyperFrames), `projects/stadium/modal/blender_modal.py` (Blender Cycles on L4). See `projects/stadium/README.md`.
 
 ## Company logos (agreed 2026-12)
-When a video mentions a company/organisation, fetch its real logo instead of drawing one.
-- Sources, in order: Wikimedia Commons (prefer SVG, licence `PD-textlogo` / `PD-simple`), the company's official press/brand page, Simple Icons (CC0 SVG).
-- Do not use files that exist only as "non-free" on English Wikipedia.
+The owner brings the logos himself.
+- **Before starting the edit (montage) of any video**, give the owner a list of every logo the video needs:
+  company/organisation name, where it appears (section + approx. timestamp) and the format wanted (SVG or transparent PNG).
+- Then wait for the files; do not draw or AI-generate logos.
 - Never alter a logo (colours, shape) and never imply sponsorship or endorsement; use it only to identify the company.
-- Record each logo's source and licence in the YouTube description credits.
+- Record each logo's source in the YouTube description credits (ask the owner where each came from).
+- Fallback only if the owner asks: `tools/fetch_logo.py` (Wikimedia Commons PD logos, Simple Icons, TheSportsDB).
