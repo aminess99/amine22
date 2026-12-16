@@ -225,9 +225,9 @@ def end(sec):
 S("s0", 0, 8.2).photocard("king_launch_2022_map.jpg", 1300, 866, y=150, push=(1.9, "52% 42%"), credit="الصورة: MAP") \
     .tag("5 ماي 2022 · انطلاق الأشغال", 0.3).nums([(33, PRE(""), "طابق", 6.5)], top=640)
 S("s0", 8.2, 11.1).video("hook.mp4", 1.2).tag("4 سنين من بعد…", 8.3)
-S("s0", 11.1, 17.7).photocard("minister_bjijou_map.jpg", 1000, 667, x=760, y=300, credit="الصورة: MAP Archive") \
+S("s0", 11.1, 17.7).photocard("minister_bjijou_map.jpg", 870, 580, x=830, y=290, credit="الصورة: MAP Archive") \
     .tag("8 دجنبر 2026 · مجلس المستشارين", 11.2, sub="وزير الصحة يونس بجيجو") \
-    .words([("هاد", 14.9), ("البرج", 15.6), ("غادي", 15.9), ("يدخل", 16.2), ("الخدمة", 16.4), ("هاد", 16.8), ("الشهر", 17.0)], keys=(5, 6), y=900)
+    .words([("هاد", 14.9), ("البرج", 15.6), ("غادي", 15.9), ("يدخل", 16.2), ("الخدمة", 16.4), ("هاد", 16.8), ("الشهر", 17.0)], keys=(5, 6), y=915)
 S("s0", 17.7, 24.6).video("hook.mp4", 4.1).nums([(1089, I(0), "سرير", 20.4), (6, PRE("+"), "مليار درهم", 23.6)], top=300)
 s = S("s0", 24.6, 32.4).board()
 s.raw('<img id="g0" src="assets/img/logo_guinness.png" style="position:absolute;left:810px;top:180px;width:300px;height:300px;">',
@@ -281,7 +281,7 @@ s.raw('<div id="lb1" class="noteb" style="position:absolute;left:330px;top:160px
       '<div id="lb2" class="noteb" style="position:absolute;left:1230px;top:430px">بناية · 10 طوابق</div>'
       '<div id="lb3" class="noteb" style="position:absolute;left:760px;top:820px">قاعدة وحدة</div>',
       IN("#lb1", s.at(12.6)) + IN("#lb2", s.at(14.4)) + IN("#lb3", s.at(16.0)))
-S("s3", 17.0, 29.0).video("facade.mp4", 0.0).tag("الواجهة", 17.3) \
+S("s3", 17.0, 29.0).photocard("ibnsina_render_official.jpg", 1500, 1000, y=60, push=(2.4, "33% 28%"), credit="التصميم الرسمي: AIA Life Designers / AWMountassir").tag("الواجهة", 17.3) \
     .note("صفائح ديال الحديد مثقوبين", 21.0, bottom=330, out=23.9).note("كتحمي من الشمس", 24.0, bottom=330, out=25.2) \
     .note("كتعاون على إنتاج الطاقة", 25.3, bottom=330, out=26.6).note("الضو مدمج فيها فالليل", 26.7, bottom=330)
 S("s3", 29.0, end("s3")).board().tag("البناء", 29.0).note("JET Contractors", 32.3, bottom=640) \
@@ -342,10 +342,10 @@ S("s7", 0, 8.2).board().raw('<img id="g7" src="assets/img/logo_guinness.png" sty
 s = S("s7", 8.2, 18.7).photocard("baragwanath.jpg", 760, 450, x=1060, y=180, credit="مستشفى كريس هاني باراغواناث · سويطو")
 for n, (name, v, col, tw) in enumerate([("ابن سينا الجديد", 1089, "#8FA3C7", 9.5), ("باراغواناث", 3294, GOLD, 10.0)]):
     w = int(820 * v / 3294)
-    s.raw(f'<div id="hb{n}" class="hbar" style="right:{1920 - 120}px;left:auto;top:{720 + n * 120}px;width:{w}px;background:{col};transform-origin:0 50%;left:120px"></div>'
-          f'<div id="hl{n}" class="lab" style="left:{140 + w}px;top:{722 + n * 120}px">{name} · {v:,}</div>'.replace(",", "."),
+    s.raw(f'<div id="hb{n}" style="position:absolute;left:140px;top:{720 + n * 130}px;width:{w}px;height:80px;background:{col};transform-origin:0 50%"></div>'
+          f'<div id="hl{n}" class="lab" style="left:{170 + w}px;top:{728 + n * 130}px;direction:rtl">{name} · {v:,}</div>'.replace(",", "."),
           f'tl.fromTo("#hb{n}",{{scaleX:0}},{{scaleX:1,duration:0.7,ease:"power3.out"}},{s.at(tw):.2f});' + IN(f"#hl{n}", s.at(tw) + 0.4))
-s.nums([(3, PRE("×"), "الأسرة", 12.8)], top=200).raw(f'<div id="st7" class="stamp" style="left:1180px;top:700px;color:{RED};border-color:{RED}">الأكبر ✗</div>',
+s.nums([(3, PRE("×"), "الأسرة", 12.8)], top=230).raw(f'<div id="st7" class="stamp" style="left:1180px;top:700px;color:{RED};border-color:{RED}">الأكبر ✗</div>',
                                                        f'tl.fromTo("#st7",{{opacity:0,scale:1.8}},{{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"}},{s.at(16.2):.2f});')
 s = S("s7", 18.7, 38.1).board().tag("العلو", 19.5, top=70)
 HB = [("ابن سينا\n(الوزير)", 150, GOLD, 21.7), ("ابن سينا\n(المهندسين)", 140, "#d9a400", 27.0), ("Guy's · لندن", 148.65, "#8FA3C7", 32.6), ("المكسيك", 179, "#8FA3C7", 36.5)]
@@ -374,7 +374,7 @@ S("s7b", 19.9, end("s7b")).image("rabat_night.jpg", kb=(1.15, 1.05), ai=True) \
 
 # ================================================================ s8 — national map
 MAP = open(os.path.join(HERE, "hf_map_min.json")).read()
-V = (-8.4, 31.3, 96.0)
+V = (-5.0, 31.9, 88.0)
 
 
 def proj(lon, lat):
@@ -400,7 +400,7 @@ for n, ((name, lo, la, tw, col), (x, y)) in enumerate(zip(CHU, pts)):
     s.raw(f'<div id="cd{n}" style="position:absolute;left:{x - 16:.0f}px;top:{y - 16:.0f}px;width:32px;height:32px;border-radius:50%;background:{col};border:5px solid #0A1830;box-shadow:0 0 0 4px {GOLD}"></div>'
           f'<div id="cl{n}" class="lab" style="left:{x + 30:.0f}px;top:{y - 30:.0f}px;font-size:34px;color:#0A1830;text-shadow:none;background:rgba(255,255,255,.85);padding:0 12px 4px;border-radius:6px">{name}</div>',
           f'tl.fromTo("#cd{n}",{{opacity:0,scale:2.4}},{{opacity:1,scale:1,duration:0.35,ease:"back.out(2)"}},{s.at(tw):.2f});' + IN(f"#cl{n}", s.at(tw) + 0.15))
-s.tag("المستشفيات الجامعية", 0.3, top=60).nums([(3852, PRE("+"), "سرير جديد فالـ CHU", 23.6)], top=780)
+s.tag("المستشفيات الجامعية", 0.3, top=40).nums([(3852, PRE("+"), "سرير جديد فالـ CHU", 23.6)], top=780)
 
 # ================================================================ s9 — who will work there (open-loop answer)
 S("s9", 0, 8.4).image("nurses.jpg", kb=(1.04, 1.12), ai=True).tag("6. شكون غادي يخدم فيه؟", 0.2) \
