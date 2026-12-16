@@ -37,7 +37,8 @@
 <script>
 const tl = gsap.timeline({ paused: true });
 const D = 10.6;
-tl.fromTo("#s9_39-cam",{opacity:0},{opacity:1,duration:0.25,ease:"power1.out"},0);
+tl.fromTo("#s9_39-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.3,ease:"power3.out"},0);
+tl.fromTo("#s9_39-cam",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
 tl.fromTo("#who",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.20);gsap.set("#s9_39-nm1c0",{opacity:0});tl.fromTo("#s9_39-nm1c0",{opacity:0,y:30,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},3.00);{const o={v:0},el=document.querySelector("#s9_39-nm1v0"),f=v=>v.toFixed(2).replace('.',',')+'';el.textContent=f(0);tl.to(o,{v:4.45,duration:0.8,ease:"power2.out",onUpdate:()=>{el.textContent=f(o.v);}},3.00);}tl.fromTo("#s9_39-nm1v0",{scale:1},{scale:1.14,duration:0.12,yoyo:true,repeat:1,ease:"power2.out"},3.80);gsap.set("#s9_39-nm1c1",{opacity:0});tl.fromTo("#s9_39-nm1c1",{opacity:0,y:30,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},7.70);{const o={v:0},el=document.querySelector("#s9_39-nm1v1"),f=v=>'~'+Math.round(v)+'';el.textContent=f(0);tl.to(o,{v:2,duration:0.8,ease:"power2.out",onUpdate:()=>{el.textContent=f(o.v);}},7.70);}tl.fromTo("#s9_39-nm1v1",{scale:1},{scale:1.14,duration:0.12,yoyo:true,repeat:1,ease:"power2.out"},8.50);tl.to("#s9_39-nm1",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},10.35);
 window.__timelines["s9_39"] = tl;
 </script>

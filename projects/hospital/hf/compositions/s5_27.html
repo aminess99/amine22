@@ -37,7 +37,8 @@
 <script>
 const tl = gsap.timeline({ paused: true });
 const D = 13.7;
-tl.fromTo("#s5_27-cam",{opacity:0},{opacity:1,duration:0.25,ease:"power1.out"},0);
+tl.fromTo("#s5_27-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.3,ease:"power3.out"},0);
+tl.fromTo("#s5_27-cam",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
 tl.fromTo("#s5_27-bg1",{scale:1.04},{scale:1.12,duration:13.7,ease:"none"},0);tl.fromTo("#s5_27-nt2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},2.00);tl.to("#s5_27-nt2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.50);tl.fromTo("#s5_27-nt3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},3.00);tl.to("#s5_27-nt3",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.50);tl.fromTo("#s5_27-ln4w0",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},8.55);tl.fromTo("#s5_27-ln4w1",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},9.75);tl.fromTo("#s5_27-ln4w2",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},10.05);tl.to("#s5_27-ln4w2",{color:"#F5B800",duration:0.2},10.15);tl.to("#s5_27-ln4",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},13.45);
 window.__timelines["s5_27"] = tl;
 </script>

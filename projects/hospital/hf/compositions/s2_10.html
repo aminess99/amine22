@@ -37,7 +37,8 @@
 <script>
 const tl = gsap.timeline({ paused: true });
 const D = 9.1;
-tl.fromTo("#s2_10-cam",{opacity:0},{opacity:1,duration:0.25,ease:"power1.out"},0);
+tl.fromTo("#s2_10-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.3,ease:"power3.out"},0);
+tl.fromTo("#s2_10-cam",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
 tl.fromTo("#s2_10-bg1",{scale:1.05},{scale:1.15,duration:9.1,ease:"none"},0);tl.fromTo("#s2_10-tag2b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.60);tl.fromTo("#s2_10-tag2s",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},2.20);tl.to("#s2_10-tag2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},8.85);tl.fromTo("#s2_10-nt3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},6.00);tl.to("#s2_10-nt3",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},8.85);
 window.__timelines["s2_10"] = tl;
 </script>

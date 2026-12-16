@@ -37,7 +37,8 @@
 <script>
 const tl = gsap.timeline({ paused: true });
 const D = 22.06;
-tl.fromTo("#s1_08-cam",{opacity:0},{opacity:1,duration:0.25,ease:"power1.out"},0);
+tl.fromTo("#s1_08-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.3,ease:"power3.out"},0);
+tl.fromTo("#s1_08-cam",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
 tl.fromTo("#s1_08-tag1b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},6.00);tl.to("#s1_08-tag1",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},21.81);tl.fromTo("#q0",{opacity:0,y:40,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},7.60);tl.fromTo("#q1",{opacity:0,y:40,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},9.30);tl.fromTo("#q2",{opacity:0,y:40,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},10.60);tl.fromTo("#q3",{opacity:0,y:40,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},13.40);tl.fromTo("#q4",{opacity:0,y:40,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},19.30);tl.to("#q4",{boxShadow:"0 0 0 10px #F5B800, 0 18px 44px rgba(0,0,0,.45)",duration:0.3},19.80);
 window.__timelines["s1_08"] = tl;
 </script>

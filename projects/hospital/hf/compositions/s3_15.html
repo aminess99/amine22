@@ -32,13 +32,14 @@
 </style>
 <div id="root" data-composition-id="s3_15" data-width="1920" data-height="1080">
 <div id="s3_15-cam" class="cam">
-<img id="s3_15-bl1" class="bg blur" src="assets/img/ibnsina_render_official.jpg"><div id="s3_15-pc2" class="pc" style="left:210px;top:60px;width:1500px;height:1000px;"><img id="s3_15-pi3" src="assets/img/ibnsina_render_official.jpg" style="object-position:50% 50%;"></div><div id="lb1" class="noteb" style="position:absolute;left:330px;top:160px">برج · 33 طابق</div><div id="lb2" class="noteb" style="position:absolute;left:1230px;top:430px">بناية · 10 طوابق</div><div id="lb3" class="noteb" style="position:absolute;left:760px;top:820px">قاعدة وحدة</div>
+<div class="cr" style="z-index:3">الفيديو: Aymenproduction</div><video id="s3_15-v1" class="bg" src="assets/clips/rv_drone_massing.mp4" data-start="0" data-duration="8.00" data-media-start="0.00" data-track-index="0" muted playsinline></video><div id="lb1" class="noteb" style="position:absolute;right:150px;top:300px">برج · 33 طابق</div><div id="lb2" class="noteb" style="position:absolute;left:150px;top:560px">بناية · 10 طوابق</div><div id="lb3" class="noteb" style="position:absolute;right:150px;top:780px">قاعدة وحدة</div>
 </div></div>
 <script>
 const tl = gsap.timeline({ paused: true });
 const D = 8.0;
-tl.fromTo("#s3_15-cam",{opacity:0},{opacity:1,duration:0.25,ease:"power1.out"},0);
-tl.fromTo("#s3_15-pc2",{opacity:0,scale:0.94},{opacity:1,scale:1,duration:0.35,ease:"power3.out"},0);gsap.set("#s3_15-pi3",{transformOrigin:"40% 50%"});tl.fromTo("#s3_15-pi3",{scale:1},{scale:1.15,duration:8.0,ease:"power1.inOut"},0);tl.fromTo("#lb1",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},3.60);tl.fromTo("#lb2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},5.40);tl.fromTo("#lb3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},7.00);
+tl.fromTo("#s3_15-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.3,ease:"power3.out"},0);
+tl.fromTo("#s3_15-cam",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
+tl.fromTo("#lb1",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},3.60);tl.fromTo("#lb2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},5.40);tl.fromTo("#lb3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},7.00);
 window.__timelines["s3_15"] = tl;
 </script>
 </template>

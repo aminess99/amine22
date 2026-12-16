@@ -30,6 +30,16 @@ sfx += [(os.path.join(SF, "06_comparison", "subtle_drum_impact__mixkit-549.wav")
         (os.path.join(SF, "06_comparison", "short_bass_hit__mixkit-2299.wav"), SEC["s5"] + 38.0, 0.45),      # open loop "؟"
         (os.path.join(SF, "07_cost", "clinking_coins__mixkit-1993.wav"), SEC["s6"] + 5.7, 0.35),
         (os.path.join(SF, "03_ui", "modern_technology_select__mixkit-3124.wav"), SEC["s10"] + 12.3, 0.35)]
+# text-entrance sounds, kept quiet and spaced (>= 0.35 s apart)
+UI = {"tag": (os.path.join(SF, "02_transitions", "fast_small_sweep__mixkit-166.wav"), 0.10),
+      "note": (os.path.join(SF, "03_ui", "interface_click_tone__mixkit-2568.wav"), 0.16),
+      "num": (os.path.join(SF, "03_ui", "explainer_pops_whoosh__mixkit-3005.wav"), 0.14),
+      "key": (os.path.join(SF, "03_ui", "interface_click_tone__mixkit-2568.wav"), 0.10)}
+last = -9
+for t_, kind in P.get("events", []):
+    if t_ - last < 0.35:
+        continue
+    f_, g_ = UI[kind]; sfx.append((f_, t_ - (0.05 if kind != "tag" else 0.12), g_)); last = t_
 beds = [("m829.mp3", 0, SEC["s3"] + 1, 0.26), ("m587.mp3", SEC["s3"] - 1, SEC["s6"] + 1, 0.24),
         ("m680.mp3", SEC["s6"] - 1, SEC["s8"] + 1, 0.24), ("m614.mp3", SEC["s8"] - 1, SEC["s10"] + 1, 0.26),
         ("m679.mp3", SEC["s10"] - 1, DUR, 0.28)]

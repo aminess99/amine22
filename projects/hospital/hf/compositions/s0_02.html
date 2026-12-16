@@ -32,12 +32,13 @@
 </style>
 <div id="root" data-composition-id="s0_02" data-width="1920" data-height="1080">
 <div id="s0_02-cam" class="cam">
-<video id="s0_02-v1" class="bg" src="assets/clips/hook.mp4" data-start="0" data-duration="2.90" data-media-start="1.20" data-track-index="0" muted playsinline></video><div class="ai">تصور توضيحي (3D)</div><div id="s0_02-tag2" class="tag" style="top:110px"><div id="s0_02-tag2b" class="tagb">4 سنين من بعد…</div></div>
+<div class="cr" style="z-index:3">الفيديو: TOP TOURIST</div><video id="s0_02-v1" class="bg" src="assets/clips/rv_hook_tower.mp4" data-start="0" data-duration="2.90" data-media-start="0.00" data-track-index="0" muted playsinline></video><div id="s0_02-tag2" class="tag" style="top:110px"><div id="s0_02-tag2b" class="tagb">4 سنين من بعد…</div></div>
 </div></div>
 <script>
 const tl = gsap.timeline({ paused: true });
 const D = 2.9;
-tl.fromTo("#s0_02-cam",{opacity:0},{opacity:1,duration:0.25,ease:"power1.out"},0);
+tl.fromTo("#s0_02-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.3,ease:"power3.out"},0);
+tl.fromTo("#s0_02-cam",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
 tl.fromTo("#s0_02-tag2b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.10);tl.to("#s0_02-tag2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},2.65);
 window.__timelines["s0_02"] = tl;
 </script>

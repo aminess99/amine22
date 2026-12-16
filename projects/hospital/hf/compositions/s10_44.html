@@ -32,12 +32,13 @@
 </style>
 <div id="root" data-composition-id="s10_44" data-width="1920" data-height="1080">
 <div id="s10_44-cam" class="cam">
-<video id="s10_44-v1" class="bg" src="assets/clips/outro.mp4" data-start="0" data-duration="12.00" data-media-start="0.00" data-track-index="0" muted playsinline></video><div class="ai">تصور توضيحي (3D)</div><div id="r1" class="stamp" style="left:1220px;top:220px;color:#e1262d;border-color:#e1262d">الأكبر ✗</div><div id="r2" class="stamp" style="left:420px;top:220px;color:#F5B800;border-color:#F5B800">الأعلى · حسب الوزير</div><div id="s10_44-ln2" class="line" style="top:840px"><span id="s10_44-ln2w0" style="font-size:66px">بالوقت</span><span id="s10_44-ln2w1" style="font-size:66px">اللي</span><span id="s10_44-ln2w2" style="font-size:66px">كتسنا</span><span id="s10_44-ln2w3" style="font-size:66px">فاطمة</span></div>
+<div class="cr" style="z-index:3">الفيديو: TOP TOURIST</div><video id="s10_44-v1" class="bg" src="assets/clips/rv_outro_night.mp4" data-start="0" data-duration="12.00" data-media-start="0.00" data-track-index="0" muted playsinline></video><div id="r1" class="stamp" style="left:1220px;top:220px;color:#e1262d;border-color:#e1262d">الأكبر ✗</div><div id="r2" class="stamp" style="left:420px;top:220px;color:#F5B800;border-color:#F5B800">الأعلى · حسب الوزير</div><div id="s10_44-ln2" class="line" style="top:840px"><span id="s10_44-ln2w0" style="font-size:66px">بالوقت</span><span id="s10_44-ln2w1" style="font-size:66px">اللي</span><span id="s10_44-ln2w2" style="font-size:66px">كتسنا</span><span id="s10_44-ln2w3" style="font-size:66px">فاطمة</span></div>
 </div></div>
 <script>
 const tl = gsap.timeline({ paused: true });
 const D = 12.0;
-tl.fromTo("#s10_44-cam",{opacity:0},{opacity:1,duration:0.25,ease:"power1.out"},0);
+tl.fromTo("#s10_44-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.3,ease:"power3.out"},0);
+tl.fromTo("#s10_44-cam",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
 tl.fromTo("#r1",{opacity:0,scale:1.8},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},2.10);tl.fromTo("#r2",{opacity:0,scale:1.8},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},6.20);tl.fromTo("#s10_44-ln2w0",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},10.55);tl.to("#s10_44-ln2w0",{color:"#F5B800",duration:0.2},10.65);tl.fromTo("#s10_44-ln2w1",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},11.05);tl.fromTo("#s10_44-ln2w2",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},11.15);tl.fromTo("#s10_44-ln2w3",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},11.65);tl.to("#s10_44-ln2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},11.75);
 window.__timelines["s10_44"] = tl;
 </script>

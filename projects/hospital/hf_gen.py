@@ -125,8 +125,10 @@ class Scene:
             self.h.append(f'<div class="cr">{credit}</div>')
         return self
 
-    def video(self, src, start=0.0, credit="تصور توضيحي (3D)"):
+    def video(self, src, start=0.0, credit="تصور توضيحي (3D)", cr=None):
         i = self.id("v")
+        if cr:
+            self.h.append(f'<div class="cr" style="z-index:3">الفيديو: {cr}</div>')
         self.h.append(f'<video id="{i}" class="bg" src="assets/clips/{src}" data-start="0" data-duration="{self.D:.2f}" '
                       f'data-media-start="{start:.2f}" data-track-index="0" muted playsinline></video>')
         if credit:
@@ -142,8 +144,11 @@ class Scene:
         return self
 
     # ---------- effect A: titles / notes
+    def ev(self, kind, t):
+        EVENTS.append((round(self.T0 + t, 2), kind))
+
     def tag(self, text, tw, sub=None, top=110, out=None):
-        i = self.id("tag"); t = self.at(tw)
+        i = self.id("tag"); t = self.at(tw); self.ev("tag", t)
         s = f'<div id="{i}s" class="sub">{sub}</div>' if sub else ""
         self.h.append(f'<div id="{i}" class="tag" style="top:{top}px"><div id="{i}b" class="tagb">{text}</div>{s}</div>')
         self.j.append(IN(f"#{i}b", t) + (IN(f"#{i}s", t + 0.6) if sub else ""))
@@ -151,7 +156,7 @@ class Scene:
         return self
 
     def note(self, text, tw, bottom=190, bg=GOLD, fg=NAVY, out=None):
-        i = self.id("nt"); t = self.at(tw)
+        i = self.id("nt"); t = self.at(tw); self.ev("note", t)
         self.h.append(f'<div id="{i}" class="note" style="bottom:{bottom}px"><div class="noteb" style="background:{bg};color:{fg}">{text}</div></div>')
         self.j.append(IN(f"#{i}", t) + OUT(f"#{i}", self.at(out) if out else self.D - 0.25))
         return self
@@ -167,6 +172,8 @@ class Scene:
             js += f'tl.fromTo("#{i}w{n}",{{opacity:0,y:22}},{{opacity:1,y:0,duration:0.22,ease:"power3.out"}},{self.at(tw) - 0.05:.2f});'
             if n in keys:
                 js += f'tl.to("#{i}w{n}",{{color:"{GOLD}",duration:0.2}},{self.at(tw) + 0.05:.2f});'
+                if n == keys[0]:
+                    self.ev("key", self.at(tw))
         js += OUT(f"#{i}", self.at(out) if out else self.D - 0.25)
         self.j.append(js)
         return self
@@ -180,7 +187,7 @@ class Scene:
         self.h.append(f'<div id="{i}" class="nums" style="top:{top}px">{cards}</div>')
         js = ""
         for n, (v, fmt, _, tw) in enumerate(items):
-            t = self.at(tw)
+            t = self.at(tw); self.ev("num", t + 0.8)
             js += (f'gsap.set("#{i}c{n}",{{opacity:0}});'
                    f'tl.fromTo("#{i}c{n}",{{opacity:0,y:30,scale:0.9}},{{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"}},{t:.2f});'
                    f'{{const o={{v:0}},el=document.querySelector("#{i}v{n}"),f={fmt};el.textContent=f(0);'
@@ -200,7 +207,8 @@ class Scene:
 <script>
 const tl = gsap.timeline({{ paused: true }});
 const D = {self.D};
-tl.fromTo("#{self.sid}-cam",{{opacity:0}},{{opacity:1,duration:0.25,ease:"power1.out"}},0);
+tl.fromTo("#{self.sid}-cam",{{opacity:0,x:{140 if Scene.n % 2 else -140},filter:"blur(18px)"}},{{opacity:1,x:0,filter:"blur(0px)",duration:0.3,ease:"power3.out"}},0);
+tl.fromTo("#{self.sid}-cam",{{scale:1}},{{scale:1.035,duration:D,ease:"none"}},0);
 {''.join(self.j)}
 window.__timelines["{self.sid}"] = tl;
 </script>
@@ -208,8 +216,10 @@ window.__timelines["{self.sid}"] = tl;
 
 
 SCENES = []
+EVENTS = []
 I = lambda v: f"v=>Math.round(v).toLocaleString('fr-FR').replace(/\\u202f|\\u00a0/g,'.')"   # 1.089
 PRE = lambda p, s="": f"v=>'{p}'+Math.round(v)+'{s}'"
+IP = "v=>'+'+Math.round(v).toLocaleString('fr-FR').replace(/\\u202f|\\u00a0/g,'.')"
 DEC = lambda d, s="": f"v=>v.toFixed({d}).replace('.',',')+'{s}'"
 
 
@@ -224,11 +234,11 @@ def end(sec):
 # ================================================================ s0 — hook
 S("s0", 0, 8.2).photocard("king_launch_2022_map.jpg", 1300, 866, y=150, push=(1.9, "52% 42%"), credit="الصورة: MAP") \
     .tag("5 ماي 2022 · انطلاق الأشغال", 0.3).nums([(33, PRE(""), "طابق", 6.5)], top=640)
-S("s0", 8.2, 11.1).video("hook.mp4", 1.2).tag("4 سنين من بعد…", 8.3)
+S("s0", 8.2, 11.1).video("rv_hook_tower.mp4", 0.0, credit=None, cr="TOP TOURIST").tag("4 سنين من بعد…", 8.3)
 S("s0", 11.1, 17.7).photocard("minister_bjijou_map.jpg", 870, 580, x=830, y=290, credit="الصورة: MAP Archive") \
     .tag("8 دجنبر 2026 · مجلس المستشارين", 11.2, sub="وزير الصحة يونس بجيجو") \
     .words([("هاد", 14.9), ("البرج", 15.6), ("غادي", 15.9), ("يدخل", 16.2), ("الخدمة", 16.4), ("هاد", 16.8), ("الشهر", 17.0)], keys=(5, 6), y=915)
-S("s0", 17.7, 24.6).video("hook.mp4", 4.1).nums([(1089, I(0), "سرير", 20.4), (6, PRE("+"), "مليار درهم", 23.6)], top=300)
+S("s0", 17.7, 24.6).video("rv_hook_night.mp4", 0.0, credit=None, cr="TOP TOURIST").nums([(1089, I(0), "سرير", 20.4), (6, PRE("+"), "مليار درهم", 23.6)], top=300)
 s = S("s0", 24.6, 32.4).board()
 s.raw('<img id="g0" src="assets/img/logo_guinness.png" style="position:absolute;left:810px;top:180px;width:300px;height:300px;">',
       'tl.fromTo("#g0",{opacity:0,scale:0.85},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.7)"},0.1);')
@@ -276,21 +286,21 @@ for n, (yr, cap, tw) in enumerate(TL):
 # ================================================================ s3 — who designed / built
 S("s3", 0, 9.0).photocard("ibnsina_render_official.jpg", 1300, 866, y=150, credit="التصميم الرسمي: AIA Life Designers / AWMountassir") \
     .tag("2. شكون صمّمو؟", 0.2).note("AIA Life Designers · فرنسا", 5.1, bottom=230).note("AWMountassir · المغرب", 7.8, bottom=130)
-s = S("s3", 9.0, 17.0).photocard("ibnsina_render_official.jpg", 1500, 1000, y=60, push=(1.15, "40% 50%"))
-s.raw('<div id="lb1" class="noteb" style="position:absolute;left:330px;top:160px">برج · 33 طابق</div>'
-      '<div id="lb2" class="noteb" style="position:absolute;left:1230px;top:430px">بناية · 10 طوابق</div>'
-      '<div id="lb3" class="noteb" style="position:absolute;left:760px;top:820px">قاعدة وحدة</div>',
+s = S("s3", 9.0, 17.0).video("rv_drone_massing.mp4", 0.0, credit=None, cr="Aymenproduction")
+s.raw('<div id="lb1" class="noteb" style="position:absolute;right:150px;top:300px">برج · 33 طابق</div>'
+      '<div id="lb2" class="noteb" style="position:absolute;left:150px;top:560px">بناية · 10 طوابق</div>'
+      '<div id="lb3" class="noteb" style="position:absolute;right:150px;top:780px">قاعدة وحدة</div>',
       IN("#lb1", s.at(12.6)) + IN("#lb2", s.at(14.4)) + IN("#lb3", s.at(16.0)))
-S("s3", 17.0, 29.0).photocard("ibnsina_render_official.jpg", 1500, 1000, y=60, push=(2.4, "33% 28%"), credit="التصميم الرسمي: AIA Life Designers / AWMountassir").tag("الواجهة", 17.3) \
-    .note("صفائح ديال الحديد مثقوبين", 21.0, bottom=330, out=23.9).note("كتحمي من الشمس", 24.0, bottom=330, out=25.2) \
-    .note("كتعاون على إنتاج الطاقة", 25.3, bottom=330, out=26.6).note("الضو مدمج فيها فالليل", 26.7, bottom=330)
-S("s3", 29.0, end("s3")).board().tag("البناء", 29.0).note("JET Contractors", 32.3, bottom=640) \
+S("s3", 17.0, 29.0).video("rv_facade_day.mp4", 0.0, credit=None, cr="TOP TOURIST").tag("الواجهة", 17.3) \
+    .note("صفائح ديال الحديد مثقوبين", 21.0, bottom=200, out=23.9).note("كتحمي من الشمس", 24.0, bottom=200, out=25.2) \
+    .note("كتعاون على إنتاج الطاقة", 25.3, bottom=200, out=26.6).note("الضو مدمج فيها فالليل", 26.7, bottom=200)
+S("s3", 29.0, end("s3")).video("rv_drone_site.mp4", 0.0, credit=None, cr="Aymenproduction").tag("البناء", 29.0).note("JET Contractors", 32.3, bottom=640) \
     .nums([(1, PRE(""), "مليار درهم · صفقة 2023", 34.2)], top=520)
 
 # ================================================================ s4 — why vertical
 S("s4", 0, 3.6).board().tag("1. علاش بالطول؟", 0.2, top=420)
 S("s4", 3.6, 8.6).video("stack.mp4", 0.0).words([("عادة", 3.9), ("بالعرض", 4.7)], keys=(1,), y=160, size=72)
-S("s4", 8.6, 15.0).image("rabat_night.jpg", kb=(1.1, 1.2), ai=True) \
+S("s4", 8.6, 15.0).video("rv_street_day.mp4", 0.0, credit=None, cr="TOP TOURIST") \
     .tag("نفس البلاصة ديال القديم", 9.8).note("حدا كلية الطب", 11.5, bottom=260).note("الأرض قليلة وغالية", 13.7, bottom=150)
 s = S("s4", 15.0, 23.0).video("floors.mp4", 0.0, credit="تصور توضيحي (3D) · التوزيع الرسمي ما منشورش")
 for n, (txt, col, tw) in enumerate([("تقنية", "#8E9AAF", 18.4), ("الأسرة", "#27AE60", 18.9), ("العمليات", "#2F80ED", 19.5), ("المستعجلات والأشعة", "#D94141", 20.0)]):
@@ -304,9 +314,13 @@ s.raw('<div id="tb1" class="card" style="left:1180px;top:400px;width:480px;paddi
       '<div id="tbn" class="lab" style="left:0;right:0;top:600px;text-align:center">للطلبة</div>',
       IN("#tb1", s.at(24.3)) + IN("#tb2", s.at(25.5)) + f'tl.fromTo("#tbl",{{scaleX:0}},{{scaleX:1,duration:0.8,ease:"power2.out"}},{s.at(26.1):.2f});' + IN("#tbn", s.at(27.3)))
 s = S("s4", 29.9, 40.7).board().tag("التحديات ديال البرج", 30.4, top=90)
-for n, (txt, tw) in enumerate([("المصاعد", 32.4), ("الحماية من الحريق", 34.8), ("نقل المرضى بين الطوابق", 37.9)]):
-    s.raw(f'<div id="ch{n}" class="card" style="left:{1920 - 220 - 480 - n * 520}px;top:430px;width:480px;padding:60px 10px;font-size:48px">{txt}</div>',
-          f'tl.fromTo("#ch{n}",{{opacity:0,y:40}},{{opacity:1,y:0,duration:0.3,ease:"power3.out"}},{s.at(tw):.2f});')
+for n, (txt, ico, tw) in enumerate([("المصاعد", "🛗", 32.4), ("الحماية من الحريق", "🔥", 34.8), ("نقل المرضى بين الطوابق", "🛏️", 37.9)]):
+    s.raw(f'<div id="ch{n}" class="card" style="left:{1920 - 220 - 480 - n * 520}px;top:380px;width:480px;padding:30px 10px 50px;font-size:46px">'
+          f'<div id="ci{n}" style="font-size:110px;line-height:1.3">{ico}</div>{txt}</div>',
+          f'tl.fromTo("#ch{n}",{{opacity:0,y:40}},{{opacity:1,y:0,duration:0.3,ease:"power3.out"}},{s.at(tw):.2f});'
+          f'tl.fromTo("#ci{n}",{{scale:0.4,rotation:-12}},{{scale:1,rotation:0,duration:0.45,ease:"back.out(2.4)"}},{s.at(tw) + 0.1:.2f});'
+          f'tl.to("#ci{n}",{{y:-8,duration:0.6,yoyo:true,repeat:{int((s.D - s.at(tw)) / 0.6) - 1},ease:"sine.inOut"}},{s.at(tw) + 0.6:.2f});')
+    s.ev("note", s.at(tw))
 S("s4", 40.7, end("s4")).video("floors.mp4", 4.0).note("التوزيع طابق بطابق: ما منشورش رسمياً", 42.3, bottom=200)
 
 # ================================================================ s5 — what's inside + open loop
@@ -355,7 +369,7 @@ for n, (name, v, col, tw) in enumerate(HB):
           f'<div id="vv{n}" class="lab" style="left:{x - 150}px;width:300px;text-align:center;top:{900 - h - 64}px;direction:ltr;color:{GOLD}">{str(v).replace(".", ",")} م</div>'
           f'<div id="vn{n}" class="lab" style="left:{x - 170}px;width:340px;text-align:center;top:920px;font-size:32px;white-space:pre-line">{name}</div>',
           f'tl.fromTo("#vb{n}",{{scaleY:0}},{{scaleY:1,duration:0.7,ease:"power3.out"}},{s.at(tw):.2f});' + IN(f"#vv{n}", s.at(tw) + 0.5) + IN(f"#vn{n}", s.at(tw) + 0.2))
-S("s7", 38.1, end("s7")).photocard("ibnsina_render_official.jpg", 1200, 800) \
+S("s7", 38.1, end("s7")).video("rv_tallest_night.mp4", 0.0, credit=None, cr="TOP TOURIST") \
     .raw(f'<div id="st8" class="stamp" style="left:560px;top:420px;color:{GOLD};border-color:{GOLD}">الأعلى فإفريقيا؟ حسب الوزير</div>',
          f'tl.fromTo("#st8",{{opacity:0,scale:1.8}},{{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"}},0.5);') \
     .note("الرقم بالضبط خاصو يتأكد ملي يتفتح", 41.6, bottom=170)
@@ -368,7 +382,7 @@ for n, (name, v, tw) in enumerate([("المغرب", 1.0, 7.7), ("مصر", 1.4, 9
           f'<div id="bn{n}" class="lab" style="right:120px;width:280px;text-align:left;top:{368 + n * 140}px">{name}</div>'
           f'<div id="bv{n}" class="lab" style="right:{440 + w}px;top:{368 + n * 140}px;color:{GOLD};direction:ltr">{str(v).replace(".", ",")}</div>',
           IN(f"#bn{n}", s.at(tw) - 0.2) + f'tl.fromTo("#bb{n}",{{scaleX:0}},{{scaleX:1,duration:0.6,ease:"power3.out"}},{s.at(tw):.2f});' + IN(f"#bv{n}", s.at(tw) + 0.4))
-S("s7b", 19.9, end("s7b")).image("rabat_night.jpg", kb=(1.15, 1.05), ai=True) \
+S("s7b", 19.9, end("s7b")).video("rv_block_night.mp4", 0.0, credit=None) \
     .tag("جهة الرباط-سلا-القنيطرة", 20.3).nums([(4433, I(0), "سرير · 2022", 23.9)], top=330) \
     .note("ابن سينا الجديد كيعوّض القديم", 28.9, bottom=180)
 
@@ -386,11 +400,12 @@ CHU = [("الرباط · ابن سينا", -6.85, 34.0, 0.2, GOLD), ("طنجة �
        ("العيون · 500 سرير", -13.2, 27.15, 12.6, "#fff"), ("كلميم", -10.06, 28.99, 17.4, "#8FA3C7"), ("الرشيدية", -4.43, 31.93, 17.8, "#8FA3C7"),
        ("بني ملال", -6.35, 32.34, 18.7, "#8FA3C7")]
 s = S("s8", 0, end("s8"))
+s.raw('<div id="mapw" style="position:absolute;inset:0">', '')
 s.raw('<canvas id="mapc" width="1920" height="1080" style="position:absolute;left:0;top:0"></canvas>',
       "const M=" + MAP + ";(function(){const cv=document.querySelector('#mapc'),c=cv.getContext('2d');c.fillStyle='#0A1830';c.fillRect(0,0,1920,1080);"
       f"const v={list(V)},k=Math.cos(v[1]*Math.PI/180),P=(lo,la)=>[960+(lo-v[0])*v[2]*k,540-(la-v[1])*v[2]];"
       "for(const e of M){c.beginPath();e.ring.forEach((p,i)=>{const q=P(p[0],p[1]);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);});c.closePath();"
-      "c.fillStyle=(e.id==='MA'||e.id==='EH')?'#E3E8F1':'#1d3157';c.fill();}})();")
+      "c.fillStyle=(e.id==='MA'||e.id==='EH')?'#E3E8F1':'#10213f';c.fill();}})();")
 pts = [proj(lo, la) for _, lo, la, _, _ in CHU]
 order = [1, 0, 6, 5, 2, 4, 3]
 path = "M" + " L".join(f"{pts[i][0]:.0f} {pts[i][1]:.0f}" for i in order)
@@ -400,7 +415,9 @@ for n, ((name, lo, la, tw, col), (x, y)) in enumerate(zip(CHU, pts)):
     s.raw(f'<div id="cd{n}" style="position:absolute;left:{x - 16:.0f}px;top:{y - 16:.0f}px;width:32px;height:32px;border-radius:50%;background:{col};border:5px solid #0A1830;box-shadow:0 0 0 4px {GOLD}"></div>'
           f'<div id="cl{n}" class="lab" style="left:{x + 30:.0f}px;top:{y - 30:.0f}px;font-size:34px;color:#0A1830;text-shadow:none;background:rgba(255,255,255,.85);padding:0 12px 4px;border-radius:6px">{name}</div>',
           f'tl.fromTo("#cd{n}",{{opacity:0,scale:2.4}},{{opacity:1,scale:1,duration:0.35,ease:"back.out(2)"}},{s.at(tw):.2f});' + IN(f"#cl{n}", s.at(tw) + 0.15))
-s.tag("المستشفيات الجامعية", 0.3, top=40).nums([(3852, PRE("+"), "سرير جديد فالـ CHU", 23.6)], top=780)
+rx, ry = proj(-6.85, 34.0)
+s.raw('</div>', f'gsap.set("#mapw",{{transformOrigin:"{rx:.0f}px {ry:.0f}px"}});tl.fromTo("#mapw",{{scale:2.6}},{{scale:1,duration:3.2,ease:"power2.inOut"}},0);')
+s.tag("المستشفيات الجامعية", 0.3, top=40).nums([(3852, IP, "سرير جديد فالـ CHU", 23.6)], top=780)
 
 # ================================================================ s9 — who will work there (open-loop answer)
 S("s9", 0, 8.4).image("nurses.jpg", kb=(1.04, 1.12), ai=True).tag("6. شكون غادي يخدم فيه؟", 0.2) \
@@ -417,7 +434,7 @@ S("s9", 43.9, end("s9")).image("fatima_old_er.jpg", kb=(1.12, 1.04), ai=True) \
     .words([("إلا", 48.1), ("ما", 48.6), ("كانش", 48.7), ("الطبيب", 49.0), ("…", 49.4), ("النمرة", 49.9), ("غادي", 50.5), ("تبقى", 50.9), ("طويلة", 51.1)], keys=(3,), y=860, size=60)
 
 # ================================================================ s10 — conclusion + end card
-s = S("s10", 0, 12.0).video("outro.mp4", 0.0)
+s = S("s10", 0, 12.0).video("rv_outro_night.mp4", 0.0, credit=None, cr="TOP TOURIST")
 s.raw(f'<div id="r1" class="stamp" style="left:1220px;top:220px;color:{RED};border-color:{RED}">الأكبر ✗</div>'
       f'<div id="r2" class="stamp" style="left:420px;top:220px;color:{GOLD};border-color:{GOLD}">الأعلى · حسب الوزير</div>',
       f'tl.fromTo("#r1",{{opacity:0,scale:1.8}},{{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"}},{s.at(2.1):.2f});'
@@ -483,7 +500,7 @@ open(os.path.join(HF, "index.html"), "w").write(f"""<!doctype html>
 </div>
 <script>window.__timelines["main"] = gsap.timeline({{ paused: true }});</script>
 </body></html>""")
-json.dump({"SEC": SEC, "VD": VD, "VOEND": VOEND, "DUR": DUR, "scenes": [(s.sid, round(s.T0, 2), s.D) for s in SCENES]},
+json.dump({"SEC": SEC, "VD": VD, "VOEND": VOEND, "DUR": DUR, "scenes": [(s.sid, round(s.T0, 2), s.D) for s in SCENES], "events": sorted(EVENTS)},
           open(os.path.join(HERE, "plan.json"), "w"), indent=0)
 gaps = [(a.sid, round(b.T0 - (a.T0 + a.D), 2)) for a, b in zip(SCENES, SCENES[1:]) if abs(b.T0 - (a.T0 + a.D)) > 0.02]
 print(f"{len(SCENES)} scenes, DUR {DUR}s ({DUR / 60:.1f} min), VO end {VOEND}; gaps/overlaps:", gaps)
