@@ -39,5 +39,9 @@ Generate the illustrative images a video needs yourself with **MUSE Image** (`me
 `python3 tools/muse.py OUT.webp "prompt" [1792x1024]` (the proxy adds the key).
 - Use them for scenes with no real photo available (generic places, people from behind/without identifiable faces, concepts).
 - Never for real people's faces (minister, King, named persons) or for logos — those come from the owner.
+- **Always pass `--ma`** for scenes in Morocco: people, places and objects must look like real, contemporary Morocco
+  (Moroccan features and clothing, Arabic/French signage, local interiors and streets), never a tourist cliché.
+- Fictional characters (e.g. a patient guiding the story) may show a face, but describe them identically in every prompt
+  (age, clothes, colours) so they stay recognisable, and say on screen / in the description that they are illustrative.
 - Tag each AI image on screen «ذكاء اصطناعي» and mention in the description that they are illustrations.
 - List the AI images planned in the script, next to the logos list, before the edit.
