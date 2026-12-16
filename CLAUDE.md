@@ -29,3 +29,7 @@ The owner brings the logos himself.
 - Never alter a logo (colours, shape) and never imply sponsorship or endorsement; use it only to identify the company.
 - Record each logo's source in the YouTube description credits (ask the owner where each came from).
 - Fallback only if the owner asks: `tools/fetch_logo.py` (Wikimedia Commons PD logos, Simple Icons, TheSportsDB).
+
+## Competitor lessons (2026-12)
+Read `outputs/stadium/competitor_analysis.md` before planning a new video: hook rules, question roadmap,
+named primary sources, "why" scenes, and the list of reusable editing components to build in our own style.
