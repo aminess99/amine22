@@ -45,3 +45,7 @@ Generate the illustrative images a video needs yourself with **MUSE Image** (`me
   (age, clothes, colours) so they stay recognisable, and say on screen / in the description that they are illustrative.
 - Tag each AI image on screen «ذكاء اصطناعي» and mention in the description that they are illustrations.
 - List the AI images planned in the script, next to the logos list, before the edit.
+- **Never AI for a real, named building or place** (the project itself, its facade/interior, a named foreign hospital, a real city aerial):
+  use the owner's footage, official renders, or Wikimedia Commons photos with credit; if nothing real exists, use a motion graphic, not a fake image.
+- An image must earn its place: it shows exactly what the sentence says. No filler images, no generic stock-like inserts.
+- QA every AI image for stray elements (e.g. doctors in a street scene), duplicates and clashes with the real footage before the edit.
