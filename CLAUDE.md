@@ -43,7 +43,9 @@ Generate the illustrative images a video needs yourself with **MUSE Image** (`me
   (Moroccan features and clothing, Arabic/French signage, local interiors and streets), never a tourist cliché.
 - Fictional characters (e.g. a patient guiding the story) may show a face, but describe them identically in every prompt
   (age, clothes, colours) so they stay recognisable, and say on screen / in the description that they are illustrative.
-- Tag each AI image on screen «ذكاء اصطناعي» and mention in the description that they are illustrations.
+- **No on-screen AI tags, source credits or channel logo / end card** (owner's choice, 2026-12). Instead, put every source,
+  photo/video credit (incl. CC BY attribution) and the AI-illustration notice in the YouTube description,
+  and tick "Altered or synthetic content" in YouTube Studio. Fictional characters still get «شخصية توضيحية» once on screen.
 - List the AI images planned in the script, next to the logos list, before the edit.
 - **Never AI for a real, named building or place** (the project itself, its facade/interior, a named foreign hospital, a real city aerial):
   use the owner's footage, official renders, or Wikimedia Commons photos with credit; if nothing real exists, use a motion graphic, not a fake image.

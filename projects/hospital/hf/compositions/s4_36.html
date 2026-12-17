@@ -19,6 +19,7 @@
 .nc{color:#fff;font-weight:700;font-size:38px;white-space:nowrap;}
 .note{position:absolute;left:0;right:0;text-align:center;}
 .noteb{display:inline-block;background:#F5B800;color:#0A1830;font-weight:900;font-size:42px;padding:10px 32px 16px;white-space:nowrap;}
+.ai,.cr{display:none !important;}                 /* owner 2026-12: no on-screen credits / AI tags (they go in the description) */
 .ai{position:absolute;bottom:36px;left:52px;color:rgba(255,255,255,.9);font-weight:700;font-size:28px;background:rgba(10,24,48,.65);padding:4px 16px 8px;border-radius:6px;}
 .cr{position:absolute;bottom:36px;right:52px;color:rgba(255,255,255,.85);font-weight:700;font-size:28px;text-shadow:0 1px 6px rgba(0,0,0,.9);}
 .card{position:absolute;background:#fff;color:#0A1830;border-top:10px solid #F5B800;box-shadow:0 18px 44px rgba(0,0,0,.45);text-align:center;font-weight:900;}
@@ -48,7 +49,7 @@ const tl = gsap.timeline();
 const D = 10.8;
 root.fromTo("#s4_36-gr1",{x:0,y:0},{x:-120,y:120,duration:11.200000000000001,ease:"none"},0);root.fromTo("#s4_36-sw2",{x:-800},{x:2000,duration:3.2,repeat:2,ease:"power1.inOut"},0);root.fromTo("#s4_36-be3",{strokeDashoffset:2400},{strokeDashoffset:-2400,duration:3.2,repeat:2,ease:"none"},0);tl.fromTo("#s4_36-tag4b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.50);tl.to("#s4_36-tag4",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},10.55);tl.fromTo("#ch0",{opacity:0,y:40},{opacity:1,y:0,duration:0.3,ease:"power3.out"},2.50);tl.fromTo("#ci0",{scale:0.4,rotation:-12},{scale:1,rotation:0,duration:0.45,ease:"back.out(2.4)"},2.60);tl.to("#ci0",{y:-8,duration:0.6,yoyo:true,repeat:12,ease:"sine.inOut"},3.10);tl.fromTo("#ch1",{opacity:0,y:40},{opacity:1,y:0,duration:0.3,ease:"power3.out"},4.90);tl.fromTo("#ci1",{scale:0.4,rotation:-12},{scale:1,rotation:0,duration:0.45,ease:"back.out(2.4)"},5.00);tl.to("#ci1",{y:-8,duration:0.6,yoyo:true,repeat:8,ease:"sine.inOut"},5.50);tl.fromTo("#ch2",{opacity:0,y:40},{opacity:1,y:0,duration:0.3,ease:"power3.out"},8.00);tl.fromTo("#ci2",{scale:0.4,rotation:-12},{scale:1,rotation:0,duration:0.45,ease:"back.out(2.4)"},8.10);tl.to("#ci2",{y:-8,duration:0.6,yoyo:true,repeat:3,ease:"sine.inOut"},8.60);
 root.add(tl, 0.4);
-root.fromTo("#s4_36-cam",{opacity:0,x:140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.4,ease:"power3.out"},0);
+root.fromTo("#s4_36-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.4,ease:"power3.out"},0);
 root.fromTo("#s4_36-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);
 window.__timelines["s4_36"] = root;
 </script>

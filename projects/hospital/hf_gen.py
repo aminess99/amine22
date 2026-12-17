@@ -15,7 +15,7 @@ HF = os.path.join(HERE, "hf")
 GOLD, NAVY, RED, GREEN = "#F5B800", "#0A1830", "#e1262d", "#2ecc71"
 GAP, START = 0.9, 0.5
 ORDER = ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s7b", "s8", "s9", "s10"]
-END_CARD = 6.0
+END_CARD = 1.5                                       # no end card: the CTA holds, then fades out
 
 
 def dur(k):
@@ -55,6 +55,7 @@ CSS = FONT + """
 .nc{color:#fff;font-weight:700;font-size:38px;white-space:nowrap;}
 .note{position:absolute;left:0;right:0;text-align:center;}
 .noteb{display:inline-block;background:#F5B800;color:#0A1830;font-weight:900;font-size:42px;padding:10px 32px 16px;white-space:nowrap;}
+.ai,.cr{display:none !important;}                 /* owner 2026-12: no on-screen credits / AI tags (they go in the description) */
 .ai{position:absolute;bottom:36px;left:52px;color:rgba(255,255,255,.9);font-weight:700;font-size:28px;background:rgba(10,24,48,.65);padding:4px 16px 8px;border-radius:6px;}
 .cr{position:absolute;bottom:36px;right:52px;color:rgba(255,255,255,.85);font-weight:700;font-size:28px;text-shadow:0 1px 6px rgba(0,0,0,.9);}
 .card{position:absolute;background:#fff;color:#0A1830;border-top:10px solid #F5B800;box-shadow:0 18px 44px rgba(0,0,0,.45);text-align:center;font-weight:900;}
@@ -601,13 +602,10 @@ stamp(s, "r1", "الأكبر ✗", RED, 1300, 250, 2.1)
 stamp(s, "r2", "الأعلى · حسب الوزير", GOLD, 860, 520, 5.0)
 A("s10", 9.5, 13.0, "fatima_in_bus2") \
     .words([("بالوقت", 10.6), ("اللي", 11.1), ("كتسنا", 11.2), ("فاطمة", 11.7)], keys=(0,), y=840)
-S("s10", 13.0, VD["s10"] + 0.6).vside("vs_bus.mp4", 0.0, cr="TOP TOURIST") \
+s = S("s10", 13.0, VD["s10"] + 0.6 + END_CARD).vside("vs_bus.mp4", 0.0, cr="TOP TOURIST") \
     .raw(f'<div id="cta" class="card" style="left:780px;top:330px;width:1060px;padding:40px 30px;font-size:58px;line-height:1.4">شحال كتسناو فالمستعجلات؟<div style="color:{GOLD};font-size:46px">كتبوه فالتعليقات 👇</div></div>',
          IN("#cta", 0.3))
-s = S("s10", VD["s10"] + 0.6, VD["s10"] + 0.6 + END_CARD).board()
-s.raw(f'<div id="ec" style="position:absolute;left:0;right:0;top:360px;text-align:center;color:#fff;font-weight:900;font-size:110px">أرشيبال</div>'
-      f'<div id="ec2" style="position:absolute;left:0;right:0;top:530px;text-align:center;color:{GOLD};font-weight:900;font-size:54px">المشاريع الكبار ديال المغرب… بالأرقام</div>',
-      IN("#ec", 0.2) + IN("#ec2", 0.6) + 'tl.to("#root",{opacity:0,duration:0.8},' + f"{END_CARD - 0.8:.2f});")
+s.raw('', f'tl.to("#{s.sid}-cam",{{opacity:0,duration:0.9,ease:"power1.in"}},{s.D - 0.9:.2f});')
 
 # ---------------------------------------------------------------- overlay: logo + ECG transitions + chapter pin
 PIN = {"s3": "2. شكون صمّمو؟", "s4": "1. علاش بالطول؟", "s5": "3. شنو فيه؟", "s6": "4. شحال كلّف؟", "s7": "5. الأكبر ولا الأعلى؟",
@@ -630,7 +628,6 @@ ov = f"""<template>
 .pin{{position:absolute;top:40px;right:46px;background:rgba(10,24,48,.85);color:#fff;font-weight:900;font-size:32px;padding:6px 22px 10px;border-right:6px solid #F5B800;}}
 </style>
 <div id="root" data-composition-id="overlay" data-width="1920" data-height="1080">
-<div class="logo clip" data-start="0" data-duration="{VOEND + 0.6:.2f}"><div class="mina"></div><span>أرشيبال</span></div>
 {pins}{ecg}
 </div>
 <script>
