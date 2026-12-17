@@ -56,4 +56,4 @@
 #المغرب #ابن_سينا #الرباط #مستشفى #الصحة #مشاريع_المغرب #Maroc #IbnSina #Rabat
 
 ## Tags (YouTube Studio > Tags, under 500 characters)
-مستشفى ابن سينا الجديد,ابن سينا الرباط,أعلى مستشفى في إفريقيا,أكبر مستشفى في إفريقيا,المستشفى الجامعي ابن سينا,برج ابن سينا,مستشفى ابن سينا,الرباط,المغرب,الصحة في المغرب,مشاريع المغرب,المستشفيات الجامعية المغرب,يونس بجيجو,وزارة الصحة,مستشفى باراغواناث,hôpital Ibn Sina Rabat,nouvel hôpital Ibn Sina,CHU Ibn Sina,plus haut hôpital d'Afrique,Maroc,santé Maroc,Ibn Sina hospital Rabat,tallest hospital in Africa,Morocco,Rabat
+مستشفى ابن سينا الجديد,ابن سينا الرباط,أعلى مستشفى في إفريقيا,المستشفى الجامعي ابن سينا,برج ابن سينا,الرباط,المغرب,الصحة في المغرب,مشاريع المغرب,المستشفيات الجامعية,يونس بجيجو,hôpital Ibn Sina Rabat,CHU Ibn Sina,Maroc,Ibn Sina hospital,tallest hospital in Africa,Morocco
