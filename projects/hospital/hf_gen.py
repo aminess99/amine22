@@ -35,69 +35,84 @@ FONT = "".join(
     f"@font-face{{font-family:Cairo;font-weight:{w};src:url('assets/fonts/cairo-{s}-{w}-normal.woff2') format('woff2');unicode-range:{r};}}"
     for w in (700, 900) for s, r in (("arabic", "U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E"),
                                      ("latin", "U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212")))
+PAPER, INK, MUTE = "#EFECE6", "#12161D", "#4a4f57"
 CSS = FONT + """
-#root{position:absolute;inset:0;overflow:hidden;font-family:Cairo,sans-serif;direction:rtl;background:#0A1830;}
+#root{position:absolute;inset:0;overflow:hidden;font-family:Cairo,sans-serif;direction:rtl;background:#EFECE6;}
 .cam{position:absolute;inset:0;}
 .bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;}
-.blur{filter:blur(38px) brightness(.55) saturate(1.1);transform:scale(1.15);}
-.board{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#13284d 0%,#0A1830 72%);}
-.dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,24,48,.55) 0%,rgba(10,24,48,.1) 40%,rgba(10,24,48,.7) 100%);}
-.pc{position:absolute;border:10px solid #fff;box-shadow:0 24px 60px rgba(0,0,0,.55);background:#000;overflow:hidden;}
+.board{position:absolute;inset:0;background:#EFECE6;}
+.night{position:absolute;inset:0;background:#0b0c0e;}
+.vig{position:absolute;inset:-60px;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,0) 55%,rgba(60,50,35,.16) 100%);}
+.dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 34%,rgba(0,0,0,0) 58%,rgba(0,0,0,.55) 100%);}
+.pc{position:absolute;box-shadow:0 30px 80px rgba(18,22,29,.28);background:#ddd;overflow:hidden;}
 .pc img{width:100%;height:100%;object-fit:cover;display:block;}
+.vc{position:absolute;top:0;height:1080px;width:608px;object-fit:cover;background:#000;}
+.t,.tag,.line,.nums,.note{z-index:3;}
 .tag{position:absolute;top:110px;left:0;right:0;text-align:center;}
-.tagb{display:inline-block;background:#0A1830;color:#fff;font-weight:900;font-size:56px;line-height:1;padding:20px 40px 26px;border-right:10px solid #F5B800;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4);}
-.sub{margin-top:14px;color:#dfe6f3;font-weight:700;font-size:34px;text-shadow:0 2px 8px rgba(0,0,0,.85);}
+.tagb{display:inline-block;color:#fff;font-weight:900;font-size:64px;line-height:1.15;white-space:nowrap;text-shadow:0 4px 24px rgba(0,0,0,.75);}
+.sub{margin-top:10px;color:#fff;font-weight:700;font-size:36px;text-shadow:0 2px 12px rgba(0,0,0,.8);}
 .line{position:absolute;left:0;right:0;text-align:center;}
-.line span{display:inline-block;color:#fff;font-weight:900;font-size:66px;margin:0 10px;text-shadow:0 3px 16px rgba(0,0,0,.9);}
-.nums{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:48px;direction:rtl;}
-.num{background:rgba(10,24,48,.92);border-top:8px solid #F5B800;padding:16px 38px 22px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.45);min-width:300px;}
-.nv{direction:ltr;color:#F5B800;font-weight:900;font-size:104px;line-height:1.05;white-space:nowrap;}
-.nc{color:#fff;font-weight:700;font-size:38px;white-space:nowrap;}
+.line span{display:inline-block;position:relative;z-index:0;color:#fff;font-weight:900;font-size:66px;margin:0 .14em;text-shadow:0 3px 18px rgba(0,0,0,.8);}
+.mk{position:absolute;left:-.12em;right:-.12em;top:.14em;bottom:.04em;background:#F5B800;z-index:-1;transform-origin:100% 50%;}
+.nums{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:90px;direction:rtl;}
+.num{text-align:center;min-width:260px;}
+.nv{direction:ltr;color:#F5B800;font-weight:900;font-size:132px;line-height:1.0;white-space:nowrap;text-shadow:0 4px 24px rgba(0,0,0,.55);}
+.nc{color:#fff;font-weight:700;font-size:40px;white-space:nowrap;text-shadow:0 2px 12px rgba(0,0,0,.8);}
 .note{position:absolute;left:0;right:0;text-align:center;}
-.noteb{display:inline-block;background:#F5B800;color:#0A1830;font-weight:900;font-size:42px;padding:10px 32px 16px;white-space:nowrap;}
+.noteb{display:inline-block;background:#F5B800;color:#12161D;font-weight:900;font-size:44px;padding:8px 28px 14px;white-space:nowrap;}
 .ai,.cr{display:none !important;}                 /* owner 2026-12: no on-screen credits / AI tags (they go in the description) */
-.ai{position:absolute;bottom:36px;left:52px;color:rgba(255,255,255,.9);font-weight:700;font-size:28px;background:rgba(10,24,48,.65);padding:4px 16px 8px;border-radius:6px;}
-.cr{position:absolute;bottom:36px;right:52px;color:rgba(255,255,255,.85);font-weight:700;font-size:28px;text-shadow:0 1px 6px rgba(0,0,0,.9);}
-.card{position:absolute;background:#fff;color:#0A1830;border-top:10px solid #F5B800;box-shadow:0 18px 44px rgba(0,0,0,.45);text-align:center;font-weight:900;}
-.qc{position:absolute;width:300px;height:250px;background:#fff;border-top:10px solid #F5B800;box-shadow:0 18px 44px rgba(0,0,0,.45);text-align:center;}
-.qn{color:#F5B800;font-weight:900;font-size:84px;line-height:1.1;margin-top:18px;}
-.qt{color:#0A1830;font-weight:900;font-size:38px;line-height:1.25;padding:0 18px;}
-.stamp{position:absolute;border:8px solid;border-radius:16px;font-weight:900;font-size:62px;padding:6px 34px 14px;transform:rotate(-6deg);background:rgba(10,24,48,.55);white-space:nowrap;}
+.card{position:absolute;background:#fff;color:#12161D;border:2px solid #ded8cc;box-shadow:0 14px 40px rgba(18,22,29,.12);text-align:center;font-weight:900;}
+.qc{position:absolute;width:300px;height:250px;background:#fff;border:2px solid #ded8cc;box-shadow:0 14px 40px rgba(18,22,29,.12);text-align:center;}
+.qn{color:#12161D;font-weight:900;font-size:84px;line-height:1.1;margin-top:18px;}
+.qt{color:#12161D;font-weight:900;font-size:38px;line-height:1.25;padding:0 18px;}
+.stamp{position:absolute;border:6px solid;border-radius:10px;font-weight:900;font-size:60px;padding:4px 30px 12px;white-space:nowrap;background:rgba(11,12,14,.55);}
 .bar{position:absolute;transform-origin:50% 100%;}
 .hbar{position:absolute;height:74px;transform-origin:100% 50%;}
 .lab{position:absolute;color:#fff;font-weight:900;font-size:38px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.9);}
-.R .tag,.R .line,.R .nums,.R .note{left:740px;right:40px;}
-.R .nums{flex-wrap:wrap;gap:28px;}
-.vc{position:absolute;border:8px solid #fff;box-shadow:0 30px 70px rgba(0,0,0,.6);object-fit:cover;background:#000;}
-.grid{position:absolute;inset:-240px;background-image:linear-gradient(rgba(143,163,199,.10) 2px,transparent 2px),linear-gradient(90deg,rgba(143,163,199,.10) 2px,transparent 2px);background-size:120px 120px;}
-.sweep{position:absolute;top:0;left:0;width:700px;height:1080px;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.07) 50%,rgba(255,255,255,0) 100%);}
 .tw{position:absolute;transform-origin:50% 100%;clip-path:polygon(0 100%,0 6%,20% 6%,20% 2.5%,46% 2.5%,46% 0,54% 0,54% 2.5%,80% 2.5%,80% 6%,100% 6%,100% 100%);}
 .iso{position:absolute;direction:rtl;text-align:right;line-height:1.15;}
 .iso span{display:inline-block;text-align:center;}
+/* paper scenes: ink type, no shadows */
+.P .tagb,.P .sub,.P .line span,.P .nc,.P .lab{color:#12161D;text-shadow:none;}
+.P .sub{color:#4a4f57;}
+.P .nv{color:#12161D;text-shadow:none;}
+.P .stamp{background:transparent;}
+/* split screen: text column beside the footage */
+.R .tag,.R .line,.R .nums,.R .note{left:680px;right:40px;}
+.R .nums{flex-wrap:wrap;gap:40px 70px;}
+.R2 .tag,.R2 .line,.R2 .nums,.R2 .note{left:1310px;right:40px;}
+.R2 .nums{flex-direction:column;align-items:center;gap:40px;}
+.R2 .tagb{font-size:48px;white-space:normal;}
+/* photo on paper: photo left, text column right (text never sits on the photo) */
+.RP .tag,.RP .line,.RP .nums,.RP .note{left:1210px;right:50px;}
+.RP .tagb{white-space:normal;font-size:54px;}
+.RP .noteb{white-space:normal;}
+.RP .nums{flex-direction:column;align-items:center;gap:40px;}
+.scrim{position:absolute;inset:0;z-index:2;}
 """
-OV = 0.4                                              # scenes overlap by OV s so each entrance reveals over the previous shot
+OV = 0.4                                              # cross-dissolve length, used only at section starts (one transition family)
 
 
-def IN(sel, t, y=30):
-    return f'tl.fromTo("{sel}",{{opacity:0,y:{y}}},{{opacity:1,y:0,duration:0.3,ease:"power3.out"}},{t:.2f});'
+def IN(sel, t, y=24):                                 # effect A in: rise + fade, expo.out (motion language)
+    return f'tl.fromTo("{sel}",{{opacity:0,y:{y}}},{{opacity:1,y:0,duration:0.4,ease:"expo.out"}},{t:.2f});'
 
 
-def OUT(sel, t):
-    return f'tl.to("{sel}",{{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"}},{t:.2f});'
+def OUT(sel, t):                                      # exit: faster, fade + slight blur
+    return f'tl.to("{sel}",{{opacity:0,filter:"blur(6px)",duration:0.2,ease:"power3.in"}},{t:.2f});'
 
 
 class Scene:
     n = 0
 
-    def __init__(self, sec, t0, t1):
+    def __init__(self, sec, t0, t1, fade=None):
         Scene.n += 1
         self.sid = f"{sec}_{Scene.n:02d}"
         self.T0 = SEC[sec] + t0                       # absolute start
         self.D = round(t1 - t0, 2)
         self.lo = t0                                  # local offset inside the section (word times are section-relative)
         self.h, self.j, self.k = [], [], 0
-        self.R = False
-        self.mode = Scene.n % 3                       # entrance: 0 whip, 1 circle reveal, 2 RTL wipe
+        self.R, self.P = "", False
+        self.ov = OV if (t0 == 0 if fade is None else fade) and self.T0 > 1 else 0.0   # dissolve only into a new section
         SCENES.append(self)
 
     def id(self, p="e"):
@@ -110,85 +125,78 @@ class Scene:
     # ---------- layers
     def image(self, src, kb=None, pos="50% 50%", ai=False, credit=None, dim=True):
         i = self.id("bg")
-        if kb is None:                                # alternate push-in / pull-out, with a slow pan
-            kb = (1.04, 1.16) if Scene.n % 2 else (1.16, 1.05)
-        dx = 36 if Scene.n % 4 < 2 else -36
+        if kb is None:                                # slow push-in / pull-out, alternating
+            kb = (1.02, 1.10) if Scene.n % 2 else (1.10, 1.02)
+        dx = 20 if Scene.n % 4 < 2 else -20
         self.h.append(f'<img id="{i}" class="bg" src="assets/img/{src}" style="object-position:{pos};">')
-        self.j.append(f'tl.fromTo("#{i}",{{scale:{kb[0]},x:{-dx}}},{{scale:{kb[1]},x:{dx},duration:{self.D + OV},ease:"none"}},0);'.replace("tl.", "root.", 1))
+        self.j.append(f'root.fromTo("#{i}",{{scale:{kb[0]},x:{-dx}}},{{scale:{kb[1]},x:{dx},duration:{self.D + self.ov},ease:"none"}},0);')
         if dim:
             self.h.append('<div class="dim"></div>')
-        if ai:
-            self.h.append('<div class="ai">ذكاء اصطناعي</div>')
-        if credit:
-            self.h.append(f'<div class="cr">{credit}</div>')
         return self
 
     def photocard(self, src, w=1280, h=720, x=None, y=None, kb=(1.0, 1.06), pos="50% 50%", credit=None, push=None):
-        """Real photo: blurred fill behind (drifting) + framed card in front with a slow 3D tilt."""
-        x = (1920 - w) // 2 if x is None else x
-        y = (1080 - h) // 2 + 30 if y is None else y
-        b, c, im = self.id("bl"), self.id("pc"), self.id("pi")
-        self.h.append(f'<img id="{b}" class="bg blur" src="assets/img/{src}">')
+        """Real photo on paper: soft shadow, slow push (no frame, no tilt, no blurred copy)."""
+        self.board()
+        w, h = 1100, round(1100 * h / w)               # side layout: photo left, text column right
+        x, y = 60, (1080 - h) // 2
+        self.R = "RP"
+        c, im = self.id("pc"), self.id("pi")
         self.h.append(f'<div id="{c}" class="pc" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;">'
                       f'<img id="{im}" src="assets/img/{src}" style="object-position:{pos};"></div>')
-        ry = 7 if Scene.n % 2 else -7
-        self.j.append(f'gsap.set("#{c}",{{transformPerspective:1600}});'
-                      f'tl.fromTo("#{c}",{{opacity:0,scale:0.9,rotationY:{ry}}},{{opacity:1,scale:1,duration:0.45,ease:"power3.out"}},0);'
-                      f'tl.to("#{c}",{{rotationY:{-ry * 0.5},duration:{self.D},ease:"none"}},0.45);'
-                      f'tl.fromTo("#{b}",{{x:0}},{{x:{-50 if ry > 0 else 50},duration:{self.D},ease:"none"}},0);')
+        self.j.append(f'tl.fromTo("#{c}",{{scale:0.97}},{{scale:1,duration:0.8,ease:"expo.out"}},0);')
         if push:                                   # zoom into a point of the photo: (scale, origin%)
-            self.j.append(f'gsap.set("#{im}",{{transformOrigin:"{push[1]}"}});tl.fromTo("#{im}",{{scale:1}},{{scale:{push[0]},duration:{self.D},ease:"power1.inOut"}},0);')
+            self.j.append(f'gsap.set("#{im}",{{transformOrigin:"{push[1]}"}});tl.fromTo("#{im}",{{scale:1}},{{scale:{push[0]},duration:{self.D},ease:"sine.inOut"}},0);')
         else:
             self.j.append(f'tl.fromTo("#{im}",{{scale:{kb[0]}}},{{scale:{kb[1]},duration:{self.D},ease:"none"}},0);')
-        if credit:
-            self.h.append(f'<div class="cr">{credit}</div>')
         return self
 
-    def video(self, src, start=0.0, credit="تصور توضيحي (3D)", cr=None):
+    def video(self, src, start=0.0, credit=None, cr=None):
         i = self.id("v")
-        if cr:
-            self.h.append(f'<div class="cr" style="z-index:3">الفيديو: {cr}</div>')
-        self.h.append(f'<video id="{i}" class="bg" src="assets/clips/{src}" data-start="0" data-duration="{self.D + OV:.2f}" '
+        self.h.append(f'<video id="{i}" class="bg" src="assets/clips/{src}" data-start="0" data-duration="{self.D + self.ov:.2f}" '
                       f'data-media-start="{start:.2f}" data-track-index="0" muted playsinline></video>')
-        if credit:
-            self.h.append(f'<div class="ai">{credit}</div>')
         return self
 
-    def _vcard(self, src, start, x, y, w, h, rot, k, delay=0.0):
+    def _vcol(self, src, start, x, k, delay=0.0):
+        """A real vertical clip, full height, nothing cropped; rises in, then a slow push."""
         i = self.id("v")
-        self.h.append(f'<video id="{i}" class="vc" src="assets/clips/{src}" data-start="0" data-duration="{self.D + OV:.2f}" '
-                      f'data-media-start="{start:.2f}" data-track-index="{k}" muted playsinline '
-                      f'style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;"></video>')
-        self.j.append(f'tl.fromTo("#{i}",{{opacity:0,x:{-260 if rot < 0 else 260},rotation:{rot * 3}}},{{opacity:1,x:0,rotation:{rot},duration:0.5,ease:"power3.out"}},{delay:.2f});'.replace("tl.", "root.", 1) +
-                      f'tl.to("#{i}",{{y:-14,duration:1.6,yoyo:true,repeat:{max(1, int((self.D + 0.5) / 1.6))},ease:"sine.inOut"}},{delay + 0.2:.2f});')
+        self.h.append(f'<video id="{i}" class="vc" src="assets/clips/{src}" data-start="0" data-duration="{self.D + self.ov:.2f}" '
+                      f'data-media-start="{start:.2f}" data-track-index="{k}" muted playsinline style="left:{x}px;"></video>')
+        self.j.append(f'tl.fromTo("#{i}",{{opacity:0,y:60}},{{opacity:1,y:0,duration:0.8,ease:"expo.out"}},{delay:.2f});'
+                      f'tl.fromTo("#{i}",{{scale:1}},{{scale:1.04,duration:{self.D},ease:"none"}},0);')
 
-    def vside(self, src, start=0.0, cr=None):
-        """Split screen: the whole vertical clip (no crop) on the left, motion graphics / text on the right."""
-        self.board()
-        self._vcard(src, start, 150, 52, 540, 960, -1.5, 0)
-        if cr:
-            self.h.append(f'<div class="cr" style="z-index:3">الفيديو: {cr}</div>')
-        self.R = True
+    def night(self):
+        self.h.append('<div class="night"></div>')
+        return self
+
+    def vside(self, src, start=0.0, cr=None, src2=None, start2=0.0):
+        """Split screen on dark: the whole vertical clip (or two) full height on the left, text in the column beside it."""
+        self.night()
+        self._vcol(src, start, 0, 0)
+        if src2:
+            self._vcol(src2, start2, 656, 1, 0.06)
+        self.R = "R2" if src2 else "R"
         return self
 
     def duo(self, a, sa, b, sb, cr=None):
-        self.board()
-        self._vcard(a, sa, 1000, 200, 461, 820, 2, 0)
-        self._vcard(b, sb, 460, 200, 461, 820, -2, 1, 0.12)
-        if cr:
-            self.h.append(f'<div class="cr" style="z-index:3">الفيديو: {cr}</div>')
+        self.night()
+        self._vcol(a, sa, 984, 0)
+        self._vcol(b, sb, 328, 1, 0.06)
+        return self
+
+    def trio(self, clips):
+        """Three real vertical clips side by side, full frame, revealed right to left (the one wow moment)."""
+        self.night()
+        for k, (src, st) in enumerate(clips):
+            self._vcol(src, st, 1920 - 608 - k * 656, k, k * 0.06)
         return self
 
     def board(self):
-        """Navy board with a slowly drifting grid, a light sweep and a faint background ECG."""
-        g, w, e = self.id("gr"), self.id("sw"), self.id("be")
-        self.h.append(f'<div class="board"></div><div id="{g}" class="grid"></div><div id="{w}" class="sweep"></div>'
-                      f'<svg width="1920" height="1080" style="position:absolute;left:0;top:0"><path id="{e}" d="M1920 980 L1240 980 L1210 930 L1180 1030 L1150 980 L620 980 L590 930 L560 1030 L530 980 L0 980" '
-                      f'fill="none" stroke="rgba(245,184,0,.16)" stroke-width="5" stroke-dasharray="2400" stroke-dashoffset="2400"/></svg>')
-        rep = max(0, int((self.D + OV) / 3.2) - 1)
-        self.j.append(f'root.fromTo("#{g}",{{x:0,y:0}},{{x:-120,y:120,duration:{self.D + OV},ease:"none"}},0);'
-                      f'root.fromTo("#{w}",{{x:-800}},{{x:2000,duration:3.2,repeat:{rep},ease:"power1.inOut"}},0);'
-                      f'root.fromTo("#{e}",{{strokeDashoffset:2400}},{{strokeDashoffset:-2400,duration:3.2,repeat:{rep},ease:"none"}},0);')
+        """Paper ground with a slow vignette drift (texture layer only)."""
+        if not self.P:
+            v = self.id("vg")
+            self.h.append(f'<div class="board"></div><div id="{v}" class="vig"></div>')
+            self.j.append(f'root.fromTo("#{v}",{{x:-30}},{{x:30,duration:{self.D + self.ov},ease:"none"}},0);')
+            self.P = True
         return self
 
     def raw(self, h, j=""):
@@ -203,37 +211,43 @@ class Scene:
         i = self.id("tag"); t = self.at(tw); self.ev("tag", t)
         s = f'<div id="{i}s" class="sub">{sub}</div>' if sub else ""
         self.h.append(f'<div id="{i}" class="tag" style="top:{top}px"><div id="{i}b" class="tagb">{text}</div>{s}</div>')
-        self.j.append(IN(f"#{i}b", t) + (IN(f"#{i}s", t + 0.6) if sub else ""))
+        self.j.append(IN(f"#{i}b", t) + (IN(f"#{i}s", t + 0.5) if sub else ""))
         self.j.append(OUT(f"#{i}", (self.at(out) if out else self.D - 0.25)))
         return self
 
-    def note(self, text, tw, bottom=190, bg=GOLD, fg=NAVY, out=None):
+    def note(self, text, tw, bottom=190, bg=GOLD, fg=INK, out=None):
         i = self.id("nt"); t = self.at(tw); self.ev("note", t)
         self.h.append(f'<div id="{i}" class="note" style="bottom:{bottom}px"><div class="noteb" style="background:{bg};color:{fg}">{text}</div></div>')
         self.j.append(IN(f"#{i}", t) + OUT(f"#{i}", self.at(out) if out else self.D - 0.25))
         return self
 
-    # ---------- effect C: words one by one, key words yellow
+    # ---------- effect C: words one by one, the key word gets the yellow marker
     def words(self, items, keys=(), y=860, size=66, out=None):
         """items: list of (word, section_time)."""
         i = self.id("ln")
-        spans = "".join(f'<span id="{i}w{n}" style="font-size:{size}px">{w}</span>' for n, (w, _) in enumerate(items))
+        spans = "".join(f'<span id="{i}w{n}" style="font-size:{size}px">{"<i class=mk></i>" if n in keys else ""}{w}</span>'
+                        for n, (w, _) in enumerate(items))
         self.h.append(f'<div id="{i}" class="line" style="top:{y}px">{spans}</div>')
         js = ""
         for n, (w, tw) in enumerate(items):
-            js += f'tl.fromTo("#{i}w{n}",{{opacity:0,y:22}},{{opacity:1,y:0,duration:0.22,ease:"power3.out"}},{self.at(tw) - 0.05:.2f});'
+            js += f'tl.fromTo("#{i}w{n}",{{opacity:0,y:18}},{{opacity:1,y:0,duration:0.3,ease:"expo.out"}},{self.at(tw) - 0.04:.2f});'
             if n in keys:
-                js += f'tl.to("#{i}w{n}",{{color:"{GOLD}",duration:0.2}},{self.at(tw) + 0.05:.2f});'
+                js += (f'tl.fromTo("#{i}w{n} .mk",{{scaleX:0}},{{scaleX:1,duration:0.4,ease:"expo.out"}},{self.at(tw) + 0.06:.2f});'
+                       f'tl.to("#{i}w{n}",{{color:"{INK}",textShadow:"none",duration:0.2}},{self.at(tw) + 0.06:.2f});')
                 if n == keys[0]:
                     self.ev("key", self.at(tw))
         js += OUT(f"#{i}", self.at(out) if out else self.D - 0.25)
         self.j.append(js)
         return self
 
-    # ---------- effect B: numbers count-up + pop
+    # ---------- effect B: numbers count-up + small pop (6 %)
     def nums(self, items, top=330, out=None):
         """items: list of (target_number, fmt_js, caption, section_time). fmt_js: JS arrow v=>string."""
         i = self.id("nm")
+        if not self.P and not self.R:                 # number over a photo: soft dark patch behind it only
+            sc = self.id("sc")
+            self.h.append(f'<div id="{sc}" class="scrim" style="background:radial-gradient(ellipse 38% 30% at 50% {top + 110}px,rgba(0,0,0,.62),rgba(0,0,0,0))"></div>')
+            self.j.append(f'tl.fromTo("#{sc}",{{opacity:0}},{{opacity:1,duration:0.4,ease:"power2.inOut"}},{self.at(items[0][3]) - 0.1:.2f});')
         cards = "".join(f'<div id="{i}c{n}" class="num"><div id="{i}v{n}" class="nv">&nbsp;</div><div class="nc">{cap}</div></div>'
                         for n, (_, _, cap, _) in enumerate(items))
         self.h.append(f'<div id="{i}" class="nums" style="top:{top}px">{cards}</div>')
@@ -241,10 +255,10 @@ class Scene:
         for n, (v, fmt, _, tw) in enumerate(items):
             t = self.at(tw); self.ev("num", t + 0.8)
             js += (f'gsap.set("#{i}c{n}",{{opacity:0}});'
-                   f'tl.fromTo("#{i}c{n}",{{opacity:0,y:30,scale:0.9}},{{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"}},{t:.2f});'
+                   f'tl.fromTo("#{i}c{n}",{{opacity:0,y:24}},{{opacity:1,y:0,duration:0.4,ease:"expo.out"}},{t:.2f});'
                    f'{{const o={{v:0}},el=document.querySelector("#{i}v{n}"),f={fmt};el.textContent=f(0);'
                    f'tl.to(o,{{v:{v},duration:0.8,ease:"power2.out",onUpdate:()=>{{el.textContent=f(o.v);}}}},{t:.2f});}}'
-                   f'tl.fromTo("#{i}v{n}",{{scale:1}},{{scale:1.14,duration:0.12,yoyo:true,repeat:1,ease:"power2.out"}},{t + 0.8:.2f});')
+                   f'tl.fromTo("#{i}v{n}",{{scale:1}},{{scale:1.06,duration:0.12,yoyo:true,repeat:1,ease:"power2.out"}},{t + 0.8:.2f});')
         js += OUT(f"#{i}", self.at(out) if out else self.D - 0.25)
         self.j.append(js)
         return self
@@ -254,18 +268,12 @@ class Scene:
         i = self.id("iso")
         sp = "".join(f'<span style="width:{size + 8}px;font-size:{size}px;opacity:{op}">{icon}</span>' for _ in range(n))
         self.h.append(f'<div id="{i}" class="iso" style="left:{x}px;top:{y}px;width:{per_row * (size + 8) + 4}px">{sp}</div>')
-        self.j.append(f'tl.fromTo("#{i} span",{{opacity:0,scale:0.3}},{{opacity:{op},scale:1,duration:0.25,stagger:{min(0.05, 1.3 / n):.3f},ease:"back.out(2)"}},{self.at(tw):.2f});')
+        self.j.append(f'tl.fromTo("#{i} span",{{opacity:0,y:10}},{{opacity:{op},y:0,duration:0.3,stagger:{min(0.04, 1.3 / n):.3f},ease:"expo.out"}},{self.at(tw):.2f});')
         return self
 
     def html(self):
-        cls = "cam R" if self.R else "cam"
-        sgn = 140 if Scene.n % 2 else -140
-        if self.mode == 0:
-            ent = f'root.fromTo("#{self.sid}-cam",{{opacity:0,x:{sgn},filter:"blur(18px)"}},{{opacity:1,x:0,filter:"blur(0px)",duration:{OV},ease:"power3.out"}},0);'
-        elif self.mode == 1:
-            ent = f'root.fromTo("#{self.sid}-cam",{{clipPath:"circle(0% at 50% 50%)"}},{{clipPath:"circle(80% at 50% 50%)",duration:{OV},ease:"power2.inOut"}},0);'
-        else:
-            ent = f'root.fromTo("#{self.sid}-cam",{{clipPath:"inset(0% 0% 0% 100%)"}},{{clipPath:"inset(0% 0% 0% 0%)",duration:{OV},ease:"power3.inOut"}},0);'
+        cls = "cam " + self.R + (" P" if self.P else "")
+        ent = (f'root.fromTo("#{self.sid}-cam",{{opacity:0}},{{opacity:1,duration:{self.ov},ease:"power2.inOut"}},0);' if self.ov else "")
         return f"""<template>
 <style>{CSS}</style>
 <div id="root" data-composition-id="{self.sid}" data-width="1920" data-height="1080">
@@ -277,9 +285,9 @@ const root = gsap.timeline({{ paused: true }});
 const tl = gsap.timeline();
 const D = {self.D};
 {''.join(self.j)}
-root.add(tl, {OV});
+root.add(tl, {self.ov});
 {ent}
-root.fromTo("#{self.sid}-cam",{{scale:1}},{{scale:1.035,duration:D+{OV},ease:"none"}},0);
+root.fromTo("#{self.sid}-cam",{{scale:1}},{{scale:1.02,duration:D+{self.ov},ease:"none"}},0);
 window.__timelines["{self.sid}"] = root;
 </script>
 </template>"""
@@ -293,11 +301,11 @@ IP = "v=>'+'+Math.round(v).toLocaleString('fr-FR').replace(/\\u202f|\\u00a0/g,'.
 DEC = lambda d, s="": f"v=>v.toFixed({d}).replace('.',',')+'{s}'"
 
 
-def S(sec, t0, t1):
-    return Scene(sec, t0, t1)
+def S(sec, t0, t1, fade=None):
+    return Scene(sec, t0, t1, fade)
 
 
-def A(sec, t0, t1, img, **kw):                         # MUSE illustration scene (tagged on screen)
+def A(sec, t0, t1, img, **kw):                         # MUSE illustration scene (no on-screen tag, disclosed in the description)
     return Scene(sec, t0, t1).image(img + ".jpg", ai=True, **kw)
 
 
@@ -306,17 +314,9 @@ def end(sec):
 
 
 def stamp(s, i, text, col, x, y, tw):
+    """A verdict label: no rotation, no overshoot (serious content)."""
     s.raw(f'<div id="{i}" class="stamp" style="left:{x}px;top:{y}px;color:{col};border-color:{col}">{text}</div>',
-          f'tl.fromTo("#{i}",{{opacity:0,scale:1.8}},{{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"}},{s.at(tw):.2f});')
-    s.ev("note", s.at(tw))
-    return s
-
-
-def challenge(s, i, txt, ico, tw):
-    s.raw(f'<div id="{i}" class="card" style="left:690px;top:470px;width:540px;padding:24px 10px 40px;font-size:50px">'
-          f'<div id="{i}i" style="font-size:120px;line-height:1.3">{ico}</div>{txt}</div>',
-          f'tl.fromTo("#{i}",{{opacity:0,y:40}},{{opacity:1,y:0,duration:0.3,ease:"power3.out"}},{s.at(tw):.2f});'
-          f'tl.fromTo("#{i}i",{{scale:0.4,rotation:-12}},{{scale:1,rotation:0,duration:0.45,ease:"back.out(2.4)"}},{s.at(tw) + 0.1:.2f});')
+          f'tl.fromTo("#{i}",{{opacity:0,scale:1.12}},{{opacity:1,scale:1,duration:0.4,ease:"expo.out"}},{s.at(tw):.2f});')
     s.ev("note", s.at(tw))
     return s
 
@@ -327,14 +327,14 @@ TWX = [1620, 1220, 820, 420]
 def towers(s, items, ground=True):
     """Height comparison drawn as tower silhouettes with lit floors. items: (slot, name, metres, colour, section_time)."""
     if ground:
-        s.raw(f'<div style="position:absolute;left:180px;right:180px;top:900px;height:4px;background:#8FA3C7"></div>')
+        s.raw(f'<div style="position:absolute;left:180px;right:180px;top:900px;height:4px;background:{INK}"></div>')
     for slot, name, v, col, tw in items:
         h = int(620 * v / 179); x = TWX[slot]; i = f"{s.sid}-tw{slot}"
         s.raw(f'<div id="{i}" class="tw" style="left:{x - 100}px;top:{900 - h}px;width:200px;height:{h}px;'
-              f'background:repeating-linear-gradient(0deg,{col} 0 15px,rgba(10,24,48,.35) 15px 19px)"></div>'
-              f'<div id="{i}v" class="lab" style="left:{x - 150}px;width:300px;text-align:center;top:{900 - h - 64}px;direction:ltr;color:{GOLD}">{str(v).replace(".", ",")} م</div>'
+              f'background:repeating-linear-gradient(0deg,{col} 0 15px,rgba(18,22,29,.28) 15px 19px)"></div>'
+              f'<div id="{i}v" class="lab" style="left:{x - 150}px;width:300px;text-align:center;top:{900 - h - 64}px;direction:ltr">{str(v).replace(".", ",")} م</div>'
               f'<div id="{i}n" class="lab" style="left:{x - 170}px;width:340px;text-align:center;top:920px;font-size:32px;white-space:pre-line">{name}</div>',
-              f'tl.fromTo("#{i}",{{scaleY:0}},{{scaleY:1,duration:0.7,ease:"power3.out"}},{s.at(tw):.2f});' + IN(f"#{i}v", s.at(tw) + 0.5) + IN(f"#{i}n", s.at(tw) + 0.2))
+              f'tl.fromTo("#{i}",{{scaleY:0}},{{scaleY:1,duration:0.8,ease:"expo.out"}},{s.at(tw):.2f});' + IN(f"#{i}v", s.at(tw) + 0.5) + IN(f"#{i}n", s.at(tw) + 0.2))
         s.ev("num", s.at(tw) + 0.5)
     return s
 
@@ -344,15 +344,15 @@ S("s0", 0, 5.0).photocard("king_launch_2022_map.jpg", 1300, 866, y=150, push=(1.
     .tag("5 ماي 2022 · انطلاق الأشغال", 0.3)
 S("s0", 5.0, 8.2).photocard("ibnsina_render_official.jpg", 1100, 733, y=250, push=(1.7, "38% 30%"), credit="التصميم: AIA Life Designers / AWMountassir") \
     .words([("برج", 5.8), ("أبيض", 6.0)], keys=(1,), y=70, size=76).nums([(33, PRE(""), "🏢 طابق", 6.5)], top=640)
-S("s0", 8.2, 11.1).duo("vs_tower.mp4", 0.0, "vs_night.mp4", 4.0, cr="TOP TOURIST").tag("4 سنين من بعد…", 8.3, top=60)
+S("s0", 8.2, 11.1).trio([("vs_tower.mp4", 0.0), ("vs_night.mp4", 4.0), ("vs_street.mp4", 0.5)]).tag("4 سنين من بعد…", 8.45, top=880)
 S("s0", 11.1, 17.7).photocard("minister_bjijou_map.jpg", 870, 580, x=830, y=290, credit="الصورة: MAP Archive") \
     .tag("8 دجنبر 2026 · مجلس المستشارين", 11.2, sub="وزير الصحة يونس بجيجو") \
-    .words([("هاد", 14.9), ("البرج", 15.6), ("غادي", 15.9), ("يدخل", 16.2), ("الخدمة", 16.4), ("هاد", 16.8), ("الشهر", 17.0)], keys=(5, 6), y=915)
-S("s0", 17.7, 24.6).vside("vs_night.mp4", 0.0, cr="TOP TOURIST").tag("ابن سينا الجديد · الرباط", 17.8) \
+    .words([("هاد", 14.9), ("البرج", 15.6), ("غادي", 15.9), ("يدخل", 16.2), ("الخدمة", 16.4), ("هاد", 16.8), ("الشهر", 17.0)], keys=(5, 6), y=560)
+S("s0", 17.7, 24.6).vside("vs_night.mp4", 0.0, src2="vs_block.mp4", start2=2.0).tag("ابن سينا الجديد · الرباط", 17.8, out=20.1) \
     .nums([(1089, I(0), "🛏️ سرير", 20.4), (6, PRE("+"), "💰 مليار درهم", 23.6)], top=420)
 s = S("s0", 24.6, 32.4).board()
 s.raw('<img id="g0" src="assets/img/logo_guinness.png" style="position:absolute;left:810px;top:180px;width:300px;height:300px;">',
-      'tl.fromTo("#g0",{opacity:0,scale:0.85},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.7)"},0.1);')
+      'tl.fromTo("#g0",{opacity:0,scale:0.85},{opacity:1,scale:1,duration:0.35,ease:"expo.out"},0.1);')
 s.words([("أكبر", 26.1), ("مستشفى", 26.4), ("فإفريقيا", 27.1), ("؟", 27.3)], keys=(0,), y=540, size=110, out=28.4)
 s.raw(f'<div id="g1" class="pc" style="left:460px;top:520px;width:1000px;height:420px;"><img src="assets/img/baragwanath.jpg"></div>'
       f'<div id="g2" class="lab" style="left:0;right:0;top:960px;text-align:center;font-size:34px">مستشفى كريس هاني باراغواناث · جنوب إفريقيا</div>',
@@ -374,7 +374,7 @@ Q = [("علاش بالطول؟", 21.6), ("شكون صمّمو؟", 23.3), ("شح�
 for n, (q, tw) in enumerate(Q):
     x = 1920 - 120 - 300 - n * 340
     s.raw(f'<div id="q{n}" class="qc" style="left:{x}px;top:{420 if n % 2 == 0 else 470}px;"><div class="qn">{n + 1}</div><div class="qt">{q}</div></div>',
-          f'tl.fromTo("#q{n}",{{opacity:0,y:40,scale:0.9}},{{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"}},{s.at(tw):.2f});')
+          f'tl.fromTo("#q{n}",{{opacity:0,y:40,scale:0.9}},{{opacity:1,y:0,scale:1,duration:0.3,ease:"expo.out"}},{s.at(tw):.2f});')
     s.ev("note", s.at(tw))
 s.raw('', f'tl.to("#q4",{{boxShadow:"0 0 0 10px {GOLD}, 0 18px 44px rgba(0,0,0,.45)",duration:0.3}},{s.at(33.8):.2f});')
 
@@ -400,7 +400,7 @@ s.raw(f'<svg id="tl0" width="1920" height="1080" style="position:absolute;left:0
 for n, (yr, cap, tw) in enumerate(TL):
     x = [1700, 1340, 980, 420][n]
     s.raw(f'<div id="tl{n}" style="position:absolute;left:{x - 170}px;top:640px;width:340px;text-align:center;">'
-          f'<div style="color:{GOLD};font-weight:900;font-size:64px;direction:ltr">{yr}</div><div style="color:#fff;font-weight:700;font-size:36px">{cap}</div></div>',
+          f'<div style="color:{INK};font-weight:900;font-size:64px;direction:ltr">{yr}</div><div style="color:{MUTE};font-weight:700;font-size:36px">{cap}</div></div>',
           IN(f"#tl{n}", s.at(tw)))
     s.ev("num", s.at(tw))
 
@@ -456,9 +456,9 @@ s = S("s4", 29.9, 40.7).board().tag("التحديات ديال البرج", 30.4
 for n, (txt, ico, tw) in enumerate([("المصاعد", "🛗", 32.4), ("الحماية من الحريق", "🔥", 34.8), ("نقل المرضى بين الطوابق", "🛏️", 37.9)]):
     s.raw(f'<div id="ch{n}" class="card" style="left:{1920 - 220 - 480 - n * 520}px;top:380px;width:480px;padding:30px 10px 50px;font-size:46px">'
           f'<div id="ci{n}" style="font-size:110px;line-height:1.3">{ico}</div>{txt}</div>',
-          f'tl.fromTo("#ch{n}",{{opacity:0,y:40}},{{opacity:1,y:0,duration:0.3,ease:"power3.out"}},{s.at(tw):.2f});'
-          f'tl.fromTo("#ci{n}",{{scale:0.4,rotation:-12}},{{scale:1,rotation:0,duration:0.45,ease:"back.out(2.4)"}},{s.at(tw) + 0.1:.2f});'
-          f'tl.to("#ci{n}",{{y:-8,duration:0.6,yoyo:true,repeat:{int((s.D - s.at(tw)) / 0.6) - 1},ease:"sine.inOut"}},{s.at(tw) + 0.6:.2f});')
+          f'tl.fromTo("#ch{n}",{{opacity:0,y:40}},{{opacity:1,y:0,duration:0.3,ease:"expo.out"}},{s.at(tw):.2f});'
+          f'tl.fromTo("#ci{n}",{{scale:0.4,rotation:-12}},{{scale:1,rotation:0,duration:0.45,ease:"expo.out"}},{s.at(tw) + 0.1:.2f});'
+          '')
     s.ev("note", s.at(tw))
 S("s4", 40.7, end("s4")).video("floors.mp4", 4.0).note("التوزيع طابق بطابق: ما منشورش رسمياً", 42.3, bottom=200)
 
@@ -478,7 +478,7 @@ S("s5", 32.0, 37.1).video("floors.mp4", 1.0).words([("كلشي", 32.0), ("فنف
 s = S("s5", 37.1, end("s5")).board()
 s.raw(f'<svg width="1920" height="1080" style="position:absolute;left:0;top:0"><path id="ecg5" d="M1920 560 L1300 560 L1260 470 L1220 650 L1180 560 L0 560" fill="none" stroke="{GOLD}" stroke-width="8" stroke-dasharray="2400" stroke-dashoffset="2400"/></svg>'
       f'<div id="q5" style="position:absolute;left:0;right:0;top:330px;text-align:center;color:{RED};font-weight:900;font-size:260px">؟</div>',
-      f'tl.to("#ecg5",{{strokeDashoffset:0,duration:2.0,ease:"none"}},0.1);' + f'tl.fromTo("#q5",{{opacity:0,scale:2}},{{opacity:1,scale:1,duration:0.35,ease:"back.out(2)"}},{s.at(38.0):.2f});')
+      f'tl.to("#ecg5",{{strokeDashoffset:0,duration:2.0,ease:"none"}},0.1);' + f'tl.fromTo("#q5",{{opacity:0,scale:2}},{{opacity:1,scale:1,duration:0.35,ease:"expo.out"}},{s.at(38.0):.2f});')
 s.words([("رقم", 38.0), ("واحد", 38.3), ("غادي", 38.6), ("نشوفوه", 39.1), ("فاللخر", 39.4)], keys=(1,), y=820)
 
 # ================================================================ s6 — cost
@@ -489,7 +489,7 @@ S("s6", 7.0, 12.6).board().tag("حسب الصحافة 📰", 7.8, top=90) \
 s = S("s6", 12.6, 20.6).vside("vs_site.mp4", 2.0, cr="Aymenproduction").words([("علاش", 12.7), ("هاد", 13.1), ("الفرق؟", 13.2)], keys=(2,), y=110, size=90)
 for n, (txt, tw) in enumerate([("🏗️ غير البناء", 14.6), ("🩺 + التجهيزات الطبية", 16.4), ("💱 سعر الصرف: درهم ⇄ دولار", 18.4)]):
     s.raw(f'<div id="rs{n}" class="card" style="left:820px;top:{330 + n * 200}px;width:960px;padding:26px 30px 34px;font-size:52px;text-align:right">{txt}</div>',
-          f'tl.fromTo("#rs{n}",{{opacity:0,x:80}},{{opacity:1,x:0,duration:0.3,ease:"power3.out"}},{s.at(tw):.2f});')
+          f'tl.fromTo("#rs{n}",{{opacity:0,x:80}},{{opacity:1,x:0,duration:0.3,ease:"expo.out"}},{s.at(tw):.2f});')
     s.ev("note", s.at(tw))
 s = S("s6", 20.6, end("s6")).board()
 s.raw(f'<div id="ok" class="card" style="left:1000px;top:250px;width:700px;padding:30px;font-size:44px;text-align:right">'
@@ -501,14 +501,14 @@ s.ev("note", s.at(20.7)); s.ev("note", s.at(23.7))
 
 # ================================================================ s7 — biggest or tallest
 S("s7", 0, 4.5).board().raw('<img id="g7" src="assets/img/logo_guinness.png" style="position:absolute;left:810px;top:160px;width:300px;height:300px;">',
-                            'tl.fromTo("#g7",{opacity:0,scale:0.85},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.7)"},0.1);') \
+                            'tl.fromTo("#g7",{opacity:0,scale:0.85},{opacity:1,scale:1,duration:0.35,ease:"expo.out"},0.1);') \
     .tag("5. الأكبر ولا الأعلى؟", 0.2, top=560).words([("أكبر", 2.2), ("مستشفى", 2.6), ("فإفريقيا؟", 3.3)], keys=(0,), y=760, size=84)
 S("s7", 4.5, 8.2).photocard("baragwanath.jpg", 1300, 760, y=170, credit="مستشفى كريس هاني باراغواناث · سويطو").tag("سويطو · جنوب إفريقيا", 4.6) \
     .note("مستشفى كريس هاني باراغواناث", 6.2, bottom=60)
 s = S("s7", 8.2, 18.7).board()
 s.raw(f'<div id="il0" class="lab" style="left:550px;width:820px;text-align:right;top:150px">ابن سينا الجديد · 1.089</div>'
-      f'<div id="il1" class="lab" style="left:550px;width:820px;text-align:right;top:300px;color:{GOLD}">باراغواناث · 3.294</div>'
-      f'<div id="il2" class="lab" style="left:550px;width:820px;text-align:right;top:540px;font-size:30px;color:#dfe6f3">🛏️ = 100 سرير</div>',
+      f'<div id="il1" class="lab" style="left:550px;width:820px;text-align:right;top:300px">باراغواناث · 3.294</div>'
+      f'<div id="il2" class="lab" style="left:550px;width:820px;text-align:right;top:540px;font-size:30px;color:{MUTE}">🛏️ = 100 سرير</div>',
       IN("#il0", s.at(9.4)) + IN("#il1", s.at(9.9)) + IN("#il2", s.at(10.3)))
 s.iso(550, 205, 11, 9.5, per_row=17, size=40, icon="🛏️")
 s.iso(550, 355, 33, 10.0, per_row=17, size=40, icon="🛏️")
@@ -532,8 +532,8 @@ for n, (name, v, tw) in enumerate([("المغرب", 1.0, 7.7), ("مصر", 1.4, 9
     w = int(1100 * v / 2.2); col = GOLD if n == 0 else "#8FA3C7"
     s.raw(f'<div id="bb{n}" class="hbar" style="right:420px;top:{360 + n * 140}px;width:{w}px;background:{col}"></div>'
           f'<div id="bn{n}" class="lab" style="right:120px;width:280px;text-align:left;top:{368 + n * 140}px">{name}</div>'
-          f'<div id="bv{n}" class="lab" style="right:{440 + w}px;top:{368 + n * 140}px;color:{GOLD};direction:ltr">{str(v).replace(".", ",")}</div>',
-          IN(f"#bn{n}", s.at(tw) - 0.2) + f'tl.fromTo("#bb{n}",{{scaleX:0}},{{scaleX:1,duration:0.6,ease:"power3.out"}},{s.at(tw):.2f});' + IN(f"#bv{n}", s.at(tw) + 0.4))
+          f'<div id="bv{n}" class="lab" style="right:{440 + w}px;top:{368 + n * 140}px;direction:ltr">{str(v).replace(".", ",")}</div>',
+          IN(f"#bn{n}", s.at(tw) - 0.2) + f'tl.fromTo("#bb{n}",{{scaleX:0}},{{scaleX:1,duration:0.6,ease:"expo.out"}},{s.at(tw):.2f});' + IN(f"#bv{n}", s.at(tw) + 0.4))
     s.ev("num", s.at(tw) + 0.4)
 stamp(s, "st9", "من الأقل فالمنطقة", RED, 1180, 900, 17.7)
 S("s7b", 19.9, end("s7b")).vside("vs_block.mp4", 0.0) \
@@ -554,12 +554,13 @@ CHU = [("الرباط · ابن سينا", -6.85, 34.0, 0.2, GOLD), ("طنجة �
        ("العيون · 500 سرير", -13.2, 27.15, 12.6, "#fff"), ("كلميم", -10.06, 28.99, 17.4, "#8FA3C7"), ("الرشيدية", -4.43, 31.93, 17.8, "#8FA3C7"),
        ("بني ملال", -6.35, 32.34, 18.7, "#8FA3C7")]
 s = S("s8", 0, 22.5)
+s.P = True
 s.raw('<div id="mapw" style="position:absolute;inset:0">', '')
 s.raw('<canvas id="mapc" width="1920" height="1080" style="position:absolute;left:0;top:0"></canvas>',
-      "const M=" + MAP + ";(function(){const cv=document.querySelector('#mapc'),c=cv.getContext('2d');c.fillStyle='#0A1830';c.fillRect(0,0,1920,1080);"
+      "const M=" + MAP + ";(function(){const cv=document.querySelector('#mapc'),c=cv.getContext('2d');c.fillStyle='#EFECE6';c.fillRect(0,0,1920,1080);"
       f"const v={list(V)},k=Math.cos(v[1]*Math.PI/180),P=(lo,la)=>[960+(lo-v[0])*v[2]*k,540-(la-v[1])*v[2]];"
       "for(const e of M){c.beginPath();e.ring.forEach((p,i)=>{const q=P(p[0],p[1]);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);});c.closePath();"
-      "c.fillStyle=(e.id==='MA'||e.id==='EH')?'#E3E8F1':'#10213f';c.fill();}})();")
+      "c.fillStyle=(e.id==='MA'||e.id==='EH')?'#ffffff':'#DDD7CB';c.fill();c.strokeStyle='#cfc8ba';c.lineWidth=1.5;c.stroke();}})();")
 pts = [proj(lo, la) for _, lo, la, _, _ in CHU]
 order = [1, 0, 6, 5, 2, 4, 3]
 path = "M" + " L".join(f"{pts[i][0]:.0f} {pts[i][1]:.0f}" for i in order)
@@ -568,7 +569,7 @@ s.raw(f'<svg width="1920" height="1080" style="position:absolute;left:0;top:0"><
 for n, ((name, lo, la, tw, col), (x, y)) in enumerate(zip(CHU, pts)):
     s.raw(f'<div id="cd{n}" style="position:absolute;left:{x - 16:.0f}px;top:{y - 16:.0f}px;width:32px;height:32px;border-radius:50%;background:{col};border:5px solid #0A1830;box-shadow:0 0 0 4px {GOLD}"></div>'
           f'<div id="cl{n}" class="lab" style="left:{x + 30:.0f}px;top:{y - 30:.0f}px;font-size:34px;color:#0A1830;text-shadow:none;background:rgba(255,255,255,.85);padding:0 12px 4px;border-radius:6px">{name}</div>',
-          f'tl.fromTo("#cd{n}",{{opacity:0,scale:2.4}},{{opacity:1,scale:1,duration:0.35,ease:"back.out(2)"}},{s.at(tw):.2f});' + IN(f"#cl{n}", s.at(tw) + 0.15))
+          f'tl.fromTo("#cd{n}",{{opacity:0,scale:2.4}},{{opacity:1,scale:1,duration:0.35,ease:"expo.out"}},{s.at(tw):.2f});' + IN(f"#cl{n}", s.at(tw) + 0.15))
     s.ev("note", s.at(tw))
 rx, ry = proj(-6.85, 34.0)
 s.raw('</div>', f'gsap.set("#mapw",{{transformOrigin:"{rx:.0f}px {ry:.0f}px"}});tl.fromTo("#mapw",{{scale:2.6}},{{scale:1,duration:3.2,ease:"power2.inOut"}},0);'
@@ -591,7 +592,7 @@ A("s9", 28.8, 34.7, "doctor_departure").nums([(700, PRE("600–"), "✈️ طب�
 s = S("s9", 34.7, 43.9).board().tag("مناصب 2026", 34.8, top=90) \
     .nums([(8000, I(0), "منصب فالصحة", 36.6), (5000, I(0), "ممرضين وتقنيين", 38.5), (250, PRE(""), "🩺 أطباء عامين", 41.7)], top=330)
 s.iso(260, 720, 50, 39.5, per_row=25, size=40, icon="👤", op=0.9)
-s.raw(f'<div id="isl9" class="lab" style="left:260px;top:880px;font-size:30px;color:#dfe6f3">👤 = 100 منصب · 50 = 5.000</div>', IN("#isl9", s.at(40.2)))
+s.raw(f'<div id="isl9" class="lab" style="left:260px;top:880px;font-size:30px;color:{MUTE}">👤 = 100 منصب · 50 = 5.000</div>', IN("#isl9", s.at(40.2)))
 S("s9", 43.9, 48.0).vside("vs_facade.mp4", 0.5, cr="TOP TOURIST").tag("بالنسبة لفاطمة", 44.0).note("البرج جديد · السكانير جديد", 45.9, bottom=460)
 S("s9", 48.0, end("s9")).image("fatima_old_er.jpg", kb=(1.12, 1.04), ai=True) \
     .words([("إلا", 48.1), ("ما", 48.6), ("كانش", 48.7), ("الطبيب", 49.0), ("…", 49.4), ("النمرة", 49.9), ("غادي", 50.5), ("تبقى", 50.9), ("طويلة", 51.1)], keys=(3,), y=860, size=60)
@@ -645,18 +646,18 @@ for f in os.listdir(os.path.join(HF, "compositions")):
     os.remove(os.path.join(HF, "compositions", f))
 for sc in SCENES:
     open(os.path.join(HF, "compositions", f"{sc.sid}.html"), "w").write(sc.html())
-open(os.path.join(HF, "compositions", "overlay.html"), "w").write(ov)
-hosts = "".join(f'<div id="{sc.sid}" data-composition-id="{sc.sid}" data-composition-src="compositions/{sc.sid}.html" data-start="{max(0, sc.T0 - OV):.2f}" '
-                f'data-duration="{sc.D + min(OV, sc.T0):.2f}" data-track-index="{1 + n % 2}" data-track-kind="graphics" data-width="1920" data-height="1080"></div>\n' for n, sc in enumerate(SCENES))
+# overlay (logo, ECG transitions, chapter pins) dropped in v5: no on-screen chrome
+hosts = "".join(f'<div id="{sc.sid}" data-composition-id="{sc.sid}" data-composition-src="compositions/{sc.sid}.html" data-start="{sc.T0 - sc.ov:.2f}" '
+                f'data-duration="{sc.D + sc.ov:.2f}" data-track-index="{1 + n % 2}" data-track-kind="graphics" data-width="1920" data-height="1080"></div>\n' for n, sc in enumerate(SCENES))
 open(os.path.join(HF, "index.html"), "w").write(f"""<!doctype html>
 <html lang="ar" data-resolution="landscape">
 <head><meta charset="UTF-8"/><meta name="viewport" content="width=1920, height=1080"/>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-<style>*{{margin:0;padding:0;box-sizing:border-box;}}html,body{{width:1920px;height:1080px;overflow:hidden;background:#0A1830;}}</style>
+<style>*{{margin:0;padding:0;box-sizing:border-box;}}html,body{{width:1920px;height:1080px;overflow:hidden;background:#EFECE6;}}</style>
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{DUR}" data-width="1920" data-height="1080">
-{hosts}<div id="overlay" data-composition-id="overlay" data-composition-src="compositions/overlay.html" data-start="0" data-duration="{DUR}" data-track-index="5" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index:10"></div>
+{hosts}
 <audio id="mix" class="clip" src="assets/audio.wav" data-start="0" data-duration="{DUR}" data-track-index="6" data-volume="1"></audio>
 </div>
 <script>window.__timelines["main"] = gsap.timeline({{ paused: true }});</script>
