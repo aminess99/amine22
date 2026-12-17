@@ -16,6 +16,12 @@ Every new video gets animated text entrances/exits, kept light and tied to the v
 - Implementation: HyperFrames + GSAP. **Split Arabic by words, never by letters** (letter splitting breaks the joined script).
 - Before applying to a full video, first build a small effect library and show a ~10 s test clip for approval.
 
+## Installed skills / tools (2026-12)
+See `.claude/skills/README.md`: gsap-skills (official GSAP), iart motion-skills (animation-principles, motion-art-direction,
+explainer-video…), impeccable (design critique), video-perception + `.mcp.json` server `claude-video-vision@1.4.0`
+(`video_analyze` = cuts / freeze / motion / blur / loudness QA; its `video_watch` needs whisper-cli, so use our Whisper).
+Before a new video: write a short DIRECTION.md (motion-language spec, one choice per row), as in `projects/hospital/test30/`.
+
 ## Rendering on Modal (from this cloud container)
 - `pip install 'modal[api-proxy-support]'` and `export SSL_CERT_FILE=/root/.ccr/ca-bundle.crt`.
 - Hosts needed in the environment allowlist: `api.modal.com`, `input-plane.us-east.modal.com`, `duot2hadvvkdh.cloudfront.net`.
