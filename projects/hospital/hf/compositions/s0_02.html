@@ -29,17 +29,27 @@
 .bar{position:absolute;transform-origin:50% 100%;}
 .hbar{position:absolute;height:74px;transform-origin:100% 50%;}
 .lab{position:absolute;color:#fff;font-weight:900;font-size:38px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.9);}
+.R .tag,.R .line,.R .nums,.R .note{left:740px;right:40px;}
+.R .nums{flex-wrap:wrap;gap:28px;}
+.vc{position:absolute;border:8px solid #fff;box-shadow:0 30px 70px rgba(0,0,0,.6);object-fit:cover;background:#000;}
+.grid{position:absolute;inset:-240px;background-image:linear-gradient(rgba(143,163,199,.10) 2px,transparent 2px),linear-gradient(90deg,rgba(143,163,199,.10) 2px,transparent 2px);background-size:120px 120px;}
+.sweep{position:absolute;top:0;left:0;width:700px;height:1080px;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.07) 50%,rgba(255,255,255,0) 100%);}
+.tw{position:absolute;transform-origin:50% 100%;clip-path:polygon(0 100%,0 6%,20% 6%,20% 2.5%,46% 2.5%,46% 0,54% 0,54% 2.5%,80% 2.5%,80% 6%,100% 6%,100% 100%);}
+.iso{position:absolute;direction:rtl;text-align:right;line-height:1.15;}
+.iso span{display:inline-block;text-align:center;}
 </style>
 <div id="root" data-composition-id="s0_02" data-width="1920" data-height="1080">
 <div id="s0_02-cam" class="cam">
-<div class="cr" style="z-index:3">الفيديو: TOP TOURIST</div><video id="s0_02-v1" class="bg" src="assets/clips/rv_hook_tower.mp4" data-start="0" data-duration="2.90" data-media-start="0.00" data-track-index="0" muted playsinline></video><div id="s0_02-tag2" class="tag" style="top:110px"><div id="s0_02-tag2b" class="tagb">4 سنين من بعد…</div></div>
+<img id="s0_02-bg1" class="bg" src="assets/img/tower_model.jpg" style="object-position:50% 50%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s0_02-ln2" class="line" style="top:150px"><span id="s0_02-ln2w0" style="font-size:76px">برج</span><span id="s0_02-ln2w1" style="font-size:76px">أبيض</span></div><div id="s0_02-nm3" class="nums" style="top:600px"><div id="s0_02-nm3c0" class="num"><div id="s0_02-nm3v0" class="nv">&nbsp;</div><div class="nc">🏢 طابق</div></div></div>
 </div></div>
 <script>
-const tl = gsap.timeline({ paused: true });
-const D = 2.9;
-tl.fromTo("#s0_02-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.3,ease:"power3.out"},0);
-tl.fromTo("#s0_02-cam",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
-tl.fromTo("#s0_02-tag2b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.10);tl.to("#s0_02-tag2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},2.65);
-window.__timelines["s0_02"] = tl;
+const root = gsap.timeline({ paused: true });
+const tl = gsap.timeline();
+const D = 3.2;
+root.fromTo("#s0_02-bg1",{scale:1.16,x:36},{scale:1.05,x:-36,duration:3.6,ease:"none"},0);tl.fromTo("#s0_02-ln2w0",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},0.75);tl.fromTo("#s0_02-ln2w1",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},0.95);tl.to("#s0_02-ln2w1",{color:"#F5B800",duration:0.2},1.05);tl.to("#s0_02-ln2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},2.95);gsap.set("#s0_02-nm3c0",{opacity:0});tl.fromTo("#s0_02-nm3c0",{opacity:0,y:30,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},1.50);{const o={v:0},el=document.querySelector("#s0_02-nm3v0"),f=v=>''+Math.round(v)+'';el.textContent=f(0);tl.to(o,{v:33,duration:0.8,ease:"power2.out",onUpdate:()=>{el.textContent=f(o.v);}},1.50);}tl.fromTo("#s0_02-nm3v0",{scale:1},{scale:1.14,duration:0.12,yoyo:true,repeat:1,ease:"power2.out"},2.30);tl.to("#s0_02-nm3",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},2.95);
+root.add(tl, 0.4);
+root.fromTo("#s0_02-cam",{clipPath:"inset(0% 0% 0% 100%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:0.4,ease:"power3.inOut"},0);
+root.fromTo("#s0_02-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);
+window.__timelines["s0_02"] = root;
 </script>
 </template>

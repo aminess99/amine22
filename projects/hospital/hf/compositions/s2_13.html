@@ -29,17 +29,27 @@
 .bar{position:absolute;transform-origin:50% 100%;}
 .hbar{position:absolute;height:74px;transform-origin:100% 50%;}
 .lab{position:absolute;color:#fff;font-weight:900;font-size:38px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.9);}
+.R .tag,.R .line,.R .nums,.R .note{left:740px;right:40px;}
+.R .nums{flex-wrap:wrap;gap:28px;}
+.vc{position:absolute;border:8px solid #fff;box-shadow:0 30px 70px rgba(0,0,0,.6);object-fit:cover;background:#000;}
+.grid{position:absolute;inset:-240px;background-image:linear-gradient(rgba(143,163,199,.10) 2px,transparent 2px),linear-gradient(90deg,rgba(143,163,199,.10) 2px,transparent 2px);background-size:120px 120px;}
+.sweep{position:absolute;top:0;left:0;width:700px;height:1080px;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.07) 50%,rgba(255,255,255,0) 100%);}
+.tw{position:absolute;transform-origin:50% 100%;clip-path:polygon(0 100%,0 6%,20% 6%,20% 2.5%,46% 2.5%,46% 0,54% 0,54% 2.5%,80% 2.5%,80% 6%,100% 6%,100% 100%);}
+.iso{position:absolute;direction:rtl;text-align:right;line-height:1.15;}
+.iso span{display:inline-block;text-align:center;}
 </style>
 <div id="root" data-composition-id="s2_13" data-width="1920" data-height="1080">
 <div id="s2_13-cam" class="cam">
-<div class="board"></div><div id="s2_13-tag1" class="tag" style="top:90px"><div id="s2_13-tag1b" class="tagb">من 1954 لـ 2026</div></div><svg id="tl0" width="1920" height="1080" style="position:absolute;left:0;top:0"><path id="tlp" d="M1700 560 L1480 560 L1440 470 L1400 650 L1360 560 L1120 560 L1080 470 L1040 650 L1000 560 L760 560 L720 470 L680 650 L640 560 L220 560" fill="none" stroke="#F5B800" stroke-width="8" stroke-linejoin="round" stroke-dasharray="2600" stroke-dashoffset="2600"/></svg><div id="tl0" style="position:absolute;left:1530px;top:640px;width:340px;text-align:center;"><div style="color:#F5B800;font-weight:900;font-size:64px;direction:ltr">1954</div><div style="color:#fff;font-weight:700;font-size:36px">المستشفى القديم</div></div><div id="tl1" style="position:absolute;left:1170px;top:640px;width:340px;text-align:center;"><div style="color:#F5B800;font-weight:900;font-size:64px;direction:ltr">2019</div><div style="color:#fff;font-weight:700;font-size:36px">المسابقة الدولية</div></div><div id="tl2" style="position:absolute;left:810px;top:640px;width:340px;text-align:center;"><div style="color:#F5B800;font-weight:900;font-size:64px;direction:ltr">2022</div><div style="color:#fff;font-weight:700;font-size:36px">انطلاق الأشغال</div></div><div id="tl3" style="position:absolute;left:250px;top:640px;width:340px;text-align:center;"><div style="color:#F5B800;font-weight:900;font-size:64px;direction:ltr">دجنبر 2026</div><div style="color:#fff;font-weight:700;font-size:36px">الدخول للخدمة</div></div>
+<img id="s2_13-bl1" class="bg blur" src="assets/img/old_ibnsina.jpg"><div id="s2_13-pc2" class="pc" style="left:310px;top:140px;width:1300px;height:866px;"><img id="s2_13-pi3" src="assets/img/old_ibnsina.jpg" style="object-position:50% 50%;"></div><div class="cr">المستشفى القديم ابن سينا</div><div id="s2_13-tag4" class="tag" style="top:110px"><div id="s2_13-tag4b" class="tagb">ابن سينا · الرباط · 1954</div></div>
 </div></div>
 <script>
-const tl = gsap.timeline({ paused: true });
-const D = 12.45;
-tl.fromTo("#s2_13-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.3,ease:"power3.out"},0);
-tl.fromTo("#s2_13-cam",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
-tl.fromTo("#s2_13-tag1b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.10);tl.to("#s2_13-tag1",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},12.20);tl.to("#tlp",{strokeDashoffset:0,duration:10.2,ease:"none"},0.20);tl.fromTo("#tl0",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.20);tl.fromTo("#tl1",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.70);tl.fromTo("#tl2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},5.30);tl.fromTo("#tl3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},10.10);
-window.__timelines["s2_13"] = tl;
+const root = gsap.timeline({ paused: true });
+const tl = gsap.timeline();
+const D = 6.4;
+gsap.set("#s2_13-pc2",{transformPerspective:1600});tl.fromTo("#s2_13-pc2",{opacity:0,scale:0.9,rotationY:7},{opacity:1,scale:1,duration:0.45,ease:"power3.out"},0);tl.to("#s2_13-pc2",{rotationY:-3.5,duration:6.4,ease:"none"},0.45);tl.fromTo("#s2_13-bl1",{x:0},{x:-50,duration:6.4,ease:"none"},0);tl.fromTo("#s2_13-pi3",{scale:1.0},{scale:1.06,duration:6.4,ease:"none"},0);tl.fromTo("#s2_13-tag4b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},4.90);tl.to("#s2_13-tag4",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},6.15);
+root.add(tl, 0.4);
+root.fromTo("#s2_13-cam",{clipPath:"circle(0% at 50% 50%)"},{clipPath:"circle(80% at 50% 50%)",duration:0.4,ease:"power2.inOut"},0);
+root.fromTo("#s2_13-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);
+window.__timelines["s2_13"] = root;
 </script>
 </template>

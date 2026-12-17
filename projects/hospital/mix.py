@@ -20,6 +20,10 @@ beep = os.path.join(TMP, "beep.wav")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=1046:duration=0.14:sample_rate=48000",
                 "-af", "afade=t=in:d=0.01,afade=t=out:st=0.09:d=0.05,volume=0.6", "-ac", "2", beep], check=True)
 
+riser = os.path.join(TMP, "riser.wav")                              # 1.6 s rising sweep + noise, ends on the hit
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+                "aevalsrc='(0.35*sin(2*PI*(180*t+260*t*t))+0.25*(random(0)-0.5))*pow(t/1.6,2.2)':s=48000:d=1.6",
+                "-af", "highpass=f=120,afade=t=out:st=1.55:d=0.05", "-ac", "2", riser], check=True)
 SF = os.path.join(ST, "sfx", "mixkit")
 W = os.path.join(SF, "02_transitions", "fast_small_sweep__mixkit-166.wav")
 sfx = [(beat, 0.3 + 0.9 * i, 0.55) for i in range(8)]                # slow heartbeat under the opening
@@ -29,7 +33,15 @@ for k in ORDER[1:]:
 sfx += [(os.path.join(SF, "06_comparison", "subtle_drum_impact__mixkit-549.wav"), SEC["s7"] + 16.2, 0.5),   # "الأكبر ✗"
         (os.path.join(SF, "06_comparison", "short_bass_hit__mixkit-2299.wav"), SEC["s5"] + 38.0, 0.45),      # open loop "؟"
         (os.path.join(SF, "07_cost", "clinking_coins__mixkit-1993.wav"), SEC["s6"] + 5.7, 0.35),
-        (os.path.join(SF, "03_ui", "modern_technology_select__mixkit-3124.wav"), SEC["s10"] + 12.3, 0.35)]
+        (os.path.join(SF, "03_ui", "modern_technology_select__mixkit-3124.wav"), SEC["s10"] + 13.3, 0.35)]
+HITS = [SEC["s0"] + 21.2, SEC["s0"] + 31.8, SEC["s7"] + 13.6, SEC["s7"] + 16.2, SEC["s9"] + 23.9, SEC["s7"] + 38.8]
+sfx += [(riser, h - 1.6, 0.45) for h in HITS]                         # risers before the big reveals
+sfx += [(os.path.join(SF, "06_comparison", "short_bass_hit__mixkit-2299.wav"), h, 0.3) for h in HITS if h not in (SEC["s7"] + 16.2,)]
+# soft whoosh on cuts that carry no other sound
+evt = [e[0] for e in P.get("events", [])]
+for _, t0, _ in P["scenes"]:
+    if t0 > 1 and all(abs(t0 - e) > 0.5 for e in evt):
+        sfx.append((W, t0 - 0.35, 0.07))
 # text-entrance sounds, kept quiet and spaced (>= 0.35 s apart)
 UI = {"tag": (os.path.join(SF, "02_transitions", "fast_small_sweep__mixkit-166.wav"), 0.10),
       "note": (os.path.join(SF, "03_ui", "interface_click_tone__mixkit-2568.wav"), 0.16),
@@ -40,9 +52,9 @@ for t_, kind in P.get("events", []):
     if t_ - last < 0.35:
         continue
     f_, g_ = UI[kind]; sfx.append((f_, t_ - (0.05 if kind != "tag" else 0.12), g_)); last = t_
-beds = [("m829.mp3", 0, SEC["s3"] + 1, 0.26), ("m587.mp3", SEC["s3"] - 1, SEC["s6"] + 1, 0.24),
-        ("m680.mp3", SEC["s6"] - 1, SEC["s8"] + 1, 0.24), ("m614.mp3", SEC["s8"] - 1, SEC["s10"] + 1, 0.26),
-        ("m679.mp3", SEC["s10"] - 1, DUR, 0.28)]
+beds = [("m829.mp3", 0, SEC["s3"] + 1, 0.30), ("m587.mp3", SEC["s3"] - 1, SEC["s6"] + 1, 0.28),
+        ("m680.mp3", SEC["s6"] - 1, SEC["s8"] + 1, 0.28), ("m614.mp3", SEC["s8"] - 1, SEC["s10"] + 1, 0.30),
+        ("m679.mp3", SEC["s10"] - 1, DUR, 0.30)]
 
 inp, fl, n = [], [], 0
 

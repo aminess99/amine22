@@ -29,17 +29,27 @@
 .bar{position:absolute;transform-origin:50% 100%;}
 .hbar{position:absolute;height:74px;transform-origin:100% 50%;}
 .lab{position:absolute;color:#fff;font-weight:900;font-size:38px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.9);}
+.R .tag,.R .line,.R .nums,.R .note{left:740px;right:40px;}
+.R .nums{flex-wrap:wrap;gap:28px;}
+.vc{position:absolute;border:8px solid #fff;box-shadow:0 30px 70px rgba(0,0,0,.6);object-fit:cover;background:#000;}
+.grid{position:absolute;inset:-240px;background-image:linear-gradient(rgba(143,163,199,.10) 2px,transparent 2px),linear-gradient(90deg,rgba(143,163,199,.10) 2px,transparent 2px);background-size:120px 120px;}
+.sweep{position:absolute;top:0;left:0;width:700px;height:1080px;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.07) 50%,rgba(255,255,255,0) 100%);}
+.tw{position:absolute;transform-origin:50% 100%;clip-path:polygon(0 100%,0 6%,20% 6%,20% 2.5%,46% 2.5%,46% 0,54% 0,54% 2.5%,80% 2.5%,80% 6%,100% 6%,100% 100%);}
+.iso{position:absolute;direction:rtl;text-align:right;line-height:1.15;}
+.iso span{display:inline-block;text-align:center;}
 </style>
 <div id="root" data-composition-id="s1_08" data-width="1920" data-height="1080">
 <div id="s1_08-cam" class="cam">
-<div class="board"></div><div id="s1_08-tag1" class="tag" style="top:90px"><div id="s1_08-tag1b" class="tagb">5 ديال الأسئلة</div></div><div id="q0" class="qc" style="left:1500px;top:420px;"><div class="qn">1</div><div class="qt">علاش بالطول؟</div></div><div id="q1" class="qc" style="left:1160px;top:470px;"><div class="qn">2</div><div class="qt">شكون صمّمو؟</div></div><div id="q2" class="qc" style="left:820px;top:420px;"><div class="qn">3</div><div class="qt">شحال كلّف؟</div></div><div id="q3" class="qc" style="left:480px;top:470px;"><div class="qn">4</div><div class="qt">الأكبر ولا الأعلى؟</div></div><div id="q4" class="qc" style="left:140px;top:420px;"><div class="qn">5</div><div class="qt">شكون غادي يخدم فيه؟</div></div>
+<img id="s1_08-bg1" class="bg" src="assets/img/fatima_bus.jpg" style="object-position:38% 85%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s1_08-tag2" class="tag" style="top:110px"><div id="s1_08-tag2b" class="tagb">فاطمة · 58 عام · سلا</div></div><div id="s1_08-nt3" class="note" style="bottom:150px"><div class="noteb" style="background:#F5B800;color:#0A1830">شخصية توضيحية</div></div>
 </div></div>
 <script>
-const tl = gsap.timeline({ paused: true });
-const D = 22.06;
-tl.fromTo("#s1_08-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.3,ease:"power3.out"},0);
-tl.fromTo("#s1_08-cam",{scale:1},{scale:1.035,duration:D,ease:"none"},0);
-tl.fromTo("#s1_08-tag1b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},6.00);tl.to("#s1_08-tag1",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},21.81);tl.fromTo("#q0",{opacity:0,y:40,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},7.60);tl.fromTo("#q1",{opacity:0,y:40,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},9.30);tl.fromTo("#q2",{opacity:0,y:40,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},10.60);tl.fromTo("#q3",{opacity:0,y:40,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},13.40);tl.fromTo("#q4",{opacity:0,y:40,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},19.30);tl.to("#q4",{boxShadow:"0 0 0 10px #F5B800, 0 18px 44px rgba(0,0,0,.45)",duration:0.3},19.80);
-window.__timelines["s1_08"] = tl;
+const root = gsap.timeline({ paused: true });
+const tl = gsap.timeline();
+const D = 7.0;
+root.fromTo("#s1_08-bg1",{scale:1.28,x:-36},{scale:1.36,x:36,duration:7.4,ease:"none"},0);tl.fromTo("#s1_08-tag2b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.90);tl.to("#s1_08-tag2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},6.75);tl.fromTo("#s1_08-nt3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},5.60);tl.to("#s1_08-nt3",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},6.75);
+root.add(tl, 0.4);
+root.fromTo("#s1_08-cam",{clipPath:"inset(0% 0% 0% 100%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:0.4,ease:"power3.inOut"},0);
+root.fromTo("#s1_08-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);
+window.__timelines["s1_08"] = root;
 </script>
 </template>

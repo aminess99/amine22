@@ -4,6 +4,7 @@
 - Creator watermarks (TOP TOURIST logo, "Aymenproduction") are NOT removed; the edit shows an on-screen credit.
 - layout "panel": the 9:16 clip in a white frame in the centre over a blurred, darkened copy of itself.
 - layout "cover": crop a 16:9 band (y0 = top of the band, fraction of height) and scale to full screen.
+- layout "side" (v3 edit): the whole vertical clip, 1000 px high, nothing cropped; the HTML frames it next to motion graphics.
 """
 import os
 import subprocess
@@ -19,15 +20,15 @@ BLUR = {  # caption boxes to blur: (x, y, w, h) as fractions of the source frame
 }
 CREDIT = {"v1": "TOP TOURIST", "v3": "TOP TOURIST", "v4": "TOP TOURIST", "v5": "TOP TOURIST", "v6": "Aymenproduction", "v7": "—"}
 CLIPS = [  # name, source, start, duration, layout, cover_y0
-    ("rv_hook_tower", "v5", 0.0, 3.0, "cover", 0.12),
-    ("rv_hook_night", "v4", 0.0, 7.0, "cover", 0.24),
-    ("rv_drone_massing", "v6", 7.0, 8.0, "panel", 0),
-    ("rv_facade_day", "v3", 0.0, 12.0, "panel", 0),
-    ("rv_drone_site", "v6", 15.0, 7.8, "panel", 0),
-    ("rv_street_day", "v1", 0.0, 6.5, "panel", 0),
-    ("rv_tallest_night", "v5", 8.0, 7.2, "panel", 0),
-    ("rv_block_night", "v7", 0.0, 14.3, "panel", 0),
-    ("rv_outro_night", "v5", 14.0, 12.0, "panel", 0),
+    ("vs_tower", "v5", 0.0, 4.0, "side", 0),
+    ("vs_night", "v4", 0.0, 11.0, "side", 0),
+    ("vs_massing", "v6", 7.0, 8.5, "side", 0),
+    ("vs_facade", "v3", 0.0, 12.5, "side", 0),
+    ("vs_site", "v6", 15.0, 9.0, "side", 0),
+    ("vs_street", "v1", 0.0, 7.0, "side", 0),
+    ("vs_tallest", "v5", 8.0, 7.0, "side", 0),
+    ("vs_block", "v7", 0.0, 13.5, "side", 0),
+    ("vs_outro", "v5", 14.0, 11.0, "side", 0),
 ]
 
 
@@ -46,7 +47,9 @@ for name, v, ss, d, layout, y0 in CLIPS:
     bf, b = blur_chain(v, "s0")
     pre = "[0:v]fps=30,setsar=1[s0]" + (";" + bf if bf else "")
     pad = f"tpad=stop_mode=clone:stop_duration=1"
-    if layout == "cover":
+    if layout == "side":
+        fc = pre + f";[{b}]scale=-2:1000,setsar=1,{pad}[out]"
+    elif layout == "cover":
         fc = pre + f";[{b}]scale=1920:-2,crop=1920:1080:0:ih*{y0},{pad}[out]"
     else:
         fc = (pre + f";[{b}]split[f][g];[g]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,gblur=sigma=40,eq=brightness=-0.18[bg];"
