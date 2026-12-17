@@ -20,7 +20,10 @@ Every new video gets animated text entrances/exits, kept light and tied to the v
 See `.claude/skills/README.md`: gsap-skills (official GSAP), iart motion-skills (animation-principles, motion-art-direction,
 explainer-video…), impeccable (design critique), video-perception + `.mcp.json` server `claude-video-vision@1.4.0`
 (`video_analyze` = cuts / freeze / motion / blur / loudness QA; its `video_watch` needs whisper-cli, so use our Whisper).
-Before a new video: write a short DIRECTION.md (motion-language spec, one choice per row), as in `projects/hospital/test30/`.
+**House style stays ours** (owner, 2026-12): navy board + grid/light sweep, framed vertical clips beside the text,
+yellow key words, ECG motif between sections, varied entrances. The paper / "explainer-video" look tried in v5 and in
+`projects/hospital/test30/` was rejected: do not apply it. Use the skills only for craft inside our style (GSAP easing/timeline
+correctness, timing numbers, `video_analyze` QA), never to change the look.
 
 ## Rendering on Modal (from this cloud container)
 - `pip install 'modal[api-proxy-support]'` and `export SSL_CERT_FILE=/root/.ccr/ca-bundle.crt`.

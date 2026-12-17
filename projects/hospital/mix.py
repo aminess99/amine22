@@ -27,9 +27,9 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
 SF = os.path.join(ST, "sfx", "mixkit")
 W = os.path.join(SF, "02_transitions", "fast_small_sweep__mixkit-166.wav")
 sfx = [(beat, 0.3 + 0.9 * i, 0.55) for i in range(8)]                # slow heartbeat under the opening
-# v5 (new style): no ECG transition between sections, so no monitor beep either; a soft sweep marks each new section
 for k in ORDER[1:]:
-    sfx += [(W, SEC[k] - 0.45, 0.12)]
+    t0 = SEC[k] - 0.9
+    sfx += [(beep, t0 + 0.35, 0.5), (W, t0 + 0.1, 0.18)]                # ECG transition
 sfx += [(os.path.join(SF, "06_comparison", "subtle_drum_impact__mixkit-549.wav"), SEC["s7"] + 16.2, 0.5),   # "الأكبر ✗"
         (os.path.join(SF, "06_comparison", "short_bass_hit__mixkit-2299.wav"), SEC["s5"] + 38.0, 0.45),      # open loop "؟"
         (os.path.join(SF, "07_cost", "clinking_coins__mixkit-1993.wav"), SEC["s6"] + 5.7, 0.35),
