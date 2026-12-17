@@ -49,7 +49,7 @@ const tl = gsap.timeline();
 const D = 3.3;
 root.fromTo("#s2_18-bg1",{scale:1.16,x:36},{scale:1.05,x:-36,duration:3.6999999999999997,ease:"none"},0);tl.fromTo("#s2_18-nt2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.10);tl.to("#s2_18-nt2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},3.05);tl.fromTo("#s2_18-nt3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.30);tl.to("#s2_18-nt3",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},3.05);
 root.add(tl, 0.4);
-root.fromTo("#s2_18-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.4,ease:"power3.out"},0);
+root.fromTo("#s2_18-cam",{opacity:0,x:140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.4,ease:"power3.out"},0);
 root.fromTo("#s2_18-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);
 window.__timelines["s2_18"] = root;
 </script>

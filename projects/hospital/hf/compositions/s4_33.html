@@ -49,7 +49,7 @@ const tl = gsap.timeline();
 const D = 5.2;
 tl.fromTo("#fl0",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},2.60);tl.fromTo("#fl1",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},3.00);tl.fromTo("#fl2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},3.40);tl.fromTo("#fl3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},3.80);tl.fromTo("#s4_33-tag2b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.10);tl.to("#s4_33-tag2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.95);
 root.add(tl, 0.4);
-root.fromTo("#s4_33-cam",{opacity:0,x:-140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.4,ease:"power3.out"},0);
+root.fromTo("#s4_33-cam",{opacity:0,x:140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.4,ease:"power3.out"},0);
 root.fromTo("#s4_33-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);
 window.__timelines["s4_33"] = root;
 </script>

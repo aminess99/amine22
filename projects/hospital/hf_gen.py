@@ -29,7 +29,7 @@ for k in ORDER:
     SEC[k] = round(t, 2)
     t += VD[k] + GAP
 VOEND = round(t - GAP, 2)
-DUR = round(VOEND + 0.6 + END_CARD, 2)
+DUR = round(VOEND + 0.6 + END_CARD + 5.0, 2)
 
 FONT = "".join(
     f"@font-face{{font-family:Cairo;font-weight:{w};src:url('assets/fonts/cairo-{s}-{w}-normal.woff2') format('woff2');unicode-range:{r};}}"
@@ -605,7 +605,10 @@ A("s10", 9.5, 13.0, "fatima_in_bus2") \
 s = S("s10", 13.0, VD["s10"] + 0.6 + END_CARD).vside("vs_bus.mp4", 0.0, cr="TOP TOURIST") \
     .raw(f'<div id="cta" class="card" style="left:780px;top:330px;width:1060px;padding:40px 30px;font-size:58px;line-height:1.4">شحال كتسناو فالمستعجلات؟<div style="color:{GOLD};font-size:46px">كتبوه فالتعليقات 👇</div></div>',
          IN("#cta", 0.3))
-s.raw('', f'tl.to("#{s.sid}-cam",{{opacity:0,duration:0.9,ease:"power1.in"}},{s.D - 0.9:.2f});')
+CLOSE = 5.0                                          # closing shot on real footage, music fades out (brings the video to 8:00)
+s = S("s10", VD["s10"] + 0.6 + END_CARD, VD["s10"] + 0.6 + END_CARD + CLOSE).duo("vs_facade.mp4", 0.5, "vs_tower.mp4", 0.2, cr="TOP TOURIST") \
+    .tag("ابن سينا الجديد · الرباط · دجنبر 2026", VD["s10"] + 0.6 + END_CARD + 0.4, top=60, out=VD["s10"] + 0.6 + END_CARD + CLOSE - 1.6)
+s.raw('', f'tl.to("#{s.sid}-cam",{{opacity:0,duration:1.2,ease:"power1.in"}},{s.D - 1.2:.2f});')
 
 # ---------------------------------------------------------------- overlay: logo + ECG transitions + chapter pin
 PIN = {"s3": "2. شكون صمّمو؟", "s4": "1. علاش بالطول؟", "s5": "3. شنو فيه؟", "s6": "4. شحال كلّف؟", "s7": "5. الأكبر ولا الأعلى؟",
