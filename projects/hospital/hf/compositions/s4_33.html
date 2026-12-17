@@ -40,13 +40,13 @@
 </style>
 <div id="root" data-composition-id="s4_33" data-width="1920" data-height="1080">
 <div id="s4_33-cam" class="cam">
-<video id="s4_33-v1" class="bg" src="assets/clips/stack.mp4" data-start="0" data-duration="5.40" data-media-start="0.00" data-track-index="0" muted playsinline></video><div class="ai">تصور توضيحي (3D)</div><div id="s4_33-ln2" class="line" style="top:160px"><span id="s4_33-ln2w0" style="font-size:72px">عادة</span><span id="s4_33-ln2w1" style="font-size:72px">بالعرض</span></div>
+<video id="s4_33-v1" class="bg" src="assets/clips/floors.mp4" data-start="0" data-duration="5.60" data-media-start="0.00" data-track-index="0" muted playsinline></video><div class="ai">تصور توضيحي (3D) · التوزيع الرسمي ما منشورش</div><div id="fl0" style="position:absolute;right:160px;top:250px;display:flex;align-items:center;gap:22px;color:#fff;font-weight:900;font-size:44px;text-shadow:0 2px 10px rgba(0,0,0,.8)"><span style="width:56px;height:56px;background:#8E9AAF;border-radius:10px;display:inline-block"></span>تقنية</div><div id="fl1" style="position:absolute;right:160px;top:370px;display:flex;align-items:center;gap:22px;color:#fff;font-weight:900;font-size:44px;text-shadow:0 2px 10px rgba(0,0,0,.8)"><span style="width:56px;height:56px;background:#27AE60;border-radius:10px;display:inline-block"></span>الأسرة</div><div id="fl2" style="position:absolute;right:160px;top:490px;display:flex;align-items:center;gap:22px;color:#fff;font-weight:900;font-size:44px;text-shadow:0 2px 10px rgba(0,0,0,.8)"><span style="width:56px;height:56px;background:#2F80ED;border-radius:10px;display:inline-block"></span>العمليات</div><div id="fl3" style="position:absolute;right:160px;top:610px;display:flex;align-items:center;gap:22px;color:#fff;font-weight:900;font-size:44px;text-shadow:0 2px 10px rgba(0,0,0,.8)"><span style="width:56px;height:56px;background:#D94141;border-radius:10px;display:inline-block"></span>المستعجلات والأشعة</div><div id="s4_33-tag2" class="tag" style="top:90px"><div id="s4_33-tag2b" class="tagb">الحل: نطلعو للفوق</div></div>
 </div></div>
 <script>
 const root = gsap.timeline({ paused: true });
 const tl = gsap.timeline();
-const D = 5.0;
-tl.fromTo("#s4_33-ln2w0",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},0.25);tl.fromTo("#s4_33-ln2w1",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},1.05);tl.to("#s4_33-ln2w1",{color:"#F5B800",duration:0.2},1.15);tl.to("#s4_33-ln2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.75);
+const D = 5.2;
+tl.fromTo("#fl0",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},2.60);tl.fromTo("#fl1",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},3.00);tl.fromTo("#fl2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},3.40);tl.fromTo("#fl3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},3.80);tl.fromTo("#s4_33-tag2b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.10);tl.to("#s4_33-tag2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.95);
 root.add(tl, 0.4);
 root.fromTo("#s4_33-cam",{opacity:0,x:140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.4,ease:"power3.out"},0);
 root.fromTo("#s4_33-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);

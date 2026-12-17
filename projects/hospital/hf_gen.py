@@ -341,8 +341,8 @@ def towers(s, items, ground=True):
 # ================================================================ s0 — hook
 S("s0", 0, 5.0).photocard("king_launch_2022_map.jpg", 1300, 866, y=150, push=(1.6, "52% 42%"), credit="الصورة: MAP") \
     .tag("5 ماي 2022 · انطلاق الأشغال", 0.3)
-A("s0", 5.0, 8.2, "tower_model").words([("برج", 5.8), ("أبيض", 6.0)], keys=(1,), y=150, size=76) \
-    .nums([(33, PRE(""), "🏢 طابق", 6.5)], top=600)
+S("s0", 5.0, 8.2).photocard("ibnsina_render_official.jpg", 1100, 733, y=250, push=(1.7, "38% 30%"), credit="التصميم: AIA Life Designers / AWMountassir") \
+    .words([("برج", 5.8), ("أبيض", 6.0)], keys=(1,), y=70, size=76).nums([(33, PRE(""), "🏢 طابق", 6.5)], top=640)
 S("s0", 8.2, 11.1).duo("vs_tower.mp4", 0.0, "vs_night.mp4", 4.0, cr="TOP TOURIST").tag("4 سنين من بعد…", 8.3, top=60)
 S("s0", 11.1, 17.7).photocard("minister_bjijou_map.jpg", 870, 580, x=830, y=290, credit="الصورة: MAP Archive") \
     .tag("8 دجنبر 2026 · مجلس المستشارين", 11.2, sub="وزير الصحة يونس بجيجو") \
@@ -361,10 +361,10 @@ S("s0", 32.4, end("s0")).photocard("ibnsina_render_official.jpg", 1200, 800, cre
     .nums([(150, PRE("", " م"), "حسب الوزير", 34.9), (140, PRE("", " م"), "حسب المهندسين", 36.5)], top=360)
 
 # ================================================================ s1 — Fatima + questions
-S("s1", 0, 7.0).image("fatima_bus.jpg", kb=(1.28, 1.36), pos="38% 85%", ai=True) \
+A("s1", 0, 7.0, "fatima_portrait", pos="30% 40%") \
     .tag("فاطمة · 58 عام · سلا", 1.9).note("شخصية توضيحية", 5.6, bottom=150)
-A("s1", 7.0, 10.2, "sale_morning").words([("كيعرفها", 8.3), ("بزاف", 8.7), ("ديال", 9.2), ("المغاربة", 9.4)], keys=(3,), y=860)
-A("s1", 10.2, 14.0, "fatima_in_bus").note("الصباح بكري · الملف الطبي فيديها · الطوبيس للرباط", 10.3, bottom=170)
+A("s1", 7.0, 10.2, "sale_morning2").words([("كيعرفها", 8.3), ("بزاف", 8.7), ("ديال", 9.2), ("المغاربة", 9.4)], keys=(3,), y=860)
+A("s1", 10.2, 14.0, "fatima_in_bus2").note("الصباح بكري · الملف الطبي فيديها · الطوبيس للرباط", 10.3, bottom=170)
 A("s1", 14.0, 21.0, "desk_documents") \
     .words([("الأرقام", 15.5), ("من", 15.9), ("التصريحات", 16.1), ("الرسمية", 16.5)], keys=(3,), y=440, size=76, out=17.2) \
     .words([("والوثائق", 17.4), ("ديال", 18.0), ("المهندسين", 18.2)], keys=(2,), y=440, size=76)
@@ -378,15 +378,16 @@ for n, (q, tw) in enumerate(Q):
 s.raw('', f'tl.to("#q4",{{boxShadow:"0 0 0 10px {GOLD}, 0 18px 44px rgba(0,0,0,.45)",duration:0.3}},{s.at(33.8):.2f});')
 
 # ================================================================ s2 — 1954 → 2026
-S("s2", 0, 6.4).photocard("old_ibnsina.jpg", 1300, 866, y=140, credit="المستشفى القديم ابن سينا").tag("ابن سينا · الرباط · 1954", 4.9)
-A("s2", 6.4, 12.6, "wide_hospital").nums([(70, PRE("+"), "عام", 7.6)], top=250) \
+S("s2", 0, 12.6).photocard("old_ibnsina.jpg", 1300, 866, y=140, push=(1.35, "50% 60%"), credit="المستشفى القديم ابن سينا") \
+    .tag("ابن سينا · الرباط · 1954", 4.9, out=7.2).nums([(70, PRE("+"), "عام", 7.6)], top=120, out=9.9) \
     .words([("واحد", 10.1), ("من", 10.4), ("أكبر", 10.6), ("المستشفيات", 11.0), ("الجامعية", 11.6)], keys=(2,), y=820)
 A("s2", 12.6, 17.3, "med_students").note("كيعالج", 13.2, bottom=330).note("كيكوّن الأطباء", 14.1, bottom=230) \
     .note("كيستقبل مرضى من جهات بعيدة", 15.2, bottom=130)
 A("s2", 17.3, 22.5, "ibnsina_scholar").tag("ابن سينا (980–1037)", 18.9, sub="طبيب وفيلسوف")
 S("s2", 22.5, 26.4).image("canon_book.jpg", ai=True).note("«القانون في الطب»", 23.3, bottom=260).note("كيتقرى فأوروبا قرون", 25.0, bottom=150)
-A("s2", 26.4, 30.3, "old_equipment").tag("70 عام من بعد…", 27.0).note("الأجهزة تبدّلات", 29.0, bottom=200)
-A("s2", 30.3, 33.6, "rabat_crowd").note("عدد السكان كبر", 30.4, bottom=300).note("الضغط ولّى كبير", 31.6, bottom=190)
+S("s2", 26.4, 30.3).board().words([("70", 27.0), ("عام", 27.2), ("بزاف", 27.5), ("على", 27.9), ("بناية", 28.1), ("ديال", 28.3), ("الصحة", 28.5)], keys=(2,), y=380, size=84) \
+    .note("⚙️ الأجهزة تبدّلات", 29.0, bottom=330)
+A("s2", 30.3, 33.6, "rabat_crowd2").note("عدد السكان كبر", 30.4, bottom=300).note("الضغط ولّى كبير", 31.6, bottom=190)
 S("s2", 33.6, 36.6).image("fatima_old_er.jpg", kb=(1.0, 1.08), ai=True).tag("فاطمة فالمستعجلات", 34.8)
 S("s2", 36.6, 41.2).image("fatima_old_er.jpg", kb=(1.22, 1.3), ai=True) \
     .words([("كتاخد", 36.7), ("النمرة", 37.3), ("ديالها", 37.7), ("وكتسنا", 38.4)], keys=(1,), y=880)
@@ -405,7 +406,7 @@ for n, (yr, cap, tw) in enumerate(TL):
 # ================================================================ s3 — who designed / built
 S("s3", 0, 5.0).photocard("ibnsina_render_official.jpg", 1300, 866, y=150, credit="التصميم الرسمي: AIA Life Designers / AWMountassir") \
     .tag("2. شكون صمّمو؟", 0.2)
-A("s3", 5.0, 9.0, "architects_review").note("AIA Life Designers · فرنسا", 5.1, bottom=260).note("AWMountassir · المغرب", 7.8, bottom=150)
+S("s3", 5.0, 9.0).vside("vs_street.mp4", 0.0, cr="TOP TOURIST").tag("ربحو المسابقة", 5.1).note("AIA Life Designers · فرنسا 🇫🇷", 5.1, bottom=460).note("AWMountassir · المغرب 🇲🇦", 7.8, bottom=330)
 s = S("s3", 9.0, 17.0).vside("vs_massing.mp4", 0.0, cr="Aymenproduction")
 # schematic drawing itself: tower (33 floors) + block (10 floors) + shared base
 TWR, BLK, BAS = (1000, 170, 110, 690), (1160, 650, 260, 210), (960, 860, 500, 60)
@@ -426,19 +427,18 @@ s.raw(f'<svg id="{s.sid}-sch" width="1920" height="1080" style="position:absolut
       + IN("#lb1", s.at(12.6)) + IN("#lb2", s.at(14.4)) + IN("#lb3", s.at(16.0)))
 for tw in (12.6, 14.4, 16.0):
     s.ev("note", s.at(tw))
-S("s3", 17.0, 20.3).vside("vs_facade.mp4", 0.0, cr="TOP TOURIST").tag("الواجهة", 17.3).note("ماشي غير زواق", 18.1, bottom=300)
-A("s3", 20.3, 23.9, "perforated_metal").note("صفائح ديال الحديد مثقوبين", 21.0, bottom=200)
-A("s3", 23.9, 27.1, "solar_facade").note("كتحمي من الشمس ☀️", 24.0, bottom=300).note("كتعاون على إنتاج الطاقة ⚡", 25.3, bottom=190)
-S("s3", 27.1, 29.0).vside("vs_facade.mp4", 6.0, cr="TOP TOURIST").note("الضو مدمج فيها فالليل 💡", 27.15, bottom=420)
-A("s3", 29.0, 32.0, "construction_workers").tag("البناء", 29.0)
-S("s3", 32.0, end("s3")).vside("vs_site.mp4", 0.0, cr="Aymenproduction").note("JET Contractors", 32.3, bottom=640) \
+S("s3", 17.0, 23.9).vside("vs_facade.mp4", 0.0, cr="TOP TOURIST").tag("الواجهة", 17.3).note("ماشي غير زواق", 18.1, bottom=460, out=20.9) \
+    .note("صفائح ديال الحديد مثقوبين", 21.0, bottom=460)
+S("s3", 23.9, 27.1).vside("vs_street.mp4", 2.5, cr="TOP TOURIST").note("كتحمي من الشمس ☀️", 24.0, bottom=520).note("كتعاون على إنتاج الطاقة ⚡", 25.3, bottom=400)
+S("s3", 27.1, 29.0).vside("vs_tower.mp4", 0.5, cr="TOP TOURIST").note("الضو مدمج فيها فالليل 💡", 27.15, bottom=460)
+S("s3", 29.0, end("s3")).vside("vs_site.mp4", 0.0, cr="Aymenproduction").tag("البناء", 29.0).note("JET Contractors", 32.3, bottom=640) \
     .nums([(1, PRE(""), "💰 مليار درهم · صفقة 2023", 34.2)], top=520)
 
 # ================================================================ s4 — why vertical
 S("s4", 0, 3.6).board().tag("1. علاش بالطول؟", 0.2, top=420)
 S("s4", 3.6, 8.6).video("stack.mp4", 0.0).words([("عادة", 3.9), ("بالعرض", 4.7)], keys=(1,), y=160, size=72)
 S("s4", 8.6, 12.7).vside("vs_street.mp4", 0.0, cr="TOP TOURIST").tag("نفس البلاصة ديال القديم", 9.8).note("حدا كلية الطب 🎓", 11.5, bottom=300)
-A("s4", 12.7, 15.0, "rabat_aerial_dense").note("الأرض قليلة وغالية", 13.7, bottom=190)
+S("s4", 12.7, 15.0).vside("vs_site.mp4", 6.0, cr="Aymenproduction").note("فقلب الرباط · الأرض قليلة وغالية", 12.8, bottom=460)
 s = S("s4", 15.0, 20.2).video("floors.mp4", 0.0, credit="تصور توضيحي (3D) · التوزيع الرسمي ما منشورش")
 for n, (txt, col, tw) in enumerate([("تقنية", "#8E9AAF", 17.6), ("الأسرة", "#27AE60", 18.0), ("العمليات", "#2F80ED", 18.4), ("المستعجلات والأشعة", "#D94141", 18.8)]):
     s.raw(f'<div id="fl{n}" style="position:absolute;right:160px;top:{250 + n * 120}px;display:flex;align-items:center;gap:22px;color:#fff;font-weight:900;font-size:44px;text-shadow:0 2px 10px rgba(0,0,0,.8)">'
@@ -451,24 +451,28 @@ s.raw('<div id="tb1" class="card" style="left:1180px;top:400px;width:480px;paddi
       f'<div id="tbl" style="position:absolute;left:740px;top:520px;width:440px;height:0;border-top:12px dashed {GOLD};transform-origin:100% 50%"></div>'
       '<div id="tbn" class="lab" style="left:0;right:0;top:600px;text-align:center">للطلبة</div>',
       IN("#tb1", s.at(24.3)) + IN("#tb2", s.at(25.5)) + f'tl.fromTo("#tbl",{{scaleX:0}},{{scaleX:1,duration:0.8,ease:"power2.out"}},{s.at(26.1):.2f});' + IN("#tbn", s.at(27.3)))
-S("s4", 29.9, 32.3).board().tag("التحديات ديال البرج", 30.4, top=420)
-challenge(A("s4", 32.3, 34.7, "hospital_elevator"), "ch0", "المصاعد", "🛗", 32.4)
-challenge(A("s4", 34.7, 37.8, "fire_safety"), "ch1", "الحماية من الحريق", "🔥", 34.8)
-challenge(A("s4", 37.8, 40.7, "stretcher_transfer"), "ch2", "نقل المرضى بين الطوابق", "🛏️", 37.9)
+s = S("s4", 29.9, 40.7).board().tag("التحديات ديال البرج", 30.4, top=90)
+for n, (txt, ico, tw) in enumerate([("المصاعد", "🛗", 32.4), ("الحماية من الحريق", "🔥", 34.8), ("نقل المرضى بين الطوابق", "🛏️", 37.9)]):
+    s.raw(f'<div id="ch{n}" class="card" style="left:{1920 - 220 - 480 - n * 520}px;top:380px;width:480px;padding:30px 10px 50px;font-size:46px">'
+          f'<div id="ci{n}" style="font-size:110px;line-height:1.3">{ico}</div>{txt}</div>',
+          f'tl.fromTo("#ch{n}",{{opacity:0,y:40}},{{opacity:1,y:0,duration:0.3,ease:"power3.out"}},{s.at(tw):.2f});'
+          f'tl.fromTo("#ci{n}",{{scale:0.4,rotation:-12}},{{scale:1,rotation:0,duration:0.45,ease:"back.out(2.4)"}},{s.at(tw) + 0.1:.2f});'
+          f'tl.to("#ci{n}",{{y:-8,duration:0.6,yoyo:true,repeat:{int((s.D - s.at(tw)) / 0.6) - 1},ease:"sine.inOut"}},{s.at(tw) + 0.6:.2f});')
+    s.ev("note", s.at(tw))
 S("s4", 40.7, end("s4")).video("floors.mp4", 4.0).note("التوزيع طابق بطابق: ما منشورش رسمياً", 42.3, bottom=200)
 
 # ================================================================ s5 — what's inside + open loop
 S("s5", 0, 5.0).board().tag("3. شنو فيه؟", 0.2, top=90).nums([(1089, I(0), "🛏️ سرير", 3.1)], top=380)
 S("s5", 5.0, 9.8).board().nums([(1001, I(0), "🏥 فالمستشفى", 5.0), (88, PRE(""), "❤️ مركز القلب والشرايين", 6.6)], top=380)
-S("s5", 9.8, 11.8).image("operating_room.jpg", ai=True).nums([(33, PRE(""), "قاعة عمليات", 9.9)], top=380)
-S("s5", 11.8, 17.0).image("mri_room.jpg", ai=True) \
+S("s5", 9.8, 11.8).vside("vs_block.mp4", 0.0).nums([(33, PRE(""), "قاعة عمليات", 9.9)], top=380)
+S("s5", 11.8, 17.0).vside("vs_night.mp4", 4.0, cr="TOP TOURIST") \
     .nums([(29, PRE(""), "قاعة أشعة", 11.9), (4, PRE(""), "IRM", 14.5), (6, PRE(""), "سكانير", 15.7)], top=360)
 S("s5", 17.0, 23.4).board().nums([(8, PRE(""), "تصوير الشرايين", 17.0), (130, PRE("~"), "🛏️ إنعاش وعناية مركزة", 20.2)], top=380)
 S("s5", 23.4, 28.0).image("fatima_new.jpg", ai=True).tag("بالنسبة لفاطمة", 23.5) \
     .note("سكانير أقرب", 25.4, bottom=300).note("عملية فوقت أقل", 26.4, bottom=190)
 A("s5", 28.0, 30.3, "fatima_waiting_home").words([("بلاصة", 28.0), ("ما", 28.6), ("تسنا", 28.8), ("شهور", 29.3)], keys=(3,), y=860)
 A("s5", 30.3, 32.0, "ambulance_highway").note("ولا تتسيفط لمدينة أخرى", 30.4, bottom=190)
-A("s5", 32.0, 37.1, "stretcher_transfer").words([("كلشي", 32.0), ("فنفس", 33.4), ("البناية", 33.5)], keys=(2,), y=600, size=76) \
+S("s5", 32.0, 37.1).video("floors.mp4", 1.0).words([("كلشي", 32.0), ("فنفس", 33.4), ("البناية", 33.5)], keys=(2,), y=600, size=76) \
     .note("من المستعجلات حتى قاعة العمليات", 34.4, bottom=130)
 s = S("s5", 37.1, end("s5")).board()
 s.raw(f'<svg width="1920" height="1080" style="position:absolute;left:0;top:0"><path id="ecg5" d="M1920 560 L1300 560 L1260 470 L1220 650 L1180 560 L0 560" fill="none" stroke="{GOLD}" stroke-width="8" stroke-dasharray="2400" stroke-dashoffset="2400"/></svg>'
@@ -477,14 +481,15 @@ s.raw(f'<svg width="1920" height="1080" style="position:absolute;left:0;top:0"><
 s.words([("رقم", 38.0), ("واحد", 38.3), ("غادي", 38.6), ("نشوفوه", 39.1), ("فاللخر", 39.4)], keys=(1,), y=820)
 
 # ================================================================ s6 — cost
-A("s6", 0, 4.0, "press_room").tag("4. شحال كلّف؟", 0.2)
-S("s6", 4.0, 7.0).board().tag("الإعلان الرسمي · 2022", 4.1, top=90).nums([(6, PRE("+"), "💰 مليار درهم", 5.7)], top=380)
-A("s6", 7.0, 12.6, "newspapers").tag("حسب الصحافة 📰", 7.8, top=90) \
+S("s6", 0, 7.0).photocard("king_launch_2022_map.jpg", 1000, 666, y=110, credit="الصورة: MAP").tag("4. شحال كلّف؟", 0.2, top=40, out=3.9) \
+    .note("الإعلان الرسمي · 2022", 4.0, bottom=330).nums([(6, PRE("+"), "💰 مليار درهم", 5.7)], top=790)
+S("s6", 7.0, 12.6).board().tag("حسب الصحافة 📰", 7.8, top=90) \
     .nums([(650, PRE(""), "مليون دولار", 9.4), (1, PRE(""), "مليار دولار", 11.5)], top=380)
-S("s6", 12.6, 14.5).board().words([("علاش", 12.7), ("هاد", 13.1), ("الفرق؟", 13.2)], keys=(2,), y=460, size=100)
-A("s6", 14.5, 16.3, "concrete_pour").note("غير البناء", 14.6, bottom=200)
-A("s6", 16.3, 18.3, "medical_crates").note("+ التجهيزات الطبية", 16.4, bottom=200)
-A("s6", 18.3, 20.6, "dirham_dollar").note("سعر الصرف: درهم ⇄ دولار", 18.4, bottom=200)
+s = S("s6", 12.6, 20.6).vside("vs_site.mp4", 2.0, cr="Aymenproduction").words([("علاش", 12.7), ("هاد", 13.1), ("الفرق؟", 13.2)], keys=(2,), y=110, size=90)
+for n, (txt, tw) in enumerate([("🏗️ غير البناء", 14.6), ("🩺 + التجهيزات الطبية", 16.4), ("💱 سعر الصرف: درهم ⇄ دولار", 18.4)]):
+    s.raw(f'<div id="rs{n}" class="card" style="left:820px;top:{330 + n * 200}px;width:960px;padding:26px 30px 34px;font-size:52px;text-align:right">{txt}</div>',
+          f'tl.fromTo("#rs{n}",{{opacity:0,x:80}},{{opacity:1,x:0,duration:0.3,ease:"power3.out"}},{s.at(tw):.2f});')
+    s.ev("note", s.at(tw))
 s = S("s6", 20.6, end("s6")).board()
 s.raw(f'<div id="ok" class="card" style="left:1000px;top:250px;width:700px;padding:30px;font-size:44px;text-align:right">'
       f'<div style="color:{GREEN};font-size:56px">✓ ثابت</div><div style="margin-top:20px">+6 مليار درهم (إعلان 2022)</div><div>1.089 سرير · 33 طابق</div></div>'
@@ -497,24 +502,24 @@ s.ev("note", s.at(20.7)); s.ev("note", s.at(23.7))
 S("s7", 0, 4.5).board().raw('<img id="g7" src="assets/img/logo_guinness.png" style="position:absolute;left:810px;top:160px;width:300px;height:300px;">',
                             'tl.fromTo("#g7",{opacity:0,scale:0.85},{opacity:1,scale:1,duration:0.35,ease:"back.out(1.7)"},0.1);') \
     .tag("5. الأكبر ولا الأعلى؟", 0.2, top=560).words([("أكبر", 2.2), ("مستشفى", 2.6), ("فإفريقيا؟", 3.3)], keys=(0,), y=760, size=84)
-A("s7", 4.5, 8.2, "soweto_aerial").tag("سويطو · جنوب إفريقيا", 4.6).note("مستشفى كريس هاني باراغواناث", 6.2, bottom=200)
-s = S("s7", 8.2, 18.7).board().raw('<div id="b7p" class="pc" style="left:1080px;top:150px;width:720px;height:440px;"><img src="assets/img/baragwanath.jpg"></div>'
-                                   '<div class="cr">مستشفى كريس هاني باراغواناث · سويطو</div>', IN("#b7p", 0.05))
-s.raw(f'<div id="il0" class="lab" style="left:120px;width:820px;text-align:right;top:150px">ابن سينا الجديد · 1.089</div>'
-      f'<div id="il1" class="lab" style="left:120px;width:820px;text-align:right;top:300px;color:{GOLD}">باراغواناث · 3.294</div>'
-      f'<div id="il2" class="lab" style="left:120px;width:820px;text-align:right;top:540px;font-size:30px;color:#dfe6f3">🛏️ = 100 سرير</div>',
+S("s7", 4.5, 8.2).photocard("baragwanath.jpg", 1300, 760, y=170, credit="مستشفى كريس هاني باراغواناث · سويطو").tag("سويطو · جنوب إفريقيا", 4.6) \
+    .note("مستشفى كريس هاني باراغواناث", 6.2, bottom=60)
+s = S("s7", 8.2, 18.7).board()
+s.raw(f'<div id="il0" class="lab" style="left:550px;width:820px;text-align:right;top:150px">ابن سينا الجديد · 1.089</div>'
+      f'<div id="il1" class="lab" style="left:550px;width:820px;text-align:right;top:300px;color:{GOLD}">باراغواناث · 3.294</div>'
+      f'<div id="il2" class="lab" style="left:550px;width:820px;text-align:right;top:540px;font-size:30px;color:#dfe6f3">🛏️ = 100 سرير</div>',
       IN("#il0", s.at(9.4)) + IN("#il1", s.at(9.9)) + IN("#il2", s.at(10.3)))
-s.iso(120, 205, 11, 9.5, per_row=17, size=40, icon="🛏️")
-s.iso(120, 355, 33, 10.0, per_row=17, size=40, icon="🛏️")
+s.iso(550, 205, 11, 9.5, per_row=17, size=40, icon="🛏️")
+s.iso(550, 355, 33, 10.0, per_row=17, size=40, icon="🛏️")
 s.nums([(3, PRE("×"), "الأسرة", 12.8)], top=660)
 stamp(s, "st7", "الأكبر ✗", RED, 1240, 700, 16.2)
 s = S("s7", 18.7, 28.9).board().tag("العلو", 19.5, top=70)
 towers(s, [(0, "ابن سينا\n(الوزير)", 150, GOLD, 21.7), (1, "ابن سينا\n(المهندسين)", 140, "#d9a400", 27.0)])
-A("s7", 28.9, 33.4, "london_hospital").tag("Guy's Tower · لندن", 30.0).nums([(148.65, DEC(2, " م"), "العلو", 32.6)], top=380)
-A("s7", 33.4, 37.7, "mexico_tower").tag("أعلى مستشفى فالعالم · المكسيك", 33.8).nums([(179, PRE("", " م"), "العلو", 36.5)], top=380)
-s = S("s7", 37.7, 41.4).board()
-towers(s, [(0, "ابن سينا\n(الوزير)", 150, GOLD, 37.75), (1, "ابن سينا\n(المهندسين)", 140, "#d9a400", 37.9),
-           (2, "Guy's · لندن", 148.65, "#8FA3C7", 38.05), (3, "المكسيك", 179, "#8FA3C7", 38.2)])
+S("s7", 28.9, 33.4).photocard("guys_tower_commons.jpg", 1100, 825, x=700, y=150, credit="Guy's Tower · Matt Brown · CC BY 4.0 · Wikimedia Commons") \
+    .tag("Guy's Tower · لندن", 30.0).nums([(148.65, DEC(2, " م"), "العلو", 32.6)], top=420, out=33.1)
+s = S("s7", 33.4, 41.4).board().tag("أعلى مستشفى فالعالم · المكسيك", 33.8, top=70, out=38.5)
+towers(s, [(0, "ابن سينا\n(الوزير)", 150, GOLD, 33.5), (1, "ابن سينا\n(المهندسين)", 140, "#d9a400", 33.65),
+           (2, "Guy's · لندن", 148.65, "#8FA3C7", 33.8), (3, "المكسيك", 179, "#8FA3C7", 36.0)])
 stamp(s, "st8", "الأعلى فإفريقيا؟ حسب الوزير", GOLD, 520, 90, 38.8)
 S("s7", 41.4, end("s7")).vside("vs_tallest.mp4", 0.0, cr="TOP TOURIST").note("الرقم بالضبط خاصو يتأكد ملي يتفتح", 41.6, bottom=420)
 
@@ -568,7 +573,7 @@ rx, ry = proj(-6.85, 34.0)
 s.raw('</div>', f'gsap.set("#mapw",{{transformOrigin:"{rx:.0f}px {ry:.0f}px"}});tl.fromTo("#mapw",{{scale:2.6}},{{scale:1,duration:3.2,ease:"power2.inOut"}},0);'
                 f'tl.to("#mapw",{{scale:1.08,duration:{22.5 - 3.2:.1f},ease:"none"}},3.2);')
 s.tag("المستشفيات الجامعية", 0.3, top=40)
-S("s8", 22.5, 28.9).photocard("ibnsina_render_official.jpg", 1000, 560, y=110).nums([(3852, IP, "🛏️ سرير جديد فالـ CHU", 23.6)], top=720)
+S("s8", 22.5, 28.9).vside("vs_night.mp4", 5.0, cr="TOP TOURIST").tag("كلام الوزير", 22.6).nums([(3852, IP, "🛏️ سرير جديد فالـ CHU", 23.6)], top=400)
 A("s8", 28.9, end("s8"), "empty_doctor_office").words([("ولكن", 29.1), ("شكون", 29.8), ("غادي", 30.4), ("يخدم", 30.7), ("فيها؟", 30.9)], keys=(3,), y=840, size=76)
 
 # ================================================================ s9 — who will work there (open-loop answer)
@@ -580,14 +585,13 @@ s.nums([(4.45, DEC(2), "عتبة WHO · مهنيي الصحة / 1.000", 11.4)], 
 A("s9", 14.8, 19.0, "lab_technician").nums([(2, PRE("~"), "المغرب · مهنيي الصحة / 1.000", 16.1)], top=380)
 S("s9", 19.0, 25.6).image("doctor_corridor.jpg", ai=True).tag("أطباء · ممرضين · تقنيين", 19.2) \
     .nums([(83000, I(0), "خصاص فمهنيي الصحة", 23.1)], top=380)
-A("s9", 25.6, 28.8, "empty_doctor_office").note("ما غاديش يتعمّر قبل 2029", 26.3, bottom=200)
+S("s9", 25.6, 28.8).board().nums([(3, "v=>String(Math.round(2026+v))", "الخصاص ما غاديش يتعمّر قبل", 26.3)], top=360)
 A("s9", 28.8, 34.7, "doctor_departure").nums([(700, PRE("600–"), "✈️ طبيب كيهاجرو كل عام", 30.8)], top=380)
-A("s9", 34.7, 38.3, "nurses_graduation").tag("مناصب 2026", 34.8).nums([(8000, I(0), "منصب فالصحة", 36.6)], top=380)
-s = S("s9", 38.3, 43.9).board().tag("من بين 8.000 منصب", 38.35, top=90) \
-    .nums([(5000, I(0), "ممرضين وتقنيين", 38.5), (250, PRE(""), "🩺 أطباء عامين", 41.7)], top=380)
+s = S("s9", 34.7, 43.9).board().tag("مناصب 2026", 34.8, top=90) \
+    .nums([(8000, I(0), "منصب فالصحة", 36.6), (5000, I(0), "ممرضين وتقنيين", 38.5), (250, PRE(""), "🩺 أطباء عامين", 41.7)], top=330)
 s.iso(260, 720, 50, 39.5, per_row=25, size=40, icon="👤", op=0.9)
 s.raw(f'<div id="isl9" class="lab" style="left:260px;top:880px;font-size:30px;color:#dfe6f3">👤 = 100 منصب · 50 = 5.000</div>', IN("#isl9", s.at(40.2)))
-S("s9", 43.9, 48.0).image("fatima_new.jpg", ai=True).note("البرج جديد · السكانير جديد", 45.9, bottom=200)
+S("s9", 43.9, 48.0).vside("vs_facade.mp4", 0.5, cr="TOP TOURIST").tag("بالنسبة لفاطمة", 44.0).note("البرج جديد · السكانير جديد", 45.9, bottom=460)
 S("s9", 48.0, end("s9")).image("fatima_old_er.jpg", kb=(1.12, 1.04), ai=True) \
     .words([("إلا", 48.1), ("ما", 48.6), ("كانش", 48.7), ("الطبيب", 49.0), ("…", 49.4), ("النمرة", 49.9), ("غادي", 50.5), ("تبقى", 50.9), ("طويلة", 51.1)], keys=(3,), y=860, size=60)
 
@@ -595,10 +599,10 @@ S("s9", 48.0, end("s9")).image("fatima_old_er.jpg", kb=(1.12, 1.04), ai=True) \
 s = S("s10", 0, 9.5).vside("vs_outro.mp4", 0.0, cr="TOP TOURIST")
 stamp(s, "r1", "الأكبر ✗", RED, 1300, 250, 2.1)
 stamp(s, "r2", "الأعلى · حسب الوزير", GOLD, 860, 520, 5.0)
-S("s10", 9.5, 13.0).image("fatima_bus.jpg", kb=(1.22, 1.3), pos="38% 85%", ai=True) \
+A("s10", 9.5, 13.0, "fatima_in_bus2") \
     .words([("بالوقت", 10.6), ("اللي", 11.1), ("كتسنا", 11.2), ("فاطمة", 11.7)], keys=(0,), y=840)
-A("s10", 13.0, VD["s10"] + 0.6, "rabat_sale_bridge") \
-    .raw(f'<div id="cta" class="card" style="left:360px;top:300px;width:1200px;padding:40px 30px;font-size:58px;line-height:1.4">شحال كتسناو فالمستعجلات؟<div style="color:{GOLD};font-size:46px">كتبوه فالتعليقات 👇</div></div>',
+S("s10", 13.0, VD["s10"] + 0.6).vside("vs_bus.mp4", 0.0, cr="TOP TOURIST") \
+    .raw(f'<div id="cta" class="card" style="left:780px;top:330px;width:1060px;padding:40px 30px;font-size:58px;line-height:1.4">شحال كتسناو فالمستعجلات؟<div style="color:{GOLD};font-size:46px">كتبوه فالتعليقات 👇</div></div>',
          IN("#cta", 0.3))
 s = S("s10", VD["s10"] + 0.6, VD["s10"] + 0.6 + END_CARD).board()
 s.raw(f'<div id="ec" style="position:absolute;left:0;right:0;top:360px;text-align:center;color:#fff;font-weight:900;font-size:110px">أرشيبال</div>'

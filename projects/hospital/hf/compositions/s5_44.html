@@ -40,13 +40,13 @@
 </style>
 <div id="root" data-composition-id="s5_44" data-width="1920" data-height="1080">
 <div id="s5_44-cam" class="cam">
-<div class="board"></div><div id="s5_44-gr1" class="grid"></div><div id="s5_44-sw2" class="sweep"></div><svg width="1920" height="1080" style="position:absolute;left:0;top:0"><path id="s5_44-be3" d="M1920 980 L1240 980 L1210 930 L1180 1030 L1150 980 L620 980 L590 930 L560 1030 L530 980 L0 980" fill="none" stroke="rgba(245,184,0,.16)" stroke-width="5" stroke-dasharray="2400" stroke-dashoffset="2400"/></svg><div id="s5_44-tag4" class="tag" style="top:90px"><div id="s5_44-tag4b" class="tagb">3. شنو فيه؟</div></div><div id="s5_44-nm5" class="nums" style="top:380px"><div id="s5_44-nm5c0" class="num"><div id="s5_44-nm5v0" class="nv">&nbsp;</div><div class="nc">🛏️ سرير</div></div></div>
+<img id="s5_44-bg1" class="bg" src="assets/img/fatima_waiting_home.jpg" style="object-position:50% 50%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s5_44-ln2" class="line" style="top:860px"><span id="s5_44-ln2w0" style="font-size:66px">بلاصة</span><span id="s5_44-ln2w1" style="font-size:66px">ما</span><span id="s5_44-ln2w2" style="font-size:66px">تسنا</span><span id="s5_44-ln2w3" style="font-size:66px">شهور</span></div>
 </div></div>
 <script>
 const root = gsap.timeline({ paused: true });
 const tl = gsap.timeline();
-const D = 5.0;
-root.fromTo("#s5_44-gr1",{x:0,y:0},{x:-120,y:120,duration:5.4,ease:"none"},0);root.fromTo("#s5_44-sw2",{x:-800},{x:2000,duration:3.2,repeat:0,ease:"power1.inOut"},0);root.fromTo("#s5_44-be3",{strokeDashoffset:2400},{strokeDashoffset:-2400,duration:3.2,repeat:0,ease:"none"},0);tl.fromTo("#s5_44-tag4b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.20);tl.to("#s5_44-tag4",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.75);gsap.set("#s5_44-nm5c0",{opacity:0});tl.fromTo("#s5_44-nm5c0",{opacity:0,y:30,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},3.10);{const o={v:0},el=document.querySelector("#s5_44-nm5v0"),f=v=>Math.round(v).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,'.');el.textContent=f(0);tl.to(o,{v:1089,duration:0.8,ease:"power2.out",onUpdate:()=>{el.textContent=f(o.v);}},3.10);}tl.fromTo("#s5_44-nm5v0",{scale:1},{scale:1.14,duration:0.12,yoyo:true,repeat:1,ease:"power2.out"},3.90);tl.to("#s5_44-nm5",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.75);
+const D = 2.3;
+root.fromTo("#s5_44-bg1",{scale:1.16,x:-36},{scale:1.05,x:36,duration:2.6999999999999997,ease:"none"},0);tl.fromTo("#s5_44-ln2w0",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},0.00);tl.fromTo("#s5_44-ln2w1",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},0.55);tl.fromTo("#s5_44-ln2w2",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},0.75);tl.fromTo("#s5_44-ln2w3",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},1.25);tl.to("#s5_44-ln2w3",{color:"#F5B800",duration:0.2},1.35);tl.to("#s5_44-ln2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},2.05);
 root.add(tl, 0.4);
 root.fromTo("#s5_44-cam",{clipPath:"inset(0% 0% 0% 100%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:0.4,ease:"power3.inOut"},0);
 root.fromTo("#s5_44-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);

@@ -40,13 +40,13 @@
 </style>
 <div id="root" data-composition-id="s5_46" data-width="1920" data-height="1080">
 <div id="s5_46-cam" class="cam">
-<img id="s5_46-bg1" class="bg" src="assets/img/operating_room.jpg" style="object-position:50% 50%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s5_46-nm2" class="nums" style="top:380px"><div id="s5_46-nm2c0" class="num"><div id="s5_46-nm2v0" class="nv">&nbsp;</div><div class="nc">قاعة عمليات</div></div></div>
+<video id="s5_46-v1" class="bg" src="assets/clips/floors.mp4" data-start="0" data-duration="5.50" data-media-start="1.00" data-track-index="0" muted playsinline></video><div class="ai">تصور توضيحي (3D)</div><div id="s5_46-ln2" class="line" style="top:600px"><span id="s5_46-ln2w0" style="font-size:76px">كلشي</span><span id="s5_46-ln2w1" style="font-size:76px">فنفس</span><span id="s5_46-ln2w2" style="font-size:76px">البناية</span></div><div id="s5_46-nt3" class="note" style="bottom:130px"><div class="noteb" style="background:#F5B800;color:#0A1830">من المستعجلات حتى قاعة العمليات</div></div>
 </div></div>
 <script>
 const root = gsap.timeline({ paused: true });
 const tl = gsap.timeline();
-const D = 2.0;
-root.fromTo("#s5_46-bg1",{scale:1.16,x:36},{scale:1.05,x:-36,duration:2.4,ease:"none"},0);gsap.set("#s5_46-nm2c0",{opacity:0});tl.fromTo("#s5_46-nm2c0",{opacity:0,y:30,scale:0.9},{opacity:1,y:0,scale:1,duration:0.3,ease:"power3.out"},0.10);{const o={v:0},el=document.querySelector("#s5_46-nm2v0"),f=v=>''+Math.round(v)+'';el.textContent=f(0);tl.to(o,{v:33,duration:0.8,ease:"power2.out",onUpdate:()=>{el.textContent=f(o.v);}},0.10);}tl.fromTo("#s5_46-nm2v0",{scale:1},{scale:1.14,duration:0.12,yoyo:true,repeat:1,ease:"power2.out"},0.90);tl.to("#s5_46-nm2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},1.75);
+const D = 5.1;
+tl.fromTo("#s5_46-ln2w0",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},0.00);tl.fromTo("#s5_46-ln2w1",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},1.35);tl.fromTo("#s5_46-ln2w2",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},1.45);tl.to("#s5_46-ln2w2",{color:"#F5B800",duration:0.2},1.55);tl.to("#s5_46-ln2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.85);tl.fromTo("#s5_46-nt3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},2.40);tl.to("#s5_46-nt3",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.85);
 root.add(tl, 0.4);
 root.fromTo("#s5_46-cam",{clipPath:"circle(0% at 50% 50%)"},{clipPath:"circle(80% at 50% 50%)",duration:0.4,ease:"power2.inOut"},0);
 root.fromTo("#s5_46-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);

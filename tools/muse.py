@@ -16,8 +16,9 @@ import requests
 # --ma : make people, places and objects read as real, contemporary Morocco (not a tourist cliché)
 MA_STYLE = ("Set in contemporary Morocco, photorealistic documentary photo. People are Moroccan (North African / Amazigh / Arab features, "
             "varied ages and skin tones), dressed as Moroccans really dress today: a mix of modern clothes, djellabas, hijabs in muted colours, "
-            "some women without headscarf; Moroccan doctors and nurses in white coats or green/blue scrubs. Real Moroccan details: "
-            "Arabic and French signage (no real brand names), zellige tiles, plastered walls, Moroccan public-hospital furniture, "
+            "some women without headscarf. Show ONLY the people, place and objects the prompt describes: no doctors, nurses or "
+            "hospital elements unless the prompt asks for them. Real Moroccan details: "
+            "Arabic and French signage (no real brand names), zellige tiles, plastered walls, "
             "red-white Moroccan flags only when relevant, Rabat blue petit taxis in street scenes. Natural light, no orientalist clichés, "
             "no camels or desert unless asked, no text overlays, no logos, no watermark.")
 args = [a for a in sys.argv[1:] if a != "--ma"]

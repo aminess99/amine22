@@ -39,14 +39,14 @@
 .iso span{display:inline-block;text-align:center;}
 </style>
 <div id="root" data-composition-id="s4_32" data-width="1920" data-height="1080">
-<div id="s4_32-cam" class="cam">
-<div class="board"></div><div id="s4_32-gr1" class="grid"></div><div id="s4_32-sw2" class="sweep"></div><svg width="1920" height="1080" style="position:absolute;left:0;top:0"><path id="s4_32-be3" d="M1920 980 L1240 980 L1210 930 L1180 1030 L1150 980 L620 980 L590 930 L560 1030 L530 980 L0 980" fill="none" stroke="rgba(245,184,0,.16)" stroke-width="5" stroke-dasharray="2400" stroke-dashoffset="2400"/></svg><div id="s4_32-tag4" class="tag" style="top:420px"><div id="s4_32-tag4b" class="tagb">1. علاش بالطول؟</div></div>
+<div id="s4_32-cam" class="cam R">
+<div class="board"></div><div id="s4_32-gr1" class="grid"></div><div id="s4_32-sw2" class="sweep"></div><svg width="1920" height="1080" style="position:absolute;left:0;top:0"><path id="s4_32-be3" d="M1920 980 L1240 980 L1210 930 L1180 1030 L1150 980 L620 980 L590 930 L560 1030 L530 980 L0 980" fill="none" stroke="rgba(245,184,0,.16)" stroke-width="5" stroke-dasharray="2400" stroke-dashoffset="2400"/></svg><video id="s4_32-v4" class="vc" src="assets/clips/vs_site.mp4" data-start="0" data-duration="2.70" data-media-start="6.00" data-track-index="0" muted playsinline style="left:150px;top:52px;width:540px;height:960px;"></video><div class="cr" style="z-index:3">الفيديو: Aymenproduction</div><div id="s4_32-nt5" class="note" style="bottom:460px"><div class="noteb" style="background:#F5B800;color:#0A1830">فقلب الرباط · الأرض قليلة وغالية</div></div>
 </div></div>
 <script>
 const root = gsap.timeline({ paused: true });
 const tl = gsap.timeline();
-const D = 3.6;
-root.fromTo("#s4_32-gr1",{x:0,y:0},{x:-120,y:120,duration:4.0,ease:"none"},0);root.fromTo("#s4_32-sw2",{x:-800},{x:2000,duration:3.2,repeat:0,ease:"power1.inOut"},0);root.fromTo("#s4_32-be3",{strokeDashoffset:2400},{strokeDashoffset:-2400,duration:3.2,repeat:0,ease:"none"},0);tl.fromTo("#s4_32-tag4b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.20);tl.to("#s4_32-tag4",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},3.35);
+const D = 2.3;
+root.fromTo("#s4_32-gr1",{x:0,y:0},{x:-120,y:120,duration:2.6999999999999997,ease:"none"},0);root.fromTo("#s4_32-sw2",{x:-800},{x:2000,duration:3.2,repeat:0,ease:"power1.inOut"},0);root.fromTo("#s4_32-be3",{strokeDashoffset:2400},{strokeDashoffset:-2400,duration:3.2,repeat:0,ease:"none"},0);root.fromTo("#s4_32-v4",{opacity:0,x:-260,rotation:-4.5},{opacity:1,x:0,rotation:-1.5,duration:0.5,ease:"power3.out"},0.00);tl.to("#s4_32-v4",{y:-14,duration:1.6,yoyo:true,repeat:1,ease:"sine.inOut"},0.20);tl.fromTo("#s4_32-nt5",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.10);tl.to("#s4_32-nt5",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},2.05);
 root.add(tl, 0.4);
 root.fromTo("#s4_32-cam",{clipPath:"inset(0% 0% 0% 100%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:0.4,ease:"power3.inOut"},0);
 root.fromTo("#s4_32-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);

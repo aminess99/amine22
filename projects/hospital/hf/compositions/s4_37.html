@@ -40,13 +40,13 @@
 </style>
 <div id="root" data-composition-id="s4_37" data-width="1920" data-height="1080">
 <div id="s4_37-cam" class="cam">
-<img id="s4_37-bg1" class="bg" src="assets/img/corridor_wheelchair.jpg" style="object-position:50% 50%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s4_37-ln2" class="line" style="top:860px"><span id="s4_37-ln2w0" style="font-size:66px">ما</span><span id="s4_37-ln2w1" style="font-size:66px">كيمشيوش</span><span id="s4_37-ln2w2" style="font-size:66px">مسافات</span><span id="s4_37-ln2w3" style="font-size:66px">طويلة</span></div>
+<video id="s4_37-v1" class="bg" src="assets/clips/floors.mp4" data-start="0" data-duration="7.24" data-media-start="4.00" data-track-index="0" muted playsinline></video><div class="ai">تصور توضيحي (3D)</div><div id="s4_37-nt2" class="note" style="bottom:200px"><div class="noteb" style="background:#F5B800;color:#0A1830">التوزيع طابق بطابق: ما منشورش رسمياً</div></div>
 </div></div>
 <script>
 const root = gsap.timeline({ paused: true });
 const tl = gsap.timeline();
-const D = 2.8;
-root.fromTo("#s4_37-bg1",{scale:1.04,x:-36},{scale:1.16,x:36,duration:3.1999999999999997,ease:"none"},0);tl.fromTo("#s4_37-ln2w0",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},0.15);tl.fromTo("#s4_37-ln2w1",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},0.45);tl.fromTo("#s4_37-ln2w2",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},0.75);tl.fromTo("#s4_37-ln2w3",{opacity:0,y:22},{opacity:1,y:0,duration:0.22,ease:"power3.out"},1.15);tl.to("#s4_37-ln2w3",{color:"#F5B800",duration:0.2},1.25);tl.to("#s4_37-ln2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},2.55);
+const D = 6.84;
+tl.fromTo("#s4_37-nt2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.60);tl.to("#s4_37-nt2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},6.59);
 root.add(tl, 0.4);
 root.fromTo("#s4_37-cam",{clipPath:"circle(0% at 50% 50%)"},{clipPath:"circle(80% at 50% 50%)",duration:0.4,ease:"power2.inOut"},0);
 root.fromTo("#s4_37-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);

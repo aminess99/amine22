@@ -40,13 +40,13 @@
 </style>
 <div id="root" data-composition-id="s2_19" data-width="1920" data-height="1080">
 <div id="s2_19-cam" class="cam">
-<img id="s2_19-bg1" class="bg" src="assets/img/rabat_crowd.jpg" style="object-position:50% 50%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s2_19-nt2" class="note" style="bottom:300px"><div class="noteb" style="background:#F5B800;color:#0A1830">عدد السكان كبر</div></div><div id="s2_19-nt3" class="note" style="bottom:190px"><div class="noteb" style="background:#F5B800;color:#0A1830">الضغط ولّى كبير</div></div>
+<img id="s2_19-bg1" class="bg" src="assets/img/fatima_old_er.jpg" style="object-position:50% 50%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s2_19-tag2" class="tag" style="top:110px"><div id="s2_19-tag2b" class="tagb">فاطمة فالمستعجلات</div></div>
 </div></div>
 <script>
 const root = gsap.timeline({ paused: true });
 const tl = gsap.timeline();
-const D = 3.3;
-root.fromTo("#s2_19-bg1",{scale:1.04,x:36},{scale:1.16,x:-36,duration:3.6999999999999997,ease:"none"},0);tl.fromTo("#s2_19-nt2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.10);tl.to("#s2_19-nt2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},3.05);tl.fromTo("#s2_19-nt3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.30);tl.to("#s2_19-nt3",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},3.05);
+const D = 3.0;
+root.fromTo("#s2_19-bg1",{scale:1.0,x:36},{scale:1.08,x:-36,duration:3.4,ease:"none"},0);tl.fromTo("#s2_19-tag2b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.20);tl.to("#s2_19-tag2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},2.75);
 root.add(tl, 0.4);
 root.fromTo("#s2_19-cam",{clipPath:"circle(0% at 50% 50%)"},{clipPath:"circle(80% at 50% 50%)",duration:0.4,ease:"power2.inOut"},0);
 root.fromTo("#s2_19-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);

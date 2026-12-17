@@ -29,6 +29,7 @@ CLIPS = [  # name, source, start, duration, layout, cover_y0
     ("vs_tallest", "v5", 8.0, 7.0, "side", 0),
     ("vs_block", "v7", 0.0, 13.5, "side", 0),
     ("vs_outro", "v5", 14.0, 11.0, "side", 0),
+    ("vs_bus", "v1", 15.5, 9.0, "side", 0),
 ]
 
 

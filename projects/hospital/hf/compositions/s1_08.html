@@ -40,13 +40,13 @@
 </style>
 <div id="root" data-composition-id="s1_08" data-width="1920" data-height="1080">
 <div id="s1_08-cam" class="cam">
-<img id="s1_08-bg1" class="bg" src="assets/img/fatima_bus.jpg" style="object-position:38% 85%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s1_08-tag2" class="tag" style="top:110px"><div id="s1_08-tag2b" class="tagb">فاطمة · 58 عام · سلا</div></div><div id="s1_08-nt3" class="note" style="bottom:150px"><div class="noteb" style="background:#F5B800;color:#0A1830">شخصية توضيحية</div></div>
+<img id="s1_08-bg1" class="bg" src="assets/img/fatima_portrait.jpg" style="object-position:30% 40%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s1_08-tag2" class="tag" style="top:110px"><div id="s1_08-tag2b" class="tagb">فاطمة · 58 عام · سلا</div></div><div id="s1_08-nt3" class="note" style="bottom:150px"><div class="noteb" style="background:#F5B800;color:#0A1830">شخصية توضيحية</div></div>
 </div></div>
 <script>
 const root = gsap.timeline({ paused: true });
 const tl = gsap.timeline();
 const D = 7.0;
-root.fromTo("#s1_08-bg1",{scale:1.28,x:-36},{scale:1.36,x:36,duration:7.4,ease:"none"},0);tl.fromTo("#s1_08-tag2b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.90);tl.to("#s1_08-tag2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},6.75);tl.fromTo("#s1_08-nt3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},5.60);tl.to("#s1_08-nt3",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},6.75);
+root.fromTo("#s1_08-bg1",{scale:1.16,x:-36},{scale:1.05,x:36,duration:7.4,ease:"none"},0);tl.fromTo("#s1_08-tag2b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.90);tl.to("#s1_08-tag2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},6.75);tl.fromTo("#s1_08-nt3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},5.60);tl.to("#s1_08-nt3",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},6.75);
 root.add(tl, 0.4);
 root.fromTo("#s1_08-cam",{clipPath:"inset(0% 0% 0% 100%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:0.4,ease:"power3.inOut"},0);
 root.fromTo("#s1_08-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);

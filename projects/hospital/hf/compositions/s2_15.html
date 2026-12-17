@@ -40,13 +40,13 @@
 </style>
 <div id="root" data-composition-id="s2_15" data-width="1920" data-height="1080">
 <div id="s2_15-cam" class="cam">
-<img id="s2_15-bg1" class="bg" src="assets/img/med_students.jpg" style="object-position:50% 50%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s2_15-nt2" class="note" style="bottom:330px"><div class="noteb" style="background:#F5B800;color:#0A1830">كيعالج</div></div><div id="s2_15-nt3" class="note" style="bottom:230px"><div class="noteb" style="background:#F5B800;color:#0A1830">كيكوّن الأطباء</div></div><div id="s2_15-nt4" class="note" style="bottom:130px"><div class="noteb" style="background:#F5B800;color:#0A1830">كيستقبل مرضى من جهات بعيدة</div></div>
+<img id="s2_15-bg1" class="bg" src="assets/img/ibnsina_scholar.jpg" style="object-position:50% 50%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s2_15-tag2" class="tag" style="top:110px"><div id="s2_15-tag2b" class="tagb">ابن سينا (980–1037)</div><div id="s2_15-tag2s" class="sub">طبيب وفيلسوف</div></div>
 </div></div>
 <script>
 const root = gsap.timeline({ paused: true });
 const tl = gsap.timeline();
-const D = 4.7;
-root.fromTo("#s2_15-bg1",{scale:1.04,x:36},{scale:1.16,x:-36,duration:5.1000000000000005,ease:"none"},0);tl.fromTo("#s2_15-nt2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.60);tl.to("#s2_15-nt2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.45);tl.fromTo("#s2_15-nt3",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.50);tl.to("#s2_15-nt3",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.45);tl.fromTo("#s2_15-nt4",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},2.60);tl.to("#s2_15-nt4",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.45);
+const D = 5.2;
+root.fromTo("#s2_15-bg1",{scale:1.04,x:36},{scale:1.16,x:-36,duration:5.6000000000000005,ease:"none"},0);tl.fromTo("#s2_15-tag2b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.60);tl.fromTo("#s2_15-tag2s",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},2.20);tl.to("#s2_15-tag2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},4.95);
 root.add(tl, 0.4);
 root.fromTo("#s2_15-cam",{opacity:0,x:140,filter:"blur(18px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.4,ease:"power3.out"},0);
 root.fromTo("#s2_15-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);

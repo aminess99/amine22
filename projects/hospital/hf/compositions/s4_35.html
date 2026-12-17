@@ -40,13 +40,13 @@
 </style>
 <div id="root" data-composition-id="s4_35" data-width="1920" data-height="1080">
 <div id="s4_35-cam" class="cam">
-<img id="s4_35-bg1" class="bg" src="assets/img/rabat_aerial_dense.jpg" style="object-position:50% 50%;"><div class="dim"></div><div class="ai">ذكاء اصطناعي</div><div id="s4_35-nt2" class="note" style="bottom:190px"><div class="noteb" style="background:#F5B800;color:#0A1830">الأرض قليلة وغالية</div></div>
+<div class="board"></div><div id="s4_35-gr1" class="grid"></div><div id="s4_35-sw2" class="sweep"></div><svg width="1920" height="1080" style="position:absolute;left:0;top:0"><path id="s4_35-be3" d="M1920 980 L1240 980 L1210 930 L1180 1030 L1150 980 L620 980 L590 930 L560 1030 L530 980 L0 980" fill="none" stroke="rgba(245,184,0,.16)" stroke-width="5" stroke-dasharray="2400" stroke-dashoffset="2400"/></svg><div id="s4_35-tag4" class="tag" style="top:110px"><div id="s4_35-tag4b" class="tagb">نفق تحت الأرض</div></div><div id="tb1" class="card" style="left:1180px;top:400px;width:480px;padding:40px 0;font-size:54px">🏥 المستشفى</div><div id="tb2" class="card" style="left:260px;top:400px;width:480px;padding:40px 0;font-size:54px">🎓 كلية الطب</div><div id="tbl" style="position:absolute;left:740px;top:520px;width:440px;height:0;border-top:12px dashed #F5B800;transform-origin:100% 50%"></div><div id="tbn" class="lab" style="left:0;right:0;top:600px;text-align:center">للطلبة</div>
 </div></div>
 <script>
 const root = gsap.timeline({ paused: true });
 const tl = gsap.timeline();
-const D = 2.3;
-root.fromTo("#s4_35-bg1",{scale:1.04,x:36},{scale:1.16,x:-36,duration:2.6999999999999997,ease:"none"},0);tl.fromTo("#s4_35-nt2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.00);tl.to("#s4_35-nt2",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},2.05);
+const D = 6.9;
+root.fromTo("#s4_35-gr1",{x:0,y:0},{x:-120,y:120,duration:7.300000000000001,ease:"none"},0);root.fromTo("#s4_35-sw2",{x:-800},{x:2000,duration:3.2,repeat:1,ease:"power1.inOut"},0);root.fromTo("#s4_35-be3",{strokeDashoffset:2400},{strokeDashoffset:-2400,duration:3.2,repeat:1,ease:"none"},0);tl.fromTo("#s4_35-tag4b",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.10);tl.to("#s4_35-tag4",{opacity:0,filter:"blur(8px)",duration:0.2,ease:"power2.in"},6.65);tl.fromTo("#tb1",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},1.30);tl.fromTo("#tb2",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},2.50);tl.fromTo("#tbl",{scaleX:0},{scaleX:1,duration:0.8,ease:"power2.out"},3.10);tl.fromTo("#tbn",{opacity:0,y:30},{opacity:1,y:0,duration:0.3,ease:"power3.out"},4.30);
 root.add(tl, 0.4);
 root.fromTo("#s4_35-cam",{clipPath:"inset(0% 0% 0% 100%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:0.4,ease:"power3.inOut"},0);
 root.fromTo("#s4_35-cam",{scale:1},{scale:1.035,duration:D+0.4,ease:"none"},0);
