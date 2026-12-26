@@ -1,25 +1,26 @@
 /* الملعب: العشب والمدرجات والجمهور والأضواء والمرميان والكرة */
 class World {
-  constructor(canvas) {
-    const R = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  constructor(canvas, lvl = 2) { /* 0 أخف وضع، 1 هاتف، 2 حاسوب */
+    this.lvl = lvl;
+    const R = this.r = new THREE.WebGLRenderer({ canvas, antialias: lvl > 1 });
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08;
-    this.pr = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(this.pr);
+    this.pr = 1; R.setPixelRatio(1);
     const S = this.s = new THREE.Scene(); S.fog = new THREE.Fog('#5a4a63', 120, 330); this.cam = new THREE.PerspectiveCamera(32, 2, .3, 500);
-    S.add(new THREE.HemisphereLight('#dfe6ff', '#3f6a35', 1.7)); const L = this.sun = new THREE.DirectionalLight('#fff3df', 3); L.castShadow = true; L.shadow.mapSize.set(2048, 2048); Object.assign(L.shadow.camera, { left: -34, right: 34, top: 26, bottom: -26, near: 10, far: 120 }); L.shadow.bias = -.0006; L.shadow.normalBias = .03; S.add(L, L.target);
+    S.add(new THREE.HemisphereLight('#dfe6ff', '#3f6a35', 1.7)); const L = this.sun = new THREE.DirectionalLight('#fff3df', 3); L.castShadow = true; L.shadow.mapSize.setScalar(lvl > 1 ? 2048 : 1024); Object.assign(L.shadow.camera, { left: -34, right: 34, top: 26, bottom: -26, near: 10, far: 120 }); L.shadow.bias = -.0006; L.shadow.normalBias = .03; S.add(L, L.target);
     const fill = new THREE.DirectionalLight('#a9b8ff', .9); fill.position.set(30, 25, -40); S.add(fill);
     this.u = { time: { value: 0 }, joy: { value: 0 } }; this.sky(); this.pitch(); this.stands(); this.goals(); this.boards(); this.makeBall(); this.marks();
   }
   sky() { const g = new THREE.SphereGeometry(320, 24, 12), t = canvasTex(4, 256, (x, w, h) => { const q = x.createLinearGradient(0, 0, 0, h); [[0, '#141a3c'], [.28, '#2c2f63'], [.42, '#8a5a7c'], [.49, '#ee9a6b'], [.53, '#6b4a5e'], [1, '#20202c']].forEach(c => q.addColorStop(...c)); x.fillStyle = q; x.fillRect(0, 0, w, h); }); this.s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false }))); }
   pitch() {
-    const W = 120, H = 82, k = 2048 / W, tex = canvasTex(2048, 1400, (x, w, h) => {
+    const W = 120, H = 82, pw = [768, 1024, 2048][this.lvl], k = pw / W, tex = canvasTex(pw, Math.round(pw * H / W), (x, w, h) => {
       x.fillStyle = '#2f7a2c'; x.fillRect(0, 0, w, h); const X = v => (v + W / 2) * k, Z = v => (v + H / 2) * k;
       const sw = 105 / 20; for (let i = -2; i < 22; i++) { x.fillStyle = i & 1 ? '#33802f' : '#296f29'; x.fillRect(X(-52.5 + i * sw), 0, sw * k + 1, h); }
-      for (let i = 0; i < 26000; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(255,255,180,.045)' : 'rgba(0,30,0,.07)'; x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1 + Math.random() * 2); }
-      for (const gx of [-49, 49]) for (let i = 0; i < 500; i++) { x.fillStyle = 'rgba(120,125,60,.028)'; x.beginPath(); x.arc(X(gx + gaussN() * 2.6), Z(gaussN() * 3), 6 + Math.random() * 10, 0, 7); x.fill(); }
+      for (let i = 0; i < pw * 12; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(255,255,180,.045)' : 'rgba(0,30,0,.07)'; x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1 + Math.random() * 2); }
+      for (const gx of [-49, 49]) for (let i = 0; i < 500; i++) { x.fillStyle = 'rgba(120,125,60,.028)'; x.beginPath(); x.arc(X(gx + gaussN() * 2.6), Z(gaussN() * 3), (6 + Math.random() * 10) * pw / 2048, 0, 7); x.fill(); }
       x.strokeStyle = 'rgba(255,255,255,.93)'; x.fillStyle = x.strokeStyle; x.lineWidth = .16 * k; const rect = (a, b, c, d) => x.strokeRect(X(a), Z(b), (c - a) * k, (d - b) * k), dot = (a, b) => { x.beginPath(); x.arc(X(a), Z(b), .2 * k, 0, 7); x.fill(); }, arc = (a, b, r, s, e) => { x.beginPath(); x.arc(X(a), Z(b), r * k, s, e); x.stroke(); };
       rect(-52.5, -34, 52.5, 34); x.beginPath(); x.moveTo(X(0), Z(-34)); x.lineTo(X(0), Z(34)); x.stroke(); arc(0, 0, 9.15, 0, 7); dot(0, 0);
       for (const s of [-1, 1]) { const q = (a, z) => rect(Math.min(s * 52.5, s * (52.5 - a)), -z, Math.max(s * 52.5, s * (52.5 - a)), z); q(16.5, 20.16); q(5.5, 9.16); dot(s * 41.5, 0); const c = s > 0 ? Math.PI : 0; arc(s * 41.5, 0, 9.15, c - .925, c + .925); for (const z of [-1, 1]) arc(s * 52.5, z * 34, 1, s > 0 ? (z > 0 ? Math.PI : Math.PI / 2) : (z > 0 ? -Math.PI / 2 : 0), s > 0 ? (z > 0 ? Math.PI * 1.5 : Math.PI) : (z > 0 ? 0 : Math.PI / 2)); }
-    }); tex.anisotropy = this.r.capabilities.getMaxAnisotropy();
+    }); freeAfter(tex); tex.anisotropy = Math.min(this.lvl > 1 ? 16 : 4, this.r.capabilities.getMaxAnisotropy());
     const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tex, roughness: .95 })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; this.s.add(m);
     const o = new THREE.Mesh(new THREE.PlaneGeometry(260, 220), new THREE.MeshStandardMaterial({ color: '#4d3640', roughness: 1 })); o.rotation.x = -Math.PI / 2; o.position.y = -.05; this.s.add(o);
     const fl = new THREE.CylinderGeometry(.02, .02, 1.5, 6), fg = new THREE.PlaneGeometry(.45, .3); this.flags = []; for (const x of [-1, 1]) for (const z of [-1, 1]) { const p = new THREE.Mesh(fl, new THREE.MeshStandardMaterial({ color: '#fff' })); p.position.set(x * 52.5, .75, z * 34); const f = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: '#e5322d', side: THREE.DoubleSide })); f.position.set(.22, .6, 0); p.add(f); this.s.add(p); this.flags.push(p); }
@@ -34,14 +35,14 @@ class World {
       for (const [d0, y0, dd, dy, nr] of tiers) {
         const g = half + d0 * .75, g2 = half + (d0 + dd) * .75; quad(P(g, y0, d0), P(g2, y0 + dy, d0 + dd), P(-g2, y0 + dy, d0 + dd), P(-g, y0, d0), con);
         quad(P(-g, y0 - (d0 ? 3 : 1.4), d0), P(g, y0 - (d0 ? 3 : 1.4), d0), P(g, y0, d0), P(-g, y0, d0), wall);
-        for (let r = 0; r < nr; r++) { const f = (r + .5) / nr, w = half + (d0 + dd * f) * .75 - 1; for (let u = -w; u < w; u += .92) { if (Math.abs((u + 200) % 17) < 1.4 || Math.random() < .07) continue; const p = P(u + Math.random() * .3, y0 + dy * f, d0 + dd * f); spots.push([p, ang]); } }
+        for (let r = 0; r < nr; r++) { const f = (r + .5) / nr, w = half + (d0 + dd * f) * .75 - 1; for (let u = -w; u < w; u += .92) { if (Math.abs((u + 200) % 17) < 1.4 || Math.random() < [.72, .5, .07][this.lvl]) continue; const p = P(u + Math.random() * .3, y0 + dy * f, d0 + dd * f); spots.push([p, ang]); } }
       }
       const gr = half + 26; quad(P(-gr, 33, 14), P(-gr - 6, 30, 36), P(gr + 6, 30, 36), P(gr, 33, 14), roofM);
       quad(P(-gr, 31.4, 14), P(gr, 31.4, 14), P(gr, 33.1, 14), P(-gr, 33.1, 14), new THREE.MeshBasicMaterial({ color: '#fff6e2', fog: false }));
       quad(P(-g3(half), 25, 34), P(g3(half), 25, 34), P(g3(half) + 6, 31, 36), P(-g3(half) - 6, 31, 36), con);
     }; const g3 = h => h + 26;
     side(0, 41, 50, [13, 13]); side(Math.PI, 41, 50, [13, 13]); side(Math.PI / 2, 60, 33, [13, 13]); side(-Math.PI / 2, 60, 33, [13, 13]);
-    const n = spots.length, g = new THREE.PlaneGeometry(.8, 1.25); g.translate(0, .62, 0); const seed = new Float32Array(n); for (let i = 0; i < n; i++) seed[i] = Math.random(); g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 1));
+    const n = spots.length, g = new THREE.PlaneGeometry(...[[1.25, 1.5], [1.05, 1.4], [.8, 1.25]][this.lvl]); g.translate(0, .62, 0); const seed = new Float32Array(n); for (let i = 0; i < n; i++) seed[i] = Math.random(); g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 1));
     const tex = canvasTex(64, 100, (x) => { x.clearRect(0, 0, 64, 100); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(11, 40, 42, 60, 15); x.fill(); x.fillStyle = '#c99a78'; x.beginPath(); x.ellipse(32, 24, 12, 15, 0, 0, 7); x.fill(); x.fillStyle = '#2a1d18'; x.beginPath(); x.ellipse(32, 16, 13, 10, 0, 0, 7); x.fill(); });
     const m = new THREE.MeshLambertMaterial({ map: tex, alphaTest: .5 }); m.onBeforeCompile = s => { s.uniforms.time = this.u.time; s.uniforms.joy = this.u.joy; s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb*=mix(vColor*1.5,vec3(1.25),step(.6,vMapUv.y));'); s.vertexShader = 'attribute float seed;uniform float time,joy;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n float js=max(joy,step(.93,seed)*.35);transformed.y+=abs(sin(time*(5.+seed*3.)+seed*40.))*js*.55;transformed.x+=sin(time*1.3+seed*50.)*.03;'); };
     const c = this.crowd = new THREE.InstancedMesh(g, m, n), o = new THREE.Object3D(); spots.forEach(([p, a], i) => { o.position.set(...p); o.rotation.y = a + Math.PI; o.scale.setScalar(.9 + Math.random() * .2); o.updateMatrix(); c.setMatrixAt(i, o.matrix); }); c.frustumCulled = false; this.spots = spots; this.s.add(c); this.paint(['#b5121b', '#ffffff'], ['#1d2f6f', '#ffffff']);
@@ -64,7 +65,7 @@ class World {
   reboard() { for (const m of this.bm || []) { this.s.remove(m); m.geometry.dispose(); m.material.map.dispose(); } this.boards(); }
   boards() { this.bm = [];
     const words = ['صافرة', 'العب بنزاهة', 'كرة القدم للجميع', 'صوت واحد', 'احترم الحكم', 'ليلة كروية'], cols = ['#e5322d', '#ffffff', '#1f1b2e', '#ffffff', '#e5322d', '#1f1b2e'];
-    const t = canvasTex(3072, 96, (x, w, h) => { const cw = w / 6; words.forEach((s, i) => { x.fillStyle = cols[i]; x.fillRect(i * cw, 0, cw + 1, h); x.fillStyle = cols[i] === '#ffffff' ? '#e5322d' : '#fff'; x.font = '64px Lalezar,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, (i + .5) * cw, h / 2 + 4); }); }); t.wrapS = THREE.RepeatWrapping; this.bt = [];
+    const bw = this.lvl > 1 ? 3072 : 1536, t = canvasTex(bw, bw / 32, (x, w, h) => { const cw = w / 6; words.forEach((s, i) => { x.fillStyle = cols[i]; x.fillRect(i * cw, 0, cw + 1, h); x.fillStyle = cols[i] === '#ffffff' ? '#e5322d' : '#fff'; x.font = `${h * .67}px Lalezar,Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, (i + .5) * cw, h / 2 + 4); }); }); t.wrapS = THREE.RepeatWrapping; this.bt = [];
     const put = (l, x, z, r) => { const q = t.clone(); q.needsUpdate = true; q.repeat.x = l / 34; this.bt.push(q); const m = new THREE.Mesh(new THREE.PlaneGeometry(l, 1), new THREE.MeshBasicMaterial({ map: q, color: '#d8d8d8' })); m.position.set(x, .5, z); m.rotation.y = r; this.s.add(m); this.bm.push(m); };
     put(108, 0, -38.2, 0); put(108, 0, 38.2, Math.PI); put(72, -58, 0, Math.PI / 2); put(72, 58, 0, -Math.PI / 2);
   }

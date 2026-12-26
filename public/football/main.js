@@ -2,9 +2,13 @@
 {
   const $ = i => document.getElementById(i), ui = $('ui'), hud = $('hud');
   const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem('saf-' + k) || '{}')); } catch { return d; } }, save = (k, v) => { try { localStorage.setItem('saf-' + k, JSON.stringify(v)); } catch { } };
-  const opt = load('opt', { a: 0, b: 8, diff: 1, half: 120, form: '4-3-3', cam: 'side', mute: false, hi: true }), cupS = load('cup', { on: false });
+  const opt = load('opt', { a: 0, b: 8, diff: 1, half: 120, form: '4-3-3', cam: 'side', mute: false, q: '' }), cupS = load('cup', { on: false });
   const pick = a => a[Math.random() * a.length | 0], shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   let W, squad, m = null, mode = 'demo', paused = false, frames = [], rep = null, demoT = 0, slow = 0, cupGame = false, recStop = 0;
+  /* الهواتف: لا رسوم ثلاثية الأبعاد في القائمة، ونسخة أخف داخل المباراة */
+  const phone = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory || 8) <= 4, safe = load('safe', { low: false, run: false }); let crashed = false;
+  if (safe.run) { crashed = true; safe.low = true; opt.q = 'lite'; } /* لم تُغلق آخر مباراة بشكل طبيعي */
+  const running = v => { safe.run = v; save('safe', safe); }; running(false); if (!opt.q) opt.q = phone ? 'lite' : 'hi';
   Sound.on = !opt.mute;
 
   /* ---------- القمصان ---------- */
@@ -20,6 +24,7 @@
   }
 
   /* ---------- الشاشات ---------- */
+  const ART = (() => { const crowd = []; for (let r = 0; r < 7; r++) for (let i = 0; i < 40; i++) crowd.push(`<circle cx="${i * 15.5 + (r % 2) * 7}" cy="${92 + r * 15}" r="5" fill="${['#fff', '#b5121b', '#0b6b3a', '#f7d117', '#d9c9d6'][(i * 7 + r * 5 + (i * r) % 3) % 5]}"/>`); return `<svg class="art" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#2c2f63"/><stop offset="1" stop-color="#ee9a6b"/></linearGradient></defs><path fill="url(#sk)" d="M0 0h600v120H0z"/><path fill="#8d8298" d="M0 82h600v120H0z"/>${crowd.join('')}<path fill="#fff6e2" d="M0 62h600v9H0z"/><path fill="#4a3a55" d="M0 71h600v12H0z"/><path fill="#a51f28" d="M0 194h600v18H0z"/><path fill="#33802f" d="M0 212h600v208H0z"/><path fill="#3b9037" d="M0 232h600v26H0zM0 292h600v44H0zM0 384h600v36H0z"/><path d="M95 212L0 306M505 212l95 94M60 247h480" stroke="#fff" stroke-width="4" fill="none"/><path d="M200 212v-88h200v88" stroke="#fff" stroke-width="7" fill="none"/><path d="M${Array.from({ length: 12 }, (_, i) => `${215 + i * 15.5} 128v84M`).join('')}204 145h192M204 162h192M204 179h192M204 196h192" stroke="#ffffff90" stroke-width="1.4" fill="none"/><ellipse cx="300" cy="381" rx="48" ry="8" fill="#1c4f1b"/><circle cx="300" cy="340" r="40" fill="#fff"/><path d="M300 322l17 12-6 20h-22l-6-20zM300 300l12 6-12 9-12-9zM340 337l-4 14-10-9 3-13zM260 337l4 14 10-9-3-13zM322 373l-14 7 0-13 12-4zM278 373l14 7 0-13-12-4z" fill="#e5322d"/></svg>`; })();
   const X = '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>', AR = r => `<svg viewBox="0 0 24 24"><path d="${r ? 'M8 4l8 8-8 8' : 'M16 4l-8 8 8 8'}"/></svg>`;
   const seg = (k, list) => `<div class="seg" role="group">${list.map(([v, n]) => `<button data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${String(opt[k]) === String(v)}">${n}</button>`).join('')}</div>`;
   const segs = { diff: () => `<div class="opt"><span>الصعوبة</span>${seg('diff', DIFF.map((d, i) => [i, d.n]))}</div>`, half: () => `<div class="opt"><span>مدة المباراة</span>${seg('half', [[120, '4 دقائق'], [180, '6 دقائق'], [300, '10 دقائق']])}</div>`, form: () => `<div class="opt"><span>خطتك</span>${seg('form', Object.keys(FORMS).map(f => [f, `<bdi dir="ltr">${f}</bdi>`]))}</div>` };
@@ -30,11 +35,11 @@
   const teamCol = k => { const t = TEAMS[opt[k]], q = kitsFor(TEAMS[opt.a], TEAMS[opt.b])[k === 'a' ? 0 : 1]; return `<div class="tm"><button class="ar" data-a="team" data-k="${k}" data-v="-1" aria-label="الفريق السابق">${AR(1)}</button><div class="mid">${shirt(q)}<h3>${t.n}</h3><small>${k === 'a' ? 'فريقك' : 'الخصم'}</small><div class="rate">${[['هجوم', t.att], ['وسط', t.mid], ['دفاع', t.def]].map(([n, v]) => `<span>${n}</span><div><i style="width:${(v - 55) * 2.3}%"></i></div><b>${v}</b>`).join('')}</div></div><button class="ar" data-a="team" data-k="${k}" data-v="1" aria-label="الفريق التالي">${AR(0)}</button></div>`; };
   const RN = ['دور الـ16', 'ربع النهائي', 'نصف النهائي', 'النهائي'];
   const V = {
-    home: () => `<section class="home"><div class="side"><h1>صافرة</h1><p>كرة قدم 11 ضد 11. المنتخبات بأسماء لاعبين خيالية.</p><button class="go" data-a="go" data-v="quick">مباراة سريعة</button><button data-a="cup">${cupS.on ? 'أكمل البطولة' : 'بطولة الـ16'}</button><button data-a="go" data-v="shoot">ركلات ترجيح</button><button data-a="go" data-v="how">طريقة اللعب</button><button data-a="go" data-v="opts">الإعدادات</button></div></section>`,
+    home: () => `<section class="home">${phone ? ART : ''}<div class="side"><h1>صافرة</h1><p>كرة قدم 11 ضد 11. المنتخبات بأسماء لاعبين خيالية.</p>${crashed ? '<p class="note">توقفت اللعبة في المرة السابقة، لذلك ستعمل الآن بأخف وضع.</p>' : ''}<button class="go" data-a="go" data-v="quick">مباراة سريعة</button><button data-a="cup">${cupS.on ? 'أكمل البطولة' : 'بطولة الـ16'}</button><button data-a="go" data-v="shoot">ركلات ترجيح</button><button data-a="go" data-v="how">طريقة اللعب</button><button data-a="go" data-v="opts">الإعدادات</button></div></section>`,
     quick: () => pickV('مباراة سريعة', 'quick'), shoot: () => pickV('ركلات ترجيح', 'shoot'),
     cupPick: () => `<section class="panel"><header><h2>اختر منتخبك للبطولة</h2><button class="x" data-a="go" data-v="home" aria-label="رجوع">${X}</button></header><div class="body"><div class="grid">${TEAMS.map((t, i) => `<button data-a="set" data-k="a" data-v="${i}" aria-pressed="${opt.a === i}">${shirt(t.home)}${t.n} ${ovr(t)}</button>`).join('')}</div><div class="opts">${segs.diff()}${segs.half()}${segs.form()}</div></div><div class="foot"><button class="cta" data-a="cupStart">ابدأ البطولة</button></div></section>`,
     cup: () => { const c = cupS, over = c.round > 3 || c.lost, list = c.fx[Math.min(c.round, c.fx.length - 1)]; return `<section class="panel"><header><h2>${c.lost ? 'انتهى مشوارك في ' + RN[c.round] : c.round > 3 ? 'مبروك! الكأس لـ' + TEAMS[c.me].n : RN[c.round]}</h2><button class="x" data-a="go" data-v="home" aria-label="رجوع">${X}</button></header><div class="body"><div class="steps">${RN.map((r, i) => `<span class="${i < c.round ? 'ok' : i === c.round ? 'on' : ''}">${r}</span>`).join('')}</div><ul class="fx">${list.map(f => `<li class="${f.a === c.me || f.b === c.me ? 'me' : ''}">${shirt(TEAMS[f.a].home)}<span>${TEAMS[f.a].n}</span><b>${f.s ? f.s[1] + ' - ' + f.s[0] : '×'}</b><span>${TEAMS[f.b].n}</span>${shirt(TEAMS[f.b].home)}</li>`).join('')}</ul></div><div class="foot">${over ? '<button class="cta" data-a="cupNew">بطولة جديدة</button>' : '<button class="cta" data-a="cupPlay">العب المباراة</button><button class="cta alt" data-a="cupNew">ابدأ من جديد</button>'}</div></section>`; },
-    opts: () => `<section class="panel"><header><h2>الإعدادات</h2><button class="x" data-a="back" aria-label="رجوع">${X}</button></header><div class="body"><div class="opts">${m && mode === 'play' ? '' : segs.diff() + segs.half() + segs.form()}<div class="opt"><span>الكاميرا</span>${seg('cam', [['side', 'جانبية'], ['far', 'بعيدة'], ['tall', 'خلف الهجوم']])}</div><div class="opt"><span>الصوت</span>${seg('mute', [[false, 'مفعّل'], [true, 'صامت']])}</div><div class="opt"><span>جودة الرسوم</span>${seg('hi', [[true, 'عالية'], [false, 'خفيفة']])}</div></div></div></section>`,
+    opts: () => `<section class="panel"><header><h2>الإعدادات</h2><button class="x" data-a="back" aria-label="رجوع">${X}</button></header><div class="body"><div class="opts">${m && mode === 'play' ? '' : segs.diff() + segs.half() + segs.form()}<div class="opt"><span>الكاميرا</span>${seg('cam', [['side', 'جانبية'], ['far', 'بعيدة'], ['tall', 'خلف الهجوم']])}</div><div class="opt"><span>الصوت</span>${seg('mute', [[false, 'مفعّل'], [true, 'صامت']])}</div><div class="opt"><span>جودة الرسوم</span>${seg('q', [['lite', 'خفيفة'], ['hi', 'عالية']])}</div></div></div></section>`,
     how: () => `<section class="panel"><header><h2>طريقة اللعب</h2><button class="x" data-a="back" aria-label="رجوع">${X}</button></header><div class="body"><dl class="how">${[['الحركة', 'المس يسار الشاشة واسحب، أو <kbd>الأسهم</kbd>'], ['تمرير', 'لمسة قصيرة للقريب، واضغط مطولاً للبعيد <kbd>J</kbd>'], ['تسديد', 'اضغط لشحن القوة. فوق 90% تطير الكرة <kbd>K</kbd>'], ['بينية', 'كرة أمام زميلك المنطلق <kbd>I</kbd>'], ['عالية', 'عرضية أو تمريرة طويلة <kbd>L</kbd>'], ['ركض', 'اضغط مطولاً، ويستهلك اللياقة <kbd>Shift</kbd>'], ['مهارة', 'مراوغة سريعة حين يقترب المدافع <kbd>U</kbd>'], ['ضغط', 'في الدفاع: اضغط مطولاً لملاحقة الكرة <kbd>J</kbd>'], ['انزلاق', 'يقطع الكرة، لكن المخالفة قد تكلفك بطاقة <kbd>K</kbd>'], ['ضغط ثنائي', 'يستدعي زميلاً للضغط معك <kbd>I</kbd>'], ['تبديل', 'ينقلك إلى أقرب لاعب <kbd>L</kbd>'], ['الركلات', 'وجّه بعصا الحركة، ثم اضغط تسديد. وأنت الحارس: ثبّت العصا نحو جهة القفز']].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></section>`,
     pause: () => `<div class="dim"><div class="card"><h2>المباراة متوقفة</h2><button class="cta" data-a="resume">متابعة</button><div class="row"><button class="cta alt" data-a="go" data-v="opts">الإعدادات</button><button class="cta alt" data-a="go" data-v="how">طريقة اللعب</button></div><button class="cta alt" data-a="quit">${cupGame ? 'انسحاب وخسارة المباراة' : 'إنهاء المباراة'}</button></div></div>`,
     half: () => `<div class="dim"><div class="card">${head('نهاية الشوط الأول')}${stat()}<button class="cta" data-a="second">الشوط الثاني</button></div></div>`,
@@ -45,7 +50,7 @@
   const stat = () => { const [a, b] = m.stats, tp = a.poss + b.poss || 1, pa = Math.round(a.poss / tp * 100), ac = s => s.pass ? Math.round(Math.min(1, s.ok / s.pass) * 100) : 0; return `<div class="sb">${[['الاستحواذ', pa, 100 - pa, '%'], ['التسديدات', a.shots, b.shots], ['على المرمى', a.on, b.on], ['دقة التمرير', ac(a), ac(b), '%'], ['التصديات', a.save, b.save], ['الأخطاء', a.foul, b.foul], ['الركنيات', a.corner, b.corner]].map(([n, x, y, u = '']) => `<b>${x}${u}</b><span>${n}</span><b>${y}${u}</b><div><i style="width:${x + y ? x / (x + y) * 100 : 50}%"></i><i style="flex:1"></i></div>`).join('')}</div>`; };
   const A = {
     go: v => show(v), back: () => show(mode === 'play' ? 'pause' : 'home'),
-    set: (v, k) => { opt[k] = v === 'true' ? true : v === 'false' ? false : isNaN(v) ? v : +v; if (k === 'mute') Sound.mute(opt.mute); if (k === 'hi') quality(); if (k === 'a' && opt.a === opt.b) opt.b = (opt.b + 1) % 16; save('opt', opt); refresh(); },
+    set: (v, k) => { opt[k] = v === 'true' ? true : v === 'false' ? false : isNaN(v) ? v : +v; if (k === 'mute') Sound.mute(opt.mute); if (k === 'q') { if (v === 'hi') safe.low = false; save('safe', safe); quality(); } if (k === 'a' && opt.a === opt.b) opt.b = (opt.b + 1) % 16; save('opt', opt); refresh(); },
     team: (v, k) => { const o = k === 'a' ? 'b' : 'a'; do opt[k] = (opt[k] + +v + 16) % 16; while (opt[k] === opt[o]); save('opt', opt); refresh(); },
     rand: () => { do opt.b = Math.random() * 16 | 0; while (opt.b === opt.a); save('opt', opt); refresh(); },
     start: v => { cupGame = false; begin(opt.a, opt.b, { shoot: v === 'shoot' }); }, again: () => begin(opt.a, opt.b, { shoot: m.cfg.shoot }),
@@ -66,13 +71,18 @@
 
   /* ---------- بدء المباراة ---------- */
   function begin(a, b, extra) {
-    Sound.start(); if (matchMedia('(pointer:coarse)').matches) { const d = document.documentElement; d.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); }
-    mode = 'play'; paused = false; frames = []; rep = null; $('big').hidden = true; $('pens').hidden = true; const ff = Object.keys(FORMS);
+    Sound.start(); if (!W) { mode = 'load'; ui.innerHTML = `<section class="home">${ART}<div class="side"><h1>صافرة</h1><p class="wait">جارٍ تجهيز الملعب…</p></div></section>`; }
+    if (matchMedia('(pointer:coarse)').matches) { const d = document.documentElement; d.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); }
+    if (!W) { const go = () => setTimeout(() => { if (world()) begin2(a, b, extra); }, 60); Promise.race([document.fonts?.load('40px Lalezar', 'صافرة') || 0, new Promise(r => setTimeout(r, 1500))]).then(go, go); return; }
+    begin2(a, b, extra);
+  }
+  function begin2(a, b, extra) {
+    running(true); $('gl').hidden = false; mode = 'play'; paused = false; frames = []; rep = null; $('big').hidden = true; $('pens').hidden = true; const ff = Object.keys(FORMS);
     m = build(TEAMS[a], TEAMS[b], { human: 0, diff: opt.diff, half: opt.half, forms: [opt.form, pick(ff)], ...extra }); m.begin();
     $('na').textContent = m.teams[0].n; $('nb').textContent = m.teams[1].n; $('ka').style.background = m.kits[0].a; $('kb').style.background = m.kits[1].a; show(''); wipe(); Sound.whistle(1); score();
     toast(extra.shoot ? 'ركلات الترجيح' : `${m.teams[0].n} ضد ${m.teams[1].n}`, 2200);
   }
-  function menu() { mode = 'demo'; paused = false; rep = null; $('big').hidden = true; $('pens').hidden = true; $('skip').hidden = true; demo(); show('home'); }
+  function menu() { mode = 'demo'; paused = false; rep = null; $('big').hidden = true; $('pens').hidden = true; $('skip').hidden = true; running(false); crashed = false; if (phone) { mode = 'idle'; m = null; $('gl').hidden = true; hud.hidden = true; } else demo(); show('home'); }
   function demo() { let a = Math.random() * 16 | 0, b; do b = Math.random() * 16 | 0; while (b === a); m = build(TEAMS[a], TEAMS[b], { human: -1, half: 300, diff: 2, forms: ['4-3-3', '4-4-2'] }); m.begin(); }
   const score = () => { $('sc').textContent = m.score[0] + ' - ' + m.score[1]; };
   let tt; function toast(s, ms = 1500, c = '') { if (mode !== 'play') return; const t = $('toast'); t.textContent = s; t.className = 'on ' + c; clearTimeout(tt); tt = setTimeout(() => t.className = c, ms); }
@@ -113,7 +123,7 @@
   addEventListener('keydown', e => { if (e.repeat) { if (!view) e.preventDefault(); return; } if (e.code === 'Escape' || e.code === 'KeyP') { if (rep) endReplay(); else if (mode === 'play' && !view) doPause(); else if (view === 'pause') A.resume(); else if (['opts', 'how', 'quick', 'shoot', 'cup', 'cupPick'].includes(view)) A.back(); return; } if (view) return; if (rep && (e.code === 'Space' || e.code === 'Enter')) { endReplay(); return; } keys[e.code] = true; if (KM[e.code]) { e.preventDefault(); down(KM[e.code]); } else if (e.code.startsWith('Arrow')) e.preventDefault(); });
   addEventListener('keyup', e => { keys[e.code] = false; if (KM[e.code]) up(KM[e.code]); }); addEventListener('blur', release);
   const doPause = () => { if (m.state === 'end' || m.state === 'half') return; paused = true; show('pause'); };
-  $('bpause').addEventListener('click', doPause); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play' && !view && !rep) doPause(); Sound.ctx?.suspend(); } else Sound.ctx?.resume(); });
+  $('bpause').addEventListener('click', doPause); addEventListener('pagehide', () => running(false)); document.addEventListener('visibilitychange', () => { if (mode === 'play') running(!document.hidden); if (document.hidden) { if (mode === 'play' && !view && !rep) doPause(); Sound.ctx?.suspend(); } else Sound.ctx?.resume(); });
   $('skip').addEventListener('click', () => endReplay()); document.addEventListener('touchmove', e => { if (!e.target.closest('.body,.card,.side')) e.preventDefault(); }, { passive: false });
   const portrait = () => innerHeight > innerWidth, tall = () => portrait() || opt.cam === 'tall';
   function input(h) {
@@ -159,20 +169,29 @@
   }
 
   /* ---------- الحلقة ---------- */
-  let last = 0, fps = 0, fn = 0; const quality = () => { if (!W) return; W.shadows(opt.hi); W.ratio(Math.min(devicePixelRatio || 1, opt.hi ? 2 : 1.25)); };
+  let last = 0, fps = 0, fn = 0; const quality = () => { if (!W) return; const hi = opt.q === 'hi'; W.shadows(hi); squad.blob.visible = !hi; W.ratio(Math.min(devicePixelRatio || 1, hi ? 2 : safe.low ? 1.1 : phone ? 1.6 : 1.25)); };
   function frame(t) {
-    requestAnimationFrame(frame); const raw = (t - last) / 1000, h = Math.min(.05, raw || .016); last = t; time += h;
-    fps += raw; if (++fn === 90) { const a = fps / 90; if (opt.hi && a > .024 && a < .3 && mode === 'play' && !document.hidden) { if (W.pr > 1.3) W.ratio(Math.max(1.25, W.pr - .4)); else if (a > .034) W.shadows(false); } fps = fn = 0; }
+    requestAnimationFrame(frame); if (!m || !W || mode === 'idle' || mode === 'load') { last = t; return; } const raw = (t - last) / 1000, h = Math.min(.05, raw || .016); last = t; time += h;
+    fps += raw; if (++fn === 90) { const a = fps / 90; if (a > .024 && a < .3 && mode === 'play' && !document.hidden) { if (W.pr > 1.05) W.ratio(Math.max(1, W.pr - .3)); else if (a > .034) { W.shadows(false); squad.blob.visible = true; } } fps = fn = 0; }
     if (mode === 'play' && !rep && !paused) { pads(); input(h); }
     if (!paused && !rep) { const n = Math.ceil(h / .0168); for (let i = 0; i < n; i++) { m.step(h / n); if (mode === 'play') record(h / n); if (paused) break; } if (mode === 'demo') { if (m.state === 'half') m.secondHalf(); if (m.state === 'goaldone') { m.afterGoal(); } if (m.state === 'end' && m.st > 2) demo(); } }
     let b = m.ball; if (rep) { const i = Math.floor(rep.t), f = frames[i], g = frames[Math.min(i + 1, frames.length - 1)]; if (!f || i >= frames.length - 1) endReplay(); else { b = drawSnap(f, g, rep.t - i); rep.t += h * 30 * (frames.length - rep.t < 85 ? .5 : .95); } }
     if (!rep) { b = m.ball; for (let i = 0; i < 23; i++) { const p = m.pl[i] || m.ref; if (p.off || p.ref && m.pens) { squad.hide(i); continue; } p.dy = p.dive ? p.dive.y : 1; squad.pose(i, p, time); } squad.flush(); }
-    W.setBall(b, h); marks(); camera(h, b); joy = Math.max(0, joy - h * .16); W.u.joy.value = Math.max(joy, m.excite * .22); Sound.crowd(paused ? 0 : Math.max(m.excite, joy)); W.draw(h, clamp(b.x, -44, 44), clamp(b.z, -28, 28));
+    W.setBall(b, h); squad.ballBlob(b); marks(); camera(h, b); joy = Math.max(0, joy - h * .16); W.u.joy.value = Math.max(joy, m.excite * .22); Sound.crowd(paused ? 0 : Math.max(m.excite, joy)); W.draw(h, clamp(b.x, -44, 44), clamp(b.z, -28, 28));
     if (mode === 'play' && fn % 3 === 0) { radar(); const mi = m.pens ? 90 : m.min, cap = m.half * 45, x = Math.min(mi, cap), s = `${String(x | 0).padStart(2, '0')}:${String((x % 1) * 60 | 0).padStart(2, '0')}`; $('ck').textContent = m.pens ? 'ترجيح' : mi > cap ? `${cap}+${Math.ceil(mi - cap)}` : s; const p = m.ctl; if (p) { $('wn').textContent = `${p.num} ${p.name}`; $('ws').style.width = p.stam * 100 + '%'; } const pn = m.state === 'pen' || !!m.pens; hud.className = m.state.startsWith('goal') || m.state === 'end' ? 'calm' : ''; rd.hidden = pn; $('who').hidden = pn; hud.hidden = !!view || !!rep; }
   }
-  const size = () => { W.size(innerWidth, innerHeight); camSnap = true; };
-  try {
-    W = new World($('gl')); squad = new Squad(W.s); quality(); size(); addEventListener('resize', size); demo(); show('home'); window.SAF = { get m() { return m; }, opt, A, W, get rep() { return rep; } }; requestAnimationFrame(frame);
-    document.fonts?.load('40px Lalezar', 'صافرة').then(() => W.reboard()).catch(() => { });
-  } catch (e) { console.error(e); $('boot').textContent = 'تعذر تشغيل الرسوم ثلاثية الأبعاد. حدّث المتصفح أو فعّل WebGL، ثم أعد فتح الصفحة.'; }
+  const size = () => { if (!W) return; W.size(innerWidth, innerHeight); camSnap = true; };
+  const fail = t => { running(false); mode = 'idle'; m = null; hud.hidden = true; ui.innerHTML = `<section class="home">${ART}<div class="side"><h1>صافرة</h1><p>${t}</p><button class="go" data-a="reload">إعادة التشغيل</button></div></section>`; };
+  A.reload = () => location.reload();
+  function world() {
+    if (W) return true;
+    try {
+      running(true); W = new World($('gl'), safe.low ? 0 : phone ? 1 : 2); squad = new Squad(W.s, W.lvl); quality(); size();
+      $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); safe.low = true; opt.q = 'lite'; save('opt', opt); save('safe', safe); fail('أوقف الهاتف الرسوم لأن الذاكرة ممتلئة. أغلق بعض التبويبات، ثم أعد التشغيل. ستعمل اللعبة بأخف وضع.'); });
+      return true;
+    } catch (e) { console.error(e); W = null; fail('تعذر تشغيل الرسوم ثلاثية الأبعاد. حدّث المتصفح، ثم أعد التشغيل.'); return false; }
+  }
+  addEventListener('resize', size); window.SAF = { get m() { return m; }, get W() { return W; }, get mode() { return mode; }, get rep() { return rep; }, opt, A, safe }; requestAnimationFrame(frame);
+  if (phone) { mode = 'idle'; $('gl').hidden = true; show('home'); }
+  else if (world()) { running(false); demo(); show('home'); document.fonts?.load('40px Lalezar', 'صافرة').then(() => W.reboard()).catch(() => { }); }
 }

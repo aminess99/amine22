@@ -2,9 +2,12 @@
 const V2 = (x, y) => new THREE.Vector2(x, y);
 function lathe(pts, seg = 12, sx = 1, sz = 1) { const g = new THREE.LatheGeometry(pts.map(p => V2(p[0], p[1])), seg); g.scale(sx, 1, sz); g.computeVertexNormals(); return g; }
 function canvasTex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+/* يحرر نسخة الصورة من الذاكرة بعد رفعها إلى بطاقة الرسوم */
+const freeAfter = t => { t.onUpdate = () => { t.onUpdate = null; const c = t.image; setTimeout(() => { c.width = c.height = 1; }, 0); }; return t; };
 
-function shirtTex(k, num) {
-  return canvasTex(256, 256, (x, w, h) => {
+function shirtTex(k, num, px = 256) {
+  return canvasTex(px, px, (x, w, h) => {
+    x.scale(px / 256, px / 256); w = h = 256;
     x.fillStyle = k.a; x.fillRect(0, 0, w, h); x.fillStyle = k.b;
     if (k.pat === 'stripes') for (let i = 0; i < 8; i++) x.fillRect(i * 32 + 8, 0, 16, h);
     if (k.pat === 'hoops') for (let i = 0; i < 4; i++) x.fillRect(0, 60 + i * 50, w, 20);
@@ -30,7 +33,8 @@ const faceTex = () => canvasTex(256, 128, (x, w, h) => {
 
 const N = 23;
 class Squad {
-  constructor(scene) {
+  constructor(scene, lvl = 2) {
+    this.px = lvl > 1 ? 256 : 128;
     this.g = new THREE.Group(); scene.add(this.g); const G = {};
     G.torso = lathe([[.0, 0], [.145, 0], [.15, .06], [.155, .2], [.185, .36], [.195, .44], [.17, .5], [.1, .54], [.055, .56]], 18, 1.06, .66);
     G.hips = lathe([[0, -.13], [.13, -.12], [.158, -.02], [.152, .07], [0, .08]], 14, 1.06, .74);
@@ -55,13 +59,15 @@ class Squad {
       for (const s of [1, -1]) { const a = o(r.torso); a.position.set(.205 * s, .45, 0); const f = o(a); f.position.y = -.28; const t2 = o(r.hips); t2.position.set(.088 * s, -.06, 0); const k = o(t2); k.position.y = -.43; r.arm.push(a); r.fa.push(f); r.th.push(t2); r.sh.push(k); }
       this.rigs.push(r);
     }
+    /* ظل دائري بسيط يحل محل الظلال الحقيقية على الهواتف */
+    const bg = new THREE.PlaneGeometry(1.3, 1.3); bg.rotateX(-Math.PI / 2); this.blob = new THREE.InstancedMesh(bg, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(32, 32, x => { const q = x.createRadialGradient(16, 16, 2, 16, 16, 16); q.addColorStop(0, 'rgba(0,20,0,.62)'); q.addColorStop(1, 'rgba(0,20,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 32, 32); }) }), N + 1); this.blob.frustumCulled = false; this.g.add(this.blob); this.bm = new THREE.Matrix4();
     this.zero = new THREE.Matrix4().makeScale(0, 0, 0); this.c = new THREE.Color();
   }
   dress(match) {
     const set = (m, i, c) => this.im[m].setColorAt(i, this.c.set(c)), kits = match.kits;
     for (let i = 0; i < N; i++) {
       const p = match.pl[i], ref = !p, k = ref ? { a: '#18181c', b: '#e8e14a', pat: 'side', sh: '#18181c', so: '#18181c', num: '#fff' } : p.i ? kits[p.team] : match.gkKits[p.team], L = ref ? ['#d9a679', '#17110e', '#111'] : p.look;
-      const t = this.torso[i]; if (t.material.map) t.material.map.dispose(); t.material.map = shirtTex(k, ref ? 0 : p.num); t.material.needsUpdate = true;
+      const t = this.torso[i]; if (t.material.map) t.material.map.dispose(); t.material.map = freeAfter(shirtTex(k, ref ? 0 : p.num, this.px)); t.material.needsUpdate = true;
       set('hips', i, k.sh); set('head', i, L[0]); set('neck', i, L[0]); set('hair', i, L[1]);
       for (const j of [i * 2, i * 2 + 1]) { set('sleeve', j, k.pat === 'side' || k.pat === 'half' ? k.b : k.a); set('uarm', j, p && !p.i ? k.a : L[0]); set('farm', j, p && !p.i ? k.a : L[0]); set('hand', j, p && !p.i ? '#f4f4f4' : L[0]); set('leg', j, k.sh); set('thigh', j, L[0]); set('knee', j, L[0]); set('sock', j, k.so); set('boot', j, L[2]); }
     }
@@ -90,11 +96,13 @@ class Squad {
     if (an === AN.slide || an === AN.fall) r.tilt.rotation.x = lean;
     r.torso.rotation.set(an === AN.slide || an === AN.fall ? 0 : lean * .8, tw * 1.6, hipz); r.head.rotation.set(hx - lean * .5 * (an === AN.fall || an === AN.slide ? 0 : 1), -tw, 0);
     for (const k of [0, 1]) { const g = k ? -1 : 1; r.arm[k].rotation.set(ar[k], 0, az[k] * g); r.fa[k].rotation.x = fa[k]; r.th[k].rotation.set(th[k] - r.tilt.rotation.x * (an === AN.slide || an === AN.fall ? 0 : .6), 0, tz[k] * g); r.sh[k].rotation.x = kn[k]; }
+    this.blob.setMatrixAt(i, this.bm.makeTranslation(s.x, .025, s.z));
     r.root.updateMatrixWorld(true); const I = this.im, W = o => o.matrixWorld;
     this.torso[i].visible = true; this.torso[i].matrix.copy(W(r.torso)); this.torso[i].matrixWorldNeedsUpdate = true;
     I.hips.setMatrixAt(i, W(r.hips)); I.head.setMatrixAt(i, W(r.head)); I.hair.setMatrixAt(i, W(r.head)); I.neck.setMatrixAt(i, W(r.head));
     for (const k of [0, 1]) { const j = i * 2 + k; I.sleeve.setMatrixAt(j, W(r.arm[k])); I.uarm.setMatrixAt(j, W(r.arm[k])); I.farm.setMatrixAt(j, W(r.fa[k])); I.hand.setMatrixAt(j, W(r.fa[k])); I.leg.setMatrixAt(j, W(r.th[k])); I.thigh.setMatrixAt(j, W(r.th[k])); I.knee.setMatrixAt(j, W(r.sh[k])); I.sock.setMatrixAt(j, W(r.sh[k])); I.boot.setMatrixAt(j, W(r.sh[k])); }
   }
-  hide(i) { this.torso[i].visible = false; for (const k in this.im) { const m = this.im[k]; if (m.count > N) { m.setMatrixAt(i * 2, this.zero); m.setMatrixAt(i * 2 + 1, this.zero); } else m.setMatrixAt(i, this.zero); } }
+  hide(i) { this.torso[i].visible = false; this.blob.setMatrixAt(i, this.zero); for (const k in this.im) { const m = this.im[k]; if (m.count > N) { m.setMatrixAt(i * 2, this.zero); m.setMatrixAt(i * 2 + 1, this.zero); } else m.setMatrixAt(i, this.zero); } }
+  ballBlob(b) { const k = Math.max(.12, .3 - b.y * .03); this.bm.makeScale(k, 1, k).setPosition(b.x, .027, b.z); this.blob.setMatrixAt(N, this.bm); this.blob.instanceMatrix.needsUpdate = true; }
   flush() { for (const k in this.im) this.im[k].instanceMatrix.needsUpdate = true; }
 }
