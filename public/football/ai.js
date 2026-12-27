@@ -14,7 +14,7 @@ extend(class {
       let best = null, bt = 1e9, sec = null, s2 = 1e9;
       for (const p of this.act(t)) {
         if (p.stun > 0 || !p.i && (b.owner || !this.inBox(b, t))) continue; let v;
-        if (b.owner) { const s = this.dir[t]; const d = hyp(p.x - b.x, p.z - b.z); v = d / 7 + (p.x * s > b.x * s + .5 ? .5 : 0) + (p.ln === 'df' && d > 9 ? .4 : 0) - (this.last && this.last[t] === p ? .25 : 0); } else { p.mp = this.meet(p); v = p.mp.t; if (b.target === p) v -= 1.5; else if (b.kind === 'pass' && b.lastTeam !== t && (b.t0 || 0) < (t === this.human || this.human < 0 ? .22 : this.D.react * 1.1)) v += 1.4; }
+        if (b.owner) { const s = this.dir[t]; const d = hyp(p.x - b.x, p.z - b.z); v = d / 7 + (p.x * s > b.x * s + .5 ? .5 : 0) + (p.ln === 'df' && d > 9 ? .4 : 0) - (this.last && this.last[t] === p ? .25 : 0); } else { p.mp = this.meet(p); v = p.mp.t; if (b.target === p) v -= 1.5; else if (b.kind === 'pass' && b.lastTeam !== t && (b.t0 || 0) < (this.hum(t) || this.human < 0 ? .22 : this.D.react * 1.1)) v += 1.4; }
         if (v < bt) { s2 = bt; sec = best; bt = v; best = p; } else if (v < s2) { s2 = v; sec = p; }
       } return [best, sec];
     }); this.last = [this.chase[0][0], this.chase[1][0]];
@@ -23,11 +23,11 @@ extend(class {
     if (has !== this.has && !b.owner && this.has >= 0 && (this.flip = (this.flip || 0) + 1) < 3) { /* كرة مشتركة: لا يتسرع أحد */ } else if (has !== this.has) { this.flip = 0; this.has = has; this.hasT = 0; for (const p of this.pl) { p.run = 0; p.runTo = null; p.call = 0; p.mark = null; } } else { this.flip = 0; this.hasT += .1; }
     this.turn = 1 - (this.turn || 0); for (const t of [0, 1]) if (t === this.turn || this.hasT < .15 || this.st < .15) this.brain(t);
     if (this.human >= 0) {
-      this.ctlT += .1;
-      if (b.owner && b.owner.team === this.human) { if (this.ctl !== b.owner) { this.ctl = b.owner; this.ctlT = 0; } }
-      else if (!this.ctl || this.ctl.off || !this.ctl.i || this.ctlT > 1.1 && b.target !== this.ctl) {
-        const c = this.ctl, n = this.chase[this.human][0]; if (n && n.i && n !== c && (!c || c.off || !c.i || hyp(c.x - b.x, c.z - b.z) > hyp(n.x - b.x, n.z - b.z) + (b.owner ? 7 : 2.5))) { this.ctl = n; this.ctlT = 0; }
-      }
+      for (const t of [0, 1]) { if (!this.hum(t)) continue; const u = this.U[t]; u.ctlT += .1;
+      if (b.owner && b.owner.team === t) { if (u.ctl !== b.owner) this.take(t, b.owner); }
+      else if (!u.ctl || u.ctl.off || !u.ctl.i || u.ctlT > 1.1 && b.target !== u.ctl) {
+        const c = u.ctl, n = this.chase[t][0]; if (n && n.i && n !== c && (!c || c.off || !c.i || hyp(c.x - b.x, c.z - b.z) > hyp(n.x - b.x, n.z - b.z) + (b.owner ? 7 : 2.5))) this.take(t, n);
+      } }
     }
   }
   /* ---------- عقل الفريق ----------
@@ -47,7 +47,7 @@ extend(class {
     } return best;
   }
   attack(t, s, c, all, foes) {
-    const K = this.plan(t), T = this.tm[t], b = this.ball, own = b.owner, lx = c.x * s, line = this.offLine(t), side = Math.sign(c.z) || 1, plan = [], left = new Set(all), nd = this.near(c.x, c.z, foes)[1], D = this.human < 0 || t === this.human ? 1 : this.D.think;
+    const K = this.plan(t), T = this.tm[t], b = this.ball, own = b.owner, lx = c.x * s, line = this.offLine(t), side = Math.sign(c.z) || 1, plan = [], left = new Set(all), nd = this.near(c.x, c.z, foes)[1], D = this.human < 0 || this.hum(t) ? 1 : this.D.think;
     const put = (p, x, z, v, role) => { this.put(p, x, z, v, role); plan.push(p); left.delete(p); }; T.runT -= .2;
     /* 1. ملء منطقة الجزاء عند العرضيات: القائم القريب، البعيد، نقطة الجزاء، وقوس المنطقة للكرة المرتدة */
     if (lx > 24 && Math.abs(c.z) > 9) {
@@ -83,7 +83,7 @@ extend(class {
     }
   }
   defend(t, s, c, all, foes) {
-    const K = this.plan(t), T = this.tm[t], b = this.ball, own = b.owner, lx = c.x * s, gx = -PL * s, ch = this.chase[t], pr = ch[0], cov = ch[1], left = new Set(all), loose = this.human < 0 || t === this.human ? 1 : this.D.loose, D = this.human < 0 || t === this.human ? 1 : this.D.think;
+    const K = this.plan(t), T = this.tm[t], b = this.ball, own = b.owner, lx = c.x * s, gx = -PL * s, ch = this.chase[t], pr = ch[0], cov = ch[1], left = new Set(all), loose = this.human < 0 || this.hum(t) ? 1 : this.D.loose, D = this.human < 0 || this.hum(t) ? 1 : this.D.think;
     const nd = own ? this.near(c.x, c.z, all)[1] : 5, facing = own ? Math.cos(angd(own.rot, s > 0 ? -Math.PI / 2 : Math.PI / 2)) > .1 : true, put = (p, x, z, v, role) => { this.put(p, x, z, v, role); left.delete(p); };
     /* خط الدفاع يصعد إذا أدار حامل الكرة ظهره، ويتراجع إذا كان حراً ووجهه للمرمى */
     let L = lx * .55 - 17 + (own && !facing ? 3 : 0) - (own && facing && nd > 4.5 ? 3.5 : 0); L = clamp(Math.min(L + K.line, lx - 1.5), -45.5, 7 + K.line); T.L += (L - T.L) * .4; L = T.L;
@@ -112,14 +112,14 @@ extend(class {
     const b = this.ball, T = p.team, s = this.dir[T], ch = this.chase ? this.chase[T] : [], own = b.owner, top = this.top(p);
     const attacking = own ? own.team === T : b.lastTeam === T && b.kind !== 'loose';
     if (!own) {
-      const late = b.kind === 'pass' && b.lastTeam !== T && b.t0 < (T === this.human || this.human < 0 ? .22 : this.D.react * 1.1); if (!late && (b.target === p || ch[0] === p && !(attacking && b.target && b.target.team === T) || ch[0] === p && b.t0 > 1.6)) { const q = p.mp || b; p.look = false; this.go(p, q.x, q.z, top, .12); return; }
+      const late = b.kind === 'pass' && b.lastTeam !== T && b.t0 < (this.hum(T) || this.human < 0 ? .22 : this.D.react * 1.1); if (!late && (b.target === p || ch[0] === p && !(attacking && b.target && b.target.team === T) || ch[0] === p && b.t0 > 1.6)) { const q = p.mp || b; p.look = false; this.go(p, q.x, q.z, top, .12); return; }
     } else if (own.team !== T) {
-      const userT = T === this.human, press = ch[0] === p || ch[1] === p && ch[0] === this.ctl;
+      const userT = this.hum(T), ctl = this.U[T].ctl, press = ch[0] === p || ch[1] === p && ch[0] === ctl;
       if (press && !(own.an === AN.hold)) {
         const gx = -PL * s, d = hyp(gx - own.x, own.z) || 1, dd = hyp(own.x - p.x, own.z - p.z);
-        const far = userT && (this.help === 0 || !this.ctl || hyp(this.ctl.x - b.x, this.ctl.z - b.z) > 9 || this.inBox(own, T)), cv = ch[1] && hyp(ch[1].x - own.x, ch[1].z - own.z) < 7, tr = this.tm[T].trig, K = (userT ? 1 : this.D.think) * [1.5, 1, .6][this.tac[T].press], hold = !this.tac[T].press && b.x * s > 6 && !this.inBox(own, T) ? 5 : 0;
+        const far = userT && (this.U[T].help === 0 || !ctl || hyp(ctl.x - b.x, ctl.z - b.z) > 9 || this.inBox(own, T)), cv = ch[1] && hyp(ch[1].x - own.x, ch[1].z - own.z) < 7, tr = this.tm[T].trig, K = (userT ? 1 : this.D.think) * [1.5, 1, .6][this.tac[T].press], hold = !this.tac[T].press && b.x * s > 6 && !this.inBox(own, T) ? 5 : 0;
         p.duel = (p.duel || 0) - h; if (p.duel < -(tr ? .3 : cv ? .8 : 1.5) * K - (p.wait || 0)) { p.duel = tr ? rnd(.8, 1.3) : rnd(.5, .9); p.wait = rnd(0, .4) * K; }
-        const jock = Math.min(2.4, this.D.press), gap = userT ? (this.inp.double ? 0 : far ? (p.duel > 0 ? 0 : 1.7) : 4.2) : (dd > jock + 1.4 ? jock : p.duel > 0 ? 0 : Math.max(1.1, jock * .75)) + (userT && this.inp.double ? 0 : hold);
+        const jock = Math.min(2.4, this.D.press), gap = userT ? (this.U[T].inp.double ? 0 : far ? (p.duel > 0 ? 0 : 1.7) : 4.2) : (dd > jock + 1.4 ? jock : p.duel > 0 ? 0 : Math.max(1.1, jock * .75)) + (userT && this.inp.double ? 0 : hold);
         p.look = dd < 7; if (!userT && dd < 2.4 && dd > 1.2 && own.sp > 5 && Math.random() < h * .22 * this.D.tack && !this.inBox(own, T)) this.slide(p);
         const lead = .16; this.go(p, own.x + own.vx * lead + (gx - own.x) / d * gap, own.z + own.vz * lead - own.z / d * gap, top, .1); return;
       }

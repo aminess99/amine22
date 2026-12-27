@@ -23,11 +23,11 @@ extend(class {
     const v = clamp(Math.abs(dz) / t, 1, 4.4 + p.gk * 1.7) * Math.sign(dz); this.anim(p, AN.dive); p.vx = 0; p.vz = v * .86; p.dive = { y: clamp(y, .15, 2.4) };
     p.rot = this.dir[p.team] > 0 ? Math.PI / 2 : -Math.PI / 2; p.side = Math.sign(dz) * this.dir[p.team];
   }
-  hold(p) { const b = this.ball; b.owner = p; b.last = p; b.lastTeam = p.team; b.kind = ''; b.target = null; p.holdT = 0; p.dive = null; p.an = AN.hold; p.at = 0; if (p.team === this.human) this.ctl = p; this.on('catch', p); }
+  hold(p) { const b = this.ball; b.owner = p; b.last = p; b.lastTeam = p.team; b.kind = ''; b.target = null; p.holdT = 0; p.dive = null; p.an = AN.hold; p.at = 0; if (this.hum(p.team)) this.U[p.team].ctl = p; this.on('catch', p); }
   save(p, dx, dz, d, v) {
     const b = this.ball; if (v < 9 || b.isShot !== b.kick) { if (d < 1.1 && b.y < 2.5) { this.hold(p); return true; } return false; }
     if (Math.abs(dx) > .55 || p.tried === b.kick) return false; const az = Math.abs(dz), reach = p.an === AN.dive ? 1.45 : .85, low = p.an === AN.dive ? (b.y < 2.35) : b.y < 2.5; if (az > reach || !low) return false;
-    p.tried = b.kick; const pr = clamp(1.16 - v * .0125 - az * .22 + (p.gk - .8) * .8, .2, .97) * (this.human >= 0 && p.team !== this.human ? [.8, .92, 1, 1.05][this.cfg.diff] : 1);
+    p.tried = b.kick; const pr = clamp(1.16 - v * .0125 - az * .22 + (p.gk - .8) * .8, .2, .97) * (this.human >= 0 && !this.hum(p.team) ? [.8, .92, 1, 1.05][this.cfg.diff] : 1);
     if (Math.random() > pr) return false; this.stats[p.team].save++; this.on('save', p);
     if (v < 19 && az < .8 || az < .4 && Math.random() < .6) { this.hold(p); return true; }
     const s = this.dir[p.team]; b.vx = s * rnd(1, 5) * (Math.random() < .35 ? -1 : 1); b.vz = (Math.sign(dz) || 1) * rnd(4, 8); b.vy = rnd(1, 4); b.last = p; b.lastTeam = p.team; b.kick++; b.kind = 'loose'; b.target = null; b.flags = null; p.cd = .5; this.path = this.predict(); return true;

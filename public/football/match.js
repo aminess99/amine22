@@ -2,7 +2,9 @@
 class Match {
   constructor(c) {
     this.cfg = Object.assign({ human: 0, diff: 1, half: 120, forms: ['4-3-3', '4-3-3'], cup: false, shoot: false, assist: 1, on: () => { } }, c);
-    this.help = this.cfg.human < 0 ? 1 : this.cfg.assist; /* 0 مبتدئ، 1 عادي، 2 محترف */ this.on = this.cfg.on; this.human = this.cfg.human; this.D = DIFF[this.cfg.diff];
+    this.on = this.cfg.on; this.human = this.cfg.human; this.two = !!this.cfg.two; this.D = DIFF[this.cfg.diff];
+    /* لكل فريق متحكم مستقل: الأوامر، واللاعب المختار، ومستوى المساعدة (0 مبتدئ، 1 عادي، 2 محترف). في اللعب الفردي يُستعمل واحد فقط */
+    const as = [].concat(this.cfg.assist); this.U = [0, 1].map(t => ({ inp: { x: 0, z: 0, sx: 0, sy: 0, mag: 0, sprint: false, press: false, double: false }, buf: null, ctl: null, ctlT: 0, help: this.human < 0 ? 1 : as[t] ?? as[0], away: false }));
     this.teams = c.teams; this.score = [0, 0]; this.dir = [1, -1]; this.half = 1; this.t = 0; this.added = 0;
     this.stats = [0, 1].map(() => ({ shots: 0, on: 0, pass: 0, ok: 0, poss: 0, foul: 0, corner: 0, off: 0, save: 0, yel: 0, red: 0 }));
     this.goals = []; this.pl = [];
@@ -10,16 +12,15 @@ class Match {
     this.initTactics();
     this.ref = { id: 22, ref: true, x: 0, y: 0, z: 8, vx: 0, vz: 0, rot: 0, ph: 0, sp: 0, an: 0, at: 0, side: 1 };
     this.ball = { x: 0, y: BR, z: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, knuck: 0, knuck2: 0, owner: null, last: null, lastTeam: 0, kind: '', target: null, kick: 0, flags: null };
-    this.inp = { x: 0, z: 0, sx: 0, sy: 0, mag: 0, sprint: false, press: false, double: false };
     this.tm = [0, 1].map(() => ({ L: -30, runT: 1, lost: 9, brain: 0 })); this.has = -1; this.hasT = 0; this.pathAge = 0;
-    this.buf = null; this.ctl = this.human < 0 ? null : this.pl[this.human * 11 + 9]; this.ctlT = 0;
+    for (const t of [0, 1]) if (this.hum(t)) this.U[t].ctl = this.pl[t * 11 + 9];
     this.path = []; this.tick = 0; this.state = 'idle'; this.st = 0; this.sp = null; this.first = Math.random() < .5 ? 0 : 1;
     this.excite = 0; this.pens = null;
     if (!this.cfg.lazy) this.begin();
   }
   /* لاعب جديد في الخانة i؛ who رقمه في قائمة الفريق (0-10 أساسيون، 11-17 بدلاء) */
   makePlayer(t, i, who, ln) {
-    const T = this.teams[t], f = this.formOf(t)[i], man = rosterOf(T)[who], a = man.ab, q = k => a[k] / 100; ln = ln || lineOf(i, f);
+    const T = this.teams[t], f = this.formOf(t)[i], man = rosterOf(T)[who], a = man.ab; ln = ln || lineOf(i, f); const out = T.id === 'club' && man.ln !== ln ? .92 : 1, q = k => a[k] / 100 * out; /* خارج مركزه يفقد من مستواه */
     return {
       id: t * 11 + i, team: t, i, ln, base: f, who, man, look3: man.look, name: man.name, num: man.num || (who < 11 ? NUMBERS[who] : who + 1),
       x: 0, y: 0, z: 0, vx: 0, vz: 0, rot: 0, ph: rnd(0, 6), sp: 0, an: 0, at: 0, side: 1,
@@ -27,6 +28,11 @@ class Match {
       mass: 74 + (man.look.h - 180) * .75 + man.look.build * 7, mv: 0, call: 0, look: false, tx: 0, tz: 0, tv: 1, role: '', mark: null,
     };
   }
+  /* هل يتحكم إنسان بهذا الفريق الآن؟ من انقطع اتصاله يلعب عنه الذكاء */
+  hum(t) { return !this.U[t].away && (this.two || t === this.human); }
+  get mine() { return this.U[this.human < 0 ? 0 : this.human]; }
+  get inp() { return this.mine.inp; } get buf() { return this.mine.buf; } set buf(v) { this.mine.buf = v; } get ctl() { return this.mine.ctl; } set ctl(v) { this.mine.ctl = v; } get ctlT() { return this.mine.ctlT; } set ctlT(v) { this.mine.ctlT = v; } get help() { return this.mine.help; } set help(v) { this.mine.help = v; }
+  take(t, p) { this.U[t].ctl = p; this.U[t].ctlT = 0; }
   begin() { if (this.cfg.solo) this.startSolo(); else if (this.cfg.shoot) this.startShootout(); else this.kickoff(this.first); }
   /* التدريب: لاعب واحد وكرة وملعب، بلا خصوم ولا وقت */
   startSolo() { for (const p of this.pl) if (p !== this.ctl) { p.off = true; p.x = 0; p.z = -60; } this.has = 0; this.place(this.ctl, 8, 0, Math.PI / 2); this.soloBall(); }
@@ -39,7 +45,7 @@ class Match {
   get len() { return this.half > 2 ? this.cfg.half / 3 : this.cfg.half; }
   get cap() { return [45, 90, 105, 120][this.half - 1]; }
   get min() { return [0, 45, 90, 105][this.half - 1] + this.t / this.len * (this.half > 2 ? 15 : 45); }
-  mult(p) { return p.team === this.human || this.human < 0 ? 1 : this.D.spd; }
+  mult(p) { return this.hum(p.team) || this.human < 0 ? 1 : this.D.spd; }
   top(p) { return (6.9 + p.pace * 1.5) * this.mult(p) * (.88 + .12 * p.stam); }
   anim(p, a, side) { p.an = a; p.at = 0; p.mv = 0; if (a !== AN.kick) p.wind = null; if (side) p.side = side; }
   near(x, z, list, skip) { let b = null, bd = 1e9; for (const p of list) { if (p === skip) continue; const d = hyp(p.x - x, p.z - z); if (d < bd) { bd = d; b = p; } } return [b, bd]; }
@@ -78,10 +84,10 @@ class Match {
   }
   idle(h) { for (const p of this.pl) if (!p.off) { p.ws = 0; this.move(p, h); } }
   play(h) {
-    const b = this.ball; b.t0 = (b.t0 || 0) + h; if (this.buf && (this.buf.t -= h) <= 0) this.buf = null;
+    const b = this.ball; b.t0 = (b.t0 || 0) + h; for (const u of this.U) if (u.buf && (u.buf.t -= h) <= 0) u.buf = null;
     for (const p of this.pl) {
       if (p.off) continue; p.cd -= h; p.stun -= h; p.run -= h; p.skillCd = (p.skillCd || 0) - h; p.boost = (p.boost || 0) - h; p.call -= h; if (p.wind) { this.windUp(p, h); if (this.state !== 'play') return; }
-      if (p === this.ctl && p.team === this.human && !(p.an === AN.hold && 0)) this.userMove(p, h);
+      if (p === this.U[p.team].ctl && this.hum(p.team)) this.userMove(p, h);
       else if (!p.i) this.keeper(p, h);
       else if (b.owner === p) this.aiBall(p, h);
       else this.aiOff(p, h);

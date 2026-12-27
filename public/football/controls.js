@@ -14,7 +14,7 @@ T.addEventListener('pointermove', e => { if (e.pointerId !== st.id) return; cons
 const KM = { KeyJ: 'pass', KeyK: 'shoot', KeyI: 'through', KeyL: 'lob', ShiftLeft: 'sprint', ShiftRight: 'sprint', KeyU: 'skill', Space: 'pass' };
 addEventListener('keydown', e => { if (e.repeat) { if (!view) e.preventDefault(); return; } if (e.code === 'Escape' || e.code === 'KeyP') { if (rep) endReplay(); else if (mode === 'play' && !view) doPause(); else if (view === 'pause') A.resume(); else if (PANELS.includes(view)) A.back(); return; } if (view) return; if (rep && (e.code === 'Space' || e.code === 'Enter')) { endReplay(); return; } keys[e.code] = true; if (KM[e.code]) { e.preventDefault(); down(KM[e.code]); } else if (e.code.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => { keys[e.code] = false; if (KM[e.code]) up(KM[e.code]); }); addEventListener('blur', release);
-const doPause = () => { if (m.state === 'end' || m.state === 'half') return; paused = true; show('pause'); };
+const doPause = () => { if (m.state === 'end' || m.state === 'half') return; paused = !m.net; show('pause'); };
 $('bpause').addEventListener('click', doPause); addEventListener('pagehide', () => running(false)); document.addEventListener('visibilitychange', () => { if (mode === 'play') running(!document.hidden); if (document.hidden) { if (mode === 'play' && !view && !rep) doPause(); Sound.ctx?.suspend(); } else Sound.ctx?.resume(); });
 $('skip').addEventListener('click', () => endReplay()); document.addEventListener('touchmove', e => { if (!e.target.closest('.body,.card,.side')) e.preventDefault(); }, { passive: false });
 const stickHome = () => portrait() ? [92, innerHeight - 100] : [104, innerHeight - 98];

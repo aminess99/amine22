@@ -17,8 +17,8 @@ extend(class {
   }
   beginSet(type, team, taker) {
     this.sp = { type, team, taker, wait: type === 'kickoff' ? .9 : rnd(1.1, 1.9), aim: this.dir[team] > 0 ? Math.PI / 2 : -Math.PI / 2 };
-    this.ball.lastTeam = team; this.setState('set'); this.buf = null;
-    if (team === this.human) this.ctl = taker; else if (this.human >= 0) this.ctl = this.near(this.ball.x, this.ball.z, this.act(this.human).slice(1))[0];
+    this.ball.lastTeam = team; this.setState('set'); for (const u of this.U) u.buf = null;
+    for (const t of [0, 1]) if (this.hum(t)) this.U[t].ctl = t === team ? taker : this.near(this.ball.x, this.ball.z, this.act(t).slice(1))[0];
     this.on('set', this.sp);
   }
   dead(type, team, x, z, info) {
@@ -112,8 +112,8 @@ extend(class {
   afterGoal() { this.ball.inNet = false; if (this.t >= this.len) this.endHalf(); else this.kickoff(1 - this.gl.team); }
   doSet(h) {
     const S = this.sp, p = S.taker, b = this.ball; for (const q of this.pl) if (!q.off && q !== p) { q.ws = 0; this.move(q, h); }
-    const user = S.team === this.human;
-    if (user && this.inp.mag > .25) S.aim += clamp(angd(Math.atan2(this.inp.x, this.inp.z), S.aim), -4 * h, 4 * h);
+    const user = this.hum(S.team), I = this.U[S.team].inp;
+    if (user && I.mag > .25) S.aim += clamp(angd(Math.atan2(I.x, I.z), S.aim), -4 * h, 4 * h);
     p.rot = S.aim; p.vx = p.vz = p.sp = 0; if (S.type === 'throw') { p.an = AN.throwin; p.at = 0; b.x = p.x; b.z = p.z - Math.sign(p.z) * .1; b.y = 2.05; }
     else if (S.type !== 'kickoff') { p.x = b.x - Math.sin(S.aim) * .9; p.z = b.z - Math.cos(S.aim) * .9; }
     if (user && this.st < 14) return; if (this.st < S.wait) return;
@@ -134,14 +134,14 @@ extend(class {
     this.resetBall((PL - 11) * s, 0); let i = 0;
     for (const p of this.pl) if (!p.off && p !== k && p !== gk) { if (so) this.place(p, 2 + (p.i % 3) * .4, (p.team ? 1 : -1) * (2 + p.i * 1.05), Math.PI / 2); else if (!p.i) this.place(p, -48 * s, 0); else { this.place(p, (33 - (i % 3)) * s, -15 + (i * 7 % 31), 0); i++; } p.rot = Math.PI / 2 * s; }
     this.place(k, (PL - 11 - 3.2) * s, .9, Math.PI / 2 * s); this.place(gk, (PL - .25) * s, 0, -Math.PI / 2 * s);
-    this.pen = { team, so, k, gk, s, ph: 'aim', t: 0, az: 0, ay: .8, wait: rnd(1.3, 2.4), human: team === this.human, keep: o === this.human, res: null };
-    this.ctl = team === this.human ? k : gk.team === this.human ? gk : this.ctl; this.ball.lastTeam = team; this.setState('pen'); this.on('pen', this.pen);
+    this.pen = { team, so, k, gk, s, ph: 'aim', t: 0, az: 0, ay: .8, wait: rnd(1.3, 2.4), human: this.hum(team), keep: this.hum(o), res: null };
+    if (this.hum(team)) this.U[team].ctl = k; if (this.hum(o)) this.U[o].ctl = gk; this.ball.lastTeam = team; this.setState('pen'); this.on('pen', this.pen);
   }
-  penCmd(a, pow) { const P = this.pen; if (a === 'shoot' && P.human && P.ph === 'aim') { P.pow = pow; P.ph = 'run'; P.t = 0; } }
+  penCmd(a, pow, t) { const P = this.pen; if (a === 'shoot' && P.human && P.team === t && P.ph === 'aim') { P.pow = pow; P.ph = 'run'; P.t = 0; } }
   doPen(h) {
     const P = this.pen, b = this.ball, { k, gk, s } = P; P.t += h;
     if (P.ph === 'aim') {
-      if (P.human) { P.az = clamp(P.az + this.inp.sx * 5.5 * h, -4, 4); P.ay = clamp(P.ay - this.inp.sy * 3.2 * h, .15, 2.7); if (P.t > 15) { P.pow = .5; P.ph = 'run'; P.t = 0; } }
+      if (P.human) { const I = this.U[P.team].inp; P.az = clamp(P.az + I.sx * 5.5 * h, -4, 4); P.ay = clamp(P.ay - I.sy * 3.2 * h, .15, 2.7); if (P.t > 15) { P.pow = .5; P.ph = 'run'; P.t = 0; } }
       else if (P.t > P.wait) { P.az = (Math.random() < .5 ? -1 : 1) * rnd(1.2, 3.3); P.ay = Math.random() < .6 ? rnd(.2, .7) : rnd(1, 2.1); P.pow = rnd(.45, .8); P.ph = 'run'; P.t = 0; }
     } else if (P.ph === 'run') {
       const tx = b.x - .45 * s; k.wx = s; k.wz = -.25 * Math.sign(k.z); this.setv(k, tx - k.x, .12 - k.z, 5.6);
@@ -157,7 +157,7 @@ extend(class {
     const P = this.pen, b = this.ball, { k, gk, s } = P, e = (1.15 - k.sho) * (P.pow > .88 ? 2.4 : 1) * (P.human ? .8 : 1), side = s; let z = P.az * side + gauss() * e, y = Math.max(.12, P.ay + gauss() * e * .6 + (P.pow > .88 ? rnd(0, 1.5) : 0));
     const v = 15 + 13 * P.pow, d = hyp(11, z); this.anim(k, AN.kick); [b.vx, b.vy, b.vz] = aimBall(b, PL * s, y, z, v, 6, 0); Object.assign(b, spinOf(b.vx, b.vz, 6, 0)); b.knuck = 0; b.last = k; b.lastTeam = k.team; b.kick++; b.kind = 'shot'; P.ph = 'fly'; P.t = 0; k.assist = null;
     this.stats[k.team].shots++; if (Math.abs(z) < GW && y < GH) this.stats[k.team].on++; this.on('kick', { p: k, kind: 'shot', pow: v });
-    let dz, dy; if (P.keep) { const ix = this.inp.sx; dz = Math.abs(ix) < .3 ? 0 : Math.sign(ix) * -s * 2.3 * -1; dy = this.inp.sy < -.35 ? 1.8 : .6; } else { const lv = [.3, .42, .5, .58][this.cfg.diff], ok = Math.random() < lv; dz = ok ? clamp(z, -2.7, 2.7) : [-2.3, 0, 2.3][Math.random() * 3 | 0]; dy = ok ? y : 1; }
+    let dz, dy; if (P.keep) { const I = this.U[gk.team].inp, ix = I.sx; dz = Math.abs(ix) < .3 ? 0 : Math.sign(ix) * -s * 2.3 * -1; dy = I.sy < -.35 ? 1.8 : .6; } else { const lv = [.3, .42, .5, .58][this.cfg.diff], ok = Math.random() < lv; dz = ok ? clamp(z, -2.7, 2.7) : [-2.3, 0, 2.3][Math.random() * 3 | 0]; dy = ok ? y : 1; }
     P.dz = dz; if (Math.abs(dz) > .4) { this.dive(gk, dz, dy, .42); gk.vz = clamp(dz, -2.5, 2.5) / .62; }
   }
   penFly(h) {

@@ -1,0 +1,8 @@
+{
+  "name": "safara-server",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node index.js", "test": "node ../../tests/football/net.cjs" },
+  "dependencies": { "pg": "^8.13.0", "ws": "^8.18.0" }
+}

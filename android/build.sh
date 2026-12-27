@@ -16,7 +16,10 @@ if grep -nE '(src|href)="https?:' $W/index.html; then echo 'بقيت روابط 
 javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR" -d build/stub $(find stubs -name '*.java')
 javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$JAR" -cp build/stub -d build/cls $(find java -name '*.java')
 dalvik-exchange --dex --min-sdk-version=24 --output=build/dex/classes.dex build/cls
-aapt package -f -M AndroidManifest.xml -S res -A build/assets -I "$JAR" -F build/raw.apk
+# إذن الإنترنت يُضاف فقط حين يكون خادم الأونلاين مفعّلاً في netcfg.js
+cp AndroidManifest.xml build/AndroidManifest.xml
+if grep -q "NET_SERVER = 'wss://" ../public/football/netcfg.js; then sed -i -e '/لا يطلب التطبيق إذن الإنترنت/d' -e 's#  <uses-permission android:name="android.permission.VIBRATE" />#&\n  <uses-permission android:name="android.permission.INTERNET" />#' build/AndroidManifest.xml; fi
+aapt package -f -M build/AndroidManifest.xml -S res -A build/assets -I "$JAR" -F build/raw.apk
 (cd build/dex && aapt add ../raw.apk classes.dex >/dev/null)
 zipalign -f -p 4 build/raw.apk build/aligned.apk
 if [ ! -f "$KEY" ]; then keytool -genkeypair -keystore "$KEY" -storetype PKCS12 -storepass:env SAFARA_PASS -alias safara -keyalg RSA -keysize 2048 -validity 20000 -dname CN=Safara; fi

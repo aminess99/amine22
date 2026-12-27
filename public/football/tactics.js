@@ -28,13 +28,13 @@ extend(class {
     for (const t of [0, 1]) { for (const { slot, k } of this.queue[t]) {
       const i = t * 11 + slot, out = this.pl[i], on = this.bench[t][k]; if (out.off || out.sent || on.gone) continue;
       const p = { ...on, id: i, i: slot, base: out.base, ln: out.ln, x: out.x, z: out.z, rot: out.rot, stam: 1, fit: 1 }; on.gone = true; out.gone = true; this.pl[i] = p; this.used[t]++;
-      if (this.ctl === out) this.ctl = p; if (this.ball.last === out) this.ball.last = p; if (this.chase) this.chase = this.chase.map(c => c.map(q => q === out ? p : q)); this.last = null;
+      if (this.U[t].ctl === out) this.U[t].ctl = p; if (this.ball.last === out) this.ball.last = p; if (this.chase) this.chase = this.chase.map(c => c.map(q => q === out ? p : q)); this.last = null;
       const e = { team: t, out, on: p, min: Math.min(this.cap, Math.floor(this.min) + 1) }; this.subLog.push(e); this.on('sub', e);
     } this.queue[t] = []; }
   }
   /* مدرب الخصم: يغيّر أسلوبه حسب النتيجة، ويبدّل المتعبين والمنذرين بعد الدقيقة 55 */
   review() {
-    for (const t of [0, 1]) { if (t === this.human || this.cfg.solo) continue; const d = this.score[t] - this.score[1 - t], m = this.min, end = this.half > 2 ? 105 : 72;
+    for (const t of [0, 1]) { if (this.hum(t) || this.cfg.solo) continue; const d = this.score[t] - this.score[1 - t], m = this.min, end = this.half > 2 ? 105 : 72;
       if (this.cfg.coach !== false) { const c0 = this.tac0 || (this.tac0 = this.tac.map(c => ({ ...c }))); this.tac[t] = m > end && d < 0 ? { style: c0[t].style === 'keep' ? 'balanced' : c0[t].style, press: 2, line: 2 } : m > end && d > 0 ? { style: 'counter', press: 0, line: 0 } : { ...c0[t] }; }
       if (m < 55 || this.subsLeft(t) < 1 || m < this.revT) continue;
       const tired = this.act(t).filter(p => p.i && !p.sent && !this.queue[t].some(q => q.slot === p.i)).map(p => [p.fit - (p.yel ? .12 : 0), p]).sort((a, b) => a[0] - b[0]);
