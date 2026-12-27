@@ -5,12 +5,12 @@ let nid = 1;
 class Room {
   /* seats: [{ pid, name, elo, team, form, tac, assist, send }] */
   constructor(seats, o) {
-    this.id = nid++; this.o = { half: 120, ranked: true, away: AWAY, ...o }; this.time = 0; this.acc = 0; this.over = false; this.t0 = Date.now(); this.hist = []; this.evs = [];
+    this.id = nid++; this.env = o.env || { light: ['day', 'dusk', 'night'][Math.random() * 3 | 0], rain: Math.random() < .2 ? 1 : 0 }; this.o = { half: 120, ranked: true, away: AWAY, ...o }; this.time = 0; this.acc = 0; this.over = false; this.t0 = Date.now(); this.hist = []; this.evs = [];
     this.s = seats.map((x, i) => ({ ...x, side: i, q: [], last: null, ack: 0, on: true, gone: 0, rtt: .1, cmdT: 0, cmds: 0, skip: false, miss: 0 }));
-    this.m = new E.Match({ teams: seats.map(x => E.TEAMS[x.team]), human: 0, two: true, diff: 2, half: this.o.half, forms: seats.map(x => x.form), tac: seats.map(x => x.tac), assist: seats.map(x => x.assist), coach: false, lazy: true, on: (e, d) => this.event(e, d) });
+    this.m = new E.Match({ teams: seats.map(x => E.TEAMS[x.team]), human: 0, two: true, diff: 2, half: this.o.half, forms: seats.map(x => x.form), tac: seats.map(x => x.tac), assist: seats.map(x => x.assist), coach: false, wet: this.env.rain, lazy: true, on: (e, d) => this.event(e, d) });
     this.m.past = t => this.past(t); for (const x of this.s) this.start(x); this.m.begin();
   }
-  start(x) { const o = this.s[1 - x.side], m = this.m; x.send({ t: 'start', side: x.side, room: this.id, ranked: this.o.ranked, half: this.o.half, first: m.first, me: { team: x.team, form: x.form, tac: x.tac, elo: x.elo }, opp: { team: o.team, form: o.form, name: o.name, elo: o.elo }, goals: m.goals.map(E.packEv), subs: m.subLog.map(e => ({ team: e.team, slot: e.on.i, k: e.k })) }); }
+  start(x) { const o = this.s[1 - x.side], m = this.m; x.send({ t: 'start', side: x.side, room: this.id, ranked: this.o.ranked, half: this.o.half, first: m.first, env: this.env, me: { team: x.team, form: x.form, tac: x.tac, elo: x.elo }, opp: { team: o.team, form: o.form, name: o.name, elo: o.elo }, goals: m.goals.map(E.packEv), subs: m.subLog.map(e => ({ team: e.team, slot: e.on.i, k: e.k })) }); }
   event(e, d) {
     if (e === 'sub') d.k = this.m.bench[d.team].findIndex(b => b.name === d.on.name); if (!E.NEV.has(e)) return;
     const M = { t: 'e', e, at: Math.round(this.time * 1000), d: e === 'sub' ? { team: d.team, slot: d.on.i, k: d.k } : E.packEv(d) }; if (e === 'half' || e === 'end') M.stats = this.m.stats; for (const x of this.s) if (x.on) x.send(M);

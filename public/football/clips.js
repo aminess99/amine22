@@ -91,6 +91,12 @@ const ACT = {
   hold: { loop: 1, keys: [[0, { ...STAND, aFL: 40, aFR: 40, aBL: -4, aBR: -4, aTL: 30, aTR: 30, eL: 78, eR: 78, sx: 6 }], [1, {}]] },
   throwin: { loop: 1, keys: [[0, { ...STAND, hx: -4, sx: -10, nx: 6, aFL: 172, aFR: 172, aBL: 2, aBR: 2, eL: 84, eR: 84, fL: 24, kL: 18, fR: -10, kR: 16, nR: -14, tL: 0, tR: 0 }], [1, {}]] },
   throwgo: { keys: [[0, { ...STAND, hx: -8, sx: -18, nx: 8, aFL: 176, aFR: 176, aBL: 2, aBR: 2, eL: 92, eR: 92, fL: 26, kL: 20, fR: -14, kR: 18, nR: -16 }], [.16, { hx: 8, sx: 20, nx: -4, aFL: 112, aFR: 112, eL: 14, eR: 14, fL: 34, kL: 34 }], [.45, { ...STAND }]] },
+  punch: { keys: [
+    [0, { ...READY, aFL: 70, aFR: 70, aBL: 6, aBR: 6, aTL: 10, aTR: 10, eL: 112, eR: 112, nx: -26, lift: 0 }],
+    [.13, { hx: 2, sx: 2, nx: -30, fL: 10, kL: 34, nL: -24, fR: 44, kR: 78, nR: -6, aFL: 128, aFR: 128, eL: 88, eR: 88, lift: .26 }],
+    [.24, { hx: 4, sx: 8, nx: -24, fR: 52, kR: 88, aFL: 152, aFR: 152, eL: 14, eR: 14, wL: 0, wR: 0, lift: .46 }],
+    [.42, { hx: 8, sx: 14, nx: -10, fL: 20, kL: 34, nL: -10, fR: 30, kR: 48, aFL: 118, aFR: 118, eL: 40, eR: 40, lift: .14 }],
+    [.7, { ...STAND, lift: 0 }]] },
   sad: { loop: 1, keys: [[0, { ...STAND, hx: 10, sx: 26, nx: 28, aFL: 34, aFR: 34, aBL: 34, aBR: 34, aTL: 46, aTR: 46, eL: 92, eR: 92, fL: 14, fR: 14, kL: 10, kR: 10 }], [1, { sx: 29 }], [2, { sx: 26 }]] },
   party0: { loop: 1, keys: [
     [0, { ...READY, aFL: 150, aFR: 150, aBL: 30, aBR: 30, eL: 44, eR: 44, nx: -20, lift: 0 }],

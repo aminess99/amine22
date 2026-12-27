@@ -12,3 +12,5 @@ python3 export.py ../../public/football/a        # human.bin + skin.jpg + hair.w
 python3 shirt.py  ../../public/football/a        # قناع القميص
 python3 crowd.py && node crowdshot.cjs           # الجمهور (يحتاج playwright)
 ```
+
+التعليق الصوتي: `voice.py` (الشرح والرخص داخله). يحتاج نموذجي Piper المذكورين، ويكتب `voice-ar.bin` و`voice-en.bin`.

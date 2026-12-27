@@ -9,7 +9,9 @@ function camera(h, b) {
   else {
     let fx = b.x, fz = b.z; if (m.state === 'goal') { fx = clamp(fx, -50, 50); }
     if (tall()) { fx = clamp(fx, -47, 47); const near = por ? 19 : 17; P = v3(fx - d * near, por ? 17 : 12.5, fz * .72); L = v3(fx + d * 5, 0, fz * .8); fov = por ? 56 : 42; }
-    else { const far = opt.cam === 'far'; fx = clamp(fx + (m.ball.owner ? m.dir[m.ball.owner.team] * 5 : 0), -47, 47); P = v3(fx * .97, far ? 19 : 13.6, fz * .74 + (far ? 41 : 31)); L = v3(fx, 0, fz * .74 - (far ? 6 : 4.6)); fov = 31; }
+    else if (m.cfg.solo && opt.cam === 'fix') { const s = m.dir[0] || 1; P = v3(8 * s, 15, 30); L = v3(36 * s, 0, -2); fov = 44; k = 4; }
+    else if (opt.cam === 'dyn') { /* تقترب وتميل كلما اقتربت الهجمة من المرمى */ const o = m.ball.owner, q = clamp((Math.abs(b.x) - 18) / 26, 0, 1), s = Math.sign(b.x); fx = clamp(fx + (o ? m.dir[o.team] * 5 : 0), -48, 48); P = v3(fx - s * q * 13, 14 - q * 3.6, fz * .74 + 32 - q * 8.5); L = v3(fx + s * q * 3.5, 0, fz * .78 - 4.4 + q * 2); fov = 32 - q * 1.5; k = 2.4; }
+    else { const far = opt.cam === 'far', near = opt.cam === 'near'; fx = clamp(fx + (m.ball.owner ? m.dir[m.ball.owner.team] * 5 : 0), -47, 47); P = v3(fx * .97, far ? 19 : near ? 9.4 : 13.6, fz * .8 * (near ? 1 : .925) + (far ? 41 : near ? 22 : 31)); L = v3(fx, 0, fz * .8 * (near ? 1 : .925) - (far ? 6 : near ? 3 : 4.6)); fov = near ? 33 : 31; }
     if (m.state === 'set' && m.sp.type === 'corner' && !tall()) { P.y += 2; }
   }
   if (m.state !== 'goal') partyA = null;

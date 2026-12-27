@@ -114,3 +114,5 @@ input,textarea{font:inherit;width:100%;border:2px solid var(--ink);background:#f
 @media(orientation:portrait){.cl,.nw{grid-template-columns:1fr}.nw .k{max-width:120px}.pcs.big{grid-template-columns:1fr 1fr 1fr;gap:6px}}
 @media(max-height:480px) and (orientation:landscape){.side{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-content:center;width:48%;padding-block:calc(8px + var(--st)) calc(8px + var(--sb))}.side h1,.side .go,.side .note,.side .wait{grid-column:1/-1}.home h1{font-size:clamp(52px,19vh,80px);margin-bottom:2px}.side button{font-size:22px;min-height:48px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.art{inset-inline-start:48%;width:52%}}
 .mid{text-align:center}.code{font-size:84px;letter-spacing:8px;direction:ltr;display:block}.fr{display:flex;gap:6px;flex-wrap:wrap}.fr input{flex:1 1 110px;width:110px}.nx .nums div{background:#ffffff26}.nx label span{display:block}
+.six .seg{flex-wrap:wrap}.six .seg button{flex:1 0 32%}
+.src{font-size:12px;margin:14px 0 0;opacity:.75}

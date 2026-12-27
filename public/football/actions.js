@@ -85,7 +85,7 @@ extend(class {
     for (const q of P) if (q.y < hi && hyp(q.x - p.x, q.z - p.z) <= v * q.t + .5) return q;
     return { ...last, t: 4 + hyp(last.x - p.x, last.z - p.z) / v };
   }
-  cmd(a, pow = .4, t = this.human) {
+  cmd(a, pow = .4, t = this.human) { ground(this.cfg.wet);
     if (t < 0 || !this.hum(t)) return; const u = this.U[t];
     if (this.state === 'pen') { this.penCmd(a, pow, t); return; }
     const p = u.ctl, b = this.ball; if (!p) return;

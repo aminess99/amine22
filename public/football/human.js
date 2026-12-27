@@ -41,7 +41,7 @@ class Skeleton {
   }
 }
 /* ---------- الحركة: سرعة + فعل + قصور ذاتي بين الحركات ---------- */
-const CLIPN = { [AN.kick]: ['pass', 'shot', 'loft'], [AN.slide]: 'slide', [AN.dive]: 'dive', [AN.head]: 'head', [AN.party]: ['party0', 'party1', 'party2', 'party3', 'party4', 'party5'], [AN.throwin]: 'throwin', [AN.hold]: 'hold', [AN.poke]: 'poke', [AN.fall]: 'fall', [AN.spin]: ['spin', 'step', 'feint', 'drag'], [AN.sad]: 'sad', [AN.cut]: 'cut', [AN.hop]: 'hop', [AN.bump]: ['bump', 'chest'], [AN.knee]: 'knee' };
+const CLIPN = { [AN.kick]: ['pass', 'shot', 'loft'], [AN.slide]: 'slide', [AN.dive]: 'dive', [AN.head]: 'head', [AN.party]: ['party0', 'party1', 'party2', 'party3', 'party4', 'party5'], [AN.throwin]: 'throwin', [AN.hold]: 'hold', [AN.poke]: 'poke', [AN.fall]: 'fall', [AN.spin]: ['spin', 'step', 'feint', 'drag'], [AN.sad]: 'sad', [AN.cut]: 'cut', [AN.hop]: 'hop', [AN.bump]: ['bump', 'chest'], [AN.knee]: 'knee', [AN.punch]: 'punch' };
 /* حركات تُعكس حسب الجهة، وركلات، وسرعة التلاشي، وحركات تنتهي بخطوة على القدم الضاربة */
 const MIRR = { spin: 1, step: 1, feint: 1, drag: 1, cut: 1, bump: 1 }, KICKS = { pass: 1, shot: 1, loft: 1 }, FAST = { pass: 34, shot: 27, loft: 28, poke: 28, cut: 24, feint: 22, head: 20, dive: 26 }, LAND = { pass: 1, shot: 1, loft: 1, poke: 1, cut: 1, step: 1, feint: 1, hop: 1 };
 class Animator {
@@ -170,7 +170,10 @@ class Squad {
       F('mid', 1, (a, i, o) => { a[i] = dv.getUint16(o + 28, true); }); G.setIndex(new THREE.BufferAttribute(new Uint16Array(B.slice(m.i, m.i + m.ni * 2)), 1)); const pid = new THREE.InstancedBufferAttribute(new Float32Array(N), 1); for (let i = 0; i < N; i++) pid.array[i] = i; G.setAttribute('pid', pid); G.instanceCount = ids ?? N; return G; };
     const M = {}; for (const m of h.meshes) M[m.n] = m; const mesh = (G, m) => { const x = new THREE.Mesh(G, m); x.frustumCulled = false; g.add(x); return x; };
     this.body = mesh(geo(M.body), body); this.body.receiveShadow = lvl > 1; this.hairM = [0, 1, 2, 3, 4, 5, 6].map(k => k ? mesh(geo(M['hair' + k], 0), hm) : null); const lowG = geo(M.low); this.flat = mesh(lowG, flat); this.flat.renderOrder = 1; this.cast = mesh(lowG, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); this.cast.castShadow = true; this.cast.customDepthMaterial = dep;
-    const bg = new THREE.PlaneGeometry(1.3, 1.3); bg.rotateX(-Math.PI / 2); this.blob = new THREE.InstancedMesh(bg, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: .75, map: canvasTex(32, 32, x => { const q = x.createRadialGradient(16, 16, 1, 16, 16, 16); q.addColorStop(0, 'rgba(0,16,0,.7)'); q.addColorStop(.5, 'rgba(0,16,0,.25)'); q.addColorStop(1, 'rgba(0,16,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 32, 32); }) }), N + 1); this.blob.frustumCulled = false; g.add(this.blob); this.bm = new THREE.Matrix4(); this.c = new THREE.Color(); this.sc = new Float32Array(N).fill(1);
+    const bg = new THREE.PlaneGeometry(1.3, 1.3); bg.rotateX(-Math.PI / 2); this.blob = new THREE.InstancedMesh(bg, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: .75, map: canvasTex(32, 32, x => { const q = x.createRadialGradient(16, 16, 1, 16, 16, 16); q.addColorStop(0, 'rgba(0,16,0,.7)'); q.addColorStop(.5, 'rgba(0,16,0,.25)'); q.addColorStop(1, 'rgba(0,16,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 32, 32); }) }), N + 1); this.blob.frustumCulled = false; g.add(this.blob); this.bm = new THREE.Matrix4(); this.c = new THREE.Color(); this.sc = new Float32Array(N).fill(1); this.wx = new Float32Array(N); this.wz = new Float32Array(N); this.hid = new Uint8Array(N);
+    /* بعيداً عن الكاميرا: نفس الرؤوس بمثلثات أقل. الرؤوس المتقاربة من القطعة نفسها تُدمج في رأس واحد */
+    this.near = this.body.geometry; const G = this.near, P = G.attributes.position.array, Q = G.attributes.part.array, UV = G.attributes.uv.array, I = G.index.array, key = new Map(), rp = new Uint16Array(P.length / 3); for (let v = 0; v < rp.length; v++) { const c = P[v * 3 + 1] > 1.46 ? .02 : .036, s = [Q[v], ...[0, 1, 2].map(k => Math.round(P[v * 3 + k] / c)), Math.round(UV[v * 2] * 7)].join(); if (!key.has(s)) key.set(s, v); rp[v] = key.get(s); }
+    const J = []; for (let f = 0; f < I.length; f += 3) { const a = rp[I[f]], b = rp[I[f + 1]], c = rp[I[f + 2]]; if (a !== b && b !== c && a !== c) J.push(a, b, c); } const Z = new THREE.InstancedBufferGeometry(); for (const k in G.attributes) if (k !== 'pid') Z.setAttribute(k, G.attributes[k]); Z.setAttribute('pid', new THREE.InstancedBufferAttribute(new Float32Array(N), 1)); Z.setIndex(new THREE.BufferAttribute(new Uint16Array(J), 1)); Z.instanceCount = 0; this.wide = mesh(Z, body); this.wide.receiveShadow = lvl > 1; this.lodT = [I.length / 3, J.length / 3]; this.by = null; this.v4 = new THREE.Vector4();
     this.real(lvl > 1); H.skin = H.hair = H.crowd = H.b = null; /* الصور في بطاقة الرسوم الآن */
   }
   /* ظلال حقيقية أو مُسقطة */
@@ -196,7 +199,7 @@ class Squad {
       D[o + 32] = L.eye; D[o + 33] = L.beard[0]; D[o + 34] = L.beard[1]; D[o + 35] = L.build * .009; this.sc[i] = L.h / 171.7; this.identity(i, L.id);
     }
     this.mt.needsUpdate = true;
-    by.forEach((l, k) => { if (!k) return; const G = this.hairM[k].geometry, a = G.attributes.pid; l.forEach((v, j) => { a.array[j] = v; }); a.needsUpdate = true; G.instanceCount = l.length; this.hairM[k].visible = l.length > 0; }); this.an.st.forEach(s => { s.t = -9; });
+    this.by = by; by.forEach((l, k) => { if (!k) return; const G = this.hairM[k].geometry, a = G.attributes.pid; l.forEach((v, j) => { a.array[j] = v; }); a.needsUpdate = true; G.instanceCount = l.length; this.hairM[k].visible = l.length > 0; }); this.an.st.forEach(s => { s.t = -9; });
   }
   /* بيانات الملامح: إزاحة كل رأس من رؤوس المجسم لكل محور */
   morph(h) {
@@ -230,9 +233,16 @@ class Squad {
   pose(i, s, time) {
     const k = this.sc[i], y = this.an.pose(i, s, time, k), sk = this.sk, D = this.data; let o = i * TW * 4;
     for (let b = 0; b < NB; b++) { const R = mul3(_t, sk.R[b], sk.bR[b]), P = sk.P[b], j = sk.bP[b]; for (let r = 0; r < 3; r++, o += 4) { const a = R[r * 3], c = R[r * 3 + 1], d = R[r * 3 + 2]; D[o] = a * k; D[o + 1] = c * k; D[o + 2] = d * k; D[o + 3] = (P[r] - a * j[0] - c * j[1] - d * j[2]) * k + (r === 0 ? s.x : r === 1 ? y : s.z); } }
-    this.extras(i, s, time); this.bm.makeScale(1, 1, 1).setPosition(s.x + sk.P[2][0] * .5, .022, s.z + sk.P[2][2] * .5); this.blob.setMatrixAt(i, this.bm);
+    this.hid[i] = 0; this.wx[i] = s.x; this.wz[i] = s.z; this.extras(i, s, time); this.bm.makeScale(1, 1, 1).setPosition(s.x + sk.P[2][0] * .5, .022, s.z + sk.P[2][2] * .5); this.blob.setMatrixAt(i, this.bm);
   }
-  hide(i) { const o = i * TW * 4; for (let b = 0; b < NB * 12; b++) this.data[o + b] = b % 12 === 7 ? -50 : 0; this.bm.makeScale(0, 0, 0); this.blob.setMatrixAt(i, this.bm); }
+  hide(i) { this.hid[i] = 1; const o = i * TW * 4; for (let b = 0; b < NB * 12; b++) this.data[o + b] = b % 12 === 7 ? -50 : 0; this.bm.makeScale(0, 0, 0); this.blob.setMatrixAt(i, this.bm); }
   ballBlob(b) { this.an.ball = b; const k = Math.max(.12, .3 - b.y * .03); this.bm.makeScale(k, 1, k).setPosition(b.x, .027, b.z); this.blob.setMatrixAt(N, this.bm); this.blob.instanceMatrix.needsUpdate = true; }
   flush() { this.bt.needsUpdate = true; }
+  /* يوزع اللاعبين بعد ضبط الكاميرا: خارج الشاشة لا يُرسم، والبعيد بمجسم أخف */
+  sort(cam, hpx, px) {
+    const A = this.near.attributes.pid, B = this.wide.geometry.attributes.pid, v = this.v4, on = this.vis ||= new Uint8Array(N), f = Math.tan(cam.fov * .00873); let a = 0, b = 0; cam.updateMatrixWorld(); this.pm ||= new THREE.Matrix4(); this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    for (let i = 0; i < N; i++) { const wx = this.wx[i], wz = this.wz[i]; v.set(wx, 1, wz, 1).applyMatrix4(this.pm); const w = v.w, m = 1.5 / (Math.max(.1, w) * f); on[i] = this.hid[i] ? 0 : w > -1.5 && Math.abs(v.x) < w + m * w / Math.min(1, cam.aspect) && Math.abs(v.y) < w + m * w ? 1 : 0; if (!on[i]) continue; if (.9 / (Math.max(.1, w) * f) * hpx > px) A.array[a++] = i; else B.array[b++] = i; }
+    A.needsUpdate = B.needsUpdate = true; this.near.instanceCount = a; this.wide.geometry.instanceCount = b; this.wide.visible = b > 0; this.body.visible = a > 0;
+    if (this.by) this.by.forEach((l, k) => { if (!k || !l.length) return; const G = this.hairM[k].geometry, q = G.attributes.pid; let n = 0; for (const i of l) if (on[i]) q.array[n++] = i; q.needsUpdate = true; G.instanceCount = n; this.hairM[k].visible = n > 0; });
+  }
 }

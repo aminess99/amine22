@@ -53,6 +53,7 @@ class Match {
   setState(s) { this.state = s; this.st = 0; }
   resetBall(x, z) { Object.assign(this.ball, { x, y: BR, z, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, knuck: 0, owner: null, kind: '', target: null, flags: null }); this.path = []; }
   step(h) {
+    ground(this.cfg.wet);
     this.st += h;
     if (this.state === 'play') {
       this.t += h; const own = this.ball.owner ? this.ball.owner.team : this.ball.lastTeam; this.stats[own].poss += h;
@@ -79,7 +80,7 @@ class Match {
     else { this.setState('end'); this.on('end'); }
   }
   secondHalf() { /* يبدأ الشوط التالي أياً كان رقمه */
-    this.half++; this.t = 0; const s = this.half % 2 ? 1 : -1; this.dir = [s, -s]; if (this.half === 3) this.first = Math.random() < .5 ? 0 : 1;
+    this.on('second');    this.half++; this.t = 0; const s = this.half % 2 ? 1 : -1; this.dir = [s, -s]; if (this.half === 3) this.first = Math.random() < .5 ? 0 : 1;
     for (const p of this.pl) { p.fit = Math.min(1, p.fit + (this.half === 2 ? .06 : .02)); p.stam = Math.min(p.fit, p.stam + (this.half === 2 ? .3 : .12)); } this.kickoff(this.half % 2 ? this.first : 1 - this.first);
   }
   idle(h) { for (const p of this.pl) if (!p.off) { p.ws = 0; this.move(p, h); } }

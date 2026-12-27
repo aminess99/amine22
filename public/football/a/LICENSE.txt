@@ -3,3 +3,8 @@ Built from MakeHuman data (base mesh, morph targets, skeleton, skins, hair, clot
 released under CC0 1.0 Universal (public domain) by Data Collection AB, Joel Palmius and Jonas Hauquier.
 Taken from the CC0-1.0 npm package ara3d-data 1.4.0. https://creativecommons.org/publicdomain/zero/1.0/
 Animations are original work for this game (joint-angle curves written by hand).
+
+voice-ar.bin — Arabic commentary, synthesized with Piper (voice ar_JO-clartts-medium), trained on ClArTTS:
+  Kulkarni et al., "ClArTTS: An Open-Source Classical Arabic Text-to-Speech Corpus", INTERSPEECH 2023. CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/  — changes: new synthesized sentences, compressed and levelled.
+voice-en.bin — English commentary, synthesized with Piper (voice en_US-joe-medium), dataset licence CC0.

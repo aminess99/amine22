@@ -3,7 +3,7 @@
 الخادم يشغّل ملفات `public/football` نفسها (المحرك)، فهو الحكم الوحيد: الهاتف يرسل اتجاه العصا والأزرار فقط.
 
 ```sh
-cd server/football && npm ci
+cd server/football && npm install
 PORT=8090 node index.js                                   # تجربة محلية، والبيانات في الذاكرة
 DATA_FILE=data.json PORT=8090 node index.js               # تجربة محلية مع حفظ في ملف
 DATABASE_URL=postgres://… PORT=8090 node index.js         # التشغيل الحقيقي؛ ينشئ الجداول من schema.sql
