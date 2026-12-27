@@ -48,6 +48,8 @@ class Match {
   mult(p) { return this.hum(p.team) || this.human < 0 ? 1 : this.D.spd; }
   top(p) { return (6.9 + p.pace * 1.5) * this.mult(p) * (.88 + .12 * p.stam); }
   anim(p, a, side) { p.an = a; p.at = 0; p.mv = 0; if (a !== AN.kick) p.wind = null; if (side) p.side = side; }
+  /* سقوط: من يركض يتعثر ويتدحرج، ومن يُضرب من أمامه يسقط على ظهره */
+  drop(p, by) { this.anim(p, AN.fall); const f = by ? Math.sin(p.rot) * (by.x - p.x) + Math.cos(p.rot) * (by.z - p.z) : 0; p.side = Math.random() < .5 ? 1 : -1; p.mv = p.sp > 3.2 ? 1 : f > .25 ? 2 : 0; }
   near(x, z, list, skip) { let b = null, bd = 1e9; for (const p of list) { if (p === skip) continue; const d = hyp(p.x - x, p.z - z); if (d < bd) { bd = d; b = p; } } return [b, bd]; }
   place(p, x, z, rot) { p.x = x; p.z = z; p.y = 0; p.vx = p.vz = p.sp = 0; p.an = 0; p.at = 0; p.stun = 0; p.cd = 0; p.dive = null; p.run = 0; p.runTo = null; p.wind = null; p.face = null; p.mark = null; p.role = ''; p.call = 0; p.look = false; p.tx = p.qx = x; p.tz = p.qz = z; if (rot !== undefined) p.rot = rot; }
   setState(s) { this.state = s; this.st = 0; }

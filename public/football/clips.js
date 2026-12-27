@@ -19,13 +19,16 @@ const GAITS = [
   { v: 5.8, len: 3.5, con: .23, mid: .03, air: .055, f: [[0, 37], [13, 24], [29, -9], [39, -14], [55, 17], [75, 60], [89, 53]], k: [[0, 16], [12, 38], [27, 20], [36, 33], [48, 84], [60, 110], [73, 86], [88, 28], [96, 12]], n: [[0, 2], [14, 22], [29, -26], [42, -20], [66, 6], [90, 4]], a: 46, e: 92, e2: 24, lean: 9, sl: 7, hy: 8, sy: 18, hz: 5, ab: 14, bob: 0 },
   { v: 8.2, len: 4.4, con: .185, mid: 0, air: .07, f: [[0, 36], [11, 20], [23, -14], [34, -20], [52, 26], [70, 78], [86, 64]], k: [[0, 18], [10, 36], [22, 18], [31, 40], [44, 108], [55, 128], [69, 98], [85, 30], [95, 14]], n: [[0, -4], [12, 18], [23, -30], [37, -22], [62, 8], [88, 2]], a: 60, e: 88, e2: 34, lean: 13, sl: 9, hy: 10, sy: 22, hz: 5, ab: 13, bob: 0 }
 ];
-function bakeGaits(n = 40) {
-  return GAITS.map(g => {
+function bakeGaits(n = 40, mv) {
+  return GAITS.map((g, q) => {
+    /* المشي والجري من تسجيل حقيقي؛ وللسرعات الأعلى الجذع والذراعان من التسجيل مكبّرين، والساقان من المنحنيات (لا يوجد تسجيل مجاني لسرعة قصوى) */
+    const cap = mv && mv[q ? 'run' : 'walk'].T; if (cap && q < 2) { const fr = Array.from({ length: n }, (_, i) => { const x = i / n * cap.length, a = Math.floor(x), w = x - a, b = cap[(a + 1) % cap.length]; return cap[a].map((v, d) => v * (1 - w) + b[d] * w); }); fr.air = g.air; fr.len = g.len; return fr; }
     const f = loopCurve(g.f), k = loopCurve(g.k), a = loopCurve(g.n), fr = [];
     for (let i = 0; i < n; i++) {
       const t = i / n, p = new Array(ND).fill(0), S = (q, v) => { p[DI[q]] = v; }, c = Math.cos((t + .06) * 6.2832);
       for (const [s, o] of [['L', 0], ['R', .5]]) { const u = t + o, w = Math.cos((u + .06) * 6.2832); S('f' + s, f(u) + g.lean); S('k' + s, Math.max(2, k(u))); S('n' + s, a(u)); const an = a(u); S('o' + s, an < -8 ? Math.min(28, (-8 - an) * 1.6) : 0); S('b' + s, 1.5 - (g.v > 3 ? 2.5 : 0)); S('t' + s, 4); S('aF' + s, -w * g.a - (g.v > 3 ? 8 : 0)); S('aB' + s, g.ab + 3 * w); S('aT' + s, g.v > 3 ? 20 - 12 * w : 6); S('e' + s, g.e - w * g.e2); S('w' + s, 6); }
       S('hx', g.lean); S('hy', -c * g.hy); S('hz', Math.sin((t + .04) * 6.2832) * g.hz); S('sx', g.sl); S('sy', c * (g.hy + g.sy)); S('sz', -Math.sin((t + .04) * 6.2832) * g.hz * .9); S('nx', -g.lean - g.sl * .6); S('ny', -c * g.sy);
+      if (cap) { const x = i / n * cap.length, a = Math.floor(x), w = x - a, b = cap[(a + 1) % cap.length], z = q === 2 ? .75 : .6, amp = q === 2 ? 1.2 : 1.35; for (const k of UPPER) { const d = DI[k], v = cap[a][d] * (1 - w) + b[d] * w, me = mv.run.mean[d]; p[d] += ((v - me) * amp + me - p[d]) * z; } }
       fr.push(p);
     }
     fr.air = g.air; fr.len = g.len; return fr;
@@ -158,11 +161,27 @@ const ACT = {
   idle: { loop: 1, keys: [[0, { ...STAND, hz: 2, sz: -2, kR: 20, fR: 12 }], [1.1, { sx: 7, aFL: 9, aFR: 0 }], [2.3, { hz: -2, sz: 2, kR: 11, fR: 6, kL: 21, fL: 13, sx: 5, ny: 6 }], [3.5, { sx: 7, aFR: 6, aFL: 3 }], [4.6, { hz: 2, sz: -2, kR: 20, fR: 12, kL: 15, fL: 9, sx: 5, ny: 0, aFL: 6, aFR: 3 }]] }
 };
 /* تحويل المفاتيح إلى منحنيات هرمت (ميل مسطح عند القمم: لا تجاوز) */
-function buildActs() {
+const UPPER = ['sx', 'sy', 'sz', 'nx', 'ny', 'aFL', 'aFR', 'aBL', 'aBR', 'aTL', 'aTR', 'eL', 'eR', 'hz'];
+/* الحركات المسجلة (a/moves.bin): وصف JSON ثم زوايا بعُشر درجة. تُبنى بأداة tools/football/moves.cjs */
+function readMoves(b) {
+  const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), v = new Int16Array(b, 4 + n), out = {}; if (h.nd !== ND) return null;
+  for (const k in h.m) { const m = h.m[k], T = Array.from({ length: m.n }, (_, i) => Array.from(v.subarray((m.off + i) * ND, (m.off + i + 1) * ND), (x, d) => x / (d === DI.lift ? 1000 : 10))); out[k] = { ...m, T, mean: T[0].map((_, d) => T.reduce((s, p) => s + p[d], 0) / T.length) }; } return out;
+}
+/* مقطع مسجل بواجهة الحركات نفسها؛ tail: مفاتيح مكتوبة تكمل ما بعد التسجيل */
+function capAct(m, tail) {
+  const { T, fps, loop } = m, N = T.length, L = loop ? N / fps : (N - 1) / fps, K = tail && [[L, T[N - 1]], ...tail.map(([t, v]) => [t, DOF.map((d, i) => v[i === DI.nL ? 'nL' : i === DI.nR ? 'nR' : d] || 0)])];
+  return { len: K ? K.at(-1)[0] : L, loop, cap: 1, used: null, at(t, o) {
+    if (K && t > L) { let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++; const u = Math.max(0, Math.min(1, (t - K[i][0]) / (K[i + 1][0] - K[i][0]))), w = u * u * (3 - 2 * u); for (let d = 0; d < ND; d++) o[d] = K[i][1][d] + (K[i + 1][1][d] - K[i][1][d]) * w; return o; }
+    t = loop ? ((t % L) + L) % L : Math.max(0, Math.min(L, t)); const x = t * fps, a = Math.min(N - 1, Math.floor(x)), w = x - a, A = T[a], B = T[loop ? (a + 1) % N : Math.min(N - 1, a + 1)]; for (let d = 0; d < ND; d++) o[d] = A[d] + (B[d] - A[d]) * w; return o;
+  } };
+}
+function buildActs(mv) {
   const out = {}; for (const n in ACT) {
     const { keys, loop, upper } = ACT[n], T = [], K = []; let cur = {}; for (const [t, v] of keys) { cur = { ...cur, ...v }; T.push(t); K.push(DOF.map((d, i) => cur[i === DI.nL ? 'nL' : i === DI.nR ? 'nR' : d] || 0)); }
     const used = new Set(); if (upper) for (const [, v] of keys) for (const k in v) used.add(DI[k]); const m = K.length, M = K.map((k, i) => k.map((v, d) => { const a = K[i - 1]?.[d], b = K[i + 1]?.[d]; if (a === undefined || b === undefined) return 0; const l = (v - a) / (T[i] - T[i - 1]), r = (b - v) / (T[i + 1] - T[i]); return l * r <= 0 ? 0 : 2 * l * r / (l + r); }));
     out[n] = { len: T[m - 1], loop, used: upper ? used : null, at(t, o) { const L = T[m - 1]; t = loop ? ((t % L) + L) % L : Math.max(0, Math.min(L, t)); let i = 0; while (i < m - 2 && T[i + 1] <= t) i++; const h = T[i + 1] - T[i], u = (t - T[i]) / h, a = u * u, b = a * u; for (let d = 0; d < ND; d++) o[d] = (2 * b - 3 * a + 1) * K[i][d] + (b - 2 * a + u) * h * M[i][d] + (3 * a - 2 * b) * K[i + 1][d] + (b - a) * h * M[i + 1][d]; return o; } };
-  } return out;
+  }
+  if (mv) { for (const n of ['shot', 'shotb', 'shotc', 'loft', 'roll', 'idle', 'ready']) if (mv[n]) out[n] = capAct(mv[n]); if (mv.slip) out.slip = capAct(mv.slip, [[.9, { ...STAND, hx: 40, sx: 26, nx: -14, fL: 98, kL: 118, nL: 6, fR: 78, kR: 104, nR: 12, aFL: 40, aFR: 44, aBL: 24, aBR: 24 }], [1.2, STAND]]); }
+  out.shotb ||= out.shotc ||= out.shot; out.roll ||= out.slip ||= out.fall; return out;
 }
-if (typeof module !== 'undefined') module.exports = { DOF, DI, ND, bakeGaits, buildActs, mirrorPose };
+if (typeof module !== 'undefined') module.exports = { DOF, DI, ND, bakeGaits, buildActs, mirrorPose, readMoves };

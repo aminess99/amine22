@@ -3,8 +3,8 @@
 const N = 23, NB = 21, TW = NB * 3 + 9, NEX = 6, RAD = Math.PI / 180;
 const HUMAN = { ready: null, load(base = 'a/') {
   const img = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(f)); i.src = base + f; });
-  return this.ready ||= Promise.all([fetch(base + 'human.bin').then(r => { if (!r.ok) throw new Error('human.bin'); return r.arrayBuffer(); }), img('skin.jpg'), img('hair.webp'), img('shirt.webp'), img('crowd.webp')]).then(([b, skin, hair, shirt, crowd]) => {
-    const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); Object.assign(this, { h, b: b.slice(4 + n), skin, hair, shirt, crowd }); return this;
+  return this.ready ||= Promise.all([fetch(base + 'human.bin').then(r => { if (!r.ok) throw new Error('human.bin'); return r.arrayBuffer(); }), img('skin.jpg'), img('hair.webp'), img('shirt.webp'), img('crowd.webp'), fetch(base + 'moves.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]).then(([b, skin, hair, shirt, crowd, mv]) => {
+    const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); h.moves = mv && readMoves(mv); Object.assign(this, { h, b: b.slice(4 + n), skin, hair, shirt, crowd }); return this;
   }).catch(e => { this.ready = null; throw e; });
 } };
 function canvasTex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
@@ -41,13 +41,16 @@ class Skeleton {
   }
 }
 /* ---------- الحركة: سرعة + فعل + قصور ذاتي بين الحركات ---------- */
-const CLIPN = { [AN.kick]: ['pass', 'shot', 'loft'], [AN.slide]: 'slide', [AN.dive]: 'dive', [AN.head]: 'head', [AN.party]: ['party0', 'party1', 'party2', 'party3', 'party4', 'party5'], [AN.throwin]: 'throwin', [AN.hold]: 'hold', [AN.poke]: 'poke', [AN.fall]: 'fall', [AN.spin]: ['spin', 'step', 'feint', 'drag'], [AN.sad]: 'sad', [AN.cut]: 'cut', [AN.hop]: 'hop', [AN.bump]: ['bump', 'chest'], [AN.knee]: 'knee', [AN.punch]: 'punch' };
+const CLIPN = { [AN.kick]: ['pass', 'shot', 'loft'], [AN.slide]: 'slide', [AN.dive]: 'dive', [AN.head]: 'head', [AN.party]: ['party0', 'party1', 'party2', 'party3', 'party4', 'party5'], [AN.throwin]: 'throwin', [AN.hold]: 'hold', [AN.poke]: 'poke', [AN.fall]: ['fall', 'roll', 'slip'], [AN.spin]: ['spin', 'step', 'feint', 'drag'], [AN.sad]: 'sad', [AN.cut]: 'cut', [AN.hop]: 'hop', [AN.bump]: ['bump', 'chest'], [AN.knee]: 'knee', [AN.punch]: 'punch' };
 /* حركات تُعكس حسب الجهة، وركلات، وسرعة التلاشي، وحركات تنتهي بخطوة على القدم الضاربة */
-const MIRR = { spin: 1, step: 1, feint: 1, drag: 1, cut: 1, bump: 1 }, KICKS = { pass: 1, shot: 1, loft: 1 }, FAST = { pass: 34, shot: 27, loft: 28, poke: 28, cut: 24, feint: 22, head: 20, dive: 26 }, LAND = { pass: 1, shot: 1, loft: 1, poke: 1, cut: 1, step: 1, feint: 1, hop: 1 };
+const MIRR = { roll: 1, spin: 1, step: 1, feint: 1, drag: 1, cut: 1, bump: 1 }, SHOTS = ['shot', 'shotb', 'shotc'], KICKS = { pass: 1, shot: 1, shotb: 1, shotc: 1, loft: 1 }, FAST = { pass: 34, shot: 27, shotb: 27, shotc: 27, loft: 28, poke: 28, cut: 24, feint: 22, head: 20, dive: 26 }, LAND = { pass: 1, shot: 1, shotb: 1, shotc: 1, loft: 1, poke: 1, cut: 1, step: 1, feint: 1, hop: 1 };
+const LAYD = ['sx', 'sy', 'sz', 'nx', 'ny', 'aFL', 'aFR', 'aBL', 'aBR', 'aTL', 'aTR', 'eL', 'eR'].map(k => DI[k]), GRDD = ['sx', 'nx', 'aFL', 'aFR', 'eL', 'eR'].map(k => DI[k]);
 class Animator {
   constructor(h) {
-    this.sk = new Skeleton(h); this.g = bakeGaits(48); this.act = buildActs(); const n = 48, buf = new Array(ND);
-    this.g.forEach((c, i) => this.plant(c, GAITS[i], n));
+    this.sk = new Skeleton(h); const mv = this.mv = h.moves || null; this.g = bakeGaits(48, mv); this.act = buildActs(mv); const n = 48, buf = new Array(ND);
+    this.g.forEach((c, i) => { const g = GAITS[i], m = mv && i < 2 && mv[i ? 'run' : 'walk']; this.plant(c, m ? { ...g, len: m.len, con: m.con } : g, n); });
+    /* فروق الجسم المقيسة من التسجيلات: الكبح والانطلاق والانعطاف (يساراً ويميناً) والمواجهة */
+    this.lay = mv && { brake: mv.brake.T[0], start: mv.start.T[0], turnL: mv.turn.T[0], turnR: mirrorPose(mv.turn.T[0]), guard: mv.guard.T[0] };
     this.st = Array.from({ length: N }, () => ({ t: -9, ph: 0, sp: 0, vx: 0, vz: 0, ax: 0, az: 0, yaw: 0, key: '', off: new Float64Array(ND), y: .9, fy: 0, look: 0, src: new Float64Array(ND), sv: new Float64Array(ND), ov: new Float64Array(ND), fc: new Float32Array(8), cl: new Float64Array(6), ex: 0, exo: 0, exv: 0, dr: 0, ask: 0, w: 1, yr: 0, mir: 0, x: 0, z: 0 })); this.a = new Float64Array(ND); this.b = buf; this.ball = null; this.own = -1;
   }
   /* يثبّت القدم على العشب طوال الارتكاز: يحل الفخذ والركبة ليتحرك المشط للخلف بسرعة الجري نفسها */
@@ -87,17 +90,20 @@ class Animator {
     /* الأرجل تتجه مع الحركة والجذع يبقى باتجاه النظر */
     let leg = sp > .35 ? Math.atan2(back ? -vl : vl, Math.abs(vf)) : 0; leg = Math.max(-1.15, Math.min(1.15, leg)) * Math.min(1, sp / 1.2); S.fy += (leg - S.fy) * k(Math.abs(leg - S.fy) > 1 ? 5 : 9);
     const { an, at } = s, mv = s.mv | 0; let name = CLIPN[an] || '', extra = 0;
-    if (Array.isArray(name)) name = name[mv] || name[0]; if (an === AN.throwin && at > 98) name = 'throwgo'; if (an === AN.party && !mv && sp > 1.5) name = 'party' + (1 + i % 2);
+    if (Array.isArray(name)) name = name[mv] || name[0]; if (name === 'shot') name = SHOTS[i % 3]; if (an === AN.throwin && at > 98) name = 'throwgo'; if (an === AN.party && !mv && sp > 1.5) name = 'party' + (1 + i % 2);
     if (!name && LAND[S.key] && !jump) S.ph = Math.floor(S.ph) + (S.mir ? 0 : .5) + .02;
     /* من يقف ويلتف يحرّك قدميه؛ وحامل الكرة تتطابق خطوته مع لمسة الكرة */
     const own = this.own === i && s.an !== AN.hold, stepIn = Math.min(1.1, Math.abs(S.yr) * .3) * Math.max(0, Math.min(1, 1.6 - sp * 1.25)), gs = Math.max(sp, stepIn), len = this.gait(Math.max(gs, .9), S.ph, o) * scale; if (!jump) S.ph += (back ? -1 : 1) * gs * dt / len / Math.max(.55, Math.min(1, (gs - .25) / .9));
     if (own && s.ph !== undefined && !back) { let e = s.ph / 6.2832 - S.ph; e -= Math.round(e); S.ph += e * (jump ? 1 : k(6)); }
-    const idle = this.act[i === 0 || i === 11 ? 'gk' : 'idle'], w0 = 1 - Math.max(0, Math.min(1, (gs - .25) / .9)), w = S.w = jump ? w0 : S.w + (w0 - S.w) * k(w0 > S.w ? 7 : 12); if (w > .002) { idle.at(time * .9 + i * 1.7, this.b); const q = w * w * (3 - 2 * w); for (let d = 0; d < ND; d++) o[d] += (this.b[d] - o[d]) * q; }
+    const idle = this.act[i === 0 || i === 11 ? 'gk' : 'idle'], w0 = 1 - Math.max(0, Math.min(1, (gs - .25) / .9)), w = S.w = jump ? w0 : S.w + (w0 - S.w) * k(w0 > S.w ? 7 : 12); if (w > .002) { idle.at(time * .9 + i * 1.7, this.b); const q = w * w * (3 - 2 * w), bl = this.ball, rd = this.act.ready && bl && i !== 0 && i !== 11 && i < 22 && !name && Math.hypot(bl.x - s.x, bl.z - s.z) < 20 ? 1 : 0; S.rd = jump ? rd : (S.rd || 0) + (rd - (S.rd || 0)) * k(2.2);
+      for (let d = 0; d < ND; d++) o[d] += (this.b[d] - o[d]) * q; if (S.rd > .01) { this.act.ready.at(time + i * 1.3, this.b); const r = q * S.rd * (.45 + .4 * (i * 7 % 5) / 4); for (let d = 0; d < ND; d++) o[d] += (this.b[d] - o[d]) * r; } }
     /* الميل مع التسارع والانعطاف */
-    const cl = (v, m) => Math.max(-m, Math.min(m, v)), mg = 1 - w; o[DI.hx] += cl(af * 1.5, 11) * mg * (1 - .5 * S.bk); o[DI.fL] += cl(af * 1.5, 11) * mg; o[DI.fR] += cl(af * 1.5, 11) * mg; o[DI.hz] -= cl(al * 2.1, 15) * mg; o[DI.sz] += cl(al * .7, 5) * mg; o[DI.hx] -= 7 * mg * S.bk;
+    const cl = (v, m) => Math.max(-m, Math.min(m, v)), mg = 1 - w, Y = this.lay; o[DI.hz] -= cl(al * 2.1, 15) * mg;
+    if (Y) { const add = (l, q) => { if (q > .004) for (const d of LAYD) o[d] += l[d] * q; }, u01 = v => Math.max(0, Math.min(1, v)), fw = mg * (1 - S.bk), st = u01((af - 1) / 6) * fw, bk = u01((-af - 1.5) / 6) * fw, tn = u01((Math.abs(al) - 1) / 6) * fw, h = Y.start[DI.hx] * st + Y.brake[DI.hx] * bk; add(Y.start, st); add(Y.brake, bk); add(al > 0 ? Y.turnL : Y.turnR, tn * .8); o[DI.hx] += h; o[DI.fL] += h; o[DI.fR] += h; }
+    else { o[DI.hx] += cl(af * 1.5, 11) * mg * (1 - .5 * S.bk); o[DI.fL] += cl(af * 1.5, 11) * mg; o[DI.fR] += cl(af * 1.5, 11) * mg; o[DI.sz] += cl(al * .7, 5) * mg; } o[DI.hx] -= 7 * mg * S.bk;
     /* الكبح: الجسم للخلف والركبتان أعمق. المدافع المواجه: وقفة منخفضة وذراعان مفتوحتان */
     const br = Math.max(0, Math.min(1, (-af - 5) / 9)) * mg, jk = s.look && sp < 5 ? 1 : 0; S.jk = (S.jk || 0) + (jk - (S.jk || 0)) * k(6); const j = S.jk * (1 - br);
-    o[DI.kL] += 14 * br + 13 * j; o[DI.kR] += 14 * br + 13 * j; o[DI.fL] += 9 * br + 11 * j; o[DI.fR] += 9 * br + 11 * j; o[DI.hx] += 6 * j; o[DI.sx] += 5 * j; o[DI.aBL] += 16 * j + 14 * br; o[DI.aBR] += 16 * j + 14 * br;
+    o[DI.kL] += 14 * br + 13 * j; o[DI.kR] += 14 * br + 13 * j; o[DI.fL] += 9 * br + 11 * j; o[DI.fR] += 9 * br + 11 * j; o[DI.hx] += 6 * j; o[DI.sx] += 5 * j; o[DI.aBL] += 16 * j + 14 * br; o[DI.aBR] += 16 * j + 14 * br; if (Y && j > .01) for (const d of GRDD) o[d] += Y.guard[d] * .5 * j;
     /* المراوغة: ينحني قليلاً فوق الكرة، ذراعاه للتوازن، واليمنى تدفعها عند كل خطوة */
     S.dr += ((own && !name ? 1 : 0) - S.dr) * k(7); if (S.dr > .01) { const q = S.dr * mg, u = (((S.ph - .3) % 1) + 1) % 1, t = u < .24 ? Math.sin(u / .24 * Math.PI) : 0; o[DI.sx] += 6 * q; o[DI.hx] += 3 * q; o[DI.nx] += 9 * q; o[DI.aBL] += 13 * q; o[DI.aBR] += 13 * q; o[DI.fR] += 9 * t * q; o[DI.kR] -= 10 * t * q; o[DI.nR] -= 14 * t * q; o[DI.tR] -= 8 * t * q; o[DI.kL] += 5 * q; }
     /* يرفع ذراعه طالباً الكرة */

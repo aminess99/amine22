@@ -150,7 +150,7 @@ extend(class {
     if (p.an === AN.slide) { tx = tz = 0; acc = p.at < .4 ? 6 : 24; }
     else if (p.an === AN.dive) { acc = p.at < .55 ? 0 : 16; tx = tz = 0; }
     else if (p.an === AN.knee) { tx = tz = 0; acc = 4.2; }
-    else if (p.stun > 0 || p.an === AN.fall) { tx *= .15; tz *= .15; acc = 11; }
+    else if (p.stun > 0 || p.an === AN.fall) { tx *= .15; tz *= .15; acc = p.an === AN.fall && p.mv === 1 ? 6 : 11; }
     else if (p.an === AN.kick && p.at < HIT[p.mv] + .08) { tx *= .7; tz *= .7; }
     else {
       const dot = tx * p.vx + tz * p.vz, turn = v0 > .5 && p.ws > .5 ? Math.abs(angd(Math.atan2(tx, tz), Math.atan2(p.vx, p.vz))) : 0;
@@ -220,7 +220,7 @@ extend(class {
     if (this.past && d > .85 && d < 2.2) { const g = this.past(p.team); if (g && g.o === o && g.y < .7) d = Math.min(d, at(g.x, g.z)); } /* أونلاين: نحكم بما كان على شاشة المنزلق */
     if (d < .85 && b.y < .7 && (!o || o.team !== p.team && o.an !== AN.hold)) {
       p.slid = true; if (o && o.i && !o.an && o.hopT !== b.kick && Math.random() < (o.boost > 0 ? .75 : .1 + .32 * o.dri)) { o.hopT = b.kick; this.anim(o, AN.hop); return; } const clean = o ? Math.random() < .82 * (Math.abs(angd(p.rot, o.rot)) < .8 ? .55 : 1) : true;
-      if (clean) { if (o) { o.stun = .6; o.cd = .8; this.anim(o, AN.fall); } b.owner = null; b.last = p; b.lastTeam = p.team; b.kind = 'loose'; b.passBy = null; b.flags = null; b.kick++; b.target = null; const v = rnd(5, 9); b.vx = Math.sin(p.rot) * v; b.vz = Math.cos(p.rot) * v; b.vy = rnd(0, 2); p.cd = .5; this.path = this.predict(); this.on('tackle', p); return; }
+      if (clean) { if (o) { o.stun = .6; o.cd = .8; this.drop(o, p); } b.owner = null; b.last = p; b.lastTeam = p.team; b.kind = 'loose'; b.passBy = null; b.flags = null; b.kick++; b.target = null; const v = rnd(5, 9); b.vx = Math.sin(p.rot) * v; b.vz = Math.cos(p.rot) * v; b.vy = rnd(0, 2); p.cd = .5; this.path = this.predict(); this.on('tackle', p); return; }
       this.foul(p, o); return;
     }
     for (const q of this.act(1 - p.team)) if (hyp(q.x - p.x, q.z - p.z) < .62 && q.an !== AN.fall) { p.slid = true; if (Math.random() < .8) this.foul(p, q); return; }

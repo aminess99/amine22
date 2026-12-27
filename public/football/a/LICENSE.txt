@@ -2,9 +2,14 @@ human.bin, skin.jpg, hair.webp, shirt.webp, crowd.webp
 Built from MakeHuman data (base mesh, morph targets, skeleton, skins, hair, clothes, shoes),
 released under CC0 1.0 Universal (public domain) by Data Collection AB, Joel Palmius and Jonas Hauquier.
 Taken from the CC0-1.0 npm package ara3d-data 1.4.0. https://creativecommons.org/publicdomain/zero/1.0/
-Animations are original work for this game (joint-angle curves written by hand).
+Animations are original work for this game (joint-angle curves written by hand), except moves.bin below.
 
 voice-ar.bin — Arabic commentary, synthesized with Piper (voice ar_JO-clartts-medium), trained on ClArTTS:
   Kulkarni et al., "ClArTTS: An Open-Source Classical Arabic Text-to-Speech Corpus", INTERSPEECH 2023. CC BY 4.0
   https://creativecommons.org/licenses/by/4.0/  — changes: new synthesized sentences, compressed and levelled.
 voice-en.bin — English commentary, synthesized with Piper (voice en_US-joe-medium), dataset licence CC0.
+
+moves.bin — recorded human motion, retargeted to this game's skeleton.
+  The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+  Free for all uses, may be included in commercially sold products; the motion data itself may not be resold, even in converted form.
+  Clips: 07_01, 09_01, 10_02, 10_03, 10_06, 11_01, 128_11, 90_17, 111_28, 140_07, plus averages of 16_*, 102_*, 104_*, 127_*, 128_07, 139_12, 143_04.

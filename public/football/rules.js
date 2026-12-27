@@ -66,7 +66,7 @@ extend(class {
     this.sp.aim = Math.atan2(PL * s - x, -z);
   }
   foul(p, v) {
-    const o = v.team, s = this.dir[o]; this.stats[p.team].foul++; this.anim(v, AN.fall); v.stun = 1.1;
+    const o = v.team, s = this.dir[o]; this.stats[p.team].foul++; this.drop(v, p); v.stun = 1.1;
     const behind = Math.abs(angd(p.rot, v.rot)) < .9; let card = null;
     if (Math.random() < (behind ? .6 : .22)) { p.yel++; card = 'yel'; this.stats[p.team].yel++; if (p.yel > 1) { card = 'red'; this.stats[p.team].red++; } }
     const pen = v.x * s > 36 && Math.abs(v.z) < 20.15;
