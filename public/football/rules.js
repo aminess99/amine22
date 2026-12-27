@@ -78,7 +78,7 @@ extend(class {
     const behind = Math.abs(angd(p.rot, v.rot)) < .9; let card = null;
     if (Math.random() < (behind ? .6 : .22)) { p.yel++; card = 'yel'; this.stats[p.team].yel++; if (p.yel > 1) { card = 'red'; this.stats[p.team].red++; } }
     const pen = v.x * s > 36 && Math.abs(v.z) < 20.15;
-    this.dead(pen ? 'pen' : 'freekick', o, clamp(v.x, -51, 51), clamp(v.z, -33, 33), { foul: true, card, p });
+    this.dead(pen ? 'pen' : 'freekick', o, clamp(v.x, -51, 51), clamp(v.z, -33, 33), { foul: true, card, p, v });
     if (card === 'red' && this.act(p.team).length > 7) p.sent = true;
   }
   frame() { /* القائمان والعارضة */

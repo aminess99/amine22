@@ -1,0 +1,613 @@
+{
+ "license": "MIT License, Copyright (c) 2020 Microsoft (Microsoft Rocketbox). See LICENSE-Rocketbox.txt",
+ "expressions": [
+  "blink",
+  "smile",
+  "shout",
+  "effort",
+  "sad",
+  "wow",
+  "angry",
+  "tired"
+ ],
+ "bones": [
+  "hips",
+  "spine",
+  "chest",
+  "neck",
+  "head",
+  "clavL",
+  "armL",
+  "foreL",
+  "handL",
+  "clavR",
+  "armR",
+  "foreR",
+  "handR",
+  "thighL",
+  "shinL",
+  "footL",
+  "toeL",
+  "thighR",
+  "shinR",
+  "footR",
+  "toeR"
+ ],
+ "units": "metres, +Y up, +Z forward",
+ "files": [
+  {
+   "file": "lod0/player_01.glb",
+   "triangles": 8116,
+   "kb": 1352,
+   "lod": 0,
+   "head": 7,
+   "kit": 0,
+   "bones": 21,
+   "morphs": 8,
+   "texture": 1024
+  },
+  {
+   "file": "lod0/player_02.glb",
+   "triangles": 7988,
+   "kb": 1461,
+   "lod": 0,
+   "head": 12,
+   "kit": 1,
+   "bones": 21,
+   "morphs": 8,
+   "texture": 1024
+  },
+  {
+   "file": "lod0/player_03.glb",
+   "triangles": 8016,
+   "kb": 1342,
+   "lod": 0,
+   "head": 21,
+   "kit": 2,
+   "bones": 21,
+   "morphs": 8,
+   "texture": 1024
+  },
+  {
+   "file": "lod0/player_04.glb",
+   "triangles": 9534,
+   "kb": 1816,
+   "lod": 0,
+   "head": 18,
+   "kit": 3,
+   "bones": 21,
+   "morphs": 8,
+   "texture": 1024
+  },
+  {
+   "file": "lod0/goalkeeper_01.glb",
+   "triangles": 8330,
+   "kb": 1783,
+   "lod": 0,
+   "head": 4,
+   "kit": 7,
+   "bones": 21,
+   "morphs": 8,
+   "texture": 1024
+  },
+  {
+   "file": "lod1/player_01.glb",
+   "triangles": 3850,
+   "kb": 493,
+   "lod": 1,
+   "head": 7,
+   "kit": 0,
+   "bones": 21,
+   "morphs": 8,
+   "texture": 512
+  },
+  {
+   "file": "lod1/player_02.glb",
+   "triangles": 3850,
+   "kb": 552,
+   "lod": 1,
+   "head": 12,
+   "kit": 1,
+   "bones": 21,
+   "morphs": 8,
+   "texture": 512
+  },
+  {
+   "file": "lod1/player_03.glb",
+   "triangles": 3850,
+   "kb": 503,
+   "lod": 1,
+   "head": 21,
+   "kit": 2,
+   "bones": 21,
+   "morphs": 8,
+   "texture": 512
+  },
+  {
+   "file": "lod1/player_04.glb",
+   "triangles": 3850,
+   "kb": 797,
+   "lod": 1,
+   "head": 18,
+   "kit": 3,
+   "bones": 21,
+   "morphs": 8,
+   "texture": 512
+  },
+  {
+   "file": "lod1/goalkeeper_01.glb",
+   "triangles": 3849,
+   "kb": 878,
+   "lod": 1,
+   "head": 4,
+   "kit": 7,
+   "bones": 21,
+   "morphs": 8,
+   "texture": 512
+  },
+  {
+   "file": "lod2/player_01.glb",
+   "triangles": 1730,
+   "kb": 189,
+   "lod": 2,
+   "head": 7,
+   "kit": 0,
+   "bones": 21,
+   "morphs": 0,
+   "texture": 256
+  },
+  {
+   "file": "lod2/player_02.glb",
+   "triangles": 1729,
+   "kb": 228,
+   "lod": 2,
+   "head": 12,
+   "kit": 1,
+   "bones": 21,
+   "morphs": 0,
+   "texture": 256
+  },
+  {
+   "file": "lod2/player_03.glb",
+   "triangles": 1730,
+   "kb": 200,
+   "lod": 2,
+   "head": 21,
+   "kit": 2,
+   "bones": 21,
+   "morphs": 0,
+   "texture": 256
+  },
+  {
+   "file": "lod2/player_04.glb",
+   "triangles": 1730,
+   "kb": 283,
+   "lod": 2,
+   "head": 18,
+   "kit": 3,
+   "bones": 21,
+   "morphs": 0,
+   "texture": 256
+  },
+  {
+   "file": "lod2/goalkeeper_01.glb",
+   "triangles": 1730,
+   "kb": 308,
+   "lod": 2,
+   "head": 4,
+   "kit": 7,
+   "bones": 21,
+   "morphs": 0,
+   "texture": 256
+  },
+  {
+   "file": "heads/head_00.glb",
+   "triangles": 2975,
+   "kb": 331,
+   "source": "Male_Adult_11",
+   "region": "eu",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_01.glb",
+   "triangles": 3786,
+   "kb": 721,
+   "source": "Male_Adult_02",
+   "region": "eu",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_02.glb",
+   "triangles": 3736,
+   "kb": 858,
+   "source": "Male_Adult_06",
+   "region": "eu",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_03.glb",
+   "triangles": 3316,
+   "kb": 551,
+   "source": "Male_Adult_07",
+   "region": "ar",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_04.glb",
+   "triangles": 3342,
+   "kb": 732,
+   "source": "Male_Adult_08",
+   "region": "eu",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_05.glb",
+   "triangles": 3082,
+   "kb": 355,
+   "source": "Male_Adult_16",
+   "region": "eu",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_06.glb",
+   "triangles": 3200,
+   "kb": 373,
+   "source": "Sports_Male_01",
+   "region": "eu",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_07.glb",
+   "triangles": 3128,
+   "kb": 579,
+   "source": "Sports_Male_02",
+   "region": "eu",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_08.glb",
+   "triangles": 3068,
+   "kb": 368,
+   "source": "Sports_Male_04",
+   "region": "eu",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_09.glb",
+   "triangles": 3076,
+   "kb": 337,
+   "source": "Business_Male_04",
+   "region": "eu",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_10.glb",
+   "triangles": 3030,
+   "kb": 355,
+   "source": "Business_Male_06",
+   "region": "ar",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_11.glb",
+   "triangles": 3028,
+   "kb": 349,
+   "source": "Police_Male_04",
+   "region": "eu",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_12.glb",
+   "triangles": 3000,
+   "kb": 658,
+   "source": "Police_Male_07",
+   "region": "ar",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_13.glb",
+   "triangles": 3614,
+   "kb": 707,
+   "source": "Male_Adult_09",
+   "region": "as",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_14.glb",
+   "triangles": 3232,
+   "kb": 647,
+   "source": "Male_Adult_10",
+   "region": "as",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_15.glb",
+   "triangles": 3212,
+   "kb": 593,
+   "source": "Business_Male_02",
+   "region": "as",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_16.glb",
+   "triangles": 3924,
+   "kb": 777,
+   "source": "Male_Adult_04",
+   "region": "ar",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_17.glb",
+   "triangles": 3316,
+   "kb": 552,
+   "source": "Male_Adult_07+Police_Male_01",
+   "region": "ar",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_18.glb",
+   "triangles": 4546,
+   "kb": 1031,
+   "source": "Sports_Male_03",
+   "region": "la",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_19.glb",
+   "triangles": 2982,
+   "kb": 349,
+   "source": "Business_Male_05",
+   "region": "la",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_20.glb",
+   "triangles": 2954,
+   "kb": 358,
+   "source": "Police_Male_01",
+   "region": "ar",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_21.glb",
+   "triangles": 3028,
+   "kb": 568,
+   "source": "Male_Adult_12",
+   "region": "af",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_22.glb",
+   "triangles": 2944,
+   "kb": 360,
+   "source": "Military_Male_01",
+   "region": "af",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_23.glb",
+   "triangles": 2968,
+   "kb": 387,
+   "source": "Military_Male_06",
+   "region": "af",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_24.glb",
+   "triangles": 3028,
+   "kb": 335,
+   "source": "Male_Adult_12+Sports_Male_03",
+   "region": "af",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_25.glb",
+   "triangles": 2968,
+   "kb": 384,
+   "source": "Military_Male_06+Business_Male_05",
+   "region": "af",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_26.glb",
+   "triangles": 3212,
+   "kb": 593,
+   "source": "Business_Male_02+Business_Male_06",
+   "region": "as",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_27.glb",
+   "triangles": 2982,
+   "kb": 347,
+   "source": "Business_Male_05+Male_Adult_02",
+   "region": "ar",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_28.glb",
+   "triangles": 3232,
+   "kb": 646,
+   "source": "Male_Adult_10+Business_Male_05",
+   "region": "as",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_29.glb",
+   "triangles": 3212,
+   "kb": 592,
+   "source": "Business_Male_02+Male_Adult_10",
+   "region": "as",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_30.glb",
+   "triangles": 2944,
+   "kb": 358,
+   "source": "Military_Male_01+Sports_Male_02",
+   "region": "af",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "heads/head_31.glb",
+   "triangles": 3342,
+   "kb": 732,
+   "source": "Male_Adult_08+Male_Adult_04",
+   "region": "ar",
+   "bones": 21,
+   "morphs": 8
+  },
+  {
+   "file": "hair/hair_01.glb",
+   "triangles": 704,
+   "kb": 311,
+   "source": "Male_Adult_02",
+   "fits": "head_01",
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_02.glb",
+   "triangles": 648,
+   "kb": 434,
+   "source": "Male_Adult_06",
+   "fits": "head_02",
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_03.glb",
+   "triangles": 236,
+   "kb": 190,
+   "source": "Male_Adult_07",
+   "fits": "head_03",
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_04.glb",
+   "triangles": 302,
+   "kb": 356,
+   "source": "Male_Adult_08",
+   "fits": "head_04",
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_05.glb",
+   "triangles": 276,
+   "kb": 300,
+   "source": "Male_Adult_09",
+   "fits": "head_13",
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_06.glb",
+   "triangles": 186,
+   "kb": 293,
+   "source": "Male_Adult_10",
+   "fits": "head_14",
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_07.glb",
+   "triangles": 218,
+   "kb": 248,
+   "source": "Business_Male_02",
+   "fits": "head_15",
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_08.glb",
+   "triangles": 688,
+   "kb": 350,
+   "source": "Male_Adult_04",
+   "fits": "head_16",
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_09.glb",
+   "triangles": 772,
+   "kb": 258,
+   "source": "Sports_Male_03",
+   "fits": "head_18",
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_white.glb",
+   "triangles": 1306,
+   "kb": 151,
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_red.glb",
+   "triangles": 1306,
+   "kb": 159,
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_black.glb",
+   "triangles": 1306,
+   "kb": 144,
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_yellow.glb",
+   "triangles": 1306,
+   "kb": 162,
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_blue.glb",
+   "triangles": 1306,
+   "kb": 159,
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_green.glb",
+   "triangles": 1306,
+   "kb": 159,
+   "bones": 21
+  },
+  {
+   "file": "uniforms/uniform.glb",
+   "triangles": 1472,
+   "kb": 356,
+   "bones": 21,
+   "note": "swap baseColor with kit_XX.png"
+  },
+  {
+   "file": "uniforms/goalkeeper_gloves.glb",
+   "triangles": 1576,
+   "kb": 136,
+   "bones": 21
+  }
+ ]
+}

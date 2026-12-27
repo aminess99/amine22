@@ -1,5 +1,23 @@
 # أصول لاعبي «صافرة»
 
+## النماذج الحالية (منذ 2.3): Microsoft Rocketbox، رخصة MIT
+
+```sh
+git clone https://github.com/microsoft/Microsoft-Rocketbox     # كبيرة: يكفي مجلدات الأسماء الواردة في rocket/heads.py
+npm i three@0.159.0 meshoptimizer@0.20.0 ; pip install numpy scipy pillow trimesh embreex
+cd tools/football/rocket
+ROCKETBOX=<النسخة> node dump.mjs <raw/> <ملفات *_facial.fbx>    # يعمل من مجلد فيه three
+RAW=<raw/> ROCKETBOX=<النسخة> NODE_LIBS=<node_modules> LIB_PKL=<lib.pkl> python3 build.py ../../../public/football/a
+THREE_MIN=<three.min.js r159> node render.cjs faces faces.png    # صور البطاقات، ثم تُحفظ a/faces.webp
+THREE_MIN=<three.min.js r159> node render.cjs kits kits.png
+LIB_PKL=<lib.pkl> KITS=kits.png GAME_A=../../../public/football/a python3 library.py ../../../football-assets/players
+THREE_DIR=<node_modules/three> node check.cjs ../../../football-assets/players <تقرير.json>
+```
+
+## النماذج القديمة (حتى 2.2): MakeHuman
+
+بقي منها صور الجمهور وهيكل العظام (`rocket/rig.json`).
+
 تبني هذه السكربتات ملفات `public/football/a/` من بيانات MakeHuman (رخصة CC0) الموجودة في حزمة npm ‏`ara3d-data@1.4.0`.
 
 ```sh

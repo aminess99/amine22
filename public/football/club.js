@@ -8,7 +8,8 @@ function newClub(name, a, b, pat, reg) {
 const saveClub = () => save('club', club);
 /* نتحقق من الحفظ قبل استعماله: ملف تالف لا يُسقط اللعبة */
 const okClub = c => !!c && c.v === CLUB_V && Array.isArray(c.men) && c.men.length >= 18 && c.men.every(p => p && p.id !== undefined && p.ab && ABIL.every(k => p.ab[k] >= 30 && p.ab[k] <= 99) && p.look && Array.isArray(p.look.id) && LN[p.ln] && p.ovr <= 98) && Array.isArray(c.line) && c.line.length === 18 && new Set(c.line).size === 18 && c.line.every(i => c.men.some(p => p.id === i)) && c.lg && c.lg.t.length === 8 && c.coins >= 0 && c.st;
-const loadClub = () => { const c = load('club', {}); club = okClub(c) ? c : null; };
+const loadClub = () => { const c = load('club', {}); club = okClub(c) ? headed(c) : null; };
+const headed = c => { c.men.forEach(fixHead); if (c.mk && c.mk.l) c.mk.l.forEach(fixHead); return c; };
 const fitTo = (p, ln) => p.ln === ln ? p.ovr : (p.ln === 'gk') !== (ln === 'gk') ? p.ovr - 40 : p.ovr - 10;
 function bestLine(f) { const S = slotsOf(f), left = [...club.men], line = []; for (const ln of S) { left.sort((x, y) => (y.ln === ln) - (x.ln === ln) || fitTo(y, ln) - fitTo(x, ln) || y.ovr - x.ovr); line.push(left.shift().id); } club.line = line; }
 const swapLine = (x, y) => { const L = club.line, i = L.indexOf(x), j = L.indexOf(y); if (i >= 0) L[i] = y; if (j >= 0) L[j] = x; };
@@ -39,4 +40,4 @@ function settle(R) {
 }
 /* نسخة احتياطية نصية مع رقم تحقق */
 const backup = () => { const s = JSON.stringify({ ...club, mk: null }), b = btoa(unescape(encodeURIComponent(s))); return `SAF1.${hash(b).toString(36)}.${b}`; };
-function restore(t) { try { const [v, h, b] = String(t).trim().split('.'); if (v !== 'SAF1' || hash(b).toString(36) !== h) return false; const c = JSON.parse(decodeURIComponent(escape(atob(b)))); if (!okClub(c)) return false; club = c; saveClub(); return true; } catch { return false; } }
+function restore(t) { try { const [v, h, b] = String(t).trim().split('.'); if (v !== 'SAF1' || hash(b).toString(36) !== h) return false; const c = JSON.parse(decodeURIComponent(escape(atob(b)))); if (!okClub(c)) return false; club = headed(c); saveClub(); return true; } catch { return false; } }

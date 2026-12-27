@@ -1,0 +1,836 @@
+{
+ "files": 64,
+ "failed": 0,
+ "console": [
+  "[.WebGL-0x3494003b2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x3494003b2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ],
+ "results": [
+  {
+   "file": "lod0/player_01.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 8116,
+   "textures": [
+    "map:1024",
+    "normalMap:1024",
+    "roughnessMap:1024"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "lod0/player_02.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 7988,
+   "textures": [
+    "map:1024",
+    "normalMap:1024",
+    "roughnessMap:1024"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "lod0/player_03.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 8016,
+   "textures": [
+    "map:1024",
+    "normalMap:1024",
+    "roughnessMap:1024"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "lod0/player_04.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 9534,
+   "textures": [
+    "map:1024",
+    "normalMap:1024",
+    "roughnessMap:1024",
+    "map:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "lod0/goalkeeper_01.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 8330,
+   "textures": [
+    "map:1024",
+    "normalMap:1024",
+    "roughnessMap:1024",
+    "map:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "lod1/player_01.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3850,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512",
+    "map:1024"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "lod1/player_02.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3850,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512",
+    "map:1024"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "lod1/player_03.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3850,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512",
+    "map:1024"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "lod1/player_04.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3850,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512",
+    "map:1024"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "lod1/goalkeeper_01.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3849,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512",
+    "map:1024"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "lod2/player_01.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1730,
+   "textures": [
+    "map:256",
+    "normalMap:256",
+    "roughnessMap:256",
+    "map:1024"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "lod2/player_02.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1729,
+   "textures": [
+    "map:256",
+    "normalMap:256",
+    "roughnessMap:256",
+    "map:1024"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "lod2/player_03.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1730,
+   "textures": [
+    "map:256",
+    "normalMap:256",
+    "roughnessMap:256",
+    "map:1024"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "lod2/player_04.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1730,
+   "textures": [
+    "map:256",
+    "normalMap:256",
+    "roughnessMap:256",
+    "map:1024"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "lod2/goalkeeper_01.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1730,
+   "textures": [
+    "map:256",
+    "normalMap:256",
+    "roughnessMap:256",
+    "map:1024"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_00.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 2975,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_01.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3786,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_02.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3736,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_03.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3316,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_04.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3342,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_05.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3082,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_06.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3200,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_07.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3128,
+   "textures": [
+    "map:1024",
+    "normalMap:1024",
+    "roughnessMap:1024"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_08.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3068,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_09.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3076,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_10.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3030,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_11.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3028,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_12.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3000,
+   "textures": [
+    "map:1024",
+    "normalMap:1024",
+    "roughnessMap:1024"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_13.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3614,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_14.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3232,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_15.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3212,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_16.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3924,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_17.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3316,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_18.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 4546,
+   "textures": [
+    "map:1024",
+    "normalMap:1024",
+    "roughnessMap:1024",
+    "map:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_19.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 2982,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_20.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 2954,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_21.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3028,
+   "textures": [
+    "map:1024",
+    "normalMap:1024",
+    "roughnessMap:1024"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_22.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 2944,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_23.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 2968,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_24.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3028,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_25.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 2968,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_26.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3212,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_27.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 2982,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_28.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3232,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_29.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3212,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_30.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 2944,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "heads/head_31.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 3342,
+   "textures": [
+    "map:512",
+    "normalMap:512",
+    "roughnessMap:512"
+   ],
+   "morphs": 8,
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_01.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 704,
+   "textures": [
+    "map:512"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_02.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 648,
+   "textures": [
+    "map:512"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_03.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 236,
+   "textures": [
+    "map:512"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_04.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 302,
+   "textures": [
+    "map:512"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_05.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 276,
+   "textures": [
+    "map:512"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_06.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 186,
+   "textures": [
+    "map:512"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_07.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 218,
+   "textures": [
+    "map:512"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_08.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 688,
+   "textures": [
+    "map:512"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "hair/hair_09.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 772,
+   "textures": [
+    "map:512"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_white.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1306,
+   "textures": [
+    "map:601",
+    "normalMap:601",
+    "roughnessMap:601"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_red.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1306,
+   "textures": [
+    "map:601",
+    "normalMap:601",
+    "roughnessMap:601"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_black.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1306,
+   "textures": [
+    "map:601",
+    "normalMap:601",
+    "roughnessMap:601"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_yellow.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1306,
+   "textures": [
+    "map:601",
+    "normalMap:601",
+    "roughnessMap:601"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_blue.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1306,
+   "textures": [
+    "map:601",
+    "normalMap:601",
+    "roughnessMap:601"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "boots/boots_green.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1306,
+   "textures": [
+    "map:601",
+    "normalMap:601",
+    "roughnessMap:601"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "uniforms/uniform.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1472,
+   "textures": [
+    "map:1024",
+    "normalMap:1024",
+    "roughnessMap:1024"
+   ],
+   "morphs": 0,
+   "bones": 21
+  },
+  {
+   "file": "uniforms/goalkeeper_gloves.glb",
+   "ok": true,
+   "why": [],
+   "triangles": 1576,
+   "textures": [
+    "map:1013",
+    "normalMap:1013"
+   ],
+   "morphs": 0,
+   "bones": 21
+  }
+ ]
+}
