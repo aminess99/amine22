@@ -13,3 +13,7 @@ moves.bin — recorded human motion, retargeted to this game's skeleton.
   The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
   Free for all uses, may be included in commercially sold products; the motion data itself may not be resold, even in converted form.
   Clips: 07_01, 09_01, 10_02, 10_03, 10_06, 11_01, 128_11, 90_17, 111_28, 140_07, plus averages of 16_*, 102_*, 104_*, 127_*, 128_07, 139_12, 143_04.
+
+  Soccer clips in moves.bin (shots, pass, tackle, keeper, throw-in, celebrations, cards) are baked from
+  "Free mocap pack 05: Soccer" by Anderson Rohr (andersonrohr.gumroad.com/l/mocap_pack5): free in personal and commercial
+  projects, attribution optional; the pack itself may not be redistributed, resold or repackaged.

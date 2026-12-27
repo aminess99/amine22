@@ -169,9 +169,10 @@ function readMoves(b) {
 }
 /* مقطع مسجل بواجهة الحركات نفسها؛ tail: مفاتيح مكتوبة تكمل ما بعد التسجيل */
 function capAct(m, tail) {
-  const { T, fps, loop } = m, N = T.length, L = loop ? N / fps : (N - 1) / fps, K = tail && [[L, T[N - 1]], ...tail.map(([t, v]) => [t, DOF.map((d, i) => v[i === DI.nL ? 'nL' : i === DI.nR ? 'nR' : d] || 0)])];
+  const { T, fps, loop, lf } = m, N = T.length, L = loop ? N / fps : (N - 1) / fps, K = tail && [[L, T[N - 1]], ...tail.map(([t, v]) => [t, DOF.map((d, i) => v[i === DI.nL ? 'nL' : i === DI.nR ? 'nR' : d] || 0)])];
   return { len: K ? K.at(-1)[0] : L, loop, cap: 1, used: null, at(t, o) {
     if (K && t > L) { let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++; const u = Math.max(0, Math.min(1, (t - K[i][0]) / (K[i + 1][0] - K[i][0]))), w = u * u * (3 - 2 * u); for (let d = 0; d < ND; d++) o[d] = K[i][1][d] + (K[i + 1][1][d] - K[i][1][d]) * w; return o; }
+    if (lf && t > L) t = lf + (t - lf) % (L - lf);
     t = loop ? ((t % L) + L) % L : Math.max(0, Math.min(L, t)); const x = t * fps, a = Math.min(N - 1, Math.floor(x)), w = x - a, A = T[a], B = T[loop ? (a + 1) % N : Math.min(N - 1, a + 1)]; for (let d = 0; d < ND; d++) o[d] = A[d] + (B[d] - A[d]) * w; return o;
   } };
 }
@@ -181,7 +182,8 @@ function buildActs(mv) {
     const used = new Set(); if (upper) for (const [, v] of keys) for (const k in v) used.add(DI[k]); const m = K.length, M = K.map((k, i) => k.map((v, d) => { const a = K[i - 1]?.[d], b = K[i + 1]?.[d]; if (a === undefined || b === undefined) return 0; const l = (v - a) / (T[i] - T[i - 1]), r = (b - v) / (T[i + 1] - T[i]); return l * r <= 0 ? 0 : 2 * l * r / (l + r); }));
     out[n] = { len: T[m - 1], loop, used: upper ? used : null, at(t, o) { const L = T[m - 1]; t = loop ? ((t % L) + L) % L : Math.max(0, Math.min(L, t)); let i = 0; while (i < m - 2 && T[i + 1] <= t) i++; const h = T[i + 1] - T[i], u = (t - T[i]) / h, a = u * u, b = a * u; for (let d = 0; d < ND; d++) o[d] = (2 * b - 3 * a + 1) * K[i][d] + (b - 2 * a + u) * h * M[i][d] + (3 * a - 2 * b) * K[i + 1][d] + (b - a) * h * M[i + 1][d]; return o; } };
   }
-  if (mv) { for (const n of ['shot', 'shotb', 'shotc', 'loft', 'roll', 'idle', 'ready']) if (mv[n]) out[n] = capAct(mv[n]); if (mv.slip) out.slip = capAct(mv.slip, [[.9, { ...STAND, hx: 40, sx: 26, nx: -14, fL: 98, kL: 118, nL: 6, fR: 78, kR: 104, nR: 12, aFL: 40, aFR: 44, aBL: 24, aBR: 24 }], [1.2, STAND]]); }
-  out.shotb ||= out.shotc ||= out.shot; out.roll ||= out.slip ||= out.fall; return out;
+  if (mv) { for (const n of ['shot', 'shotb', 'shotc', 'shotd', 'shote', 'shotf', 'loft', 'pass', 'poke', 'pokeb', 'feint', 'knee', 'party0', 'party3', 'gk', 'savehi', 'savelo', 'def', 'throwin', 'throwgo', 'card', 'card2', 'roll', 'idle', 'ready']) if (mv[n]) out[n] = capAct(mv[n]);
+    const HK = ACT.hold.keys[0][1]; if (mv.scoop) out.scoop = capAct(mv.scoop, [[1.4, HK]]); if (mv.claim) out.claim = capAct(mv.claim, [[.75, HK]]); if (mv.slip) out.slip = capAct(mv.slip, [[.9, { ...STAND, hx: 40, sx: 26, nx: -14, fL: 98, kL: 118, nL: 6, fR: 78, kR: 104, nR: 12, aFL: 40, aFR: 44, aBL: 24, aBR: 24 }], [1.2, STAND]]); }
+  for (const [n, f] of [['shotb', 'shot'], ['shotc', 'shot'], ['shotd', 'shot'], ['shote', 'shot'], ['shotf', 'shot'], ['pokeb', 'poke'], ['savehi', 'dive'], ['savelo', 'dive'], ['scoop', 'hold'], ['claim', 'hold'], ['card', 'idle'], ['card2', 'idle']]) out[n] ||= out[f]; out.roll ||= out.slip ||= out.fall; return out;
 }
 if (typeof module !== 'undefined') module.exports = { DOF, DI, ND, bakeGaits, buildActs, mirrorPose, readMoves };

@@ -23,10 +23,18 @@ extend(class {
   }
   dead(type, team, x, z, info) {
     if (this.state !== 'play') return;
-    this.pend = { type, team, x, z }; this.setState('dead'); this.ball.owner = null; this.ball.target = null; this.cut = false;
+    this.pend = { type, team, x, z, card: info && info.card, p: info && info.p }; this.setState('dead'); this.ball.owner = null; this.ball.target = null; this.cut = false;
     this.on('dead', { type, team, info });
   }
+  /* البطاقة: الحكم أمام المخالف يرفعها */
+  showCard() {
+    const { p, card } = this.pend, r = this.ref, a = Math.atan2(-p.x || .1, 30 - p.z), dx = Math.sin(a), dz = Math.cos(a); this.pend.card = null; for (const q of [p, r]) { q.vx = q.vz = q.sp = 0; q.at = 0; }
+    p.an = 0; p.stun = 0; p.rot = p.face = a; p.faceT = 9; r.x = p.x + dx * 1.7; r.z = p.z + dz * 1.7; r.rot = Math.atan2(-dx, -dz); r.an = AN.card; r.mv = card === 'red' ? 1 : 0;
+    /* من يقف قربهما يبتعد إلى الخلف حتى لا يحجب المشهد */
+    const mx = p.x + dx * .85, mz = p.z + dz * .85, ca = r.rot + .75; for (const q of this.pl) { if (q === p || q.off) continue; const d = hyp(q.x - mx, q.z - mz); if (d > 7) continue; let e = d ? Math.atan2(q.x - mx, q.z - mz) : 0; if (Math.cos(e - ca) > -.2) e = ca + Math.PI + (q.id % 5 - 2) * .35; q.x = mx + Math.sin(e) * (5 + q.id % 3); q.z = mz + Math.cos(e) * (5 + q.id % 3); q.vx = q.vz = 0; q.an = 0; }
+  }
   arrange() {
+    this.ref.an = 0; if (this.pend.p) this.pend.p.faceT = 0;
     const { type, team, x, z } = this.pend, s = this.dir[team], o = 1 - team;
     this.resetBall(x, z); this.review(); this.makeSubs();
     if (type === 'pen') { this.startPen(team, false); return; }

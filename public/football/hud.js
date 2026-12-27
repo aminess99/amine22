@@ -11,7 +11,7 @@ function tags() {
 let passTo = null;
 function marks() {
   passTo = null; W.hideMarks(); if (mode !== 'play' || rep) return; const p = m.ctl; if (m.state === 'pen') { const Q = m.pen; if (Q.human && Q.ph !== 'fly' && Q.ph !== 'done') { W.ret.visible = true; W.ret.position.set(52.5 * Q.s, Q.ay, Q.az * Q.s); } return; }
-  if (!p || p.off || !['play', 'set', 'dead'].includes(m.state)) return; W.ring.visible = W.arrow.visible = true; W.ring.position.set(p.x, 0, p.z); W.arrow.position.set(p.x, 2.2 + Math.sin(time * 5) * .05, p.z); W.arrow.quaternion.copy(W.cam.quaternion); W.mate.quaternion.copy(W.cam.quaternion);
+  if (!p || p.off || !['play', 'set', 'dead'].includes(m.state) || m.ref.an) return; W.ring.visible = W.arrow.visible = true; W.ring.position.set(p.x, 0, p.z); W.arrow.position.set(p.x, 2.2 + Math.sin(time * 5) * .05, p.z); W.arrow.quaternion.copy(W.cam.quaternion); W.mate.quaternion.copy(W.cam.quaternion);
   if (m.state === 'set' && m.sp.team === 0) { W.aim.visible = true; W.aim.position.set(m.ball.x, 0, m.ball.z); W.aim.rotation.y = m.sp.aim; }
   const I = m.inp; if (m.state === 'play' && m.ball.owner === p && p.i) { const a = I.mag > .25 ? [I.x, I.z] : [Math.sin(p.rot), Math.cos(p.rot)], t = m.pickTarget(p, a[0], a[1], 9 + (held.pass || 0) * 30); if (t) { passTo = t; W.tgt.visible = true; W.tgt.position.set(t.x, 0, t.z); W.lane.visible = true; const b = m.ball, dx = t.x - b.x, dz = t.z - b.z, d = Math.hypot(dx, dz); W.lane.position.set(b.x, 0, b.z); W.lane.rotation.y = Math.atan2(dx, dz); W.lane.scale.set(1, 1, Math.max(.1, d - .7)); W.run.visible = t.sp > 2.5; W.run.position.set(t.x + Math.sin(t.rot) * 1.6, 0, t.z + Math.cos(t.rot) * 1.6); W.run.rotation.y = t.rot; W.mate.visible = true; W.mate.position.set(t.x, 2.2, t.z); } }
 }

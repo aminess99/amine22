@@ -3,7 +3,7 @@ extend(class {
   keepThrow(p) { const m = this.act(p.team).filter(q => q.ln === 'df' && this.near(q.x, q.z, this.act(1 - p.team))[1] > 6); p.an = 0; if (m.length && Math.random() < .7) this.passTo(p, m[Math.random() * m.length | 0], 'pass'); else { const f = this.act(p.team).filter(q => q.ln !== 'df' && q.i); this.passTo(p, f[Math.random() * f.length | 0], 'lob'); } }
   keeper(p, h) {
     const b = this.ball, s = this.dir[p.team], gx = -PL * s, own = b.owner, top = this.top(p) * .9; p.react = (p.react ?? 0) - h;
-    if (own === p) { if (p.an !== AN.hold) { p.an = AN.hold; p.at = 0; } p.holdT += h; p.ws = 0; p.rot += clamp(angd(s > 0 ? Math.PI / 2 : -Math.PI / 2, p.rot), -5 * h, 5 * h); if (p.holdT > 1.5) this.keepThrow(p); return; }
+    if (own === p) { if (p.an !== AN.hold) { p.an = AN.hold; p.at = 0; p.mv = 0; } p.holdT += h; p.ws = 0; p.rot += clamp(angd(s > 0 ? Math.PI / 2 : -Math.PI / 2, p.rot), -5 * h, 5 * h); if (p.holdT > 1.5) this.keepThrow(p); return; }
     if (p.an === AN.dive) return;
     if (!own && b.isShot === b.kick && b.vx * s < -3 && b.lastTeam !== p.team) {
       if (p.react > 0 || p.reactKick !== b.kick) { p.ws = 0; return; }
@@ -22,7 +22,7 @@ extend(class {
     const dx = b.x - gx, d = hyp(dx, b.z) || 1; this.go(p, gx + dx / d * out, clamp(b.z / d * out, -3.2, 3.2), hyp(p.x - gx, p.z) > 5 ? top : 4.6, .15);
   }
   dive(p, dz, y, t) {
-    const v = clamp(Math.abs(dz) / t, 1, 4.4 + p.gk * 1.7) * Math.sign(dz); this.anim(p, AN.dive); p.vx = 0; p.vz = v * .86; p.dive = { y: clamp(y, .15, 2.4) };
+    const v = clamp(Math.abs(dz) / t, 1, 4.4 + p.gk * 1.7) * Math.sign(dz); this.anim(p, AN.dive); p.vx = 0; p.vz = v * .86; p.dive = { y: clamp(y, .15, 2.4) }; /* كرة قريبة: قفزة أو انخفاض بخطوة، لا ارتماء كامل */ p.mv = Math.abs(dz) < 1.45 ? y > 1.45 ? 1 : y < 1 ? 2 : 0 : 0;
     p.rot = this.dir[p.team] > 0 ? Math.PI / 2 : -Math.PI / 2; p.side = Math.sign(dz) * this.dir[p.team];
   }
   smother(p, o, q, gap) {
@@ -38,7 +38,7 @@ extend(class {
   /* تفلت منه الكرة: تسقط أمامه حية */
   spill(p, v) { const b = this.ball, s = this.dir[p.team]; Object.assign(b, { owner: null, vx: s * rnd(1.5, 3.6), vz: rnd(-2.6, 2.6), vy: rnd(.4, 1.8), wx: 0, wy: 0, wz: 0, knuck: 0, last: p, lastTeam: p.team, kind: 'loose', target: null, flags: null }); b.kick++; p.cd = .75; this.path = this.predict(); this.on('spill', p); }
   slip(p, v) { return Math.random() < clamp((v - 9) * .006 + (.92 - p.gk) * .28 + (this.cfg.wet ? .05 : 0), .008, .22); }
-  hold(p) { const b = this.ball; b.owner = p; b.last = p; b.lastTeam = p.team; b.kind = ''; b.target = null; p.holdT = 0; p.dive = null; p.an = AN.hold; p.at = 0; if (this.hum(p.team)) this.U[p.team].ctl = p; this.on('catch', p); }
+  hold(p) { const b = this.ball; b.owner = p; b.last = p; b.lastTeam = p.team; b.kind = ''; b.target = null; p.holdT = 0; const fly = p.an === AN.dive; p.dive = null; p.an = AN.hold; p.at = 0; p.mv = b.y < .6 ? 1 : b.y > 1.7 && !fly ? 2 : 0; if (this.hum(p.team)) this.U[p.team].ctl = p; this.on('catch', p); }
   save(p, dx, dz, d, v) {
     const b = this.ball; if (v < 9 || b.isShot !== b.kick) {
       if (d < 1.35 && b.y > 1.55 && b.y < 2.95 && p.an !== AN.dive && b.lastTeam !== p.team && p.tried !== b.kick) { const c = this.near(b.x, b.z, this.act(1 - p.team))[1]; if (c < 2.1 || v > 15) return this.punch(p); }

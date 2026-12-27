@@ -62,7 +62,8 @@ class Match {
       if (this.t >= this.len && !this.cfg.solo) { const bx = Math.abs(this.ball.x); if (bx < 30 || this.t > this.len * 1.07) { this.endHalf(); return; } }
       this.think(h); this.play(h);
     } else if (this.state === 'dead') {
-      const L = this.pend.type === 'throw' ? .9 : this.pend.type === 'freekick' || this.pend.type === 'pen' ? 1.9 : 1.3;
+      const L = (this.pend.type === 'throw' ? .9 : this.pend.type === 'freekick' || this.pend.type === 'pen' ? 1.9 : 1.3) + (this.pend.p && (this.pend.card || this.ref.an) ? this.pend.p.sent || this.ref.mv ? 2.7 : 1.7 : 0);
+      if (this.pend.card && this.st > .9) this.showCard();
       stepBall(this.ball, h, { bounce() { }, sub: () => this.net() }); this.idle(h);
       if (!this.cut && this.st > L - .28) { this.cut = true; this.on('cut'); }
       if (this.st > L) { for (const p of this.pl) if (p.sent) { p.off = true; p.sent = false; p.x = 0; p.z = -60; } this.arrange(); }
@@ -104,7 +105,7 @@ class Match {
       if (this.state === 'play') { this.leap(h); this.contact(); }
     }
   }
-  refMove(h) { const r = this.ref, b = this.ball; const tx = clamp(b.x * .85 - 4, -42, 42), tz = clamp(b.z * .6 + (b.z > 0 ? -9 : 9), -28, 28), dx = tx - r.x, dz = tz - r.z, d = hyp(dx, dz), v = d > 3 ? Math.min(6.5, d * .8) : 0; r.vx += ((d ? dx / d * v : 0) - r.vx) * Math.min(1, h * 5); r.vz += ((d ? dz / d * v : 0) - r.vz) * Math.min(1, h * 5); r.x += r.vx * h; r.z += r.vz * h; r.sp = hyp(r.vx, r.vz); r.ph += r.sp * h * 6.2832 / STRIDE(r.sp); const a = r.sp > .8 ? Math.atan2(r.vx, r.vz) : Math.atan2(b.x - r.x, b.z - r.z); r.rot += clamp(angd(a, r.rot), -7 * h, 7 * h); }
+  refMove(h) { const r = this.ref, b = this.ball; if (r.an) { r.at += h; r.sp = 0; if (r.at > (r.mv ? 3.6 : 2.7)) r.an = 0; return; } const tx = clamp(b.x * .85 - 4, -42, 42), tz = clamp(b.z * .6 + (b.z > 0 ? -9 : 9), -28, 28), dx = tx - r.x, dz = tz - r.z, d = hyp(dx, dz), v = d > 3 ? Math.min(6.5, d * .8) : 0; r.vx += ((d ? dx / d * v : 0) - r.vx) * Math.min(1, h * 5); r.vz += ((d ? dz / d * v : 0) - r.vz) * Math.min(1, h * 5); r.x += r.vx * h; r.z += r.vz * h; r.sp = hyp(r.vx, r.vz); r.ph += r.sp * h * 6.2832 / STRIDE(r.sp); const a = r.sp > .8 ? Math.atan2(r.vx, r.vz) : Math.atan2(b.x - r.x, b.z - r.z); r.rot += clamp(angd(a, r.rot), -7 * h, 7 * h); }
   get winner() { if (this.pens && this.pens.over) return this.pens.win; return this.score[0] === this.score[1] ? -1 : this.score[0] > this.score[1] ? 0 : 1; }
 }
 /* مركز اللاعب من مكانه في الخطة */

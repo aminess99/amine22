@@ -197,7 +197,7 @@ extend(class {
   }
   carry(h) {
     const b = this.ball, p = b.owner, px = b.x, pz = b.z;
-    if (p.an === AN.hold) { b.x = p.x + Math.sin(p.rot) * .34; b.z = p.z + Math.cos(p.rot) * .34; b.y = 1.12; b.vx = p.vx; b.vz = p.vz; b.vy = 0; return; }
+    if (p.an === AN.hold) { b.x = p.x + Math.sin(p.rot) * .34; b.z = p.z + Math.cos(p.rot) * .34; b.y = p.mv === 1 ? .3 + .82 * smooth01((p.at - .5) / .75) : p.mv === 2 ? 1.95 - .83 * smooth01(p.at / .6) : 1.12; b.vx = p.vx; b.vz = p.vz; b.vy = 0; return; }
     if (!p.i && this.inBox(p, p.team)) { this.hold(p); return; }
     const u = ((p.ph / 6.2832 - .42) % 1 + 1) % 1, push = Math.sin(Math.PI * Math.pow(u, .62)), sk = p.an === AN.spin ? p.mv : -1, w = sk < 0 ? 0 : Math.sin(Math.min(1, p.at / SLEN[sk]) * Math.PI);
     const r = sk === 0 ? .42 : sk === 3 ? .5 - .5 * w : .4 + (.05 + .085 * p.sp) * push, sd = sk === 2 ? p.side * .45 * w : -.1, k = Math.min(1, h * (p.sp > 3 ? 19 : 12)), S = Math.sin(p.rot), C = Math.cos(p.rot); b.x += (p.x + S * r + C * sd - b.x) * k; b.z += (p.z + C * r - S * sd - b.z) * k; b.y += (BR - b.y) * Math.min(1, h * 12);
