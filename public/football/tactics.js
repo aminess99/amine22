@@ -4,7 +4,7 @@ const TAC0 = { style: 'balanced', press: 1, line: 1 }, SUBS = 5, BENCH = ['gk', 
 extend(class {
   initTactics() {
     this.tac = [0, 1].map(t => ({ ...TAC0, ...(this.cfg.tac && this.cfg.tac[t]) })); this.queue = [[], []]; this.used = [0, 0]; this.subLog = []; this.revT = 0;
-    this.bench = [0, 1].map(t => BENCH.map((ln, k) => this.makePlayer(t, ln === 'gk' ? 0 : k, 11 + k, ln, 3)));
+    this.bench = [0, 1].map(t => BENCH.map((ln, k) => this.makePlayer(t, ln === 'gk' ? 0 : k, 11 + k, ln)));
   }
   /* ما تعنيه تعليمات الفريق لعقل الفريق وللاعب الكرة */
   plan(t) {

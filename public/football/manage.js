@@ -1,6 +1,6 @@
 /* شاشة التشكيلة والتكتيك: تغيير الخطة والأسلوب والتبديلات أثناء المباراة */
 let pickSlot = -1; const LN = { gk: 'حارس', df: 'دفاع', mf: 'وسط', fw: 'هجوم' };
-const rate = p => Math.round(100 * (p.ln === 'gk' ? p.gk : p.ln === 'df' ? p.def * .6 + p.pace * .2 + p.pas * .2 : p.ln === 'mf' ? p.pas * .45 + p.dri * .2 + p.pace * .15 + p.def * .2 : p.sho * .45 + p.pace * .25 + p.dri * .3));
+const rate = p => p.man.ovr;
 const tacSegs = () => [['الأسلوب', 'style', Object.entries(STYLES)], ['الضغط', 'press', PRESS.map((n, i) => [i, n])], ['خط الدفاع', 'line', LINES.map((n, i) => [i, n])]].map(([t, k, l]) => `<div class="opt"><span>${t}</span>${seg(k, l)}</div>`).join('');
 V.squad = () => {
   const q = m.queue[0], kit = m.kits[0], left = m.subsLeft(0), sel = pickSlot >= 0 ? m.pl[pickSlot] : null, col = v => v > .7 ? '#5fe07a' : v > .5 ? '#ffd84a' : '#ff6a5e';

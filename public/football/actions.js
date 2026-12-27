@@ -70,7 +70,7 @@ extend(class {
     const side = kind === 'head' ? 0 : -clamp(-z / 3.4 + b.z / 16, -1, 1) * s * (placed ? 66 : 18) * (knuck ? 0 : 1), top = kind === 'head' ? 0 : hard ? (knuck ? 0 : 26) : y < .5 ? 20 : -6;
     y = Math.max(.12, y + (pow > .92 ? rnd(0, 1.2) : 0)); let [vx, vy, vz] = aimBall(b, gx, y, z, v, top, side);
     const ea = gauss() * e / d, eu = gauss() * e * .55 / d, c = Math.cos(ea), n = Math.sin(ea); [vx, vz] = [vx * c - vz * n, vx * n + vz * c]; vy = Math.max(.25, vy + eu * v);
-    this.stats[p.team].shots++; this.kick(p, vx, vy, vz, kind || 'shot', null, top, side); if (knuck) { b.knuck = rnd(.1, 6.2); b.knuck2 = rnd(3, 6); }
+    this.lastShooter = p; this.stats[p.team].shots++; this.kick(p, vx, vy, vz, kind || 'shot', null, top, side); if (knuck) { b.knuck = rnd(.1, 6.2); b.knuck2 = rnd(3, 6); }
     b.isShot = b.kick; this.path = this.predict();
     const on = this.path.find(q => q.x * s >= PL); b.shotOn = !!on && Math.abs(on.z) < GW && on.y < GH; if (b.shotOn) this.stats[p.team].on++;
     const D = this.human >= 0 && gk.team !== this.human ? this.D.react : .25; gk.react = D + rnd(0, .1) - (gk.gk - .8) * .25; gk.reactKick = b.kick;
@@ -166,7 +166,7 @@ extend(class {
       if (p.faceT > 0 || !(p.sp <= .7 && b.owner === p)) { const e = angd(a, p.rot), m = (p.an === AN.cut || p.faceT > 0 ? 15 : 10) * h; p.rot += clamp(e * Math.min(1, 13 * h), -m, m); }
     }
     /* fit: لياقة المباراة، تنقص بالجري ولا تعود إلا في الاستراحة. stam: نَفَس اللاعب الآن، وسقفه fit */
-    if (this.state === 'play' && !this.cfg.solo) p.fit = Math.max(.35, p.fit - (p.i ? .62 : .15) * p.sp * p.sp / 49 * h / this.cfg.half); p.stam = clamp(p.stam + (p.sp > 6.4 ? -.022 : p.sp < 4 ? .012 : .002) * h, .25, p.fit);
+    if (this.state === 'play' && !this.cfg.solo) p.fit = Math.max(.35, p.fit - (p.i ? .62 : .15) * (1.8 - p.sta) * p.sp * p.sp / 49 * h / this.cfg.half); p.stam = clamp(p.stam + (p.sp > 6.4 ? -.022 : p.sp < 4 ? .012 : .002) * h, .25, p.fit);
   }
   userMove(p, h) {
     const b = this.ball, I = this.inp, mine = b.owner === p, top = this.top(p); let sp = (I.sprint ? top : 5.3) * (mine ? .94 : 1) * Math.min(1, .35 + I.mag * .75);

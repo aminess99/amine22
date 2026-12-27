@@ -3,10 +3,12 @@ from mh import *
 mb,base=pack('base.pack'); mt,tg=pack('targets.pack')
 V0=base['positions'].reshape(-1,3).astype(np.float64)
 _t={}
-def target(n):
-    o,c,s=mt['targets'][n]; i=tg['idx'][o:o+c].astype(int)
-    f=lambda a:((tg[a+'lo'][o:o+c].astype(np.uint16)|(tg[a+'hi'][o:o+c].astype(np.uint16)<<8)).astype(np.int16))*s
-    return i,np.stack([f('x'),f('y'),f('z')],1)
+def target(n): # الفهارس والإزاحات مخزنة كفروق تراكمية (16 بت)
+    if n not in _t:
+        o,c,s=mt['targets'][n]; cu=lambda a:np.cumsum(a.astype(np.int64)).astype(np.uint16); i=cu(tg['idx'][o:o+c]).astype(int)
+        f=lambda a:cu(tg[a+'lo'][o:o+c].astype(np.uint16)|(tg[a+'hi'][o:o+c].astype(np.uint16)<<8)).astype(np.int16)*s
+        _t[n]=i,np.stack([f('x'),f('y'),f('z')],1)
+    return _t[n]
 def shape(mix):
     v=V0.copy()
     for n,w in mix.items():

@@ -5,12 +5,16 @@ CURL=1
 M='macrodetails/'
 mix={M+'caucasian-male-young':.42,M+'african-male-young':.26,M+'asian-male-young':.12,M+'caucasian-male-old':.12,M+'african-male-old':.08}
 # رياضي: عضلات فوق المتوسط ووزن أقل من المتوسط
-for mu,a in(('averagemuscle',.32),('maxmuscle',.68)):
-    for we,b in(('averageweight',.7),('minweight',.3)):
+for mu,a in(('averagemuscle',.72),('maxmuscle',.28)):
+    for we,b in(('averageweight',.42),('minweight',.58)):
         mix[M+f'universal-male-young-{mu}-{we}']=a*b
         mix[M+f'proportions/male-young-{mu}-{we}-idealproportions']=a*b*.8
         mix[M+f'height/male-young-{mu}-{we}-maxheight']=a*b*.12
+mix['mouth/mouth-angles-up']=.55; mix['eyebrows/eyebrows-trans-down']=-.0
+mix={k:w for k,w in mix.items() if w}
 v=shape(mix); J=mb['joints']; jp=lambda j,e='head':v[J[j+'____'+e]].mean(0)
+# القامة 1.70 م قبل تكبير اللاعب الفردي، والأصل عند منتصف الجسم
+SC=17.0/(v[:13380,1].max()-v[:13380,1].min()); v*=SC; VO=np.array([0,-8.3-v[:13380,1].min(),0]); v+=VO
 # --- هيكل مختصر
 B=[('hips',None,'spine05'),('spine','hips','spine04'),('chest','spine','spine02'),('neck','chest','neck01'),('head','neck','head')]
 for s in 'LR': B+=[(f'clav{s}','chest',f'clavicle.{s}'),(f'arm{s}',f'clav{s}',f'upperarm01.{s}'),(f'fore{s}',f'arm{s}',f'lowerarm01.{s}'),(f'hand{s}',f'fore{s}',f'wrist.{s}')]
@@ -95,3 +99,7 @@ def axisdist(P,j,k): # متجه من محور العظم
     for s,m in(('L',P[:,0]>0),('R',P[:,0]<=0)):
         a,b=jt[ix[j+s]],jt[ix[k+s]]; d=(b-a)/np.linalg.norm(b-a); q=P[m]-a; out[m]=q-np.outer(q@d,d)
     return out
+
+# مواضع ضُبطت على جسم سابق: نحوّل ارتفاعها إلى الجسم الحالي عبر المفاصل
+_o=[-8.36,-7.45,-3.69,.49,.73,2.80,5.89,6.97,8.48]; _n=[v[:13380,1].min(),*[jt[ix[b]][1] for b in('footL','shinL','thighL','hips','chest','neck','head')],v[:13380,1].max()]
+Y=lambda y:float(np.interp(y,_o,_n))

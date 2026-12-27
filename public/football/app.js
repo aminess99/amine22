@@ -14,8 +14,7 @@ let uid = 0; const shirt = k => { const c = 'c' + uid++, P = { stripes: '<path d
 const kitsFor = (A, B) => { const a = A.home; let b = B.home; if (cd(a.a, b.a) < 150) b = cd(a.a, B.away.a) > cd(a.a, B.home.a) ? B.away : B.home; return [a, b]; };
 const G = (a, b) => ({ a, b, pat: 'half', sh: a, so: a, num: '#ffffff' }), GKS = [G('#e07a17', '#a9520a'), G('#17a398', '#0c6f68'), G('#7b3fb5', '#4f2380'), G('#c8d11f', '#8a9110')];
 function build(A, B, extra) {
-  const teams = [A, B].map(t => ({ ...t, names: shuffle([...NAMES[t.r]]).slice(0, 18) })), M = new Match({ teams, on: onEvent, lazy: true, ...extra });
+  const teams = [A, B].map(t => ({ ...t, squad: rosterOf(t) })), M = new Match({ teams, on: onEvent, lazy: true, ...extra });
   M.kits = kitsFor(A, B); const rank = [...GKS].sort((x, y) => Math.min(...M.kits.map(k => cd(k.a, y.a))) - Math.min(...M.kits.map(k => cd(k.a, x.a)))); M.gkKits = rank.slice(0, 2);
-  for (const p of [...M.pl, ...M.bench[0], ...M.bench[1]]) { const r = teams[p.team].r; p.look = [pick(SKIN[r]), pick(HAIR[r]), pick(['#f4f4f4', '#e5322d', '#1b1b22', '#f3c71c', '#2fb6d9'])]; }
   squad.dress(M); W.paint([M.kits[0].a, M.kits[0].b], [M.kits[1].a, M.kits[1].b]); return M;
 }

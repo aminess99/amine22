@@ -4,7 +4,7 @@ from face import EXPR,delta
 import heapq,copy
 def two(p,k=1): return {p+'-incr':k*.5,p+'-decr':-k*.5}
 def lr(n,w): return {'eyes/'+s+n if 'eye' in n else ('cheek/' if 'cheek' in n else 'ears/')+s+n:w for s in('l-','r-')}
-mac=lambda e,a='young':M+f'{e}-male-{a}'
+mac=lambda e,a='young':'macrodetails/'+f'{e}-male-{a}'
 base={k:w for k,w in mix.items() if k in [mac(e,a) for e in('caucasian','african','asian') for a in('young','old')]}
 def eth(e): return {**{k:-w*.8 for k,w in base.items()},mac(e):.8}
 def pm(a,b,k=.5): return {a:k,b:-k}
@@ -89,8 +89,8 @@ mo=D[:,EXPN.index('shout')]; lipc=np.array([0,h.P[np.linalg.norm(mo,axis=1).args
 de=np.minimum(*[np.linalg.norm((h.P-e)*[1,1.5,.7],axis=1) for e in eyeC]); front=sm(-.2,.7,h.P[:,2]); mw=np.linalg.norm(D[:,:5],axis=2).max(1)
 imp=.12+.5*front+7*np.exp(-(de/.24)**2)+5*np.clip(mw/.12,0,1)*front
 poses=[h.P]+[h.P+D[:,EXPN.index(e)] for e in('blink','smile','shout','effort')]
-NT=2500; h=simplify(h,NT,imp,poses); print('head',len(h.P),len(h.F))
-h.D=h.col.reshape(len(h.P),-1,3).copy(); h.col=np.ones((len(h.P),3)); h.part=np.zeros(len(h.P)); head=h
+fn=nrm(h.P,h.F); fP=h.P.copy(); NT=2500; h=simplify(h,NT,imp,poses); print('head',len(h.P),len(h.F))
+h.D=h.col.reshape(len(h.P),-1,3).copy(); h.col=np.ones((len(h.P),3)); h.part=np.zeros(len(h.P)); import scipy.spatial as _ss; h.N=fn[_ss.cKDTree(fP).query(h.P)[1]]; head=h
 # الأسنان: لون من الصورة ثم تبسيط
 tp,tl=fits('teeth_teeth_base'); m2,P2,T2,uv2,r2,w2,_=fit('proxies/teeth_teeth_base.pack',v); wt=np.clip((W[r2]*w2[...,None]).sum(1),0,None); wt/=wt.sum(1,keepdims=True)
 t=Mesh(P2,T2,uv2,wt,10); tx=np.asarray(Image.open(A+'textures/teeth_teeth_base.png').convert('RGB').resize((512,512)),float)/255; px=tx[np.clip(((1-t.uv[:,1])*511).astype(int),0,511),np.clip((t.uv[:,0]*511).astype(int),0,511)]

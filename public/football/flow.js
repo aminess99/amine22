@@ -1,13 +1,13 @@
 /* بدء المباراة وأحداثها ورسائلها */
 /* أسلوب الخصم حسب نقاط قوته وقوة فريقك */
 const rivalPlan = (me, t) => { const d = ovr(t) - ovr(me); if (d < -5) return { style: 'counter', press: 0, line: 0 }; const o = [[t.mid - t.att + 2, 'keep'], [t.att - t.mid + 1, 'wings'], [t.def - t.mid + 1, 'counter'], [2, 'balanced']].map(([v, s]) => [v + Math.random() * 4, s]).sort((x, y) => y[0] - x[0])[0][1]; return { style: o, press: d > 4 ? 2 : 1, line: d > 4 ? 2 : 1 }; };
-function begin(a, b, extra) {
+function begin(a, b, extra = {}) {
   Sound.start(); if (!W) { mode = 'load'; ui.innerHTML = `<section class="home">${ART}<div class="side"><h1>صافرة</h1><p class="wait">جارٍ تجهيز الملعب…</p></div></section>`; }
   if (matchMedia('(pointer:coarse)').matches) { const d = document.documentElement; d.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); }
   if (!W) { const go = () => setTimeout(() => { if (world()) begin2(a, b, extra); }, 60); Promise.all([HUMAN.load(), Promise.race([document.fonts?.load('40px Lalezar', 'صافرة') || 0, new Promise(r => setTimeout(r, 1500))]).catch(() => { })]).then(go, noAssets); return; }
   begin2(a, b, extra);
 }
-function begin2(a, b, extra) {
+function begin2(a, b, extra = {}) {
   running(true); $('gl').hidden = false; mode = 'play'; paused = false; frames = []; rep = null; $('big').hidden = true; $('pens').hidden = true; const ff = Object.keys(FORMS);
   m = build(TEAMS[a], TEAMS[b], { human: 0, diff: opt.diff, half: opt.half, forms: [opt.form, pick(ff)], assist: opt.assist, tac: [{ style: opt.style, press: opt.press, line: opt.line }, rivalPlan(TEAMS[a], TEAMS[b])], ...extra }); m.begin();
   $('na').textContent = m.teams[0].n; $('nb').textContent = m.teams[1].n; $('ka').style.background = m.kits[0].a; $('kb').style.background = m.kits[1].a; show(''); wipe(); Sound.whistle(1); score();
@@ -25,7 +25,7 @@ function onEvent(e, d) {
   if (e === 'kick') { Sound.kick(d.pow); if (d.p.team === 0) buzz(d.kind === 'shot' ? 25 : 8); if (d.kind === 'shot') Sound.cheer(.12, .8); }
   else if (e === 'bounce') Sound.bounce(d); else if (e === 'post') { Sound.post(); Sound.cheer(.4, 1.2); toast('في القائم!'); }
   else if (e === 'whistle') Sound.whistle(d); else if (e === 'tackle') { Sound.tone(110, 50, .1, .3); } else if (e === 'bump') Sound.tone(76, 42, .09, Math.min(.3, d * .04));
-  else if (e === 'save') { Sound.cheer(.38, 1.2); toast('تصدٍّ رائع!'); } else if (e === 'net') { W.hitNet(d); }
+  else if (e === 'save') { feel(m.ball.last === d ? m.lastShooter : m.ball.last, 5, 1.6); Sound.cheer(.38, 1.2); toast('تصدٍّ رائع!'); } else if (e === 'net') { W.hitNet(d); }
   else if (e === 'dead') { const i = d.info; if (i?.offside) { Sound.whistle(1); toast('تسلل'); } else if (i?.foul) { Sound.whistle(1); Sound.cheer(.2, .9); buzz(40); toast(i.card === 'red' ? `بطاقة حمراء: ${i.p.name}` : i.card ? `بطاقة صفراء: ${i.p.name}` : d.type === 'pen' ? 'ركلة جزاء!' : 'خطأ', 1900, i.card === 'red' ? 'red' : i.card || ''); } else toast(`${TX[d.type]} لـ${m.teams[d.team].n}`, 1200); }
   else if (e === 'cut') wipe(); else if (e === 'sub') { squad.dress(m, true); toast(`تبديل ${m.teams[d.team].n}: دخل ${d.on.name} بدل ${d.out.name}`, 2400); } else if (e === 'set') { if (d.type === 'kickoff') { frames = []; if (m.st === 0) Sound.whistle(1); } camSnap = true; }
   else if (e === 'goal') { recStop = 1.5; Sound.whistle(1); Sound.cheer(d.team === 0 ? 1.1 : .5, 4.5); buzz([60, 40, 120]); joy = d.team === 0 ? 1 : .5; score(); const b = $('big'); b.innerHTML = `<span class="d">${d.og ? 'هدف عكسي' : 'هدف!'}</span><p><b>${d.p.name}</b>الدقيقة ${d.min}${d.assist ? `، صناعة ${d.assist.name}` : ''}</p>`; b.hidden = false; }

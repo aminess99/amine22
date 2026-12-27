@@ -18,15 +18,13 @@ class Match {
     if (!this.cfg.lazy) this.begin();
   }
   /* لاعب جديد في الخانة i؛ who رقمه في قائمة الفريق (0-10 أساسيون، 11-17 بدلاء) */
-  makePlayer(t, i, who, ln, less = 0) {
-    const T = this.teams[t], f = this.formOf(t)[i]; ln = ln || lineOf(i, f);
-    const q = x => clamp((x - less + rnd(-4, 4)) / 100, .55, .99);
+  makePlayer(t, i, who, ln) {
+    const T = this.teams[t], f = this.formOf(t)[i], man = rosterOf(T)[who], a = man.ab, q = k => a[k] / 100; ln = ln || lineOf(i, f);
     return {
-      id: t * 11 + i, team: t, i, ln, base: f, who, name: T.names ? T.names[who] || '' + who : '' + who, num: who < 11 ? NUMBERS[who] : who + 1,
+      id: t * 11 + i, team: t, i, ln, base: f, who, man, look3: man.look, name: man.name, num: man.num || (who < 11 ? NUMBERS[who] : who + 1),
       x: 0, y: 0, z: 0, vx: 0, vz: 0, rot: 0, ph: rnd(0, 6), sp: 0, an: 0, at: 0, side: 1,
-      pace: q(ln === 'fw' ? T.att + 3 : ln === 'mf' ? T.mid : T.def - 2), sho: q(ln === 'fw' ? T.att + 2 : ln === 'mf' ? T.att - 5 : T.att - 18),
-      pas: q(ln === 'mf' ? T.mid + 3 : T.mid - 4), dri: q(ln === 'df' ? T.mid - 9 : T.att), def: q(ln === 'df' ? T.def + 3 : ln === 'mf' ? T.def - 5 : T.def - 20), gk: q(T.def),
-      stam: 1, fit: 1, cd: 0, stun: 0, think: 0, run: 0, wx: 0, wz: 0, ws: 0, dd: 0, yel: 0, off: false, dive: null, holdT: 0, tried: -1, mass: 71 + (i ? ln === 'df' ? 8 : ln === 'mf' ? 1 : 4 : 11) + rnd(-4, 5), mv: 0, call: 0, look: false, tx: 0, tz: 0, tv: 1, role: '', mark: null,
+      pace: q('pace'), sho: q('sho'), pas: q('pas'), dri: q('dri'), def: q('def'), gk: q('gk'), sta: q('sta'), stam: 1, fit: 1, cd: 0, stun: 0, think: 0, run: 0, wx: 0, wz: 0, ws: 0, dd: 0, yel: 0, off: false, dive: null, holdT: 0, tried: -1,
+      mass: 74 + (man.look.h - 180) * .75 + man.look.build * 7, mv: 0, call: 0, look: false, tx: 0, tz: 0, tv: 1, role: '', mark: null,
     };
   }
   begin() { if (this.cfg.solo) this.startSolo(); else if (this.cfg.shoot) this.startShootout(); else this.kickoff(this.first); }
