@@ -21,7 +21,7 @@ function camCfg() {
 }
 /* أبعد مكان تقف فيه الكاميرا بهذا الارتفاع دون أن تدخل المدرج، مع اقتراب ناعم من الحد */
 const standR = y => y < 14.8 ? Math.max(0, (y - 3.4) / .76) : Math.min(26, 15 + (y - 14.8) / .78), soft = (x, m, k = 7) => x < m - k ? x : m - k * Math.exp(-(x - m + k) / k);
-function clearOf(P, y = P.y) { const r = standR(y) - .4, z = Math.sign(P.z) || 1, x = Math.sign(P.x) || 1; P.z = z * soft(Math.abs(P.z), 41 + r); P.x = x * soft(Math.abs(P.x), 60 + r); P.y = clamp(P.y, 1.2, 31); return P; }
+function clearOf(P, y = P.y) { const r = standR(y) - .4, z = Math.sign(P.z) || 1, x = Math.sign(P.x) || 1; const [hx, hz, R] = W.lim || [60, 41, 0], X = Math.abs(P.x) - hx + R, Z = Math.abs(P.z) - hz + R; if (R && X > 0 && Z > 0) { const l = Math.hypot(X, Z), k = soft(l, R + r) / l; P.x = x * (hx - R + X * k); P.z = z * (hz - R + Z * k); } else { P.z = z * soft(Math.abs(P.z), hz + r); P.x = x * soft(Math.abs(P.x), hx + r); } P.y = clamp(P.y, 1.2, 31); return P; }
 /* هل يقف لاعب بين العدسة والكرة وهو قريب منها؟ شعاع ضد كبسولة كل لاعب */
 function hidden(P, b) {
   _ray.origin.copy(P); _ray.direction.set(b.x - P.x, Math.max(.2, b.y) - P.y, b.z - P.z); const L = _ray.direction.length(); _ray.direction.divideScalar(L || 1);

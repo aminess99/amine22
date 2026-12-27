@@ -56,7 +56,8 @@ public/football/      اللعبة (سكربتات عادية تُحمَّل ب�
   netcode.js net.js netui.js netcfg.js   الأونلاين: لغة الشبكة، الاتصال، الشاشات، عنوان الخادم
   clips.js human.js   الحركات ورسم اللاعبين
   faces.js            تعابير الوجه
-  world.js weather.js الملعب والجمهور، والوقت والمطر
+  world.js weather.js العشب والخطوط والمرمى، والوقت والمطر
+  stadium.js          الملاعب الثلاثة: التحميل والتبديل والجمهور والشاشات (الملفات a/st1..3.glb)
   audio.js voice.js   الجمهور والموسيقى، والتعليق ونداءات اللاعبين
   app.js              الإعدادات المحفوظة وتجهيز الفريقين
   menus.js manage.js  القوائم، وشاشة التشكيلة والتكتيك
@@ -68,8 +69,8 @@ public/football/      اللعبة (سكربتات عادية تُحمَّل ب�
 android/              تطبيق أندرويد
 tools/football/       بناء المجسمات والخامات
 server/football/      خادم الأونلاين وقاعدة البيانات (README داخله)
-tests/football/       phase1  phase2  phase3  tactics  rules  phase6  net  phase8  moves  camera  controls  touch
-football-assets/      مكتبة الحركات المسجلة وتوثيقها وتراخيصها
+tests/football/       phase1  phase2  phase3  tactics  rules  phase6  net  phase8  moves  camera  controls  touch  stadium
+football-assets/      مكتبة الأصول: حركات ولاعبون وملاعب، وتوثيقها وتراخيصها
 ```
 
 ## 4. المراحل وشرط النجاح
@@ -90,7 +91,7 @@ football-assets/      مكتبة الحركات المسجلة وتوثيقها 
 
 المراحل من 1 إلى 5 لها أساس يعمل منذ 1.2، والعمل فيها إكمال النواقص والتحقق.
 
-### الحالة الآن (2.4)
+### الحالة الآن (2.5)
 
 | المرحلة | الاختبار الآلي | الهاتف |
 |---|---|---|
@@ -104,6 +105,7 @@ football-assets/      مكتبة الحركات المسجلة وتوثيقها 
 | 8 | `phase8.cjs` ناجح (9)؛ أربعة مستويات جودة | لم يُجرَّب على ثلاثة هواتف |
 | 9 | الاختبارات الآلية كلها ناجحة، وAPK يعمل بلا إنترنت | الاختبار المغلق يحتاج حساب Google Play |
 | الكاميرا والتحكم | `camera.cjs` (32) و`controls.cjs` (29) و`touch.cjs` (28) ناجحة | لم يُجرَّب |
+| الملاعب | `stadium.cjs` ناجح (14) | لم يُجرَّب |
 
 ### الكاميرا والتحكم
 

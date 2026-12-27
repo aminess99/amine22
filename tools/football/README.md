@@ -14,6 +14,16 @@ LIB_PKL=<lib.pkl> KITS=kits.png GAME_A=../../../public/football/a python3 librar
 THREE_DIR=<node_modules/three> node check.cjs ../../../football-assets/players <تقرير.json>
 ```
 
+## الملاعب (منذ 2.5): عمل أصلي، CC0
+
+```sh
+pip install numpy pillow trimesh embreex ; cd tools/football/stadium
+python3 build.py ../../../public/football/a ../../../football-assets/stadiums [1 2 3]   # نسخة اللعبة ونسخة المكتبة
+python3 grass.py ../../../public/football/a/grass.webp                                  # خامة العشب
+python3 blender_check.py <ملف.glb> <خرج.glb>                                            # يحتاج: pip install bpy
+THREE_DIR=<node_modules/three r159> node check.cjs ../../../football-assets/stadiums <تقرير.json> <صورة.png>
+```
+
 ## النماذج القديمة (حتى 2.2): MakeHuman
 
 بقي منها صور الجمهور وهيكل العظام (`rocket/rig.json`).

@@ -1,0 +1,57 @@
+{
+ "three": "r159 GLTFLoader",
+ "files": [
+  {
+   "file": "stadium_01/stadium_01.glb",
+   "name": "الملعب الكبير",
+   "nodes": 22,
+   "triangles": 27232,
+   "textures_ok": true,
+   "pitch": [
+    120,
+    82
+   ],
+   "goals": true,
+   "materials": 24,
+   "textures": 17,
+   "max_texture": 1920,
+   "ok": true
+  },
+  {
+   "file": "stadium_02/stadium_02.glb",
+   "name": "ملعب الحي القديم",
+   "nodes": 23,
+   "triangles": 13022,
+   "textures_ok": true,
+   "pitch": [
+    120,
+    82
+   ],
+   "goals": true,
+   "materials": 29,
+   "textures": 21,
+   "max_texture": 2048,
+   "ok": true
+  },
+  {
+   "file": "stadium_03/stadium_03.glb",
+   "name": "ملعب الساحل",
+   "nodes": 21,
+   "triangles": 22594,
+   "textures_ok": true,
+   "pitch": [
+    120,
+    82
+   ],
+   "goals": true,
+   "materials": 25,
+   "textures": 17,
+   "max_texture": 2048,
+   "ok": true
+  }
+ ],
+ "warnings": [
+  "[.WebGL-0x2e74003b5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x2e74003b5a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ]
+}

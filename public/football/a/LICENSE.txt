@@ -43,3 +43,5 @@ moves.bin — recorded human motion, retargeted to this game's skeleton.
   Soccer clips in moves.bin (shots, pass, tackle, keeper, throw-in, celebrations, cards) are baked from
   "Free mocap pack 05: Soccer" by Anderson Rohr (andersonrohr.gumroad.com/l/mocap_pack5): free in personal and commercial
   projects, attribution optional; the pack itself may not be redistributed, resold or repackaged.
+
+st1.glb, st2.glb, st3.glb, grass.webp: original work made for this game (tools/football/stadium). CC0 1.0.

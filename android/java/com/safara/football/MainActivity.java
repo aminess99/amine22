@@ -135,6 +135,7 @@ public class MainActivity extends Activity {
         if (p.endsWith(".woff2")) return "font/woff2";
         if (p.endsWith(".jpg")) return "image/jpeg";
         if (p.endsWith(".webp")) return "image/webp";
+        if (p.endsWith(".glb")) return "model/gltf-binary";
         if (p.endsWith(".bin")) return "application/octet-stream";
         return "text/plain";
     }
