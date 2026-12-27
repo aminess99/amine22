@@ -41,11 +41,14 @@ class Skeleton {
   }
 }
 /* ---------- الحركة: سرعة + فعل + قصور ذاتي بين الحركات ---------- */
+const CLIPN = { [AN.kick]: ['pass', 'shot', 'loft'], [AN.slide]: 'slide', [AN.dive]: 'dive', [AN.head]: 'head', [AN.party]: ['party0', 'party1', 'party2', 'party3', 'party4', 'party5'], [AN.throwin]: 'throwin', [AN.hold]: 'hold', [AN.poke]: 'poke', [AN.fall]: 'fall', [AN.spin]: ['spin', 'step', 'feint', 'drag'], [AN.sad]: 'sad', [AN.cut]: 'cut', [AN.hop]: 'hop', [AN.bump]: ['bump', 'chest'], [AN.knee]: 'knee' };
+/* حركات تُعكس حسب الجهة، وركلات، وسرعة التلاشي، وحركات تنتهي بخطوة على القدم الضاربة */
+const MIRR = { spin: 1, step: 1, feint: 1, drag: 1, cut: 1, bump: 1 }, KICKS = { pass: 1, shot: 1, loft: 1 }, FAST = { pass: 34, shot: 27, loft: 28, poke: 28, cut: 24, feint: 22, head: 20, dive: 26 }, LAND = { pass: 1, shot: 1, loft: 1, poke: 1, cut: 1, step: 1, feint: 1, hop: 1 };
 class Animator {
   constructor(h) {
     this.sk = new Skeleton(h); this.g = bakeGaits(48); this.act = buildActs(); const n = 48, buf = new Array(ND);
     this.g.forEach((c, i) => this.plant(c, GAITS[i], n));
-    this.st = Array.from({ length: N }, () => ({ t: -9, ph: 0, sp: 0, vx: 0, vz: 0, ax: 0, az: 0, yaw: 0, key: '', off: new Float64Array(ND), last: new Float64Array(ND), io: 9, y: .9, fy: 0, look: 0, x: 0, z: 0 })); this.a = new Float64Array(ND); this.b = buf; this.ball = null;
+    this.st = Array.from({ length: N }, () => ({ t: -9, ph: 0, sp: 0, vx: 0, vz: 0, ax: 0, az: 0, yaw: 0, key: '', off: new Float64Array(ND), y: .9, fy: 0, look: 0, src: new Float64Array(ND), sv: new Float64Array(ND), ov: new Float64Array(ND), ex: 0, exo: 0, exv: 0, dr: 0, ask: 0, w: 1, yr: 0, mir: 0, x: 0, z: 0 })); this.a = new Float64Array(ND); this.b = buf; this.ball = null; this.own = -1;
   }
   /* يثبّت القدم على العشب طوال الارتكاز: يحل الفخذ والركبة ليتحرك المشط للخلف بسرعة الجري نفسها */
   plant(c, g, n) {
@@ -78,28 +81,46 @@ class Animator {
     if (dt === 0 && S.t > 0) { /* نفس اللحظة */ } else {
       const vx = jump ? Math.sin(s.rot) * s.sp : dx / dt, vz = jump ? Math.cos(s.rot) * s.sp : dz / dt, ox = S.vx, oz = S.vz; S.vx += (vx - S.vx) * k(12); S.vz += (vz - S.vz) * k(12);
       if (!jump) { S.ax += ((S.vx - ox) / dt - S.ax) * k(7); S.az += ((S.vz - oz) / dt - S.az) * k(7); } else S.ax = S.az = 0;
-      let dy = s.rot - S.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); S.yaw += dy * k(13);
+      let dy = s.rot - S.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (jump) { S.yaw = s.rot; S.yr = 0; } else { /* دوران الجسم نابض مخمّد: يبدأ وينتهي بنعومة */ const w = 17, x0 = -dy, j = S.yr + x0 * w, e = Math.exp(-w * dt), y1 = e * (x0 + j * dt); S.yr = e * (S.yr - j * w * dt); S.yaw += y1 - x0; }
     }
-    const c = Math.cos(S.yaw), n = Math.sin(S.yaw), vf = S.vx * n + S.vz * c, vl = S.vx * c - S.vz * n, af = S.ax * n + S.az * c, al = S.ax * c - S.az * n, sp = Math.hypot(vf, vl), back = vf < -.25 * Math.abs(vl) - .15;
+    const c = Math.cos(S.yaw), n = Math.sin(S.yaw), vf = S.vx * n + S.vz * c, vl = S.vx * c - S.vz * n, af = S.ax * n + S.az * c, al = S.ax * c - S.az * n, sp = Math.hypot(vf, vl), back = S.back = jump ? vf < -.3 : S.back ? vf < -.12 * Math.abs(vl) - .05 && sp > .2 : vf < -.62 * Math.abs(vl) - .3; S.bk = jump ? +back : (S.bk || 0) + (back - (S.bk || 0)) * k(7);
     /* الأرجل تتجه مع الحركة والجذع يبقى باتجاه النظر */
-    let leg = sp > .35 ? Math.atan2(back ? -vl : vl, Math.abs(vf)) : 0; leg = Math.max(-1.15, Math.min(1.15, leg)) * Math.min(1, sp / 1.2); S.fy += (leg - S.fy) * k(9);
-    const len = this.gait(Math.max(sp, .9), S.ph, o) * scale; if (!jump) S.ph += (back ? -1 : 1) * sp * dt / len / Math.max(.55, Math.min(1, (sp - .25) / .9));
-    const { an, at } = s; let name = an === AN.kick ? 'kick' : an === AN.poke ? 'poke' : an === AN.slide ? 'slide' : an === AN.dive ? 'dive' : an === AN.head ? 'head' : an === AN.fall ? 'fall' : an === AN.hold ? 'hold' : an === AN.throwin ? (at > 98 ? 'throwgo' : 'throwin') : an === AN.party ? (sp > 1.5 ? 'party' + (1 + i % 2) : 'party0') : an === AN.spin ? 'spin' : an === AN.sad ? 'sad' : '', extra = 0;
-    const idle = this.act[i === 0 || i === 11 ? 'gk' : 'idle'], w = 1 - Math.max(0, Math.min(1, (sp - .25) / .9)); if (w > 0) { idle.at(time * .9 + i * 1.7, this.b); const q = w * w * (3 - 2 * w); for (let d = 0; d < ND; d++) o[d] += (this.b[d] - o[d]) * q; }
+    let leg = sp > .35 ? Math.atan2(back ? -vl : vl, Math.abs(vf)) : 0; leg = Math.max(-1.15, Math.min(1.15, leg)) * Math.min(1, sp / 1.2); S.fy += (leg - S.fy) * k(Math.abs(leg - S.fy) > 1 ? 5 : 9);
+    const { an, at } = s, mv = s.mv | 0; let name = CLIPN[an] || '', extra = 0;
+    if (Array.isArray(name)) name = name[mv] || name[0]; if (an === AN.throwin && at > 98) name = 'throwgo'; if (an === AN.party && !mv && sp > 1.5) name = 'party' + (1 + i % 2);
+    if (!name && LAND[S.key] && !jump) S.ph = Math.floor(S.ph) + (S.mir ? 0 : .5) + .02;
+    /* من يقف ويلتف يحرّك قدميه؛ وحامل الكرة تتطابق خطوته مع لمسة الكرة */
+    const own = this.own === i && s.an !== AN.hold, stepIn = Math.min(1.1, Math.abs(S.yr) * .3) * Math.max(0, Math.min(1, 1.6 - sp * 1.25)), gs = Math.max(sp, stepIn), len = this.gait(Math.max(gs, .9), S.ph, o) * scale; if (!jump) S.ph += (back ? -1 : 1) * gs * dt / len / Math.max(.55, Math.min(1, (gs - .25) / .9));
+    if (own && s.ph !== undefined && !back) { let e = s.ph / 6.2832 - S.ph; e -= Math.round(e); S.ph += e * (jump ? 1 : k(6)); }
+    const idle = this.act[i === 0 || i === 11 ? 'gk' : 'idle'], w0 = 1 - Math.max(0, Math.min(1, (gs - .25) / .9)), w = S.w = jump ? w0 : S.w + (w0 - S.w) * k(w0 > S.w ? 7 : 12); if (w > .002) { idle.at(time * .9 + i * 1.7, this.b); const q = w * w * (3 - 2 * w); for (let d = 0; d < ND; d++) o[d] += (this.b[d] - o[d]) * q; }
     /* الميل مع التسارع والانعطاف */
-    const cl = (v, m) => Math.max(-m, Math.min(m, v)), mv = 1 - w; o[DI.hx] += cl(af * 1.5, 11) * mv * (back ? .5 : 1); o[DI.fL] += cl(af * 1.5, 11) * mv; o[DI.fR] += cl(af * 1.5, 11) * mv; o[DI.hz] -= cl(al * 2.1, 15) * mv; o[DI.sz] += cl(al * .7, 5) * mv; if (back) o[DI.hx] -= 7 * mv;
+    const cl = (v, m) => Math.max(-m, Math.min(m, v)), mg = 1 - w; o[DI.hx] += cl(af * 1.5, 11) * mg * (1 - .5 * S.bk); o[DI.fL] += cl(af * 1.5, 11) * mg; o[DI.fR] += cl(af * 1.5, 11) * mg; o[DI.hz] -= cl(al * 2.1, 15) * mg; o[DI.sz] += cl(al * .7, 5) * mg; o[DI.hx] -= 7 * mg * S.bk;
+    /* الكبح: الجسم للخلف والركبتان أعمق. المدافع المواجه: وقفة منخفضة وذراعان مفتوحتان */
+    const br = Math.max(0, Math.min(1, (-af - 5) / 9)) * mg, jk = s.look && sp < 5 ? 1 : 0; S.jk = (S.jk || 0) + (jk - (S.jk || 0)) * k(6); const j = S.jk * (1 - br);
+    o[DI.kL] += 14 * br + 13 * j; o[DI.kR] += 14 * br + 13 * j; o[DI.fL] += 9 * br + 11 * j; o[DI.fR] += 9 * br + 11 * j; o[DI.hx] += 6 * j; o[DI.sx] += 5 * j; o[DI.aBL] += 16 * j + 14 * br; o[DI.aBR] += 16 * j + 14 * br;
+    /* المراوغة: ينحني قليلاً فوق الكرة، ذراعاه للتوازن، واليمنى تدفعها عند كل خطوة */
+    S.dr += ((own && !name ? 1 : 0) - S.dr) * k(7); if (S.dr > .01) { const q = S.dr * mg, u = (((S.ph - .3) % 1) + 1) % 1, t = u < .24 ? Math.sin(u / .24 * Math.PI) : 0; o[DI.sx] += 6 * q; o[DI.hx] += 3 * q; o[DI.nx] += 9 * q; o[DI.aBL] += 13 * q; o[DI.aBR] += 13 * q; o[DI.fR] += 9 * t * q; o[DI.kR] -= 10 * t * q; o[DI.nR] -= 14 * t * q; o[DI.tR] -= 8 * t * q; o[DI.kL] += 5 * q; }
+    /* يرفع ذراعه طالباً الكرة */
+    S.ask += ((s.call > 0 && !name ? 1 : 0) - S.ask) * k(8); if (S.ask > .01) { const q = S.ask, R = i % 2 ? 'R' : 'L', wv = Math.sin(time * 9 + i) * 9; for (const [d, v] of [['aF' + R, 122 + wv], ['aB' + R, 26], ['e' + R, 16], ['aT' + R, 0]]) o[DI[d]] += (v - o[DI[d]]) * q; }
     let mir = 0, ty = 0;
     if (name) {
-      const A = this.act[name], tt = name === 'throwgo' ? at - 98.6 : at; A.at(name === 'kick' ? tt + .09 : name.startsWith('party') ? tt + i * .13 : tt, this.b); let q = this.b; mir = name === 'dive' ? s.side > 0 : name === 'kick' ? i % 5 === 2 : name === 'spin' ? s.side < 0 : name === 'slide' ? i % 3 === 1 : 0; if (mir) q = mirrorPose(q); if (name === 'dive') q[DI.lift] *= Math.max(.12, Math.min(1.5, (s.dy || 1) / 1.15));
+      const A = this.act[name], tt = name === 'throwgo' ? at - 98.6 : A.loop ? at + i * .13 : at; A.at(tt, this.b); let q = this.b; mir = MIRR[name] ? s.side < 0 : name === 'dive' ? s.side > 0 : KICKS[name] ? i % 5 === 2 : name === 'slide' ? i % 3 === 1 : 0; if (mir) q = mirrorPose(q); if (name === 'dive') q[DI.lift] *= Math.max(.12, Math.min(1.5, (s.dy || 1) / 1.15)); S.mir = mir;
       if (A.used) { for (const d of A.used) o[d] = q[d]; } else for (let d = 0; d < ND; d++) o[d] = q[d];
-      if (name === 'spin') { const u = Math.min(1, at / .5); extra = s.side * u * u * (3 - 2 * u) * 6.2832; } if (name === 'dive' || name === 'slide' || name === 'fall') S.fy *= .8;
+      const turn = name === 'spin' ? [0, .5] : name === 'party4' ? [.28, .56] : null; if (turn) { const u = Math.max(0, Math.min(1, (at - turn[0]) / turn[1])); extra = (name === 'spin' ? s.side : i % 2 ? 1 : -1) * u * u * (3 - 2 * u) * 6.2832; } if (name === 'dive' || name === 'slide' || name === 'fall' || name === 'knee') S.fy *= .8;
     }
     /* النظر إلى الكرة */
     const free = !name || name === 'hold' || an === AN.sad; if (this.ball && free) { let a = Math.atan2(this.ball.x - s.x, this.ball.z - s.z) - S.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); ty = Math.abs(a) > 2.3 ? 0 : cl(a / RAD, 62); } S.look += (ty - S.look) * k(6); o[DI.ny] += S.look * .72; o[DI.sy] += S.look * .28;
-    /* مزج بالقصور الذاتي عند تغيّر الحركة */
-    const key = name || 'move'; if (key !== S.key) { for (let d = 0; d < ND; d++) S.off[d] = jump ? 0 : S.last[d] - o[d]; S.io = 0; S.key = key; } else if (!jump) S.io += dt; const bt = name === 'kick' || name === 'poke' ? .12 : .26; if (S.io < bt) { const u = 1 - S.io / bt, q = u * u * (3 - 2 * u); for (let d = 0; d < ND; d++) o[d] += S.off[d] * q; } for (let d = 0; d < ND; d++) S.last[d] = o[d];
+    /* انتقال ناعم: عند تغيّر الحركة نحفظ فرق الوضعية وفرق السرعة معاً، ثم يتلاشيان كنابض مخمّد؛ فلا قفزة ولا انكسار حتى لو تتابعت الحركات */
+    const key = name || 'move', SP = 700; if (jump) { S.off.fill(0); S.ov.fill(0); S.exo = S.exv = 0; }
+    else if (key !== S.key || name && at < S.at - .05) {
+      for (let d = 0; d < ND; d++) { S.off[d] += S.src[d] + S.sv[d] * dt - o[d]; S.ov[d] = Math.max(-SP, Math.min(SP, S.ov[d] + S.sv[d])); }
+      S.exo += Math.atan2(Math.sin(S.ex - extra), Math.cos(S.ex - extra));
+    } S.key = key; S.at = at;
+    if (!jump) { for (let d = 0; d < ND; d++) { S.sv[d] = key === S.k2 ? (o[d] - S.src[d]) / dt : 0; S.src[d] = o[d]; } } else { S.sv.fill(0); for (let d = 0; d < ND; d++) S.src[d] = o[d]; } S.k2 = key; S.ex = extra;
+    const y0 = FAST[name] || (name ? 17 : 11), dc = jump ? 0 : Math.exp(-y0 * dt); for (let d = 0; d < ND; d++) { const x0 = S.off[d]; if (!x0 && !S.ov[d]) continue; const j = S.ov[d] + x0 * y0; S.off[d] = dc * (x0 + j * dt); S.ov[d] = dc * (S.ov[d] - j * y0 * dt); if (Math.abs(S.off[d]) < .02 && Math.abs(S.ov[d]) < .5) S.off[d] = S.ov[d] = 0; o[d] += S.off[d]; }
+    o[DI.kL] = Math.max(1, o[DI.kL]); o[DI.kR] = Math.max(1, o[DI.kR]); o[DI.eL] = Math.max(2, o[DI.eL]); o[DI.eR] = Math.max(2, o[DI.eR]); o[DI.lift] = Math.max(0, o[DI.lift]); S.exo *= Math.exp(-10 * dt); extra += S.exo;
     o[DI.hy] += S.fy / RAD; o[DI.sy] -= S.fy / RAD * .85; o[DI.ny] -= S.fy / RAD * .15;
-    const lo = this.sk.solve(o, S.yaw + extra), full = name && !this.act[name].used, iq = w * w * (3 - 2 * w), y = full ? o[DI.lift] - lo : Math.max(this.gy * (1 - iq) - lo * iq, -lo - .012); S.y += (y - S.y) * (jump ? 1 : k(38)); if (S.y < y - .03) S.y = y - .03; S.t = time; S.x = s.x; S.z = s.z; return S.y * scale;
+    const lo = this.sk.solve(o, S.yaw + extra), full = name && !this.act[name].used, iq = w * w * (3 - 2 * w), y = full ? o[DI.lift] - lo : Math.max(this.gy * (1 - iq) - lo * iq - .05 * (br + j) * mg, -lo - .012); S.y += (y - S.y) * (jump ? 1 : k(38)); if (S.y < y - .03) S.y = y - .03; S.t = time; S.x = s.x; S.z = s.z; return S.y * scale;
   }
 }
 /* ---------- الرسم ---------- */

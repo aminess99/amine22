@@ -107,7 +107,7 @@ class World {
     this.hideMarks();
   }
   hideMarks() { for (const k of ['ring', 'tgt', 'arrow', 'aim', 'ret', 'mate', 'lane', 'run']) this[k].visible = false; }
-  setBall(b, h) { const m = this.ball, dx = b.x - m.position.x, dz = b.z - m.position.z, d = Math.hypot(dx, dz); if (d > 1e-4 && d < 3) { this.ax.set(dz / d, 0, -dx / d); m.rotateOnWorldAxis(this.ax, d / .125 * .6); } m.position.set(b.x, b.y + .015, b.z); }
+  setBall(b, h) { const m = this.ball, dx = b.x - m.position.x, dz = b.z - m.position.z, d = Math.hypot(dx, dz); const w = b.owner === null && b.wx !== undefined ? Math.hypot(b.wx, b.wy, b.wz) : 0; if (w > .5) { this.ax.set(b.wx / w, b.wy / w, b.wz / w); m.rotateOnWorldAxis(this.ax, Math.min(.9, w * h)); } else if (d > 1e-4 && d < 3) { this.ax.set(dz / d, 0, -dx / d); m.rotateOnWorldAxis(this.ax, d / .125 * .6); } m.position.set(b.x, b.y + .015, b.z); }
   shadows(on) { this.sun.castShadow = on; }
   ratio(p) { this.pr = p; this.r.setPixelRatio(p); this.size(this.w, this.h); }
   size(w, h) { this.w = w; this.h = h; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
