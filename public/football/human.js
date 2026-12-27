@@ -180,8 +180,9 @@ class Squad {
     for (let i = 0; i < d.length; i += 4) { const l = S[i] / 219, t = Math.min(1, (S[i + 1] + S[i + 2]) / 255); for (let c = 0; c < 3; c++) d[i + c] = Math.min(255, (d[i + c] * (1 - t) + br[c] * t) * l); } x.putImageData(im, 0, y0);
     const strip = (a, b, c, trim, at) => { x.fillStyle = c; x.fillRect(0, y0 + h * a, w, h * (b - a) + 1); if (trim) { x.fillStyle = trim; x.fillRect(0, y0 + h * at[0], w, h * (at[1] - at[0])); } }; strip(.805, .912, k.sh, k.sh === k.b ? k.a : k.b, [.893, .912]); strip(.912, 1, k.so, k.so === k.b ? k.a : k.b, [.926, .933]); x.fillStyle = k.num; x.fillRect(X(.972), y0, X(.028), sh);
   }
-  dress(match) {
-    const kits = [match.kits[0], match.gkKits[0], match.kits[1], match.gkKits[1], { a: '#1c1c22', b: '#e8e14a', pat: 'side', sh: '#18181c', so: '#18181c', num: '#fff' }]; kits.forEach((k, i) => this.drawKit(i, k)); this.kit.needsUpdate = true; const by = [[], [], [], [], []], D = this.data, lin = (o, c, m = 1) => { this.c.set(c); D[o] = this.c.r * m; D[o + 1] = this.c.g * m; D[o + 2] = this.c.b * m; };
+  /* soft: تبديل لاعب، والقمصان مرسومة أصلاً */
+  dress(match, soft) {
+    const kits = [match.kits[0], match.gkKits[0], match.kits[1], match.gkKits[1], { a: '#1c1c22', b: '#e8e14a', pat: 'side', sh: '#18181c', so: '#18181c', num: '#fff' }]; if (!soft) { kits.forEach((k, i) => this.drawKit(i, k)); this.kit.needsUpdate = true; } const by = [[], [], [], [], []], D = this.data, lin = (o, c, m = 1) => { this.c.set(c); D[o] = this.c.r * m; D[o + 1] = this.c.g * m; D[o + 2] = this.c.b * m; };
     for (let i = 0; i < N; i++) {
       const p = match.pl[i], L = p ? p.look : ['#d9a679', '#17110e', '#111'], o = (i * TW + NB * 3) * 4, r = (i * 7919 + (p ? p.num * 131 : 5)) % 97 / 97, lum = this.c.set(L[0]).getHSL({}).l, tile = lum < .42 ? 3 : lum < .6 ? 2 : r < .5 ? 0 : 1, dark = tile === 3, gk = p && !p.i, kit = p ? p.team * 2 + (p.i ? 0 : 1) : 4;
       const st = dark ? (r < .55 ? 0 : r < .75 ? 4 : 1) : r < .2 ? 0 : r < .5 ? 1 : r < .8 ? 2 : 3; by[st].push(i); D[o] = tile; D[o + 1] = st === 0 && !dark ? .75 : st ? .55 : .25; D[o + 2] = kit; D[o + 3] = p ? p.num : 0;
