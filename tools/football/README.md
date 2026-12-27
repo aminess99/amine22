@@ -42,3 +42,17 @@ python3 crowd.py && node crowdshot.cjs           # الجمهور (يحتاج pl
 ```
 
 التعليق الصوتي: `voice.py` (الشرح والرخص داخله). يحتاج نموذجي Piper المذكورين، ويكتب `voice-ar.bin` و`voice-en.bin`.
+
+## الأصوات والتوثيق ونسخة الويب (منذ 2.6)
+
+```sh
+python3 sound.py <الأصول الخام> ../../football-assets/audio ../../public/football/a <مؤقت>   # قص تسجيلات Freesound ومزجها، والرخص في جدول SRC
+python3 commentary.py                                    # جمل التعليق ملفات OGG مستقلة
+node tuning.cjs [--check]                                # gameplay_tuning.json من المحرك، أو مقارنته به
+node soccer_glb.mjs ../../football-assets/animations     # حركات Rohr إلى GLB (محلية فقط)
+node optimize.mjs ../../football-assets 3                # Meshopt وKTX2 إلى football-assets/web
+python3 docs.py                                          # الرخص والفهارس وCREDITS.md
+THREE_DIR=<three@0.159> node check_all.cjs ../../football-assets ../../football-assets/documentation/library_check.json
+```
+
+الأصول الخام: ملف لكل رقم في `SRC` (مثل `237678.flac`) من صفحة الصوت `https://freesound.org/s/<الرقم>/`، أو من مجموعتي FSD50K وfreesound-laion-640k على Hugging Face.

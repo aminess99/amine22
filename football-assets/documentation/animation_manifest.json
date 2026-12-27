@@ -13,7 +13,15 @@
   "path_m": 0.06,
   "speed_avg": 0.0,
   "speed_top": 0.01,
-  "root_motion": false
+  "root_motion": false,
+  "category": "locomotion",
+  "license": "CC BY 4.0",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/100style_rest.glb",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "مهمة",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/walk": {
   "source": "100style",
@@ -30,7 +38,15 @@
   "speed_avg": 0.73,
   "speed_top": 1.11,
   "turn_deg": 330,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CC BY 4.0",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/100style_rest.glb",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "مهمة",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run": {
   "source": "100style",
@@ -47,7 +63,15 @@
   "speed_avg": 1.32,
   "speed_top": 1.86,
   "turn_deg": 638,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CC BY 4.0",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/100style_rest.glb",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "مهمة",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/walk_back": {
   "source": "100style",
@@ -64,7 +88,15 @@
   "speed_avg": 0.6,
   "speed_top": 0.93,
   "turn_deg": 241,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CC BY 4.0",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/100style_rest.glb",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_back": {
   "source": "100style",
@@ -81,7 +113,15 @@
   "speed_avg": 0.9,
   "speed_top": 1.36,
   "turn_deg": 513,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CC BY 4.0",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/100style_rest.glb",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/walk_side": {
   "source": "100style",
@@ -98,7 +138,15 @@
   "speed_avg": 0.5,
   "speed_top": 1.12,
   "turn_deg": -405,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CC BY 4.0",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/100style_rest.glb",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_side": {
   "source": "100style",
@@ -115,7 +163,15 @@
   "speed_avg": 1.06,
   "speed_top": 1.87,
   "turn_deg": -261,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CC BY 4.0",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/100style_rest.glb",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/walk_run_changes": {
   "source": "100style",
@@ -132,7 +188,15 @@
   "speed_avg": 0.87,
   "speed_top": 1.65,
   "turn_deg": -788,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CC BY 4.0",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/100style_rest.glb",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/hurried_run": {
   "source": "100style",
@@ -149,7 +213,15 @@
   "speed_avg": 1.94,
   "speed_top": 3.12,
   "turn_deg": -494,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CC BY 4.0",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/100style_rest.glb",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/idle_2": {
   "source": "cmu",
@@ -165,7 +237,15 @@
   "path_m": 1.26,
   "speed_avg": 0.12,
   "speed_top": 0.26,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/idle_3": {
   "source": "cmu",
@@ -181,7 +261,15 @@
   "path_m": 0.71,
   "speed_avg": 0.04,
   "speed_top": 0.21,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/walk_plain": {
   "source": "cmu",
@@ -198,7 +286,15 @@
   "speed_avg": 1.29,
   "speed_top": 1.5,
   "turn_deg": -9,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/walk_plain_2": {
   "source": "cmu",
@@ -215,7 +311,15 @@
   "speed_avg": 1.37,
   "speed_top": 1.59,
   "turn_deg": 9,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_16": {
   "source": "cmu",
@@ -232,7 +336,15 @@
   "speed_avg": 2.77,
   "speed_top": 3.05,
   "turn_deg": -3,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_16_2": {
   "source": "cmu",
@@ -249,7 +361,15 @@
   "speed_avg": 3.0,
   "speed_top": 4.43,
   "turn_deg": -3,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_long": {
   "source": "cmu",
@@ -266,7 +386,15 @@
   "speed_avg": 1.97,
   "speed_top": 4.73,
   "turn_deg": 187,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_127": {
   "source": "cmu",
@@ -283,7 +411,15 @@
   "speed_avg": 1.58,
   "speed_top": 4.79,
   "turn_deg": 7,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/jog": {
   "source": "cmu",
@@ -300,7 +436,15 @@
   "speed_avg": 3.09,
   "speed_top": 3.46,
   "turn_deg": 1,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/jog_start": {
   "source": "cmu",
@@ -317,7 +461,15 @@
   "speed_avg": 1.79,
   "speed_top": 2.92,
   "turn_deg": 3,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/jog_stop": {
   "source": "cmu",
@@ -334,7 +486,15 @@
   "speed_avg": 1.6,
   "speed_top": 3.16,
   "turn_deg": 5,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_start": {
   "source": "cmu",
@@ -351,7 +511,15 @@
   "speed_avg": 1.8,
   "speed_top": 4.1,
   "turn_deg": 9,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_start_2": {
   "source": "cmu",
@@ -368,7 +536,15 @@
   "speed_avg": 1.88,
   "speed_top": 4.33,
   "turn_deg": 2,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_stop": {
   "source": "cmu",
@@ -385,7 +561,15 @@
   "speed_avg": 1.5,
   "speed_top": 4.66,
   "turn_deg": -4,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_stop_2": {
   "source": "cmu",
@@ -402,7 +586,15 @@
   "speed_avg": 1.32,
   "speed_top": 4.48,
   "turn_deg": 4,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/sprint": {
   "source": "cmu",
@@ -419,7 +611,15 @@
   "speed_avg": 3.56,
   "speed_top": 3.86,
   "turn_deg": -1,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/sprint_2": {
   "source": "cmu",
@@ -436,7 +636,15 @@
   "speed_avg": 3.47,
   "speed_top": 3.74,
   "turn_deg": 2,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/sprint_3": {
   "source": "cmu",
@@ -453,7 +661,15 @@
   "speed_avg": 3.64,
   "speed_top": 3.87,
   "turn_deg": -2,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_quick_stop": {
   "source": "cmu",
@@ -470,7 +686,15 @@
   "speed_avg": 1.52,
   "speed_top": 4.66,
   "turn_deg": 7,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_sudden_stop": {
   "source": "cmu",
@@ -487,7 +711,15 @@
   "speed_avg": 1.33,
   "speed_top": 3.31,
   "turn_deg": -10,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_sudden_stop_2": {
   "source": "cmu",
@@ -504,7 +736,15 @@
   "speed_avg": 1.58,
   "speed_top": 3.62,
   "turn_deg": 1,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_stop_run": {
   "source": "cmu",
@@ -521,7 +761,15 @@
   "speed_avg": 1.47,
   "speed_top": 3.98,
   "turn_deg": -4,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_stop_run_2": {
   "source": "cmu",
@@ -538,7 +786,15 @@
   "speed_avg": 1.08,
   "speed_top": 3.49,
   "turn_deg": 1,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/veer_right": {
   "source": "cmu",
@@ -555,7 +811,15 @@
   "speed_avg": 3.99,
   "speed_top": 4.23,
   "turn_deg": -28,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_left": {
   "source": "cmu",
@@ -572,7 +836,15 @@
   "speed_avg": 3.91,
   "speed_top": 4.27,
   "turn_deg": 15,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_right": {
   "source": "cmu",
@@ -589,7 +861,15 @@
   "speed_avg": 3.85,
   "speed_top": 4.45,
   "turn_deg": -19,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/turn90_left": {
   "source": "cmu",
@@ -606,7 +886,15 @@
   "speed_avg": 2.7,
   "speed_top": 3.83,
   "turn_deg": 90,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/turn90_left_2": {
   "source": "cmu",
@@ -623,7 +911,15 @@
   "speed_avg": 2.61,
   "speed_top": 3.58,
   "turn_deg": 88,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/turn90_right": {
   "source": "cmu",
@@ -640,7 +936,15 @@
   "speed_avg": 2.78,
   "speed_top": 3.22,
   "turn_deg": -74,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/turn90_right_2": {
   "source": "cmu",
@@ -657,7 +961,15 @@
   "speed_avg": 2.75,
   "speed_top": 3.18,
   "turn_deg": -73,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/jog_turn90_left": {
   "source": "cmu",
@@ -674,7 +986,15 @@
   "speed_avg": 2.06,
   "speed_top": 2.69,
   "turn_deg": 89,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/jog_turn90_right": {
   "source": "cmu",
@@ -691,7 +1011,15 @@
   "speed_avg": 2.08,
   "speed_top": 2.41,
   "turn_deg": -93,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/run_turn_right": {
   "source": "cmu",
@@ -708,7 +1036,15 @@
   "speed_avg": 2.51,
   "speed_top": 3.91,
   "turn_deg": -40,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/figure8": {
   "source": "cmu",
@@ -725,7 +1061,15 @@
   "speed_avg": 2.41,
   "speed_top": 4.36,
   "turn_deg": -39,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/circles": {
   "source": "cmu",
@@ -742,7 +1086,15 @@
   "speed_avg": 2.21,
   "speed_top": 4.25,
   "turn_deg": 186,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/wide_right": {
   "source": "cmu",
@@ -759,7 +1111,15 @@
   "speed_avg": 4.07,
   "speed_top": 4.47,
   "turn_deg": -20,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "locomotion/tight_right": {
   "source": "cmu",
@@ -776,7 +1136,15 @@
   "speed_avg": 3.63,
   "speed_top": 4.31,
   "turn_deg": -17,
-  "root_motion": true
+  "root_motion": true,
+  "category": "locomotion",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "shooting/kick_1": {
   "source": "cmu",
@@ -797,7 +1165,13 @@
   "contact_frame": 298,
   "foot_speed": 9.6,
   "contact_height_m": 0.07,
-  "root_motion": true
+  "root_motion": true,
+  "category": "shooting",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة"
  },
  "shooting/kick_2": {
   "source": "cmu",
@@ -818,7 +1192,13 @@
   "contact_frame": 175,
   "foot_speed": 10.8,
   "contact_height_m": 0.07,
-  "root_motion": true
+  "root_motion": true,
+  "category": "shooting",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية"
  },
  "shooting/kick_3": {
   "source": "cmu",
@@ -839,7 +1219,13 @@
   "contact_frame": 67,
   "foot_speed": 10.7,
   "contact_height_m": 0.16,
-  "root_motion": true
+  "root_motion": true,
+  "category": "shooting",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية"
  },
  "shooting/kick_4": {
   "source": "cmu",
@@ -860,7 +1246,13 @@
   "contact_frame": 149,
   "foot_speed": 9.4,
   "contact_height_m": 0.08,
-  "root_motion": true
+  "root_motion": true,
+  "category": "shooting",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة"
  },
  "shooting/kick_5": {
   "source": "cmu",
@@ -881,7 +1273,13 @@
   "contact_frame": 204,
   "foot_speed": 10.8,
   "contact_height_m": 0.12,
-  "root_motion": true
+  "root_motion": true,
+  "category": "shooting",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية"
  },
  "shooting/kick_6": {
   "source": "cmu",
@@ -902,7 +1300,13 @@
   "contact_frame": 202,
   "foot_speed": 11.8,
   "contact_height_m": 0.12,
-  "root_motion": true
+  "root_motion": true,
+  "category": "shooting",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية"
  },
  "shooting/leg_kick_1": {
   "source": "cmu",
@@ -922,7 +1326,13 @@
   "contact_frame": 213,
   "foot_speed": 8.0,
   "contact_height_m": 0.12,
-  "root_motion": true
+  "root_motion": true,
+  "category": "shooting",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة"
  },
  "shooting/leg_kick_2": {
   "source": "cmu",
@@ -943,7 +1353,13 @@
   "contact_frame": 160,
   "foot_speed": 11.6,
   "contact_height_m": 0.22,
-  "root_motion": true
+  "root_motion": true,
+  "category": "shooting",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة"
  },
  "shooting/leg_kick_3": {
   "source": "cmu",
@@ -963,7 +1379,13 @@
   "contact_frame": 172,
   "foot_speed": 9.3,
   "contact_height_m": 0.18,
-  "root_motion": true
+  "root_motion": true,
+  "category": "shooting",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة"
  },
  "shooting/leg_kick_4": {
   "source": "cmu",
@@ -983,7 +1405,13 @@
   "contact_frame": 169,
   "foot_speed": 9.8,
   "contact_height_m": 0.13,
-  "root_motion": true
+  "root_motion": true,
+  "category": "shooting",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة"
  },
  "tackling/bump_a": {
   "source": "cmu",
@@ -1000,7 +1428,15 @@
   "speed_avg": 0.87,
   "speed_top": 1.37,
   "turn_deg": 15,
-  "root_motion": true
+  "root_motion": true,
+  "category": "tackling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "foot": null,
+  "contact_frame": null
  },
  "tackling/bump_b": {
   "source": "cmu",
@@ -1017,7 +1453,15 @@
   "speed_avg": 1.0,
   "speed_top": 1.23,
   "turn_deg": 34,
-  "root_motion": true
+  "root_motion": true,
+  "category": "tackling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "foot": null,
+  "contact_frame": null
  },
  "tackling/guard_zigzag": {
   "source": "cmu",
@@ -1034,7 +1478,15 @@
   "speed_avg": 1.54,
   "speed_top": 2.23,
   "turn_deg": 8,
-  "root_motion": true
+  "root_motion": true,
+  "category": "tackling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "tackling/guard_forward": {
   "source": "cmu",
@@ -1051,7 +1503,15 @@
   "speed_avg": 1.76,
   "speed_top": 3.95,
   "turn_deg": 3,
-  "root_motion": true
+  "root_motion": true,
+  "category": "tackling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "falling/slip": {
   "source": "cmu",
@@ -1070,7 +1530,15 @@
   "turn_deg": 8,
   "hip_low_m": 0.33,
   "hip_high_m": 1.15,
-  "root_motion": true
+  "root_motion": true,
+  "category": "falling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "falling/fall_face": {
   "source": "cmu",
@@ -1088,7 +1556,15 @@
   "speed_top": 0.82,
   "hip_low_m": 0.23,
   "hip_high_m": 1.78,
-  "root_motion": true
+  "root_motion": true,
+  "category": "falling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "falling/rug_pull": {
   "source": "cmu",
@@ -1106,7 +1582,15 @@
   "speed_top": 0.41,
   "hip_low_m": 0.17,
   "hip_high_m": 1.19,
-  "root_motion": true
+  "root_motion": true,
+  "category": "falling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "falling/stumble_spin": {
   "source": "cmu",
@@ -1124,7 +1608,15 @@
   "speed_top": 0.62,
   "hip_low_m": 0.78,
   "hip_high_m": 1.1,
-  "root_motion": true
+  "root_motion": true,
+  "category": "falling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "falling/stumble_walk": {
   "source": "cmu",
@@ -1143,7 +1635,15 @@
   "turn_deg": -15,
   "hip_low_m": 0.82,
   "hip_high_m": 1.05,
-  "root_motion": true
+  "root_motion": true,
+  "category": "falling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "falling/dive_roll": {
   "source": "cmu",
@@ -1162,7 +1662,15 @@
   "turn_deg": -17,
   "hip_low_m": 0.12,
   "hip_high_m": 1.04,
-  "root_motion": true
+  "root_motion": true,
+  "category": "falling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "falling/dive_roll_2": {
   "source": "cmu",
@@ -1181,7 +1689,15 @@
   "turn_deg": -24,
   "hip_low_m": 0.11,
   "hip_high_m": 1.0,
-  "root_motion": true
+  "root_motion": true,
+  "category": "falling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "falling/getup_side": {
   "source": "cmu",
@@ -1199,7 +1715,15 @@
   "speed_top": 0.54,
   "hip_low_m": 0.09,
   "hip_high_m": 0.88,
-  "root_motion": true
+  "root_motion": true,
+  "category": "falling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "falling/getup_back": {
   "source": "cmu",
@@ -1217,7 +1741,15 @@
   "speed_top": 0.74,
   "hip_low_m": 0.08,
   "hip_high_m": 0.91,
-  "root_motion": true
+  "root_motion": true,
+  "category": "falling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "falling/getup_back_2": {
   "source": "cmu",
@@ -1235,7 +1767,15 @@
   "speed_top": 0.74,
   "hip_low_m": 0.1,
   "hip_high_m": 0.9,
-  "root_motion": true
+  "root_motion": true,
+  "category": "falling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "falling/getup_face": {
   "source": "cmu",
@@ -1253,7 +1793,15 @@
   "speed_top": 0.78,
   "hip_low_m": 0.13,
   "hip_high_m": 0.89,
-  "root_motion": true
+  "root_motion": true,
+  "category": "falling",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "goalkeeper/guard_stop": {
   "source": "cmu",
@@ -1272,7 +1820,15 @@
   "turn_deg": 9,
   "hip_low_m": 0.67,
   "hip_high_m": 0.9,
-  "root_motion": true
+  "root_motion": true,
+  "category": "goalkeeper",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": true,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  },
  "goalkeeper/side_right": {
   "source": "cmu",
@@ -1291,7 +1847,15 @@
   "turn_deg": 11,
   "hip_low_m": 0.64,
   "hip_high_m": 0.86,
-  "root_motion": true
+  "root_motion": true,
+  "category": "goalkeeper",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "foot": null,
+  "contact_frame": null
  },
  "goalkeeper/side_left": {
   "source": "cmu",
@@ -1310,7 +1874,15 @@
   "turn_deg": -1,
   "hip_low_m": 0.69,
   "hip_high_m": 0.87,
-  "root_motion": true
+  "root_motion": true,
+  "category": "goalkeeper",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "foot": null,
+  "contact_frame": null
  },
  "goalkeeper/catch_throw": {
   "source": "cmu",
@@ -1328,7 +1900,15 @@
   "speed_top": 1.56,
   "hip_low_m": 0.72,
   "hip_high_m": 0.88,
-  "root_motion": true
+  "root_motion": true,
+  "category": "goalkeeper",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "foot": null,
+  "contact_frame": null
  },
  "goalkeeper/catch_throw_2": {
   "source": "cmu",
@@ -1347,7 +1927,15 @@
   "turn_deg": 187,
   "hip_low_m": 0.74,
   "hip_high_m": 0.92,
-  "root_motion": true
+  "root_motion": true,
+  "category": "goalkeeper",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "foot": null,
+  "contact_frame": null
  },
  "goalkeeper/sidestep_big": {
   "source": "cmu",
@@ -1365,7 +1953,15 @@
   "speed_top": 0.9,
   "hip_low_m": 0.77,
   "hip_high_m": 1.08,
-  "root_motion": true
+  "root_motion": true,
+  "category": "goalkeeper",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "foot": null,
+  "contact_frame": null
  },
  "heading/jump_1": {
   "source": "cmu",
@@ -1384,7 +1980,14 @@
   "hip_low_m": 0.82,
   "hip_high_m": 1.27,
   "contact_frame": 75,
-  "root_motion": false
+  "root_motion": false,
+  "category": "heading",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null
  },
  "heading/jump_high": {
   "source": "cmu",
@@ -1403,7 +2006,14 @@
   "hip_low_m": 0.77,
   "hip_high_m": 1.51,
   "contact_frame": 107,
-  "root_motion": true
+  "root_motion": true,
+  "category": "heading",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null
  },
  "heading/jump_high_2": {
   "source": "cmu",
@@ -1422,7 +2032,14 @@
   "hip_low_m": 0.79,
   "hip_high_m": 1.52,
   "contact_frame": 97,
-  "root_motion": true
+  "root_motion": true,
+  "category": "heading",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null
  },
  "heading/jump_run": {
   "source": "cmu",
@@ -1442,7 +2059,14 @@
   "hip_low_m": 0.78,
   "hip_high_m": 1.37,
   "contact_frame": 104,
-  "root_motion": true
+  "root_motion": true,
+  "category": "heading",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null
  },
  "heading/jump_run_2": {
   "source": "cmu",
@@ -1462,7 +2086,14 @@
   "hip_low_m": 0.82,
   "hip_high_m": 1.27,
   "contact_frame": 93,
-  "root_motion": true
+  "root_motion": true,
+  "category": "heading",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null
  },
  "celebrations/happy": {
   "source": "cmu",
@@ -1480,7 +2111,15 @@
   "speed_top": 0.29,
   "hip_low_m": 0.96,
   "hip_high_m": 1.05,
-  "root_motion": true
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "celebrations/happy_2": {
   "source": "cmu",
@@ -1498,7 +2137,15 @@
   "speed_top": 0.18,
   "hip_low_m": 0.95,
   "hip_high_m": 1.04,
-  "root_motion": true
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "celebrations/happy_3": {
   "source": "cmu",
@@ -1517,7 +2164,15 @@
   "turn_deg": -527,
   "hip_low_m": 0.88,
   "hip_high_m": 0.97,
-  "root_motion": true
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "celebrations/superhero": {
   "source": "cmu",
@@ -1536,7 +2191,15 @@
   "turn_deg": -188,
   "hip_low_m": 0.73,
   "hip_high_m": 1.06,
-  "root_motion": true
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "celebrations/aeroplane_run": {
   "source": "100style",
@@ -1555,7 +2218,15 @@
   "turn_deg": -41,
   "hip_low_m": 0.9,
   "hip_high_m": 0.99,
-  "root_motion": true
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "CC BY 4.0",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/100style_rest.glb",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "celebrations/cartwheel": {
   "source": "cmu",
@@ -1574,7 +2245,15 @@
   "turn_deg": -6,
   "hip_low_m": 0.86,
   "hip_high_m": 1.04,
-  "root_motion": true
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "celebrations/arguing": {
   "source": "cmu",
@@ -1592,7 +2271,15 @@
   "speed_top": 0.2,
   "hip_low_m": 0.98,
   "hip_high_m": 0.99,
-  "root_motion": true
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "celebrations/angry_talk": {
   "source": "cmu",
@@ -1610,7 +2297,15 @@
   "speed_top": 0.8,
   "hip_low_m": 0.93,
   "hip_high_m": 1.01,
-  "root_motion": true
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "celebrations/sad": {
   "source": "cmu",
@@ -1628,7 +2323,15 @@
   "speed_top": 0.13,
   "hip_low_m": 1.03,
   "hip_high_m": 1.06,
-  "root_motion": true
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "celebrations/sad_walk": {
   "source": "cmu",
@@ -1647,7 +2350,15 @@
   "turn_deg": -4,
   "hip_low_m": 0.89,
   "hip_high_m": 0.93,
-  "root_motion": true
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
  },
  "celebrations/angry_walk": {
   "source": "cmu",
@@ -1666,6 +2377,423 @@
   "turn_deg": -1035,
   "hip_low_m": 0.89,
   "hip_high_m": 1.14,
-  "root_motion": true
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "in_game": false,
+  "tpose_reference": "animations/skeleton/cmu_rest.glb",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "foot": null,
+  "contact_frame": null
+ },
+ "tackling/defending_01": {
+  "source": "rohr",
+  "clip": "18_Defending_01",
+  "title": "defending 01",
+  "seconds": 6.23,
+  "fps": 60,
+  "frames": 375,
+  "joints": 19,
+  "travel_m": 0.55,
+  "path_m": 3.44,
+  "root_motion": true,
+  "category": "tackling",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
+ },
+ "tackling/defending_02": {
+  "source": "rohr",
+  "clip": "19_Defending_02",
+  "title": "defending 02",
+  "seconds": 8.45,
+  "fps": 60,
+  "frames": 508,
+  "joints": 19,
+  "travel_m": 0.7,
+  "path_m": 5.24,
+  "root_motion": true,
+  "category": "tackling",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
+ },
+ "dribbling/dribble_01": {
+  "source": "rohr",
+  "clip": "01_Dribble_01",
+  "title": "dribble 01",
+  "seconds": 5.9,
+  "fps": 60,
+  "frames": 355,
+  "joints": 19,
+  "travel_m": 0.86,
+  "path_m": 5.03,
+  "root_motion": true,
+  "foot": "right",
+  "contact_frame": 37,
+  "foot_speed": 6.6,
+  "category": "dribbling",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية"
+ },
+ "dribbling/dribble_02": {
+  "source": "rohr",
+  "clip": "02_Dribble_02",
+  "title": "dribble 02",
+  "seconds": 9,
+  "fps": 60,
+  "frames": 541,
+  "joints": 19,
+  "travel_m": 2.19,
+  "path_m": 4.63,
+  "root_motion": true,
+  "foot": "left",
+  "contact_frame": 468,
+  "foot_speed": 5.9,
+  "category": "dribbling",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية"
+ },
+ "dribbling/dribble_03": {
+  "source": "rohr",
+  "clip": "03_Dribble_03",
+  "title": "dribble 03",
+  "seconds": 3.38,
+  "fps": 60,
+  "frames": 204,
+  "joints": 19,
+  "travel_m": 2.63,
+  "path_m": 3.01,
+  "root_motion": true,
+  "foot": "left",
+  "contact_frame": 100,
+  "foot_speed": 6.6,
+  "category": "dribbling",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية"
+ },
+ "celebrations/goal_celebration_01": {
+  "source": "rohr",
+  "clip": "12_Goal_Celebration_01",
+  "title": "goal celebration 01",
+  "seconds": 3.47,
+  "fps": 60,
+  "frames": 209,
+  "joints": 19,
+  "travel_m": 0.75,
+  "path_m": 1.48,
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
+ },
+ "celebrations/goal_celebration_02": {
+  "source": "rohr",
+  "clip": "13_Goal_Celebration_02",
+  "title": "goal celebration 02",
+  "seconds": 3.5,
+  "fps": 60,
+  "frames": 211,
+  "joints": 19,
+  "travel_m": 1.29,
+  "path_m": 1.45,
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
+ },
+ "celebrations/goal_celebration_03": {
+  "source": "rohr",
+  "clip": "14_Goal_Celebration_03",
+  "title": "goal celebration 03",
+  "seconds": 3.17,
+  "fps": 60,
+  "frames": 191,
+  "joints": 19,
+  "travel_m": 1.5,
+  "path_m": 2.09,
+  "root_motion": true,
+  "category": "celebrations",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
+ },
+ "goalkeeper/goalkeeper_save_01": {
+  "source": "rohr",
+  "clip": "15_Goalkeeper_Save_01",
+  "title": "goalkeeper save 01",
+  "seconds": 7.17,
+  "fps": 60,
+  "frames": 431,
+  "joints": 19,
+  "travel_m": 1.53,
+  "path_m": 3.16,
+  "root_motion": true,
+  "category": "goalkeeper",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
+ },
+ "goalkeeper/goalkeeper_save_02": {
+  "source": "rohr",
+  "clip": "16_Goalkeeper_Save_02",
+  "title": "goalkeeper save 02",
+  "seconds": 4.35,
+  "fps": 60,
+  "frames": 262,
+  "joints": 19,
+  "travel_m": 0.61,
+  "path_m": 2.03,
+  "root_motion": true,
+  "category": "goalkeeper",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
+ },
+ "goalkeeper/goalkeeper_save_03": {
+  "source": "rohr",
+  "clip": "17_Goalkeeper_Save_03",
+  "title": "goalkeeper save 03",
+  "seconds": 8.9,
+  "fps": 60,
+  "frames": 535,
+  "joints": 19,
+  "travel_m": 0.45,
+  "path_m": 2.58,
+  "root_motion": true,
+  "category": "goalkeeper",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
+ },
+ "dribbling/juggling_01": {
+  "source": "rohr",
+  "clip": "04_Juggling_01",
+  "title": "juggling 01",
+  "seconds": 23.02,
+  "fps": 60,
+  "frames": 1382,
+  "joints": 19,
+  "travel_m": 0.14,
+  "path_m": 3.92,
+  "root_motion": true,
+  "foot": "right",
+  "contact_frame": 271,
+  "foot_speed": 4.6,
+  "category": "dribbling",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": false,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "مهمة"
+ },
+ "dribbling/juggling_03": {
+  "source": "rohr",
+  "clip": "06_Juggling_03",
+  "title": "juggling 03",
+  "seconds": 20.63,
+  "fps": 60,
+  "frames": 1239,
+  "joints": 19,
+  "travel_m": 0.14,
+  "path_m": 3.86,
+  "root_motion": true,
+  "foot": "right",
+  "contact_frame": 717,
+  "foot_speed": 4.8,
+  "category": "dribbling",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": false,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "مهمة"
+ },
+ "shooting/penalty_kick_01": {
+  "source": "rohr",
+  "clip": "10_Penalty_Kick_01",
+  "title": "penalty kick 01",
+  "seconds": 10.53,
+  "fps": 60,
+  "frames": 633,
+  "joints": 19,
+  "travel_m": 0.97,
+  "path_m": 5.62,
+  "root_motion": true,
+  "foot": "right",
+  "contact_frame": 394,
+  "foot_speed": 10.5,
+  "category": "shooting",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية"
+ },
+ "shooting/penalty_kick_02": {
+  "source": "rohr",
+  "clip": "11_Penalty_Kick_02",
+  "title": "penalty kick 02",
+  "seconds": 8.73,
+  "fps": 60,
+  "frames": 525,
+  "joints": 19,
+  "travel_m": 0.89,
+  "path_m": 5.89,
+  "root_motion": true,
+  "foot": "right",
+  "contact_frame": 295,
+  "foot_speed": 10.8,
+  "category": "shooting",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية"
+ },
+ "shooting/power_kick": {
+  "source": "rohr",
+  "clip": "09_Power_Kick",
+  "title": "power kick",
+  "seconds": 4.42,
+  "fps": 60,
+  "frames": 266,
+  "joints": 19,
+  "travel_m": 1.82,
+  "path_m": 3.25,
+  "root_motion": true,
+  "foot": "left",
+  "contact_frame": 155,
+  "foot_speed": 11.6,
+  "category": "shooting",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية"
+ },
+ "passing/side_foot_kick": {
+  "source": "rohr",
+  "clip": "08_Side_Foot_Kick",
+  "title": "side foot kick",
+  "seconds": 4.5,
+  "fps": 60,
+  "frames": 271,
+  "joints": 19,
+  "travel_m": 0.15,
+  "path_m": 1.74,
+  "root_motion": true,
+  "foot": "right",
+  "contact_frame": 83,
+  "foot_speed": 5.3,
+  "category": "passing",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية"
+ },
+ "passing/throw_in": {
+  "source": "rohr",
+  "clip": "07_Throw_In",
+  "title": "throw in",
+  "seconds": 7.95,
+  "fps": 60,
+  "frames": 478,
+  "joints": 19,
+  "travel_m": 0.28,
+  "path_m": 1.47,
+  "root_motion": true,
+  "category": "passing",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
+ },
+ "referee/yellow_and_red_card": {
+  "source": "rohr",
+  "clip": "21_Yellow_And_Red_Card",
+  "title": "yellow and red card",
+  "seconds": 5.72,
+  "fps": 60,
+  "frames": 344,
+  "joints": 19,
+  "travel_m": 0.04,
+  "path_m": 0.14,
+  "root_motion": false,
+  "category": "referee",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
+ },
+ "referee/yellow_card": {
+  "source": "rohr",
+  "clip": "20_Yellow_Card",
+  "title": "yellow card",
+  "seconds": 2.87,
+  "fps": 60,
+  "frames": 173,
+  "joints": 19,
+  "travel_m": 0.05,
+  "path_m": 0.17,
+  "root_motion": false,
+  "category": "referee",
+  "license": "مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة",
+  "in_game": true,
+  "tpose_reference": "العقد في وضع الراحة داخل الملف نفسه",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "foot": null,
+  "contact_frame": null
  }
 }

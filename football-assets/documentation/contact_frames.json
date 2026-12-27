@@ -73,5 +73,50 @@
   "frame": 93,
   "foot": null,
   "method": "أعلى نقطة في القفز (تقدير آلي)"
+ },
+ "dribbling/dribble_01": {
+  "frame": 37,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)؛ الأقوى من عدة لمسات"
+ },
+ "dribbling/dribble_02": {
+  "frame": 468,
+  "foot": "left",
+  "method": "أقصى سرعة للقدم (تقدير آلي)؛ الأقوى من عدة لمسات"
+ },
+ "dribbling/dribble_03": {
+  "frame": 100,
+  "foot": "left",
+  "method": "أقصى سرعة للقدم (تقدير آلي)؛ الأقوى من عدة لمسات"
+ },
+ "dribbling/juggling_01": {
+  "frame": 271,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)؛ الأقوى من عدة لمسات"
+ },
+ "dribbling/juggling_03": {
+  "frame": 717,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)؛ الأقوى من عدة لمسات"
+ },
+ "shooting/penalty_kick_01": {
+  "frame": 394,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "shooting/penalty_kick_02": {
+  "frame": 295,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "shooting/power_kick": {
+  "frame": 155,
+  "foot": "left",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "passing/side_foot_kick": {
+  "frame": 83,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
  }
 }

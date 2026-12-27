@@ -1,0 +1,5420 @@
+{
+ "animations/celebrations/aeroplane_run.glb": {
+  "kind": "animations",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 1558.2,
+  "in_repo": false,
+  "web": "web/animations/celebrations/aeroplane_run.glb"
+ },
+ "animations/celebrations/angry_talk.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 464.4,
+  "in_repo": false,
+  "web": "web/animations/celebrations/angry_talk.glb"
+ },
+ "animations/celebrations/angry_walk.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 1589.6,
+  "in_repo": false,
+  "web": "web/animations/celebrations/angry_walk.glb"
+ },
+ "animations/celebrations/arguing.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 587.9,
+  "in_repo": false,
+  "web": "web/animations/celebrations/arguing.glb"
+ },
+ "animations/celebrations/cartwheel.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 208.4,
+  "in_repo": false,
+  "web": "web/animations/celebrations/cartwheel.glb"
+ },
+ "animations/celebrations/goal_celebration_01.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 97.1,
+  "in_repo": false,
+  "web": "web/animations/celebrations/goal_celebration_01.glb"
+ },
+ "animations/celebrations/goal_celebration_02.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 97.9,
+  "in_repo": false,
+  "web": "web/animations/celebrations/goal_celebration_02.glb"
+ },
+ "animations/celebrations/goal_celebration_03.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 89.3,
+  "in_repo": false,
+  "web": "web/animations/celebrations/goal_celebration_03.glb"
+ },
+ "animations/celebrations/happy.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 421.4,
+  "in_repo": false,
+  "web": "web/animations/celebrations/happy.glb"
+ },
+ "animations/celebrations/happy_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 502.9,
+  "in_repo": false,
+  "web": "web/animations/celebrations/happy_2.glb"
+ },
+ "animations/celebrations/happy_3.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 771.4,
+  "in_repo": false,
+  "web": "web/animations/celebrations/happy_3.glb"
+ },
+ "animations/celebrations/sad.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 552.4,
+  "in_repo": false,
+  "web": "web/animations/celebrations/sad.glb"
+ },
+ "animations/celebrations/sad_walk.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 153.9,
+  "in_repo": false,
+  "web": "web/animations/celebrations/sad_walk.glb"
+ },
+ "animations/celebrations/superhero.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 1648.4,
+  "in_repo": false,
+  "web": "web/animations/celebrations/superhero.glb"
+ },
+ "animations/dribbling/dribble_01.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 159.8,
+  "in_repo": false,
+  "web": "web/animations/dribbling/dribble_01.glb"
+ },
+ "animations/dribbling/dribble_02.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 239.7,
+  "in_repo": false,
+  "web": "web/animations/dribbling/dribble_02.glb"
+ },
+ "animations/dribbling/dribble_03.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 94.9,
+  "in_repo": false,
+  "web": "web/animations/dribbling/dribble_03.glb"
+ },
+ "animations/dribbling/juggling_01.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "مهمة",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 601.1,
+  "in_repo": false,
+  "web": "web/animations/dribbling/juggling_01.glb"
+ },
+ "animations/dribbling/juggling_03.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "مهمة",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 539.7,
+  "in_repo": false,
+  "web": "web/animations/dribbling/juggling_03.glb"
+ },
+ "animations/falling/dive_roll.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 97.9,
+  "in_repo": false,
+  "web": "web/animations/falling/dive_roll.glb"
+ },
+ "animations/falling/dive_roll_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 107.3,
+  "in_repo": false,
+  "web": "web/animations/falling/dive_roll_2.glb"
+ },
+ "animations/falling/fall_face.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 193.9,
+  "in_repo": false,
+  "web": "web/animations/falling/fall_face.glb"
+ },
+ "animations/falling/getup_back.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 237.5,
+  "in_repo": false,
+  "web": "web/animations/falling/getup_back.glb"
+ },
+ "animations/falling/getup_back_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 217.0,
+  "in_repo": false,
+  "web": "web/animations/falling/getup_back_2.glb"
+ },
+ "animations/falling/getup_face.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 220.4,
+  "in_repo": false,
+  "web": "web/animations/falling/getup_face.glb"
+ },
+ "animations/falling/getup_side.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 288.9,
+  "in_repo": false,
+  "web": "web/animations/falling/getup_side.glb"
+ },
+ "animations/falling/rug_pull.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 111.3,
+  "in_repo": false,
+  "web": "web/animations/falling/rug_pull.glb"
+ },
+ "animations/falling/slip.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 164.4,
+  "in_repo": false,
+  "web": "web/animations/falling/slip.glb"
+ },
+ "animations/falling/stumble_spin.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 90.8,
+  "in_repo": false,
+  "web": "web/animations/falling/stumble_spin.glb"
+ },
+ "animations/falling/stumble_walk.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 150.4,
+  "in_repo": false,
+  "web": "web/animations/falling/stumble_walk.glb"
+ },
+ "animations/goalkeeper/catch_throw.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 175.9,
+  "in_repo": false,
+  "web": "web/animations/goalkeeper/catch_throw.glb"
+ },
+ "animations/goalkeeper/catch_throw_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 184.4,
+  "in_repo": false,
+  "web": "web/animations/goalkeeper/catch_throw_2.glb"
+ },
+ "animations/goalkeeper/goalkeeper_save_01.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 192.5,
+  "in_repo": false,
+  "web": "web/animations/goalkeeper/goalkeeper_save_01.glb"
+ },
+ "animations/goalkeeper/goalkeeper_save_02.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 119.8,
+  "in_repo": false,
+  "web": "web/animations/goalkeeper/goalkeeper_save_02.glb"
+ },
+ "animations/goalkeeper/goalkeeper_save_03.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 237.2,
+  "in_repo": false,
+  "web": "web/animations/goalkeeper/goalkeeper_save_03.glb"
+ },
+ "animations/goalkeeper/guard_stop.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 101.9,
+  "in_repo": false,
+  "web": "web/animations/goalkeeper/guard_stop.glb"
+ },
+ "animations/goalkeeper/side_left.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 86.8,
+  "in_repo": false,
+  "web": "web/animations/goalkeeper/side_left.glb"
+ },
+ "animations/goalkeeper/side_right.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 94.3,
+  "in_repo": false,
+  "web": "web/animations/goalkeeper/side_right.glb"
+ },
+ "animations/goalkeeper/sidestep_big.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 134.4,
+  "in_repo": false,
+  "web": "web/animations/goalkeeper/sidestep_big.glb"
+ },
+ "animations/heading/jump_1.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 93.3,
+  "in_repo": false,
+  "web": "web/animations/heading/jump_1.glb"
+ },
+ "animations/heading/jump_high.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 115.3,
+  "in_repo": false,
+  "web": "web/animations/heading/jump_high.glb"
+ },
+ "animations/heading/jump_high_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 107.8,
+  "in_repo": false,
+  "web": "web/animations/heading/jump_high_2.glb"
+ },
+ "animations/heading/jump_run.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 116.4,
+  "in_repo": false,
+  "web": "web/animations/heading/jump_run.glb"
+ },
+ "animations/heading/jump_run_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 75.9,
+  "in_repo": false,
+  "web": "web/animations/heading/jump_run_2.glb"
+ },
+ "animations/locomotion/circles.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 257.4,
+  "in_repo": false,
+  "web": "web/animations/locomotion/circles.glb"
+ },
+ "animations/locomotion/figure8.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 284.4,
+  "in_repo": false,
+  "web": "web/animations/locomotion/figure8.glb"
+ },
+ "animations/locomotion/hurried_run.glb": {
+  "kind": "animations",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 881.7,
+  "in_repo": false,
+  "web": "web/animations/locomotion/hurried_run.glb"
+ },
+ "animations/locomotion/idle.glb": {
+  "kind": "animations",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "مهمة",
+  "license": "CC BY 4.0",
+  "kb": 347.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/idle.glb"
+ },
+ "animations/locomotion/idle_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 321.9,
+  "in_repo": false,
+  "web": "web/animations/locomotion/idle_2.glb"
+ },
+ "animations/locomotion/idle_3.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 489.9,
+  "in_repo": false,
+  "web": "web/animations/locomotion/idle_3.glb"
+ },
+ "animations/locomotion/jog.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 62.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/jog.glb"
+ },
+ "animations/locomotion/jog_start.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 97.4,
+  "in_repo": false,
+  "web": "web/animations/locomotion/jog_start.glb"
+ },
+ "animations/locomotion/jog_stop.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 100.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/jog_stop.glb"
+ },
+ "animations/locomotion/jog_turn90_left.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 64.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/jog_turn90_left.glb"
+ },
+ "animations/locomotion/jog_turn90_right.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 66.9,
+  "in_repo": false,
+  "web": "web/animations/locomotion/jog_turn90_right.glb"
+ },
+ "animations/locomotion/run.glb": {
+  "kind": "animations",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "مهمة",
+  "license": "CC BY 4.0",
+  "kb": 1461.1,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run.glb"
+ },
+ "animations/locomotion/run_127.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 95.9,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_127.glb"
+ },
+ "animations/locomotion/run_16.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 53.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_16.glb"
+ },
+ "animations/locomotion/run_16_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 58.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_16_2.glb"
+ },
+ "animations/locomotion/run_back.glb": {
+  "kind": "animations",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 1938.5,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_back.glb"
+ },
+ "animations/locomotion/run_left.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 54.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_left.glb"
+ },
+ "animations/locomotion/run_long.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 147.4,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_long.glb"
+ },
+ "animations/locomotion/run_quick_stop.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 109.9,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_quick_stop.glb"
+ },
+ "animations/locomotion/run_right.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 53.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_right.glb"
+ },
+ "animations/locomotion/run_side.glb": {
+  "kind": "animations",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 1032.1,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_side.glb"
+ },
+ "animations/locomotion/run_start.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 87.9,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_start.glb"
+ },
+ "animations/locomotion/run_start_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 75.4,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_start_2.glb"
+ },
+ "animations/locomotion/run_stop.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 104.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_stop.glb"
+ },
+ "animations/locomotion/run_stop_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 108.9,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_stop_2.glb"
+ },
+ "animations/locomotion/run_stop_run.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 122.9,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_stop_run.glb"
+ },
+ "animations/locomotion/run_stop_run_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 99.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_stop_run_2.glb"
+ },
+ "animations/locomotion/run_sudden_stop.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 79.9,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_sudden_stop.glb"
+ },
+ "animations/locomotion/run_sudden_stop_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 72.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_sudden_stop_2.glb"
+ },
+ "animations/locomotion/run_turn_right.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 77.4,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_turn_right.glb"
+ },
+ "animations/locomotion/sprint.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 49.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/sprint.glb"
+ },
+ "animations/locomotion/sprint_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 48.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/sprint_2.glb"
+ },
+ "animations/locomotion/sprint_3.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 48.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/sprint_3.glb"
+ },
+ "animations/locomotion/tight_right.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 47.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/tight_right.glb"
+ },
+ "animations/locomotion/turn90_left.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 57.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/turn90_left.glb"
+ },
+ "animations/locomotion/turn90_left_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 56.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/turn90_left_2.glb"
+ },
+ "animations/locomotion/turn90_right.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 48.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/turn90_right.glb"
+ },
+ "animations/locomotion/turn90_right_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 47.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/turn90_right_2.glb"
+ },
+ "animations/locomotion/veer_right.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 44.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/veer_right.glb"
+ },
+ "animations/locomotion/walk.glb": {
+  "kind": "animations",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "مهمة",
+  "license": "CC BY 4.0",
+  "kb": 2679.1,
+  "in_repo": false,
+  "web": "web/animations/locomotion/walk.glb"
+ },
+ "animations/locomotion/walk_back.glb": {
+  "kind": "animations",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 2955.5,
+  "in_repo": false,
+  "web": "web/animations/locomotion/walk_back.glb"
+ },
+ "animations/locomotion/walk_plain.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "إضافية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 102.4,
+  "in_repo": false,
+  "web": "web/animations/locomotion/walk_plain.glb"
+ },
+ "animations/locomotion/walk_plain_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 91.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/walk_plain_2.glb"
+ },
+ "animations/locomotion/walk_run_changes.glb": {
+  "kind": "animations",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 2436.5,
+  "in_repo": false,
+  "web": "web/animations/locomotion/walk_run_changes.glb"
+ },
+ "animations/locomotion/walk_side.glb": {
+  "kind": "animations",
+  "quality": "عالية: تسجيل نظيف",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 2025.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/walk_side.glb"
+ },
+ "animations/locomotion/wide_right.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 48.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/wide_right.glb"
+ },
+ "animations/passing/side_foot_kick.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 123.7,
+  "in_repo": false,
+  "web": "web/animations/passing/side_foot_kick.glb"
+ },
+ "animations/passing/throw_in.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 212.7,
+  "in_repo": false,
+  "web": "web/animations/passing/throw_in.glb"
+ },
+ "animations/referee/yellow_and_red_card.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 155.1,
+  "in_repo": false,
+  "web": "web/animations/referee/yellow_and_red_card.glb"
+ },
+ "animations/referee/yellow_card.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 81.6,
+  "in_repo": false,
+  "web": "web/animations/referee/yellow_card.glb"
+ },
+ "animations/shooting/kick_1.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 213.4,
+  "in_repo": false,
+  "web": "web/animations/shooting/kick_1.glb"
+ },
+ "animations/shooting/kick_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 160.4,
+  "in_repo": false,
+  "web": "web/animations/shooting/kick_2.glb"
+ },
+ "animations/shooting/kick_3.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 103.4,
+  "in_repo": false,
+  "web": "web/animations/shooting/kick_3.glb"
+ },
+ "animations/shooting/kick_4.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 121.9,
+  "in_repo": false,
+  "web": "web/animations/shooting/kick_4.glb"
+ },
+ "animations/shooting/kick_5.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 155.9,
+  "in_repo": false,
+  "web": "web/animations/shooting/kick_5.glb"
+ },
+ "animations/shooting/kick_6.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 162.5,
+  "in_repo": false,
+  "web": "web/animations/shooting/kick_6.glb"
+ },
+ "animations/shooting/leg_kick_1.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 210.9,
+  "in_repo": false,
+  "web": "web/animations/shooting/leg_kick_1.glb"
+ },
+ "animations/shooting/leg_kick_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 170.4,
+  "in_repo": false,
+  "web": "web/animations/shooting/leg_kick_2.glb"
+ },
+ "animations/shooting/leg_kick_3.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 174.4,
+  "in_repo": false,
+  "web": "web/animations/shooting/leg_kick_3.glb"
+ },
+ "animations/shooting/leg_kick_4.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 175.4,
+  "in_repo": false,
+  "web": "web/animations/shooting/leg_kick_4.glb"
+ },
+ "animations/shooting/penalty_kick_01.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 279.3,
+  "in_repo": false,
+  "web": "web/animations/shooting/penalty_kick_01.glb"
+ },
+ "animations/shooting/penalty_kick_02.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 232.9,
+  "in_repo": false,
+  "web": "web/animations/shooting/penalty_kick_02.glb"
+ },
+ "animations/shooting/power_kick.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 121.6,
+  "in_repo": false,
+  "web": "web/animations/shooting/power_kick.glb"
+ },
+ "animations/skeleton/100style_rest.glb": {
+  "kind": "animations",
+  "quality": "مرجع",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 1459.3,
+  "in_repo": false,
+  "web": "web/animations/skeleton/100style_rest.glb"
+ },
+ "animations/skeleton/cmu_rest.glb": {
+  "kind": "animations",
+  "quality": "مرجع",
+  "importance": "أساسية",
+  "license": "CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها",
+  "kb": 85.4,
+  "in_repo": false,
+  "web": "web/animations/skeleton/cmu_rest.glb"
+ },
+ "animations/tackling/bump_a.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 88.9,
+  "in_repo": false,
+  "web": "web/animations/tackling/bump_a.glb"
+ },
+ "animations/tackling/bump_b.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "مهمة",
+  "license": "CMU terms (free for all uses)",
+  "kb": 88.9,
+  "in_repo": false,
+  "web": "web/animations/tackling/bump_b.glb"
+ },
+ "animations/tackling/defending_01.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 168.4,
+  "in_repo": false,
+  "web": "web/animations/tackling/defending_01.glb"
+ },
+ "animations/tackling/defending_02.glb": {
+  "kind": "animations",
+  "quality": "عالية: مسجلة لكرة القدم",
+  "importance": "أساسية",
+  "license": "مجاني تجارياً بشروط صاحبها",
+  "kb": 225.6,
+  "in_repo": false,
+  "web": "web/animations/tackling/defending_02.glb"
+ },
+ "animations/tackling/guard_forward.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 74.3,
+  "in_repo": false,
+  "web": "web/animations/tackling/guard_forward.glb"
+ },
+ "animations/tackling/guard_zigzag.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 124.8,
+  "in_repo": false,
+  "web": "web/animations/tackling/guard_zigzag.glb"
+ },
+ "audio/ball/bounce1.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/bounce2.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/bounce3.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/light1.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/light2.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/light3.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/net1.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 14.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/net2.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 13.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/post1.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/post2.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/post3.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/strong1.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/strong2.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 6.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/ball/strong3.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/call_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/call_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 5.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/call_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 7.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/catch_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/catch_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/chance_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 9.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/corner_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/corner_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 12.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/counter_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/cross_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/day_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/draw_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/equal_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/extra_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/far_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 16.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/foul_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/foul_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 9.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/goal_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 9.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/goal_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/goal_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 12.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/goal_4.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/goal_5.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 12.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/half_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/hat_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 12.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/headgoal_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/late_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/lead_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/lose_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 17.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/mark_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/mark_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_adil.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_adrian.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_akira.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_alex.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 7.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_alvaro.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_amadi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_andre.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 7.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_anton.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_anwar.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_ayman.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_babacar.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 7.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_badr.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_boubacar.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 8.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_bruno.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 4.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_chidi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_daiki.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_dani.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_daniel.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_diego.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_emeka.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_enzo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_fabio.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_fouad.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_haru.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_hector.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_henrik.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_hiro.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_hisham.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_hugo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_ibrahima.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_ilyas.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_issa.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_jawad.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_jibril.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_jin.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_joao.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_julian.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_kaio.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_kaito.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_karim.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_karl.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_ken.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_kenji.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_kofi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_kwaku.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_lamine.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_leo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_louis.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_lucas.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_luka.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_lutfi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_mamadou.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_marco.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_martin.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_marwan.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 7.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_masao.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_mateo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_max.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_moussa.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_munir.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_nabil.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_naoki.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_nico.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_noah.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_nobu.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_obi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_oliver.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_ousmane.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_paul.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 4.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_rafa.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_ren.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_ricardo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_riyad.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 4.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_ryo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_sami.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_santi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_seydou.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_sheikhou.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_shota.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_shun.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_simon.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_sora.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_suhail.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_suleiman.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_takumi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_tariq.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 7.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_teddy.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 7.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_theo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_thiago.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_thomas.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_tomoki.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 7.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_victor.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_walid.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_yuta.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 7.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/name_zakaria.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC BY 4.0",
+  "kb": 6.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/night_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 12.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/offside_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 9.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/offside_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/over_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 7.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/own_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 12.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/pen_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/pens_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 12.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/pgoal_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/pgoal_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/pmiss_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/post_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/post_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 9.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/punch_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/quiet_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/quiet_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/quiet_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/rain_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 16.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/rain_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 12.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/red_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 12.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/replay_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/rush_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/save_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 9.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/save_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/save_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 7.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/save_4.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/second_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/shot_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/shot_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/shot_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/skill_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/skill_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/spill_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 12.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/start_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 12.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/start_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/start_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 11.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/sub_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/tackle_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 7.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/tackle_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/tackle_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 7.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_alg.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_arg.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 7.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_bra.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_egy.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_eng.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_esp.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_fra.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_ger.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_jpn.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_ksa.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 7.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_mar.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_nga.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 7.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_por.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_qat.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_sen.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 7.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/team_tun.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 6.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/through_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 10.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/wide_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/wide_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 9.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/wide_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 9.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/win_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 13.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/with_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 7.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/with_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 7.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/ar/yellow_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC BY 4.0",
+  "kb": 8.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/call_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 4.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/call_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/call_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/catch_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 10.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/catch_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/chance_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/corner_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/corner_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 10.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/counter_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/cross_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 7.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/day_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 11.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/draw_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/equal_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 7.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/extra_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/far_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 11.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/foul_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/foul_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/goal_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/goal_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/goal_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/goal_4.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 11.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/goal_5.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/half_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/hat_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/headgoal_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/late_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/lead_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 7.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/lose_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 12.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/mark_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/mark_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_adil.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_adrian.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_akira.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_alex.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_alvaro.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_amadi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_andre.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_anton.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_anwar.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_ayman.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_babacar.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_badr.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_boubacar.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_bruno.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_chidi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_daiki.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_dani.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_daniel.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_diego.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_emeka.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_enzo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_fabio.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_fouad.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_haru.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_hector.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_henrik.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_hiro.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_hisham.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_hugo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_ibrahima.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_ilyas.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_issa.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_jawad.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_jibril.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_jin.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_joao.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_julian.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_kaio.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_kaito.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_karim.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_karl.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_ken.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_kenji.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_kofi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_kwaku.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_lamine.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_leo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_louis.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_lucas.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_luka.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_lutfi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_mamadou.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_marco.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_martin.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_marwan.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_masao.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_mateo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_max.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_moussa.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_munir.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_nabil.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_naoki.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_nico.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_noah.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_nobu.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_obi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_oliver.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_ousmane.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_paul.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_rafa.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_ren.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_ricardo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_riyad.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_ryo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_sami.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_santi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_seydou.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_sheikhou.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_shota.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_shun.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_simon.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_sora.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_suhail.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_suleiman.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_takumi.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_tariq.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_teddy.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_theo.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_thiago.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_thomas.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_tomoki.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_victor.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_walid.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 4.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_yuta.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/name_zakaria.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "إضافية",
+  "license": "CC0 1.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/night_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 10.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/offside_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/offside_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 10.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/over_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/own_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/pen_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/pens_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 10.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/pgoal_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/pgoal_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/pmiss_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/post_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/post_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 12.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/punch_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/quiet_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/quiet_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/quiet_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/rain_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 14.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/rain_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/red_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/replay_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/rush_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 12.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/save_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/save_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/save_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/save_4.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/second_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/shot_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/shot_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/shot_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 7.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/skill_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/skill_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/spill_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 7.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/start_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 7.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/start_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 13.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/start_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/sub_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 8.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/tackle_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/tackle_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 7.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/tackle_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 7.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_alg.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_arg.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_bra.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_egy.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 4.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_eng.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_esp.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_fra.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_ger.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_jpn.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_ksa.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 7.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_mar.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_nga.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_por.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_qat.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_sen.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/team_tun.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 5.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/through_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 10.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/wide_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/wide_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 9.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/wide_3.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 7.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/win_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 11.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/with_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/with_2.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/commentary/en/yellow_1.ogg": {
+  "kind": "audio",
+  "quality": "مولّد بالحاسوب، نطقه مفحوص آلياً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 6.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/boo1.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 69.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/boo2.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 52.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/calm.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 68.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/chant1.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 72.2,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/chant2.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 73.4,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/chant3.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 74.5,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/clap1.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 101.9,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/clap2.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 81.1,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/excited.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 79.3,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/kickoff.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 96.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/miss1.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 43.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/miss2.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 49.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/crowd/miss3.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 47.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/goals/goal1.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 126.7,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/goals/goal2.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 94.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/referee/foul.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 14.6,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/referee/full.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 38.8,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/referee/half.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 34.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/referee/short.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 7.0,
+  "in_repo": true,
+  "web": null
+ },
+ "audio/referee/start.ogg": {
+  "kind": "audio",
+  "quality": "تسجيل حقيقي",
+  "importance": "أساسية",
+  "license": "CC BY 3.0",
+  "kb": 18.8,
+  "in_repo": true,
+  "web": null
+ },
+ "players/boots/boots_black.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 144.3,
+  "in_repo": true,
+  "web": "web/players/boots/boots_black.glb"
+ },
+ "players/boots/boots_blue.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 159.9,
+  "in_repo": true,
+  "web": "web/players/boots/boots_blue.glb"
+ },
+ "players/boots/boots_green.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 159.4,
+  "in_repo": true,
+  "web": "web/players/boots/boots_green.glb"
+ },
+ "players/boots/boots_red.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 159.5,
+  "in_repo": true,
+  "web": "web/players/boots/boots_red.glb"
+ },
+ "players/boots/boots_white.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 151.4,
+  "in_repo": true,
+  "web": "web/players/boots/boots_white.glb"
+ },
+ "players/boots/boots_yellow.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 162.2,
+  "in_repo": true,
+  "web": "web/players/boots/boots_yellow.glb"
+ },
+ "players/hair/hair_01.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 311.6,
+  "in_repo": true,
+  "web": "web/players/hair/hair_01.glb"
+ },
+ "players/hair/hair_02.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 434.9,
+  "in_repo": true,
+  "web": "web/players/hair/hair_02.glb"
+ },
+ "players/hair/hair_03.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 190.4,
+  "in_repo": true,
+  "web": "web/players/hair/hair_03.glb"
+ },
+ "players/hair/hair_04.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 356.0,
+  "in_repo": true,
+  "web": "web/players/hair/hair_04.glb"
+ },
+ "players/hair/hair_05.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 300.9,
+  "in_repo": true,
+  "web": "web/players/hair/hair_05.glb"
+ },
+ "players/hair/hair_06.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 293.1,
+  "in_repo": true,
+  "web": "web/players/hair/hair_06.glb"
+ },
+ "players/hair/hair_07.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 248.2,
+  "in_repo": true,
+  "web": "web/players/hair/hair_07.glb"
+ },
+ "players/hair/hair_08.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 350.8,
+  "in_repo": true,
+  "web": "web/players/hair/hair_08.glb"
+ },
+ "players/hair/hair_09.glb": {
+  "kind": "players",
+  "quality": "جيدة",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 258.8,
+  "in_repo": true,
+  "web": "web/players/hair/hair_09.glb"
+ },
+ "players/heads/head_00.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 331.8,
+  "in_repo": true,
+  "web": "web/players/heads/head_00.glb"
+ },
+ "players/heads/head_01.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 721.5,
+  "in_repo": true,
+  "web": "web/players/heads/head_01.glb"
+ },
+ "players/heads/head_02.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 858.4,
+  "in_repo": true,
+  "web": "web/players/heads/head_02.glb"
+ },
+ "players/heads/head_03.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 552.0,
+  "in_repo": true,
+  "web": "web/players/heads/head_03.glb"
+ },
+ "players/heads/head_04.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 732.6,
+  "in_repo": true,
+  "web": "web/players/heads/head_04.glb"
+ },
+ "players/heads/head_05.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 355.4,
+  "in_repo": true,
+  "web": "web/players/heads/head_05.glb"
+ },
+ "players/heads/head_06.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 373.1,
+  "in_repo": true,
+  "web": "web/players/heads/head_06.glb"
+ },
+ "players/heads/head_07.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 579.0,
+  "in_repo": true,
+  "web": "web/players/heads/head_07.glb"
+ },
+ "players/heads/head_08.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 368.1,
+  "in_repo": true,
+  "web": "web/players/heads/head_08.glb"
+ },
+ "players/heads/head_09.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 337.8,
+  "in_repo": true,
+  "web": "web/players/heads/head_09.glb"
+ },
+ "players/heads/head_10.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 355.7,
+  "in_repo": true,
+  "web": "web/players/heads/head_10.glb"
+ },
+ "players/heads/head_11.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 349.2,
+  "in_repo": true,
+  "web": "web/players/heads/head_11.glb"
+ },
+ "players/heads/head_12.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 658.8,
+  "in_repo": true,
+  "web": "web/players/heads/head_12.glb"
+ },
+ "players/heads/head_13.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 707.9,
+  "in_repo": true,
+  "web": "web/players/heads/head_13.glb"
+ },
+ "players/heads/head_14.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 647.5,
+  "in_repo": true,
+  "web": "web/players/heads/head_14.glb"
+ },
+ "players/heads/head_15.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 593.6,
+  "in_repo": true,
+  "web": "web/players/heads/head_15.glb"
+ },
+ "players/heads/head_16.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 777.5,
+  "in_repo": true,
+  "web": "web/players/heads/head_16.glb"
+ },
+ "players/heads/head_17.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 552.9,
+  "in_repo": true,
+  "web": "web/players/heads/head_17.glb"
+ },
+ "players/heads/head_18.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 1031.8,
+  "in_repo": true,
+  "web": "web/players/heads/head_18.glb"
+ },
+ "players/heads/head_19.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 349.6,
+  "in_repo": true,
+  "web": "web/players/heads/head_19.glb"
+ },
+ "players/heads/head_20.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 358.2,
+  "in_repo": true,
+  "web": "web/players/heads/head_20.glb"
+ },
+ "players/heads/head_21.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 568.8,
+  "in_repo": true,
+  "web": "web/players/heads/head_21.glb"
+ },
+ "players/heads/head_22.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 360.3,
+  "in_repo": true,
+  "web": "web/players/heads/head_22.glb"
+ },
+ "players/heads/head_23.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 387.0,
+  "in_repo": true,
+  "web": "web/players/heads/head_23.glb"
+ },
+ "players/heads/head_24.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 335.6,
+  "in_repo": true,
+  "web": "web/players/heads/head_24.glb"
+ },
+ "players/heads/head_25.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 384.8,
+  "in_repo": true,
+  "web": "web/players/heads/head_25.glb"
+ },
+ "players/heads/head_26.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 593.9,
+  "in_repo": true,
+  "web": "web/players/heads/head_26.glb"
+ },
+ "players/heads/head_27.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 347.1,
+  "in_repo": true,
+  "web": "web/players/heads/head_27.glb"
+ },
+ "players/heads/head_28.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 646.1,
+  "in_repo": true,
+  "web": "web/players/heads/head_28.glb"
+ },
+ "players/heads/head_29.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 592.8,
+  "in_repo": true,
+  "web": "web/players/heads/head_29.glb"
+ },
+ "players/heads/head_30.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 358.3,
+  "in_repo": true,
+  "web": "web/players/heads/head_30.glb"
+ },
+ "players/heads/head_31.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "مهمة",
+  "license": "MIT",
+  "kb": 732.2,
+  "in_repo": true,
+  "web": "web/players/heads/head_31.glb"
+ },
+ "players/lod0/goalkeeper_01.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 1783.5,
+  "in_repo": true,
+  "web": "web/players/lod0/goalkeeper_01.glb"
+ },
+ "players/lod0/player_01.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 1352.8,
+  "in_repo": true,
+  "web": "web/players/lod0/player_01.glb"
+ },
+ "players/lod0/player_02.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 1461.7,
+  "in_repo": true,
+  "web": "web/players/lod0/player_02.glb"
+ },
+ "players/lod0/player_03.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 1342.9,
+  "in_repo": true,
+  "web": "web/players/lod0/player_03.glb"
+ },
+ "players/lod0/player_04.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 1816.6,
+  "in_repo": true,
+  "web": "web/players/lod0/player_04.glb"
+ },
+ "players/lod1/goalkeeper_01.glb": {
+  "kind": "players",
+  "quality": "متوسطة للهاتف",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 878.0,
+  "in_repo": true,
+  "web": "web/players/lod1/goalkeeper_01.glb"
+ },
+ "players/lod1/player_01.glb": {
+  "kind": "players",
+  "quality": "متوسطة للهاتف",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 493.6,
+  "in_repo": true,
+  "web": "web/players/lod1/player_01.glb"
+ },
+ "players/lod1/player_02.glb": {
+  "kind": "players",
+  "quality": "متوسطة للهاتف",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 552.3,
+  "in_repo": true,
+  "web": "web/players/lod1/player_02.glb"
+ },
+ "players/lod1/player_03.glb": {
+  "kind": "players",
+  "quality": "متوسطة للهاتف",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 503.7,
+  "in_repo": true,
+  "web": "web/players/lod1/player_03.glb"
+ },
+ "players/lod1/player_04.glb": {
+  "kind": "players",
+  "quality": "متوسطة للهاتف",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 797.3,
+  "in_repo": true,
+  "web": "web/players/lod1/player_04.glb"
+ },
+ "players/lod2/goalkeeper_01.glb": {
+  "kind": "players",
+  "quality": "للبعيد",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 308.3,
+  "in_repo": true,
+  "web": "web/players/lod2/goalkeeper_01.glb"
+ },
+ "players/lod2/player_01.glb": {
+  "kind": "players",
+  "quality": "للبعيد",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 189.7,
+  "in_repo": true,
+  "web": "web/players/lod2/player_01.glb"
+ },
+ "players/lod2/player_02.glb": {
+  "kind": "players",
+  "quality": "للبعيد",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 228.2,
+  "in_repo": true,
+  "web": "web/players/lod2/player_02.glb"
+ },
+ "players/lod2/player_03.glb": {
+  "kind": "players",
+  "quality": "للبعيد",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 200.5,
+  "in_repo": true,
+  "web": "web/players/lod2/player_03.glb"
+ },
+ "players/lod2/player_04.glb": {
+  "kind": "players",
+  "quality": "للبعيد",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 283.7,
+  "in_repo": true,
+  "web": "web/players/lod2/player_04.glb"
+ },
+ "players/uniforms/goalkeeper_gloves.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 136.1,
+  "in_repo": true,
+  "web": "web/players/uniforms/goalkeeper_gloves.glb"
+ },
+ "players/uniforms/kit_01.png": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 12.2,
+  "in_repo": true,
+  "web": null
+ },
+ "players/uniforms/kit_02.png": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 8.6,
+  "in_repo": true,
+  "web": null
+ },
+ "players/uniforms/kit_03.png": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 11.2,
+  "in_repo": true,
+  "web": null
+ },
+ "players/uniforms/kit_04.png": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 19.4,
+  "in_repo": true,
+  "web": null
+ },
+ "players/uniforms/kit_05.png": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 10.8,
+  "in_repo": true,
+  "web": null
+ },
+ "players/uniforms/kit_06.png": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 11.8,
+  "in_repo": true,
+  "web": null
+ },
+ "players/uniforms/kit_07.png": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 12.6,
+  "in_repo": true,
+  "web": null
+ },
+ "players/uniforms/kit_08.png": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 12.0,
+  "in_repo": true,
+  "web": null
+ },
+ "players/uniforms/kit_09.png": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 12.6,
+  "in_repo": true,
+  "web": null
+ },
+ "players/uniforms/kit_10.png": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 9.8,
+  "in_repo": true,
+  "web": null
+ },
+ "players/uniforms/uniform.glb": {
+  "kind": "players",
+  "quality": "عالية",
+  "importance": "أساسية",
+  "license": "MIT",
+  "kb": 356.3,
+  "in_repo": true,
+  "web": "web/players/uniforms/uniform.glb"
+ },
+ "stadiums/stadium_01/stadium_01.glb": {
+  "kind": "stadiums",
+  "quality": "أصلي، منخفض المضلعات",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 2480.9,
+  "in_repo": true,
+  "web": "web/stadiums/stadium_01/stadium_01.glb"
+ },
+ "stadiums/stadium_02/stadium_02.glb": {
+  "kind": "stadiums",
+  "quality": "أصلي، منخفض المضلعات",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 1705.3,
+  "in_repo": true,
+  "web": "web/stadiums/stadium_02/stadium_02.glb"
+ },
+ "stadiums/stadium_03/stadium_03.glb": {
+  "kind": "stadiums",
+  "quality": "أصلي، منخفض المضلعات",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 2264.1,
+  "in_repo": true,
+  "web": "web/stadiums/stadium_03/stadium_03.glb"
+ }
+}

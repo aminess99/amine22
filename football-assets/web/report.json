@@ -1,0 +1,1144 @@
+{
+ "tools": "gltf-transform 4, meshoptimizer 1, ktx2-encoder 0.6 (Basis Universal)",
+ "summary": {
+  "animations": {
+   "files": 115,
+   "before_kb": 38850,
+   "after_kb": 12104
+  },
+  "players/boots": {
+   "files": 6,
+   "before_kb": 936,
+   "after_kb": 656
+  },
+  "players/hair": {
+   "files": 9,
+   "before_kb": 2745,
+   "after_kb": 779
+  },
+  "players/heads": {
+   "files": 32,
+   "before_kb": 16901,
+   "after_kb": 7840
+  },
+  "players/lod0": {
+   "files": 5,
+   "before_kb": 7758,
+   "after_kb": 5483
+  },
+  "players/lod1": {
+   "files": 5,
+   "before_kb": 3225,
+   "after_kb": 2353
+  },
+  "players/lod2": {
+   "files": 5,
+   "before_kb": 1211,
+   "after_kb": 1079
+  },
+  "players/uniforms": {
+   "files": 2,
+   "before_kb": 492,
+   "after_kb": 571
+  },
+  "stadiums": {
+   "files": 3,
+   "before_kb": 6450,
+   "after_kb": 3250
+  }
+ },
+ "files": [
+  {
+   "file": "animations/celebrations/aeroplane_run.glb",
+   "before_kb": 1558,
+   "after_kb": 566,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/angry_talk.glb",
+   "before_kb": 464,
+   "after_kb": 127,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/angry_walk.glb",
+   "before_kb": 1590,
+   "after_kb": 438,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/arguing.glb",
+   "before_kb": 588,
+   "after_kb": 171,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/cartwheel.glb",
+   "before_kb": 208,
+   "after_kb": 66,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/goal_celebration_01.glb",
+   "before_kb": 97,
+   "after_kb": 42,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/goal_celebration_02.glb",
+   "before_kb": 98,
+   "after_kb": 39,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/goal_celebration_03.glb",
+   "before_kb": 89,
+   "after_kb": 35,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/happy.glb",
+   "before_kb": 421,
+   "after_kb": 115,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/happy_2.glb",
+   "before_kb": 503,
+   "after_kb": 153,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/happy_3.glb",
+   "before_kb": 771,
+   "after_kb": 213,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/sad.glb",
+   "before_kb": 552,
+   "after_kb": 123,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/sad_walk.glb",
+   "before_kb": 154,
+   "after_kb": 45,
+   "textures": 0
+  },
+  {
+   "file": "animations/celebrations/superhero.glb",
+   "before_kb": 1648,
+   "after_kb": 471,
+   "textures": 0
+  },
+  {
+   "file": "animations/dribbling/dribble_01.glb",
+   "before_kb": 160,
+   "after_kb": 60,
+   "textures": 0
+  },
+  {
+   "file": "animations/dribbling/dribble_02.glb",
+   "before_kb": 240,
+   "after_kb": 86,
+   "textures": 0
+  },
+  {
+   "file": "animations/dribbling/dribble_03.glb",
+   "before_kb": 95,
+   "after_kb": 41,
+   "textures": 0
+  },
+  {
+   "file": "animations/dribbling/juggling_01.glb",
+   "before_kb": 601,
+   "after_kb": 182,
+   "textures": 0
+  },
+  {
+   "file": "animations/dribbling/juggling_03.glb",
+   "before_kb": 540,
+   "after_kb": 165,
+   "textures": 0
+  },
+  {
+   "file": "animations/falling/dive_roll.glb",
+   "before_kb": 98,
+   "after_kb": 37,
+   "textures": 0
+  },
+  {
+   "file": "animations/falling/dive_roll_2.glb",
+   "before_kb": 107,
+   "after_kb": 42,
+   "textures": 0
+  },
+  {
+   "file": "animations/falling/fall_face.glb",
+   "before_kb": 194,
+   "after_kb": 63,
+   "textures": 0
+  },
+  {
+   "file": "animations/falling/getup_back.glb",
+   "before_kb": 237,
+   "after_kb": 73,
+   "textures": 0
+  },
+  {
+   "file": "animations/falling/getup_back_2.glb",
+   "before_kb": 217,
+   "after_kb": 67,
+   "textures": 0
+  },
+  {
+   "file": "animations/falling/getup_face.glb",
+   "before_kb": 220,
+   "after_kb": 70,
+   "textures": 0
+  },
+  {
+   "file": "animations/falling/getup_side.glb",
+   "before_kb": 289,
+   "after_kb": 90,
+   "textures": 0
+  },
+  {
+   "file": "animations/falling/rug_pull.glb",
+   "before_kb": 111,
+   "after_kb": 36,
+   "textures": 0
+  },
+  {
+   "file": "animations/falling/slip.glb",
+   "before_kb": 164,
+   "after_kb": 52,
+   "textures": 0
+  },
+  {
+   "file": "animations/falling/stumble_spin.glb",
+   "before_kb": 91,
+   "after_kb": 32,
+   "textures": 0
+  },
+  {
+   "file": "animations/falling/stumble_walk.glb",
+   "before_kb": 150,
+   "after_kb": 48,
+   "textures": 0
+  },
+  {
+   "file": "animations/goalkeeper/catch_throw.glb",
+   "before_kb": 176,
+   "after_kb": 59,
+   "textures": 0
+  },
+  {
+   "file": "animations/goalkeeper/catch_throw_2.glb",
+   "before_kb": 184,
+   "after_kb": 61,
+   "textures": 0
+  },
+  {
+   "file": "animations/goalkeeper/goalkeeper_save_01.glb",
+   "before_kb": 192,
+   "after_kb": 67,
+   "textures": 0
+  },
+  {
+   "file": "animations/goalkeeper/goalkeeper_save_02.glb",
+   "before_kb": 120,
+   "after_kb": 49,
+   "textures": 0
+  },
+  {
+   "file": "animations/goalkeeper/goalkeeper_save_03.glb",
+   "before_kb": 237,
+   "after_kb": 80,
+   "textures": 0
+  },
+  {
+   "file": "animations/goalkeeper/guard_stop.glb",
+   "before_kb": 102,
+   "after_kb": 34,
+   "textures": 0
+  },
+  {
+   "file": "animations/goalkeeper/side_left.glb",
+   "before_kb": 87,
+   "after_kb": 30,
+   "textures": 0
+  },
+  {
+   "file": "animations/goalkeeper/side_right.glb",
+   "before_kb": 94,
+   "after_kb": 31,
+   "textures": 0
+  },
+  {
+   "file": "animations/goalkeeper/sidestep_big.glb",
+   "before_kb": 134,
+   "after_kb": 42,
+   "textures": 0
+  },
+  {
+   "file": "animations/heading/jump_1.glb",
+   "before_kb": 93,
+   "after_kb": 34,
+   "textures": 0
+  },
+  {
+   "file": "animations/heading/jump_high.glb",
+   "before_kb": 115,
+   "after_kb": 38,
+   "textures": 0
+  },
+  {
+   "file": "animations/heading/jump_high_2.glb",
+   "before_kb": 108,
+   "after_kb": 35,
+   "textures": 0
+  },
+  {
+   "file": "animations/heading/jump_run.glb",
+   "before_kb": 116,
+   "after_kb": 43,
+   "textures": 0
+  },
+  {
+   "file": "animations/heading/jump_run_2.glb",
+   "before_kb": 76,
+   "after_kb": 28,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/circles.glb",
+   "before_kb": 257,
+   "after_kb": 73,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/figure8.glb",
+   "before_kb": 284,
+   "after_kb": 98,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/hurried_run.glb",
+   "before_kb": 882,
+   "after_kb": 331,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/idle.glb",
+   "before_kb": 347,
+   "after_kb": 23,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/idle_2.glb",
+   "before_kb": 322,
+   "after_kb": 94,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/idle_3.glb",
+   "before_kb": 490,
+   "after_kb": 98,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/jog.glb",
+   "before_kb": 62,
+   "after_kb": 23,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/jog_start.glb",
+   "before_kb": 97,
+   "after_kb": 32,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/jog_stop.glb",
+   "before_kb": 100,
+   "after_kb": 33,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/jog_turn90_left.glb",
+   "before_kb": 64,
+   "after_kb": 23,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/jog_turn90_right.glb",
+   "before_kb": 67,
+   "after_kb": 24,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run.glb",
+   "before_kb": 1461,
+   "after_kb": 533,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_127.glb",
+   "before_kb": 96,
+   "after_kb": 33,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_16.glb",
+   "before_kb": 53,
+   "after_kb": 22,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_16_2.glb",
+   "before_kb": 58,
+   "after_kb": 22,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_back.glb",
+   "before_kb": 1938,
+   "after_kb": 727,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_left.glb",
+   "before_kb": 55,
+   "after_kb": 21,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_long.glb",
+   "before_kb": 147,
+   "after_kb": 54,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_quick_stop.glb",
+   "before_kb": 110,
+   "after_kb": 43,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_right.glb",
+   "before_kb": 54,
+   "after_kb": 21,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_side.glb",
+   "before_kb": 1032,
+   "after_kb": 386,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_start.glb",
+   "before_kb": 88,
+   "after_kb": 32,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_start_2.glb",
+   "before_kb": 75,
+   "after_kb": 29,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_stop.glb",
+   "before_kb": 105,
+   "after_kb": 34,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_stop_2.glb",
+   "before_kb": 109,
+   "after_kb": 36,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_stop_run.glb",
+   "before_kb": 123,
+   "after_kb": 46,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_stop_run_2.glb",
+   "before_kb": 99,
+   "after_kb": 39,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_sudden_stop.glb",
+   "before_kb": 80,
+   "after_kb": 28,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_sudden_stop_2.glb",
+   "before_kb": 73,
+   "after_kb": 26,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_turn_right.glb",
+   "before_kb": 77,
+   "after_kb": 31,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/sprint.glb",
+   "before_kb": 50,
+   "after_kb": 19,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/sprint_2.glb",
+   "before_kb": 49,
+   "after_kb": 20,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/sprint_3.glb",
+   "before_kb": 48,
+   "after_kb": 20,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/tight_right.glb",
+   "before_kb": 48,
+   "after_kb": 19,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/turn90_left.glb",
+   "before_kb": 57,
+   "after_kb": 21,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/turn90_left_2.glb",
+   "before_kb": 56,
+   "after_kb": 21,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/turn90_right.glb",
+   "before_kb": 49,
+   "after_kb": 19,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/turn90_right_2.glb",
+   "before_kb": 47,
+   "after_kb": 19,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/veer_right.glb",
+   "before_kb": 45,
+   "after_kb": 19,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/walk.glb",
+   "before_kb": 2679,
+   "after_kb": 820,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/walk_back.glb",
+   "before_kb": 2955,
+   "after_kb": 926,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/walk_plain.glb",
+   "before_kb": 102,
+   "after_kb": 34,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/walk_plain_2.glb",
+   "before_kb": 92,
+   "after_kb": 30,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/walk_run_changes.glb",
+   "before_kb": 2436,
+   "after_kb": 847,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/walk_side.glb",
+   "before_kb": 2026,
+   "after_kb": 627,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/wide_right.glb",
+   "before_kb": 48,
+   "after_kb": 20,
+   "textures": 0
+  },
+  {
+   "file": "animations/passing/side_foot_kick.glb",
+   "before_kb": 124,
+   "after_kb": 48,
+   "textures": 0
+  },
+  {
+   "file": "animations/passing/throw_in.glb",
+   "before_kb": 213,
+   "after_kb": 74,
+   "textures": 0
+  },
+  {
+   "file": "animations/referee/yellow_and_red_card.glb",
+   "before_kb": 155,
+   "after_kb": 43,
+   "textures": 0
+  },
+  {
+   "file": "animations/referee/yellow_card.glb",
+   "before_kb": 82,
+   "after_kb": 31,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/kick_1.glb",
+   "before_kb": 213,
+   "after_kb": 63,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/kick_2.glb",
+   "before_kb": 160,
+   "after_kb": 50,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/kick_3.glb",
+   "before_kb": 103,
+   "after_kb": 35,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/kick_4.glb",
+   "before_kb": 122,
+   "after_kb": 37,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/kick_5.glb",
+   "before_kb": 156,
+   "after_kb": 49,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/kick_6.glb",
+   "before_kb": 162,
+   "after_kb": 47,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/leg_kick_1.glb",
+   "before_kb": 211,
+   "after_kb": 69,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/leg_kick_2.glb",
+   "before_kb": 170,
+   "after_kb": 59,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/leg_kick_3.glb",
+   "before_kb": 174,
+   "after_kb": 58,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/leg_kick_4.glb",
+   "before_kb": 175,
+   "after_kb": 58,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/penalty_kick_01.glb",
+   "before_kb": 279,
+   "after_kb": 95,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/penalty_kick_02.glb",
+   "before_kb": 233,
+   "after_kb": 85,
+   "textures": 0
+  },
+  {
+   "file": "animations/shooting/power_kick.glb",
+   "before_kb": 122,
+   "after_kb": 50,
+   "textures": 0
+  },
+  {
+   "file": "animations/skeleton/100style_rest.glb",
+   "before_kb": 1459,
+   "after_kb": 2,
+   "textures": 0
+  },
+  {
+   "file": "animations/skeleton/cmu_rest.glb",
+   "before_kb": 85,
+   "after_kb": 3,
+   "textures": 0
+  },
+  {
+   "file": "animations/tackling/bump_a.glb",
+   "before_kb": 89,
+   "after_kb": 30,
+   "textures": 0
+  },
+  {
+   "file": "animations/tackling/bump_b.glb",
+   "before_kb": 89,
+   "after_kb": 29,
+   "textures": 0
+  },
+  {
+   "file": "animations/tackling/defending_01.glb",
+   "before_kb": 168,
+   "after_kb": 66,
+   "textures": 0
+  },
+  {
+   "file": "animations/tackling/defending_02.glb",
+   "before_kb": 226,
+   "after_kb": 83,
+   "textures": 0
+  },
+  {
+   "file": "animations/tackling/guard_forward.glb",
+   "before_kb": 74,
+   "after_kb": 27,
+   "textures": 0
+  },
+  {
+   "file": "animations/tackling/guard_zigzag.glb",
+   "before_kb": 125,
+   "after_kb": 38,
+   "textures": 0
+  },
+  {
+   "file": "players/boots/boots_black.glb",
+   "before_kb": 144,
+   "after_kb": 105,
+   "textures": 3
+  },
+  {
+   "file": "players/boots/boots_blue.glb",
+   "before_kb": 160,
+   "after_kb": 111,
+   "textures": 3
+  },
+  {
+   "file": "players/boots/boots_green.glb",
+   "before_kb": 159,
+   "after_kb": 111,
+   "textures": 3
+  },
+  {
+   "file": "players/boots/boots_red.glb",
+   "before_kb": 160,
+   "after_kb": 109,
+   "textures": 3
+  },
+  {
+   "file": "players/boots/boots_white.glb",
+   "before_kb": 151,
+   "after_kb": 109,
+   "textures": 3
+  },
+  {
+   "file": "players/boots/boots_yellow.glb",
+   "before_kb": 162,
+   "after_kb": 111,
+   "textures": 3
+  },
+  {
+   "file": "players/hair/hair_01.glb",
+   "before_kb": 312,
+   "after_kb": 91,
+   "textures": 1
+  },
+  {
+   "file": "players/hair/hair_02.glb",
+   "before_kb": 435,
+   "after_kb": 114,
+   "textures": 1
+  },
+  {
+   "file": "players/hair/hair_03.glb",
+   "before_kb": 190,
+   "after_kb": 60,
+   "textures": 1
+  },
+  {
+   "file": "players/hair/hair_04.glb",
+   "before_kb": 356,
+   "after_kb": 92,
+   "textures": 1
+  },
+  {
+   "file": "players/hair/hair_05.glb",
+   "before_kb": 301,
+   "after_kb": 92,
+   "textures": 1
+  },
+  {
+   "file": "players/hair/hair_06.glb",
+   "before_kb": 293,
+   "after_kb": 81,
+   "textures": 1
+  },
+  {
+   "file": "players/hair/hair_07.glb",
+   "before_kb": 248,
+   "after_kb": 73,
+   "textures": 1
+  },
+  {
+   "file": "players/hair/hair_08.glb",
+   "before_kb": 351,
+   "after_kb": 98,
+   "textures": 1
+  },
+  {
+   "file": "players/hair/hair_09.glb",
+   "before_kb": 259,
+   "after_kb": 78,
+   "textures": 1
+  },
+  {
+   "file": "players/heads/head_00.glb",
+   "before_kb": 332,
+   "after_kb": 151,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_01.glb",
+   "before_kb": 722,
+   "after_kb": 266,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_02.glb",
+   "before_kb": 858,
+   "after_kb": 302,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_03.glb",
+   "before_kb": 552,
+   "after_kb": 227,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_04.glb",
+   "before_kb": 733,
+   "after_kb": 273,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_05.glb",
+   "before_kb": 355,
+   "after_kb": 183,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_06.glb",
+   "before_kb": 373,
+   "after_kb": 194,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_07.glb",
+   "before_kb": 579,
+   "after_kb": 426,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_08.glb",
+   "before_kb": 368,
+   "after_kb": 195,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_09.glb",
+   "before_kb": 338,
+   "after_kb": 156,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_10.glb",
+   "before_kb": 356,
+   "after_kb": 180,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_11.glb",
+   "before_kb": 349,
+   "after_kb": 167,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_12.glb",
+   "before_kb": 659,
+   "after_kb": 411,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_13.glb",
+   "before_kb": 708,
+   "after_kb": 284,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_14.glb",
+   "before_kb": 648,
+   "after_kb": 237,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_15.glb",
+   "before_kb": 594,
+   "after_kb": 224,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_16.glb",
+   "before_kb": 777,
+   "after_kb": 265,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_17.glb",
+   "before_kb": 553,
+   "after_kb": 228,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_18.glb",
+   "before_kb": 1032,
+   "after_kb": 553,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_19.glb",
+   "before_kb": 350,
+   "after_kb": 179,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_20.glb",
+   "before_kb": 358,
+   "after_kb": 202,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_21.glb",
+   "before_kb": 569,
+   "after_kb": 434,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_22.glb",
+   "before_kb": 360,
+   "after_kb": 197,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_23.glb",
+   "before_kb": 387,
+   "after_kb": 211,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_24.glb",
+   "before_kb": 336,
+   "after_kb": 160,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_25.glb",
+   "before_kb": 385,
+   "after_kb": 209,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_26.glb",
+   "before_kb": 594,
+   "after_kb": 225,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_27.glb",
+   "before_kb": 347,
+   "after_kb": 177,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_28.glb",
+   "before_kb": 646,
+   "after_kb": 235,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_29.glb",
+   "before_kb": 593,
+   "after_kb": 223,
+   "textures": 4
+  },
+  {
+   "file": "players/heads/head_30.glb",
+   "before_kb": 358,
+   "after_kb": 194,
+   "textures": 3
+  },
+  {
+   "file": "players/heads/head_31.glb",
+   "before_kb": 732,
+   "after_kb": 272,
+   "textures": 4
+  },
+  {
+   "file": "players/lod0/goalkeeper_01.glb",
+   "before_kb": 1783,
+   "after_kb": 1190,
+   "textures": 11
+  },
+  {
+   "file": "players/lod0/player_01.glb",
+   "before_kb": 1353,
+   "after_kb": 1055,
+   "textures": 10
+  },
+  {
+   "file": "players/lod0/player_02.glb",
+   "before_kb": 1462,
+   "after_kb": 1030,
+   "textures": 10
+  },
+  {
+   "file": "players/lod0/player_03.glb",
+   "before_kb": 1343,
+   "after_kb": 1040,
+   "textures": 10
+  },
+  {
+   "file": "players/lod0/player_04.glb",
+   "before_kb": 1817,
+   "after_kb": 1168,
+   "textures": 11
+  },
+  {
+   "file": "players/lod1/goalkeeper_01.glb",
+   "before_kb": 878,
+   "after_kb": 549,
+   "textures": 11
+  },
+  {
+   "file": "players/lod1/player_01.glb",
+   "before_kb": 494,
+   "after_kb": 434,
+   "textures": 10
+  },
+  {
+   "file": "players/lod1/player_02.glb",
+   "before_kb": 552,
+   "after_kb": 449,
+   "textures": 10
+  },
+  {
+   "file": "players/lod1/player_03.glb",
+   "before_kb": 504,
+   "after_kb": 426,
+   "textures": 10
+  },
+  {
+   "file": "players/lod1/player_04.glb",
+   "before_kb": 797,
+   "after_kb": 495,
+   "textures": 11
+  },
+  {
+   "file": "players/lod2/goalkeeper_01.glb",
+   "before_kb": 308,
+   "after_kb": 246,
+   "textures": 11
+  },
+  {
+   "file": "players/lod2/player_01.glb",
+   "before_kb": 190,
+   "after_kb": 207,
+   "textures": 10
+  },
+  {
+   "file": "players/lod2/player_02.glb",
+   "before_kb": 228,
+   "after_kb": 204,
+   "textures": 10
+  },
+  {
+   "file": "players/lod2/player_03.glb",
+   "before_kb": 201,
+   "after_kb": 196,
+   "textures": 10
+  },
+  {
+   "file": "players/lod2/player_04.glb",
+   "before_kb": 284,
+   "after_kb": 226,
+   "textures": 11
+  },
+  {
+   "file": "players/uniforms/goalkeeper_gloves.glb",
+   "before_kb": 136,
+   "after_kb": 90,
+   "textures": 2
+  },
+  {
+   "file": "players/uniforms/uniform.glb",
+   "before_kb": 356,
+   "after_kb": 481,
+   "textures": 4
+  },
+  {
+   "file": "stadiums/stadium_01/stadium_01.glb",
+   "before_kb": 2481,
+   "after_kb": 1194,
+   "textures": 18
+  },
+  {
+   "file": "stadiums/stadium_02/stadium_02.glb",
+   "before_kb": 1705,
+   "after_kb": 934,
+   "textures": 22
+  },
+  {
+   "file": "stadiums/stadium_03/stadium_03.glb",
+   "before_kb": 2264,
+   "after_kb": 1122,
+   "textures": 18
+  }
+ ]
+}

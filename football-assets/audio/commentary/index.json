@@ -1,0 +1,1512 @@
+{
+ "voices": {
+  "ar": "Piper ar_JO-clartts-medium (ClArTTS, CC BY 4.0)",
+  "en": "Piper en_US-joe-medium (CC0)"
+ },
+ "files": {
+  "ar/start_1.ogg": {
+   "key": "start0",
+   "text": "وَيُطْلِقُ الحَكَمُ صَافِرَةَ البِدَايَةْ."
+  },
+  "ar/start_2.ogg": {
+   "key": "start1",
+   "text": "اِنْطَلَقَتِ المُبَارَاةْ!"
+  },
+  "ar/start_3.ogg": {
+   "key": "start2",
+   "text": "أَهْلًا بِكُمْ. بَدَأَ اللِّقَاءْ."
+  },
+  "ar/night_1.ogg": {
+   "key": "night0",
+   "text": "لَيْلَةٌ جَمِيلَةٌ تَحْتَ الأَضْوَاءْ."
+  },
+  "ar/day_1.ogg": {
+   "key": "day0",
+   "text": "شَمْسٌ مُشْرِقَةٌ فَوْقَ المَلْعَبْ."
+  },
+  "ar/rain_1.ogg": {
+   "key": "rain0",
+   "text": "المَطَرُ يَتَسَاقَطْ، وَالكُرَةُ سَتَكُونُ سَرِيعَةْ."
+  },
+  "ar/rain_2.ogg": {
+   "key": "rain1",
+   "text": "أَرْضِيَّةٌ مُبَلَّلَةٌ اللَّيْلَةْ."
+  },
+  "ar/goal_1.ogg": {
+   "key": "goal0",
+   "text": "هَدَفٌ! هَدَفٌ رَائِعْ!"
+  },
+  "ar/goal_2.ogg": {
+   "key": "goal1",
+   "text": "هَدَفْ! يَا لَهَا مِنْ كُرَةْ!"
+  },
+  "ar/goal_3.ogg": {
+   "key": "goal2",
+   "text": "فِي الشِّبَاكْ! هَدَفٌ جَمِيلْ!"
+  },
+  "ar/goal_4.ogg": {
+   "key": "goal3",
+   "text": "هَدَفْ! الجُمْهُورُ يَحْتَفِلْ!"
+  },
+  "ar/goal_5.ogg": {
+   "key": "goal4",
+   "text": "سَجَّلَ الهَدَفْ! يَا لَهُ مِنْ لَاعِبْ!"
+  },
+  "ar/far_1.ogg": {
+   "key": "far0",
+   "text": "هَدَفٌ مِنْ مَسَافَةٍ بَعِيدَةْ! تَسْدِيدَةٌ مُذْهِلَةْ!"
+  },
+  "ar/headgoal_1.ogg": {
+   "key": "headgoal0",
+   "text": "ضَرْبَةُ رَأْسٍ، وَهَدَفْ!"
+  },
+  "ar/own_1.ogg": {
+   "key": "own0",
+   "text": "يَا لِلْأَسَفْ! هَدَفٌ عَكْسِيّْ!"
+  },
+  "ar/equal_1.ogg": {
+   "key": "equal0",
+   "text": "عَادَتِ المُبَارَاةُ إِلَى التَّعَادُلْ!"
+  },
+  "ar/lead_1.ogg": {
+   "key": "lead0",
+   "text": "وَيَتَقَدَّمُ فِي النَّتِيجَةْ!"
+  },
+  "ar/late_1.ogg": {
+   "key": "late0",
+   "text": "هَدَفٌ فِي الدَّقَائِقِ الأَخِيرَةْ!"
+  },
+  "ar/hat_1.ogg": {
+   "key": "hat0",
+   "text": "ثَلَاثَةُ أَهْدَافٍ فِي مُبَارَاةٍ وَاحِدَةْ!"
+  },
+  "ar/shot_1.ogg": {
+   "key": "shot0",
+   "text": "وَيُسَدِّدُ الكُرَةْ!"
+  },
+  "ar/shot_2.ogg": {
+   "key": "shot1",
+   "text": "تَسْدِيدَةْ!"
+  },
+  "ar/shot_3.ogg": {
+   "key": "shot2",
+   "text": "يُجَرِّبُ حَظَّهْ!"
+  },
+  "ar/save_1.ogg": {
+   "key": "save0",
+   "text": "تَصَدٍّ رَائِعٌ مِنَ الحَارِسْ!"
+  },
+  "ar/save_2.ogg": {
+   "key": "save1",
+   "text": "الحَارِسُ يُنْقِذُ المَرْمَى!"
+  },
+  "ar/save_3.ogg": {
+   "key": "save2",
+   "text": "أَبْعَدَهَا الحَارِسْ!"
+  },
+  "ar/save_4.ogg": {
+   "key": "save3",
+   "text": "يَا لَهُ مِنْ تَصَدٍّ!"
+  },
+  "ar/catch_1.ogg": {
+   "key": "catch0",
+   "text": "الكُرَةُ بَيْنَ يَدَيِ الحَارِسْ."
+  },
+  "ar/catch_2.ogg": {
+   "key": "catch1",
+   "text": "سَهْلَةٌ لِلْحَارِسْ."
+  },
+  "ar/punch_1.ogg": {
+   "key": "punch0",
+   "text": "يُبْعِدُهَا الحَارِسُ بِقَبْضَتِهْ!"
+  },
+  "ar/spill_1.ogg": {
+   "key": "spill0",
+   "text": "الكُرَةُ تُفْلِتُ مِنَ الحَارِسْ!"
+  },
+  "ar/rush_1.ogg": {
+   "key": "rush0",
+   "text": "خُرُوجٌ مُوَفَّقٌ مِنَ الحَارِسْ."
+  },
+  "ar/wide_1.ogg": {
+   "key": "wide0",
+   "text": "خَارِجَ المَرْمَى."
+  },
+  "ar/wide_2.ogg": {
+   "key": "wide1",
+   "text": "مَرَّتْ بِجَانِبِ القَائِمْ!"
+  },
+  "ar/wide_3.ogg": {
+   "key": "wide2",
+   "text": "فُرْصَةٌ ضَائِعَةْ!"
+  },
+  "ar/over_1.ogg": {
+   "key": "over0",
+   "text": "فَوْقَ العَارِضَةْ!"
+  },
+  "ar/post_1.ogg": {
+   "key": "post0",
+   "text": "القَائِمُ يَرُدُّ الكُرَةْ!"
+  },
+  "ar/post_2.ogg": {
+   "key": "post1",
+   "text": "فِي القَائِمْ! يَا لَلْحَظّْ!"
+  },
+  "ar/corner_1.ogg": {
+   "key": "corner0",
+   "text": "رَكْلَةٌ رُكْنِيَّةٌ الآنْ."
+  },
+  "ar/corner_2.ogg": {
+   "key": "corner1",
+   "text": "رُكْنِيَّةٌ، وَفُرْصَةٌ خَطِيرَةْ."
+  },
+  "ar/foul_1.ogg": {
+   "key": "foul0",
+   "text": "خَطَأْ، وَرَكْلَةٌ حُرَّةْ."
+  },
+  "ar/foul_2.ogg": {
+   "key": "foul1",
+   "text": "الحَكَمُ يَحْتَسِبُ مُخَالَفَةْ."
+  },
+  "ar/yellow_1.ogg": {
+   "key": "yellow0",
+   "text": "بِطَاقَةٌ صَفْرَاءْ!"
+  },
+  "ar/red_1.ogg": {
+   "key": "red0",
+   "text": "بِطَاقَةٌ حَمْرَاءْ! طَرْدْ!"
+  },
+  "ar/pen_1.ogg": {
+   "key": "pen0",
+   "text": "رَكْلَةُ جَزَاءْ!"
+  },
+  "ar/offside_1.ogg": {
+   "key": "offside0",
+   "text": "هَذَا تَسَلُّلٌ وَاضِحْ."
+  },
+  "ar/offside_2.ogg": {
+   "key": "offside1",
+   "text": "رَايَةُ الحَكَمِ مَرْفُوعَةْ، تَسَلُّلْ."
+  },
+  "ar/sub_1.ogg": {
+   "key": "sub0",
+   "text": "تَبْدِيلٌ فِي صُفُوفِ الفَرِيقْ."
+  },
+  "ar/tackle_1.ogg": {
+   "key": "tackle0",
+   "text": "قَطْعٌ مُمْتَازْ!"
+  },
+  "ar/tackle_2.ogg": {
+   "key": "tackle1",
+   "text": "دِفَاعٌ قَوِيّْ!"
+  },
+  "ar/tackle_3.ogg": {
+   "key": "tackle2",
+   "text": "اِسْتَعَادَ الكُرَةْ."
+  },
+  "ar/skill_1.ogg": {
+   "key": "skill0",
+   "text": "مَهَارَةٌ جَمِيلَةْ!"
+  },
+  "ar/skill_2.ogg": {
+   "key": "skill1",
+   "text": "مُرَاوَغَةٌ رَائِعَةْ!"
+  },
+  "ar/through_1.ogg": {
+   "key": "through0",
+   "text": "تَمْرِيرَةٌ خَلْفَ الدِّفَاعْ!"
+  },
+  "ar/cross_1.ogg": {
+   "key": "cross0",
+   "text": "كُرَةٌ عَرْضِيَّةْ!"
+  },
+  "ar/counter_1.ogg": {
+   "key": "counter0",
+   "text": "هَجْمَةٌ مُرْتَدَّةٌ سَرِيعَةْ!"
+  },
+  "ar/with_1.ogg": {
+   "key": "with0",
+   "text": "الكُرَةُ مَعْ"
+  },
+  "ar/with_2.ogg": {
+   "key": "with1",
+   "text": "وَالآنَ مَعْ"
+  },
+  "ar/chance_1.ogg": {
+   "key": "chance0",
+   "text": "فُرْصَةٌ خَطِيرَةْ!"
+  },
+  "ar/quiet_1.ogg": {
+   "key": "quiet0",
+   "text": "يُحَاوِلُونَ إِيجَادَ المَسَاحَةْ."
+  },
+  "ar/quiet_2.ogg": {
+   "key": "quiet1",
+   "text": "المُبَارَاةُ مُتَوَازِنَةْ."
+  },
+  "ar/quiet_3.ogg": {
+   "key": "quiet2",
+   "text": "صَبْرٌ فِي بِنَاءِ الهَجْمَةْ."
+  },
+  "ar/half_1.ogg": {
+   "key": "half0",
+   "text": "نِهَايَةُ الشَّوْطِ الأَوَّلْ."
+  },
+  "ar/second_1.ogg": {
+   "key": "second0",
+   "text": "بَدَأَ الشَّوْطُ الثَّانِي."
+  },
+  "ar/win_1.ogg": {
+   "key": "win0",
+   "text": "اِنْتَهَتِ المُبَارَاةْ! فَوْزٌ مُسْتَحَقّْ!"
+  },
+  "ar/lose_1.ogg": {
+   "key": "lose0",
+   "text": "اِنْتَهَتِ المُبَارَاةْ. حَظًّا أَوْفَرَ فِي المَرَّةِ القَادِمَةْ."
+  },
+  "ar/draw_1.ogg": {
+   "key": "draw0",
+   "text": "اِنْتَهَتِ المُبَارَاةُ بِالتَّعَادُلْ."
+  },
+  "ar/extra_1.ogg": {
+   "key": "extra0",
+   "text": "سَنَذْهَبُ إِلَى الوَقْتِ الإِضَافِيّْ."
+  },
+  "ar/pens_1.ogg": {
+   "key": "pens0",
+   "text": "رَكَلَاتُ التَّرْجِيحْ! مَنْ يَفُوزْ؟"
+  },
+  "ar/pgoal_1.ogg": {
+   "key": "pgoal0",
+   "text": "سَجَّلَهَا!"
+  },
+  "ar/pgoal_2.ogg": {
+   "key": "pgoal1",
+   "text": "رَكْلَةٌ مُتْقَنَةْ!"
+  },
+  "ar/pmiss_1.ogg": {
+   "key": "pmiss0",
+   "text": "أَضَاعَهَا!"
+  },
+  "ar/replay_1.ogg": {
+   "key": "replay0",
+   "text": "لِنُشَاهِدِ الإِعَادَةْ."
+  },
+  "ar/call_1.ogg": {
+   "key": "call0",
+   "text": "أَنَا هُنَا!"
+  },
+  "ar/call_2.ogg": {
+   "key": "call1",
+   "text": "مَرِّرْ!"
+  },
+  "ar/call_3.ogg": {
+   "key": "call2",
+   "text": "إِلَيَّ!"
+  },
+  "ar/mark_1.ogg": {
+   "key": "mark0",
+   "text": "اِنْتَبِهْ!"
+  },
+  "ar/mark_2.ogg": {
+   "key": "mark1",
+   "text": "أَغْلِقُوا المَسَاحَةْ!"
+  },
+  "ar/name_suhail.ogg": {
+   "key": "n:سهيل",
+   "text": "سهيل"
+  },
+  "ar/name_anwar.ogg": {
+   "key": "n:أنوار",
+   "text": "أنوار"
+  },
+  "ar/name_riyad.ogg": {
+   "key": "n:رياض",
+   "text": "رياض"
+  },
+  "ar/name_marwan.ogg": {
+   "key": "n:مروان",
+   "text": "مروان"
+  },
+  "ar/name_tariq.ogg": {
+   "key": "n:طارق",
+   "text": "طارق"
+  },
+  "ar/name_walid.ogg": {
+   "key": "n:وليد",
+   "text": "وليد"
+  },
+  "ar/name_hisham.ogg": {
+   "key": "n:هشام",
+   "text": "هشام"
+  },
+  "ar/name_nabil.ogg": {
+   "key": "n:نبيل",
+   "text": "نبيل"
+  },
+  "ar/name_zakaria.ogg": {
+   "key": "n:زكرياء",
+   "text": "زكرياء"
+  },
+  "ar/name_fouad.ogg": {
+   "key": "n:فؤاد",
+   "text": "فؤاد"
+  },
+  "ar/name_ilyas.ogg": {
+   "key": "n:إلياس",
+   "text": "إلياس"
+  },
+  "ar/name_karim.ogg": {
+   "key": "n:كريم",
+   "text": "كريم"
+  },
+  "ar/name_sami.ogg": {
+   "key": "n:سامي",
+   "text": "سامي"
+  },
+  "ar/name_munir.ogg": {
+   "key": "n:منير",
+   "text": "منير"
+  },
+  "ar/name_adil.ogg": {
+   "key": "n:عادل",
+   "text": "عادل"
+  },
+  "ar/name_badr.ogg": {
+   "key": "n:بدر",
+   "text": "بدر"
+  },
+  "ar/name_ayman.ogg": {
+   "key": "n:أيمن",
+   "text": "أيمن"
+  },
+  "ar/name_jawad.ogg": {
+   "key": "n:جواد",
+   "text": "جواد"
+  },
+  "ar/name_lutfi.ogg": {
+   "key": "n:لطفي",
+   "text": "لطفي"
+  },
+  "ar/name_mamadou.ogg": {
+   "key": "n:مامادو",
+   "text": "مامادو"
+  },
+  "ar/name_sheikhou.ogg": {
+   "key": "n:شيخو",
+   "text": "شيخو"
+  },
+  "ar/name_obi.ogg": {
+   "key": "n:أوبي",
+   "text": "أوبي"
+  },
+  "ar/name_emeka.ogg": {
+   "key": "n:إيمكا",
+   "text": "إيمكا"
+  },
+  "ar/name_babacar.ogg": {
+   "key": "n:باباكار",
+   "text": "باباكار"
+  },
+  "ar/name_kofi.ogg": {
+   "key": "n:كوفي",
+   "text": "كوفي"
+  },
+  "ar/name_lamine.ogg": {
+   "key": "n:لامين",
+   "text": "لامين"
+  },
+  "ar/name_teddy.ogg": {
+   "key": "n:تيدي",
+   "text": "تيدي"
+  },
+  "ar/name_ousmane.ogg": {
+   "key": "n:أوسمان",
+   "text": "أوسمان"
+  },
+  "ar/name_jibril.ogg": {
+   "key": "n:جبريل",
+   "text": "جبريل"
+  },
+  "ar/name_seydou.ogg": {
+   "key": "n:سيدو",
+   "text": "سيدو"
+  },
+  "ar/name_issa.ogg": {
+   "key": "n:إيسا",
+   "text": "إيسا"
+  },
+  "ar/name_chidi.ogg": {
+   "key": "n:تشيدي",
+   "text": "تشيدي"
+  },
+  "ar/name_moussa.ogg": {
+   "key": "n:موسى",
+   "text": "موسى"
+  },
+  "ar/name_ibrahima.ogg": {
+   "key": "n:إبراهيما",
+   "text": "إبراهيما"
+  },
+  "ar/name_kwaku.ogg": {
+   "key": "n:كواكو",
+   "text": "كواكو"
+  },
+  "ar/name_amadi.ogg": {
+   "key": "n:أمادي",
+   "text": "أمادي"
+  },
+  "ar/name_suleiman.ogg": {
+   "key": "n:سليمان",
+   "text": "سليمان"
+  },
+  "ar/name_boubacar.ogg": {
+   "key": "n:بوبكر",
+   "text": "بوبكر"
+  },
+  "ar/name_bruno.ogg": {
+   "key": "n:برونو",
+   "text": "برونو"
+  },
+  "ar/name_thiago.ogg": {
+   "key": "n:تياغو",
+   "text": "تياغو"
+  },
+  "ar/name_mateo.ogg": {
+   "key": "n:ماتيو",
+   "text": "ماتيو"
+  },
+  "ar/name_rafa.ogg": {
+   "key": "n:رافا",
+   "text": "رافا"
+  },
+  "ar/name_lucas.ogg": {
+   "key": "n:لوكاس",
+   "text": "لوكاس"
+  },
+  "ar/name_diego.ogg": {
+   "key": "n:دييغو",
+   "text": "دييغو"
+  },
+  "ar/name_santi.ogg": {
+   "key": "n:سانتي",
+   "text": "سانتي"
+  },
+  "ar/name_kaio.ogg": {
+   "key": "n:كايو",
+   "text": "كايو"
+  },
+  "ar/name_nico.ogg": {
+   "key": "n:نيكو",
+   "text": "نيكو"
+  },
+  "ar/name_andre.ogg": {
+   "key": "n:أندريه",
+   "text": "أندريه"
+  },
+  "ar/name_fabio.ogg": {
+   "key": "n:فابيو",
+   "text": "فابيو"
+  },
+  "ar/name_enzo.ogg": {
+   "key": "n:إنزو",
+   "text": "إنزو"
+  },
+  "ar/name_marco.ogg": {
+   "key": "n:ماركو",
+   "text": "ماركو"
+  },
+  "ar/name_leo.ogg": {
+   "key": "n:ليو",
+   "text": "ليو"
+  },
+  "ar/name_hector.ogg": {
+   "key": "n:هيكتور",
+   "text": "هيكتور"
+  },
+  "ar/name_dani.ogg": {
+   "key": "n:داني",
+   "text": "داني"
+  },
+  "ar/name_ricardo.ogg": {
+   "key": "n:ريكاردو",
+   "text": "ريكاردو"
+  },
+  "ar/name_alvaro.ogg": {
+   "key": "n:ألفارو",
+   "text": "ألفارو"
+  },
+  "ar/name_joao.ogg": {
+   "key": "n:خواو",
+   "text": "خواو"
+  },
+  "ar/name_adrian.ogg": {
+   "key": "n:أدريان",
+   "text": "أدريان"
+  },
+  "ar/name_luka.ogg": {
+   "key": "n:لوكا",
+   "text": "لوكا"
+  },
+  "ar/name_hugo.ogg": {
+   "key": "n:هوغو",
+   "text": "هوغو"
+  },
+  "ar/name_max.ogg": {
+   "key": "n:ماكس",
+   "text": "ماكس"
+  },
+  "ar/name_oliver.ogg": {
+   "key": "n:أوليفر",
+   "text": "أوليفر"
+  },
+  "ar/name_victor.ogg": {
+   "key": "n:فيكتور",
+   "text": "فيكتور"
+  },
+  "ar/name_martin.ogg": {
+   "key": "n:مارتن",
+   "text": "مارتن"
+  },
+  "ar/name_julian.ogg": {
+   "key": "n:جوليان",
+   "text": "جوليان"
+  },
+  "ar/name_thomas.ogg": {
+   "key": "n:توماس",
+   "text": "توماس"
+  },
+  "ar/name_daniel.ogg": {
+   "key": "n:دانيال",
+   "text": "دانيال"
+  },
+  "ar/name_noah.ogg": {
+   "key": "n:نوح",
+   "text": "نوح"
+  },
+  "ar/name_paul.ogg": {
+   "key": "n:بول",
+   "text": "بول"
+  },
+  "ar/name_simon.ogg": {
+   "key": "n:سيمون",
+   "text": "سيمون"
+  },
+  "ar/name_alex.ogg": {
+   "key": "n:أليكس",
+   "text": "أليكس"
+  },
+  "ar/name_henrik.ogg": {
+   "key": "n:هنريك",
+   "text": "هنريك"
+  },
+  "ar/name_louis.ogg": {
+   "key": "n:لويس",
+   "text": "لويس"
+  },
+  "ar/name_theo.ogg": {
+   "key": "n:ثيو",
+   "text": "ثيو"
+  },
+  "ar/name_karl.ogg": {
+   "key": "n:كارل",
+   "text": "كارل"
+  },
+  "ar/name_anton.ogg": {
+   "key": "n:أنطون",
+   "text": "أنطون"
+  },
+  "ar/name_haru.ogg": {
+   "key": "n:هارو",
+   "text": "هارو"
+  },
+  "ar/name_kenji.ogg": {
+   "key": "n:كينجي",
+   "text": "كينجي"
+  },
+  "ar/name_ryo.ogg": {
+   "key": "n:ريو",
+   "text": "ريو"
+  },
+  "ar/name_sora.ogg": {
+   "key": "n:سورا",
+   "text": "سورا"
+  },
+  "ar/name_takumi.ogg": {
+   "key": "n:تاكومي",
+   "text": "تاكومي"
+  },
+  "ar/name_yuta.ogg": {
+   "key": "n:يوتا",
+   "text": "يوتا"
+  },
+  "ar/name_daiki.ogg": {
+   "key": "n:دايكي",
+   "text": "دايكي"
+  },
+  "ar/name_kaito.ogg": {
+   "key": "n:كايتو",
+   "text": "كايتو"
+  },
+  "ar/name_ren.ogg": {
+   "key": "n:رين",
+   "text": "رين"
+  },
+  "ar/name_shun.ogg": {
+   "key": "n:شون",
+   "text": "شون"
+  },
+  "ar/name_nobu.ogg": {
+   "key": "n:نوبو",
+   "text": "نوبو"
+  },
+  "ar/name_akira.ogg": {
+   "key": "n:أكيرا",
+   "text": "أكيرا"
+  },
+  "ar/name_jin.ogg": {
+   "key": "n:جين",
+   "text": "جين"
+  },
+  "ar/name_masao.ogg": {
+   "key": "n:ماساو",
+   "text": "ماساو"
+  },
+  "ar/name_tomoki.ogg": {
+   "key": "n:توموكي",
+   "text": "توموكي"
+  },
+  "ar/name_ken.ogg": {
+   "key": "n:كين",
+   "text": "كين"
+  },
+  "ar/name_shota.ogg": {
+   "key": "n:شوتا",
+   "text": "شوتا"
+  },
+  "ar/name_hiro.ogg": {
+   "key": "n:هيرو",
+   "text": "هيرو"
+  },
+  "ar/name_naoki.ogg": {
+   "key": "n:ناوكي",
+   "text": "ناوكي"
+  },
+  "ar/team_mar.ogg": {
+   "key": "t:mar",
+   "text": "المغرب"
+  },
+  "ar/team_egy.ogg": {
+   "key": "t:egy",
+   "text": "مصر"
+  },
+  "ar/team_alg.ogg": {
+   "key": "t:alg",
+   "text": "الجزائر"
+  },
+  "ar/team_tun.ogg": {
+   "key": "t:tun",
+   "text": "تونس"
+  },
+  "ar/team_ksa.ogg": {
+   "key": "t:ksa",
+   "text": "السعودية"
+  },
+  "ar/team_qat.ogg": {
+   "key": "t:qat",
+   "text": "قطر"
+  },
+  "ar/team_sen.ogg": {
+   "key": "t:sen",
+   "text": "السنغال"
+  },
+  "ar/team_nga.ogg": {
+   "key": "t:nga",
+   "text": "نيجيريا"
+  },
+  "ar/team_bra.ogg": {
+   "key": "t:bra",
+   "text": "البرازيل"
+  },
+  "ar/team_arg.ogg": {
+   "key": "t:arg",
+   "text": "الأرجنتين"
+  },
+  "ar/team_fra.ogg": {
+   "key": "t:fra",
+   "text": "فرنسا"
+  },
+  "ar/team_esp.ogg": {
+   "key": "t:esp",
+   "text": "إسبانيا"
+  },
+  "ar/team_eng.ogg": {
+   "key": "t:eng",
+   "text": "إنجلترا"
+  },
+  "ar/team_ger.ogg": {
+   "key": "t:ger",
+   "text": "ألمانيا"
+  },
+  "ar/team_por.ogg": {
+   "key": "t:por",
+   "text": "البرتغال"
+  },
+  "ar/team_jpn.ogg": {
+   "key": "t:jpn",
+   "text": "اليابان"
+  },
+  "en/start_1.ogg": {
+   "key": "start0",
+   "text": "And we are under way!"
+  },
+  "en/start_2.ogg": {
+   "key": "start1",
+   "text": "The referee blows the whistle. Here we go!"
+  },
+  "en/start_3.ogg": {
+   "key": "start2",
+   "text": "Welcome to the match."
+  },
+  "en/night_1.ogg": {
+   "key": "night0",
+   "text": "A beautiful night under the lights."
+  },
+  "en/day_1.ogg": {
+   "key": "day0",
+   "text": "Lovely sunshine over the stadium."
+  },
+  "en/rain_1.ogg": {
+   "key": "rain0",
+   "text": "The rain is coming down. The ball will move quickly."
+  },
+  "en/rain_2.ogg": {
+   "key": "rain1",
+   "text": "A wet pitch today."
+  },
+  "en/goal_1.ogg": {
+   "key": "goal0",
+   "text": "Goal! What a goal!"
+  },
+  "en/goal_2.ogg": {
+   "key": "goal1",
+   "text": "It's in the net!"
+  },
+  "en/goal_3.ogg": {
+   "key": "goal2",
+   "text": "Goal! Brilliant finish!"
+  },
+  "en/goal_4.ogg": {
+   "key": "goal3",
+   "text": "He scores! The crowd goes wild!"
+  },
+  "en/goal_5.ogg": {
+   "key": "goal4",
+   "text": "Goal! What a player!"
+  },
+  "en/far_1.ogg": {
+   "key": "far0",
+   "text": "What a strike from distance! Goal!"
+  },
+  "en/headgoal_1.ogg": {
+   "key": "headgoal0",
+   "text": "A great header, and a goal!"
+  },
+  "en/own_1.ogg": {
+   "key": "own0",
+   "text": "Oh no! An own goal!"
+  },
+  "en/equal_1.ogg": {
+   "key": "equal0",
+   "text": "We are level again!"
+  },
+  "en/lead_1.ogg": {
+   "key": "lead0",
+   "text": "And they take the lead!"
+  },
+  "en/late_1.ogg": {
+   "key": "late0",
+   "text": "A goal in the final minutes!"
+  },
+  "en/hat_1.ogg": {
+   "key": "hat0",
+   "text": "A hat trick! Incredible!"
+  },
+  "en/shot_1.ogg": {
+   "key": "shot0",
+   "text": "He shoots!"
+  },
+  "en/shot_2.ogg": {
+   "key": "shot1",
+   "text": "The shot!"
+  },
+  "en/shot_3.ogg": {
+   "key": "shot2",
+   "text": "He tries his luck!"
+  },
+  "en/save_1.ogg": {
+   "key": "save0",
+   "text": "Great save by the keeper!"
+  },
+  "en/save_2.ogg": {
+   "key": "save1",
+   "text": "The goalkeeper keeps it out!"
+  },
+  "en/save_3.ogg": {
+   "key": "save2",
+   "text": "What a save!"
+  },
+  "en/save_4.ogg": {
+   "key": "save3",
+   "text": "Pushed away!"
+  },
+  "en/catch_1.ogg": {
+   "key": "catch0",
+   "text": "Safe in the hands of the keeper."
+  },
+  "en/catch_2.ogg": {
+   "key": "catch1",
+   "text": "Easy for the goalkeeper."
+  },
+  "en/punch_1.ogg": {
+   "key": "punch0",
+   "text": "The keeper punches it clear!"
+  },
+  "en/spill_1.ogg": {
+   "key": "spill0",
+   "text": "The keeper drops it!"
+  },
+  "en/rush_1.ogg": {
+   "key": "rush0",
+   "text": "Good work from the keeper, coming off his line."
+  },
+  "en/wide_1.ogg": {
+   "key": "wide0",
+   "text": "Wide of the goal."
+  },
+  "en/wide_2.ogg": {
+   "key": "wide1",
+   "text": "Just past the post!"
+  },
+  "en/wide_3.ogg": {
+   "key": "wide2",
+   "text": "A chance wasted!"
+  },
+  "en/over_1.ogg": {
+   "key": "over0",
+   "text": "Over the bar!"
+  },
+  "en/post_1.ogg": {
+   "key": "post0",
+   "text": "Off the post!"
+  },
+  "en/post_2.ogg": {
+   "key": "post1",
+   "text": "It hits the post! So unlucky!"
+  },
+  "en/corner_1.ogg": {
+   "key": "corner0",
+   "text": "Corner kick."
+  },
+  "en/corner_2.ogg": {
+   "key": "corner1",
+   "text": "A corner, and a chance here."
+  },
+  "en/foul_1.ogg": {
+   "key": "foul0",
+   "text": "Foul. Free kick."
+  },
+  "en/foul_2.ogg": {
+   "key": "foul1",
+   "text": "The referee gives a free kick."
+  },
+  "en/yellow_1.ogg": {
+   "key": "yellow0",
+   "text": "Yellow card!"
+  },
+  "en/red_1.ogg": {
+   "key": "red0",
+   "text": "Red card! He is off!"
+  },
+  "en/pen_1.ogg": {
+   "key": "pen0",
+   "text": "Penalty!"
+  },
+  "en/offside_1.ogg": {
+   "key": "offside0",
+   "text": "Offside."
+  },
+  "en/offside_2.ogg": {
+   "key": "offside1",
+   "text": "The flag is up. Offside."
+  },
+  "en/sub_1.ogg": {
+   "key": "sub0",
+   "text": "A substitution here."
+  },
+  "en/tackle_1.ogg": {
+   "key": "tackle0",
+   "text": "Great tackle!"
+  },
+  "en/tackle_2.ogg": {
+   "key": "tackle1",
+   "text": "Strong defending!"
+  },
+  "en/tackle_3.ogg": {
+   "key": "tackle2",
+   "text": "He wins the ball back."
+  },
+  "en/skill_1.ogg": {
+   "key": "skill0",
+   "text": "Lovely skill!"
+  },
+  "en/skill_2.ogg": {
+   "key": "skill1",
+   "text": "Beautiful footwork!"
+  },
+  "en/through_1.ogg": {
+   "key": "through0",
+   "text": "A pass behind the defence!"
+  },
+  "en/cross_1.ogg": {
+   "key": "cross0",
+   "text": "Here is the cross!"
+  },
+  "en/counter_1.ogg": {
+   "key": "counter0",
+   "text": "A quick counter attack!"
+  },
+  "en/with_1.ogg": {
+   "key": "with0",
+   "text": "The ball is with"
+  },
+  "en/with_2.ogg": {
+   "key": "with1",
+   "text": "Now it is"
+  },
+  "en/chance_1.ogg": {
+   "key": "chance0",
+   "text": "A dangerous chance!"
+  },
+  "en/quiet_1.ogg": {
+   "key": "quiet0",
+   "text": "They are looking for space."
+  },
+  "en/quiet_2.ogg": {
+   "key": "quiet1",
+   "text": "It is an even game."
+  },
+  "en/quiet_3.ogg": {
+   "key": "quiet2",
+   "text": "Patient build up play."
+  },
+  "en/half_1.ogg": {
+   "key": "half0",
+   "text": "Half time."
+  },
+  "en/second_1.ogg": {
+   "key": "second0",
+   "text": "The second half begins."
+  },
+  "en/win_1.ogg": {
+   "key": "win0",
+   "text": "Full time! A deserved victory!"
+  },
+  "en/lose_1.ogg": {
+   "key": "lose0",
+   "text": "Full time. Better luck next time."
+  },
+  "en/draw_1.ogg": {
+   "key": "draw0",
+   "text": "It ends in a draw."
+  },
+  "en/extra_1.ogg": {
+   "key": "extra0",
+   "text": "We are going to extra time."
+  },
+  "en/pens_1.ogg": {
+   "key": "pens0",
+   "text": "Penalty shootout! Who will win?"
+  },
+  "en/pgoal_1.ogg": {
+   "key": "pgoal0",
+   "text": "He scores!"
+  },
+  "en/pgoal_2.ogg": {
+   "key": "pgoal1",
+   "text": "Perfect penalty!"
+  },
+  "en/pmiss_1.ogg": {
+   "key": "pmiss0",
+   "text": "Missed!"
+  },
+  "en/replay_1.ogg": {
+   "key": "replay0",
+   "text": "Let's see that again."
+  },
+  "en/call_1.ogg": {
+   "key": "call0",
+   "text": "Here!"
+  },
+  "en/call_2.ogg": {
+   "key": "call1",
+   "text": "Pass it!"
+  },
+  "en/call_3.ogg": {
+   "key": "call2",
+   "text": "To me!"
+  },
+  "en/mark_1.ogg": {
+   "key": "mark0",
+   "text": "Watch out!"
+  },
+  "en/mark_2.ogg": {
+   "key": "mark1",
+   "text": "Close him down!"
+  },
+  "en/name_suhail.ogg": {
+   "key": "n:سهيل",
+   "text": "Suhail"
+  },
+  "en/name_anwar.ogg": {
+   "key": "n:أنوار",
+   "text": "Anwar"
+  },
+  "en/name_riyad.ogg": {
+   "key": "n:رياض",
+   "text": "Riyad"
+  },
+  "en/name_marwan.ogg": {
+   "key": "n:مروان",
+   "text": "Marwan"
+  },
+  "en/name_tariq.ogg": {
+   "key": "n:طارق",
+   "text": "Tariq"
+  },
+  "en/name_walid.ogg": {
+   "key": "n:وليد",
+   "text": "Walid"
+  },
+  "en/name_hisham.ogg": {
+   "key": "n:هشام",
+   "text": "Hisham"
+  },
+  "en/name_nabil.ogg": {
+   "key": "n:نبيل",
+   "text": "Nabil"
+  },
+  "en/name_zakaria.ogg": {
+   "key": "n:زكرياء",
+   "text": "Zakaria"
+  },
+  "en/name_fouad.ogg": {
+   "key": "n:فؤاد",
+   "text": "Fouad"
+  },
+  "en/name_ilyas.ogg": {
+   "key": "n:إلياس",
+   "text": "Ilyas"
+  },
+  "en/name_karim.ogg": {
+   "key": "n:كريم",
+   "text": "Karim"
+  },
+  "en/name_sami.ogg": {
+   "key": "n:سامي",
+   "text": "Sami"
+  },
+  "en/name_munir.ogg": {
+   "key": "n:منير",
+   "text": "Munir"
+  },
+  "en/name_adil.ogg": {
+   "key": "n:عادل",
+   "text": "Adil"
+  },
+  "en/name_badr.ogg": {
+   "key": "n:بدر",
+   "text": "Badr"
+  },
+  "en/name_ayman.ogg": {
+   "key": "n:أيمن",
+   "text": "Ayman"
+  },
+  "en/name_jawad.ogg": {
+   "key": "n:جواد",
+   "text": "Jawad"
+  },
+  "en/name_lutfi.ogg": {
+   "key": "n:لطفي",
+   "text": "Lutfi"
+  },
+  "en/name_mamadou.ogg": {
+   "key": "n:مامادو",
+   "text": "Mamadou"
+  },
+  "en/name_sheikhou.ogg": {
+   "key": "n:شيخو",
+   "text": "Sheikhou"
+  },
+  "en/name_obi.ogg": {
+   "key": "n:أوبي",
+   "text": "Obi"
+  },
+  "en/name_emeka.ogg": {
+   "key": "n:إيمكا",
+   "text": "Emeka"
+  },
+  "en/name_babacar.ogg": {
+   "key": "n:باباكار",
+   "text": "Babacar"
+  },
+  "en/name_kofi.ogg": {
+   "key": "n:كوفي",
+   "text": "Kofi"
+  },
+  "en/name_lamine.ogg": {
+   "key": "n:لامين",
+   "text": "Lamine"
+  },
+  "en/name_teddy.ogg": {
+   "key": "n:تيدي",
+   "text": "Teddy"
+  },
+  "en/name_ousmane.ogg": {
+   "key": "n:أوسمان",
+   "text": "Ousmane"
+  },
+  "en/name_jibril.ogg": {
+   "key": "n:جبريل",
+   "text": "Jibril"
+  },
+  "en/name_seydou.ogg": {
+   "key": "n:سيدو",
+   "text": "Seydou"
+  },
+  "en/name_issa.ogg": {
+   "key": "n:إيسا",
+   "text": "Issa"
+  },
+  "en/name_chidi.ogg": {
+   "key": "n:تشيدي",
+   "text": "Chidi"
+  },
+  "en/name_moussa.ogg": {
+   "key": "n:موسى",
+   "text": "Moussa"
+  },
+  "en/name_ibrahima.ogg": {
+   "key": "n:إبراهيما",
+   "text": "Ibrahima"
+  },
+  "en/name_kwaku.ogg": {
+   "key": "n:كواكو",
+   "text": "Kwaku"
+  },
+  "en/name_amadi.ogg": {
+   "key": "n:أمادي",
+   "text": "Amadi"
+  },
+  "en/name_suleiman.ogg": {
+   "key": "n:سليمان",
+   "text": "Suleiman"
+  },
+  "en/name_boubacar.ogg": {
+   "key": "n:بوبكر",
+   "text": "Boubacar"
+  },
+  "en/name_bruno.ogg": {
+   "key": "n:برونو",
+   "text": "Bruno"
+  },
+  "en/name_thiago.ogg": {
+   "key": "n:تياغو",
+   "text": "Thiago"
+  },
+  "en/name_mateo.ogg": {
+   "key": "n:ماتيو",
+   "text": "Mateo"
+  },
+  "en/name_rafa.ogg": {
+   "key": "n:رافا",
+   "text": "Rafa"
+  },
+  "en/name_lucas.ogg": {
+   "key": "n:لوكاس",
+   "text": "Lucas"
+  },
+  "en/name_diego.ogg": {
+   "key": "n:دييغو",
+   "text": "Diego"
+  },
+  "en/name_santi.ogg": {
+   "key": "n:سانتي",
+   "text": "Santi"
+  },
+  "en/name_kaio.ogg": {
+   "key": "n:كايو",
+   "text": "Kaio"
+  },
+  "en/name_nico.ogg": {
+   "key": "n:نيكو",
+   "text": "Nico"
+  },
+  "en/name_andre.ogg": {
+   "key": "n:أندريه",
+   "text": "Andre"
+  },
+  "en/name_fabio.ogg": {
+   "key": "n:فابيو",
+   "text": "Fabio"
+  },
+  "en/name_enzo.ogg": {
+   "key": "n:إنزو",
+   "text": "Enzo"
+  },
+  "en/name_marco.ogg": {
+   "key": "n:ماركو",
+   "text": "Marco"
+  },
+  "en/name_leo.ogg": {
+   "key": "n:ليو",
+   "text": "Leo"
+  },
+  "en/name_hector.ogg": {
+   "key": "n:هيكتور",
+   "text": "Hector"
+  },
+  "en/name_dani.ogg": {
+   "key": "n:داني",
+   "text": "Dani"
+  },
+  "en/name_ricardo.ogg": {
+   "key": "n:ريكاردو",
+   "text": "Ricardo"
+  },
+  "en/name_alvaro.ogg": {
+   "key": "n:ألفارو",
+   "text": "Alvaro"
+  },
+  "en/name_joao.ogg": {
+   "key": "n:خواو",
+   "text": "Joao"
+  },
+  "en/name_adrian.ogg": {
+   "key": "n:أدريان",
+   "text": "Adrian"
+  },
+  "en/name_luka.ogg": {
+   "key": "n:لوكا",
+   "text": "Luka"
+  },
+  "en/name_hugo.ogg": {
+   "key": "n:هوغو",
+   "text": "Hugo"
+  },
+  "en/name_max.ogg": {
+   "key": "n:ماكس",
+   "text": "Max"
+  },
+  "en/name_oliver.ogg": {
+   "key": "n:أوليفر",
+   "text": "Oliver"
+  },
+  "en/name_victor.ogg": {
+   "key": "n:فيكتور",
+   "text": "Victor"
+  },
+  "en/name_martin.ogg": {
+   "key": "n:مارتن",
+   "text": "Martin"
+  },
+  "en/name_julian.ogg": {
+   "key": "n:جوليان",
+   "text": "Julian"
+  },
+  "en/name_thomas.ogg": {
+   "key": "n:توماس",
+   "text": "Thomas"
+  },
+  "en/name_daniel.ogg": {
+   "key": "n:دانيال",
+   "text": "Daniel"
+  },
+  "en/name_noah.ogg": {
+   "key": "n:نوح",
+   "text": "Noah"
+  },
+  "en/name_paul.ogg": {
+   "key": "n:بول",
+   "text": "Paul"
+  },
+  "en/name_simon.ogg": {
+   "key": "n:سيمون",
+   "text": "Simon"
+  },
+  "en/name_alex.ogg": {
+   "key": "n:أليكس",
+   "text": "Alex"
+  },
+  "en/name_henrik.ogg": {
+   "key": "n:هنريك",
+   "text": "Henrik"
+  },
+  "en/name_louis.ogg": {
+   "key": "n:لويس",
+   "text": "Louis"
+  },
+  "en/name_theo.ogg": {
+   "key": "n:ثيو",
+   "text": "Theo"
+  },
+  "en/name_karl.ogg": {
+   "key": "n:كارل",
+   "text": "Karl"
+  },
+  "en/name_anton.ogg": {
+   "key": "n:أنطون",
+   "text": "Anton"
+  },
+  "en/name_haru.ogg": {
+   "key": "n:هارو",
+   "text": "Haru"
+  },
+  "en/name_kenji.ogg": {
+   "key": "n:كينجي",
+   "text": "Kenji"
+  },
+  "en/name_ryo.ogg": {
+   "key": "n:ريو",
+   "text": "Ryo"
+  },
+  "en/name_sora.ogg": {
+   "key": "n:سورا",
+   "text": "Sora"
+  },
+  "en/name_takumi.ogg": {
+   "key": "n:تاكومي",
+   "text": "Takumi"
+  },
+  "en/name_yuta.ogg": {
+   "key": "n:يوتا",
+   "text": "Yuta"
+  },
+  "en/name_daiki.ogg": {
+   "key": "n:دايكي",
+   "text": "Daiki"
+  },
+  "en/name_kaito.ogg": {
+   "key": "n:كايتو",
+   "text": "Kaito"
+  },
+  "en/name_ren.ogg": {
+   "key": "n:رين",
+   "text": "Ren"
+  },
+  "en/name_shun.ogg": {
+   "key": "n:شون",
+   "text": "Shun"
+  },
+  "en/name_nobu.ogg": {
+   "key": "n:نوبو",
+   "text": "Nobu"
+  },
+  "en/name_akira.ogg": {
+   "key": "n:أكيرا",
+   "text": "Akira"
+  },
+  "en/name_jin.ogg": {
+   "key": "n:جين",
+   "text": "Jin"
+  },
+  "en/name_masao.ogg": {
+   "key": "n:ماساو",
+   "text": "Masao"
+  },
+  "en/name_tomoki.ogg": {
+   "key": "n:توموكي",
+   "text": "Tomoki"
+  },
+  "en/name_ken.ogg": {
+   "key": "n:كين",
+   "text": "Ken"
+  },
+  "en/name_shota.ogg": {
+   "key": "n:شوتا",
+   "text": "Shota"
+  },
+  "en/name_hiro.ogg": {
+   "key": "n:هيرو",
+   "text": "Hiro"
+  },
+  "en/name_naoki.ogg": {
+   "key": "n:ناوكي",
+   "text": "Naoki"
+  },
+  "en/team_mar.ogg": {
+   "key": "t:mar",
+   "text": "Morocco"
+  },
+  "en/team_egy.ogg": {
+   "key": "t:egy",
+   "text": "Egypt"
+  },
+  "en/team_alg.ogg": {
+   "key": "t:alg",
+   "text": "Algeria"
+  },
+  "en/team_tun.ogg": {
+   "key": "t:tun",
+   "text": "Tunisia"
+  },
+  "en/team_ksa.ogg": {
+   "key": "t:ksa",
+   "text": "Saudi Arabia"
+  },
+  "en/team_qat.ogg": {
+   "key": "t:qat",
+   "text": "Qatar"
+  },
+  "en/team_sen.ogg": {
+   "key": "t:sen",
+   "text": "Senegal"
+  },
+  "en/team_nga.ogg": {
+   "key": "t:nga",
+   "text": "Nigeria"
+  },
+  "en/team_bra.ogg": {
+   "key": "t:bra",
+   "text": "Brazil"
+  },
+  "en/team_arg.ogg": {
+   "key": "t:arg",
+   "text": "Argentina"
+  },
+  "en/team_fra.ogg": {
+   "key": "t:fra",
+   "text": "France"
+  },
+  "en/team_esp.ogg": {
+   "key": "t:esp",
+   "text": "Spain"
+  },
+  "en/team_eng.ogg": {
+   "key": "t:eng",
+   "text": "England"
+  },
+  "en/team_ger.ogg": {
+   "key": "t:ger",
+   "text": "Germany"
+  },
+  "en/team_por.ogg": {
+   "key": "t:por",
+   "text": "Portugal"
+  },
+  "en/team_jpn.ogg": {
+   "key": "t:jpn",
+   "text": "Japan"
+  }
+ }
+}

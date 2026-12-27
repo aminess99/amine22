@@ -1,0 +1,684 @@
+{
+ "crowd/calm.ogg": {
+  "seconds": 8.2,
+  "rate": 48000,
+  "channels": 1,
+  "loop": true,
+  "rms_db": -24.0,
+  "peak_db": -10.8,
+  "edit": "طبقتان، تسوية المستوى، تكرار بلا فاصل",
+  "sources": [
+   {
+    "id": 354057,
+    "title": "Crowd5.wav",
+    "author": "eeease",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/s/354057/"
+   },
+   {
+    "id": 410866,
+    "title": "crowd_warmup.wav",
+    "author": "djnicke",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/s/410866/"
+   }
+  ]
+ },
+ "crowd/excited.ogg": {
+  "seconds": 8.8,
+  "rate": 48000,
+  "channels": 1,
+  "loop": true,
+  "rms_db": -20.0,
+  "peak_db": -8.8,
+  "edit": "تسوية المستوى، تكرار بلا فاصل",
+  "sources": [
+   {
+    "id": 201203,
+    "title": "Syracuse Dome Cheering.wav",
+    "author": "jjhouse4",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/201203/"
+   }
+  ]
+ },
+ "crowd/kickoff.ogg": {
+  "seconds": 9.05,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -20.0,
+  "peak_db": -2.3,
+  "edit": "قص وتلاشٍ",
+  "sources": [
+   {
+    "id": 237676,
+    "title": "Football Crowd - Minute Silence then whistle blow",
+    "author": "Quistard",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/237676/"
+   }
+  ]
+ },
+ "crowd/miss1.ogg": {
+  "seconds": 4.5,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -21.0,
+  "peak_db": -3.4,
+  "edit": "قص وتلاشٍ",
+  "sources": [
+   {
+    "id": 237675,
+    "title": "Football Crowd - 3 Near miss 2",
+    "author": "Quistard",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/237675/"
+   }
+  ]
+ },
+ "crowd/miss2.ogg": {
+  "seconds": 4.8,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -21.0,
+  "peak_db": -2.9,
+  "edit": "قص وتلاشٍ",
+  "sources": [
+   {
+    "id": 237682,
+    "title": "Football Crowd - Near miss Ooh 3",
+    "author": "Quistard",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/237682/"
+   }
+  ]
+ },
+ "crowd/miss3.ogg": {
+  "seconds": 4.8,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -21.0,
+  "peak_db": -3.4,
+  "edit": "قص وتلاشٍ",
+  "sources": [
+   {
+    "id": 237683,
+    "title": "Football Crowd - Near Miss ooh",
+    "author": "Quistard",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/237683/"
+   }
+  ]
+ },
+ "crowd/boo1.ogg": {
+  "seconds": 7.0,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -22.0,
+  "peak_db": -6.3,
+  "edit": "قص وتلاشٍ",
+  "sources": [
+   {
+    "id": 557189,
+    "title": "JM_AMB_INT_Crowd Sport 01 - Booing.wav",
+    "author": "Julien Matthey",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/s/557189/"
+   }
+  ]
+ },
+ "crowd/boo2.ogg": {
+  "seconds": 5.3,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -22.0,
+  "peak_db": -5.5,
+  "edit": "قص وتلاشٍ",
+  "sources": [
+   {
+    "id": 336997,
+    "title": "boo 01.wav",
+    "author": "Corsica_S (tim.kahn)",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/336997/"
+   }
+  ]
+ },
+ "crowd/clap1.ogg": {
+  "seconds": 9.0,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -23.0,
+  "peak_db": -2.3,
+  "edit": "قص وتلاشٍ",
+  "sources": [
+   {
+    "id": 1922,
+    "title": "rbh Applause 02 big.WAV",
+    "author": "RHumphries",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/1922/"
+   }
+  ]
+ },
+ "crowd/clap2.ogg": {
+  "seconds": 7.0,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -23.0,
+  "peak_db": -0.8,
+  "edit": "قص وتلاشٍ",
+  "sources": [
+   {
+    "id": 415821,
+    "title": "AMBIENCE MANIFESTATION SANT CELONI APPLAUSE",
+    "author": "marsal.oido",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/415821/"
+   }
+  ]
+ },
+ "crowd/chant1.ogg": {
+  "seconds": 7.22,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -21.0,
+  "peak_db": -7.4,
+  "edit": "لحن أصلي معزوف بأصوات جماعية مسجلة، مع تصفيق مولّد",
+  "sources": [
+   {
+    "id": 256013,
+    "title": "Group of people chanting oooh",
+    "author": "Jagadamba",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/256013/"
+   },
+   {
+    "id": 201203,
+    "title": "Syracuse Dome Cheering.wav",
+    "author": "jjhouse4",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/201203/"
+   },
+   {
+    "id": 237678,
+    "title": "Football Crowd - Goal- Cheer - Southampton Vs Hull at Saint Mary's Stadium.wav",
+    "author": "Quistard",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/237678/"
+   }
+  ]
+ },
+ "crowd/chant2.ogg": {
+  "seconds": 7.22,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -21.0,
+  "peak_db": -7.9,
+  "edit": "لحن أصلي معزوف بأصوات جماعية مسجلة، مع تصفيق مولّد",
+  "sources": [
+   {
+    "id": 256013,
+    "title": "Group of people chanting oooh",
+    "author": "Jagadamba",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/256013/"
+   },
+   {
+    "id": 201203,
+    "title": "Syracuse Dome Cheering.wav",
+    "author": "jjhouse4",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/201203/"
+   },
+   {
+    "id": 237678,
+    "title": "Football Crowd - Goal- Cheer - Southampton Vs Hull at Saint Mary's Stadium.wav",
+    "author": "Quistard",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/237678/"
+   }
+  ]
+ },
+ "crowd/chant3.ogg": {
+  "seconds": 7.22,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -21.0,
+  "peak_db": -6.0,
+  "edit": "لحن أصلي معزوف بأصوات جماعية مسجلة، مع تصفيق مولّد",
+  "sources": [
+   {
+    "id": 256013,
+    "title": "Group of people chanting oooh",
+    "author": "Jagadamba",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/256013/"
+   },
+   {
+    "id": 201203,
+    "title": "Syracuse Dome Cheering.wav",
+    "author": "jjhouse4",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/201203/"
+   },
+   {
+    "id": 237678,
+    "title": "Football Crowd - Goal- Cheer - Southampton Vs Hull at Saint Mary's Stadium.wav",
+    "author": "Quistard",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/237678/"
+   }
+  ]
+ },
+ "goals/goal1.ogg": {
+  "seconds": 12.0,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -17.0,
+  "peak_db": -4.8,
+  "edit": "قص وتلاشٍ",
+  "sources": [
+   {
+    "id": 237678,
+    "title": "Football Crowd - Goal- Cheer - Southampton Vs Hull at Saint Mary's Stadium.wav",
+    "author": "Quistard",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/237678/"
+   }
+  ]
+ },
+ "goals/goal2.ogg": {
+  "seconds": 9.0,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -17.0,
+  "peak_db": -3.8,
+  "edit": "مزج هتافين",
+  "sources": [
+   {
+    "id": 201203,
+    "title": "Syracuse Dome Cheering.wav",
+    "author": "jjhouse4",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/201203/"
+   },
+   {
+    "id": 237678,
+    "title": "Football Crowd - Goal- Cheer - Southampton Vs Hull at Saint Mary's Stadium.wav",
+    "author": "Quistard",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/237678/"
+   }
+  ]
+ },
+ "ball/light1.ogg": {
+  "seconds": 0.24,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -16.5,
+  "peak_db": -1.0,
+  "edit": "قص، مع نبضة منخفضة مولّدة",
+  "sources": [
+   {
+    "id": 420163,
+    "title": "08 Football - Kicks.wav",
+    "author": "14GPanskaValaChristoffer",
+    "license": "CC BY 4.0",
+    "url": "https://freesound.org/s/420163/"
+   }
+  ]
+ },
+ "ball/light2.ogg": {
+  "seconds": 0.24,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -19.2,
+  "peak_db": -1.0,
+  "edit": "قص، مع نبضة منخفضة مولّدة",
+  "sources": [
+   {
+    "id": 261267,
+    "title": "Soccer Kick.wav",
+    "author": "musita182",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/s/261267/"
+   }
+  ]
+ },
+ "ball/light3.ogg": {
+  "seconds": 0.24,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -17.8,
+  "peak_db": -1.0,
+  "edit": "قص، مع نبضة منخفضة مولّدة",
+  "sources": [
+   {
+    "id": 446639,
+    "title": "Ball Kick",
+    "author": "Nicolas4677",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/s/446639/"
+   }
+  ]
+ },
+ "ball/strong1.ogg": {
+  "seconds": 0.24,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -17.2,
+  "peak_db": -1.0,
+  "edit": "قص، مع نبضة منخفضة مولّدة",
+  "sources": [
+   {
+    "id": 497972,
+    "title": "17_Football kick-1.wav",
+    "author": "16HPanskaResatko_Matej",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/s/497972/"
+   }
+  ]
+ },
+ "ball/strong2.ogg": {
+  "seconds": 0.24,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -18.8,
+  "peak_db": -1.0,
+  "edit": "قص، مع نبضة منخفضة مولّدة",
+  "sources": [
+   {
+    "id": 433722,
+    "title": "Soccer Kicking a football",
+    "author": "dersuperanton",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/433722/"
+   }
+  ]
+ },
+ "ball/strong3.ogg": {
+  "seconds": 0.24,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -14.0,
+  "peak_db": -1.0,
+  "edit": "قص، مع نبضة منخفضة مولّدة",
+  "sources": [
+   {
+    "id": 37156,
+    "title": "soccer kick 01.wav",
+    "author": "volivieri",
+    "license": "CC BY 4.0",
+    "url": "https://freesound.org/s/37156/"
+   }
+  ]
+ },
+ "ball/bounce1.ogg": {
+  "seconds": 0.2,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -18.1,
+  "peak_db": -1.0,
+  "edit": "تنعيم الحدة ليشبه العشب (الأصل على خشب)",
+  "sources": [
+   {
+    "id": 521825,
+    "title": "SoccerBallKick.wav",
+    "author": "purchasing102",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/s/521825/"
+   }
+  ]
+ },
+ "ball/bounce2.ogg": {
+  "seconds": 0.2,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -18.6,
+  "peak_db": -1.0,
+  "edit": "تنعيم الحدة ليشبه العشب (الأصل على خشب)",
+  "sources": [
+   {
+    "id": 521825,
+    "title": "SoccerBallKick.wav",
+    "author": "purchasing102",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/s/521825/"
+   }
+  ]
+ },
+ "ball/bounce3.ogg": {
+  "seconds": 0.2,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -16.4,
+  "peak_db": -1.0,
+  "edit": "تنعيم الحدة ليشبه العشب (الأصل على خشب)",
+  "sources": [
+   {
+    "id": 521825,
+    "title": "SoccerBallKick.wav",
+    "author": "purchasing102",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/s/521825/"
+   }
+  ]
+ },
+ "ball/post1.ogg": {
+  "seconds": 0.9,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -22.4,
+  "peak_db": -1.0,
+  "edit": "قص، مع رنين معدني مولّد",
+  "sources": [
+   {
+    "id": 420164,
+    "title": "07 Football - Goalpost.wav",
+    "author": "14GPanskaValaChristoffer",
+    "license": "CC BY 4.0",
+    "url": "https://freesound.org/s/420164/"
+   }
+  ]
+ },
+ "ball/post2.ogg": {
+  "seconds": 0.9,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -19.8,
+  "peak_db": -1.0,
+  "edit": "قص، مع رنين معدني مولّد",
+  "sources": [
+   {
+    "id": 420164,
+    "title": "07 Football - Goalpost.wav",
+    "author": "14GPanskaValaChristoffer",
+    "license": "CC BY 4.0",
+    "url": "https://freesound.org/s/420164/"
+   }
+  ]
+ },
+ "ball/post3.ogg": {
+  "seconds": 0.9,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -21.9,
+  "peak_db": -1.0,
+  "edit": "قص، مع رنين معدني مولّد",
+  "sources": [
+   {
+    "id": 420164,
+    "title": "07 Football - Goalpost.wav",
+    "author": "14GPanskaValaChristoffer",
+    "license": "CC BY 4.0",
+    "url": "https://freesound.org/s/420164/"
+   }
+  ]
+ },
+ "ball/net1.ogg": {
+  "seconds": 1.09,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -21.9,
+  "peak_db": -1.0,
+  "edit": "قص (كرة جرس تصيب الشبكة)",
+  "sources": [
+   {
+    "id": 343446,
+    "title": "Ball rolls and hits net 5.WAV",
+    "author": "luminadii",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/343446/"
+   }
+  ]
+ },
+ "ball/net2.ogg": {
+  "seconds": 1.0,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -23.0,
+  "peak_db": -1.0,
+  "edit": "قص (كرة جرس تصيب الشبكة)",
+  "sources": [
+   {
+    "id": 343441,
+    "title": "Ball rolls and hits net 4.WAV",
+    "author": "luminadii",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/343441/"
+   }
+  ]
+ },
+ "referee/short.ogg": {
+  "seconds": 0.33,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -12.0,
+  "peak_db": -1.0,
+  "edit": "قص",
+  "sources": [
+   {
+    "id": 495365,
+    "title": "coach_whistle_33_short.wav",
+    "author": "kirkpatrick.live",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/495365/"
+   }
+  ]
+ },
+ "referee/foul.ogg": {
+  "seconds": 1.15,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -14.1,
+  "peak_db": -1.0,
+  "edit": "قص",
+  "sources": [
+   {
+    "id": 495334,
+    "title": "coach_whistle_02_hard_stop.wav",
+    "author": "kirkpatrick.live",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/495334/"
+   }
+  ]
+ },
+ "referee/start.ogg": {
+  "seconds": 1.53,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -12.3,
+  "peak_db": -1.0,
+  "edit": "قص",
+  "sources": [
+   {
+    "id": 495335,
+    "title": "coach_whistle_01_hard.wav",
+    "author": "kirkpatrick.live",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/495335/"
+   }
+  ]
+ },
+ "referee/half.ogg": {
+  "seconds": 3.02,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -12.9,
+  "peak_db": -1.0,
+  "edit": "تركيب: قصيرة ثم طويلة",
+  "sources": [
+   {
+    "id": 495365,
+    "title": "coach_whistle_33_short.wav",
+    "author": "kirkpatrick.live",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/495365/"
+   },
+   {
+    "id": 495355,
+    "title": "coach_whistle_11_long.wav",
+    "author": "kirkpatrick.live",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/495355/"
+   }
+  ]
+ },
+ "referee/full.ogg": {
+  "seconds": 3.66,
+  "rate": 48000,
+  "channels": 1,
+  "loop": false,
+  "rms_db": -13.2,
+  "peak_db": -1.0,
+  "edit": "تركيب: قصيرتان ثم طويلة",
+  "sources": [
+   {
+    "id": 495365,
+    "title": "coach_whistle_33_short.wav",
+    "author": "kirkpatrick.live",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/495365/"
+   },
+   {
+    "id": 495355,
+    "title": "coach_whistle_11_long.wav",
+    "author": "kirkpatrick.live",
+    "license": "CC BY 3.0",
+    "url": "https://freesound.org/s/495355/"
+   }
+  ]
+ }
+}
