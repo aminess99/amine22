@@ -1,0 +1,77 @@
+{
+ "shooting/kick_1": {
+  "frame": 298,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "shooting/kick_2": {
+  "frame": 175,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "shooting/kick_3": {
+  "frame": 67,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "shooting/kick_4": {
+  "frame": 149,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "shooting/kick_5": {
+  "frame": 204,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "shooting/kick_6": {
+  "frame": 202,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "shooting/leg_kick_1": {
+  "frame": 213,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "shooting/leg_kick_2": {
+  "frame": 160,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "shooting/leg_kick_3": {
+  "frame": 172,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "shooting/leg_kick_4": {
+  "frame": 169,
+  "foot": "right",
+  "method": "أقصى سرعة للقدم (تقدير آلي)"
+ },
+ "heading/jump_1": {
+  "frame": 75,
+  "foot": null,
+  "method": "أعلى نقطة في القفز (تقدير آلي)"
+ },
+ "heading/jump_high": {
+  "frame": 107,
+  "foot": null,
+  "method": "أعلى نقطة في القفز (تقدير آلي)"
+ },
+ "heading/jump_high_2": {
+  "frame": 97,
+  "foot": null,
+  "method": "أعلى نقطة في القفز (تقدير آلي)"
+ },
+ "heading/jump_run": {
+  "frame": 104,
+  "foot": null,
+  "method": "أعلى نقطة في القفز (تقدير آلي)"
+ },
+ "heading/jump_run_2": {
+  "frame": 93,
+  "foot": null,
+  "method": "أعلى نقطة في القفز (تقدير آلي)"
+ }
+}

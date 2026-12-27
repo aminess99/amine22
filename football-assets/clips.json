@@ -1,0 +1,22 @@
+{
+  "sources": {
+    "cmu": {"repo": "rxr1/cmu-mocap-glb", "rev": "4073cb49739bdee8296f4bc5081f895daaed755c"},
+    "100style": {"repo": "codepawl/100style-glb", "rev": "17ebff7d6ae49df7fb4117cdc8bd635c2e7d3dd3"}
+  },
+  "clips": {
+    "locomotion": {
+      "idle": "100style:Neutral_ID", "walk": "100style:Neutral_FW", "run": "100style:Neutral_FR", "walk_back": "100style:Neutral_BW", "run_back": "100style:Neutral_BR",
+      "walk_side": "100style:Neutral_SW", "run_side": "100style:Neutral_SR", "walk_run_changes": "100style:Neutral_TR1", "hurried_run": "100style:Rushed_FR",
+      "idle_2": "cmu:140_07", "jog": "cmu:104_04", "jog_start": "cmu:104_06", "jog_stop": "cmu:104_09", "run_start": "cmu:104_53", "run_start_2": "cmu:104_54", "run_stop": "cmu:104_56", "run_stop_2": "cmu:104_57",
+      "sprint": "cmu:09_01", "sprint_2": "cmu:09_05", "sprint_3": "cmu:09_06", "run_quick_stop": "cmu:127_05", "run_sudden_stop": "cmu:16_57", "run_sudden_stop_2": "cmu:16_08", "run_stop_run": "cmu:127_19", "run_stop_run_2": "cmu:128_07",
+      "veer_right": "cmu:16_49", "run_left": "cmu:128_02", "run_right": "cmu:128_03", "turn90_left": "cmu:16_51", "turn90_left_2": "cmu:16_52", "turn90_right": "cmu:16_53", "turn90_right_2": "cmu:16_54", "jog_turn90_left": "cmu:16_42", "jog_turn90_right": "cmu:16_44", "run_turn_right": "cmu:127_16",
+      "figure8": "cmu:143_04", "circles": "cmu:139_12", "wide_right": "cmu:102_06", "tight_right": "cmu:102_08"
+    },
+    "shooting": {"kick_1": "cmu:10_01", "kick_2": "cmu:10_02", "kick_3": "cmu:10_03", "kick_4": "cmu:10_05", "kick_5": "cmu:10_06", "kick_6": "cmu:11_01", "leg_kick_1": "cmu:74_03", "leg_kick_2": "cmu:74_04", "leg_kick_3": "cmu:74_05", "leg_kick_4": "cmu:74_06"},
+    "tackling": {"bump_a": "cmu:22_12", "bump_b": "cmu:23_12", "guard_zigzag": "cmu:102_26", "guard_forward": "cmu:102_22"},
+    "falling": {"slip": "cmu:90_17", "fall_face": "cmu:90_16", "rug_pull": "cmu:90_18", "stumble_spin": "cmu:105_59", "stumble_walk": "cmu:104_13", "dive_roll": "cmu:127_24", "dive_roll_2": "cmu:128_11", "getup_side": "cmu:140_04", "getup_back": "cmu:140_08", "getup_back_2": "cmu:140_09", "getup_face": "cmu:140_01"},
+    "goalkeeper": {"guard_stop": "cmu:102_23", "side_right": "cmu:102_24", "side_left": "cmu:102_25", "catch_throw": "cmu:143_20", "catch_throw_2": "cmu:141_11", "sidestep_big": "cmu:83_05"},
+    "heading": {"jump_1": "cmu:16_01", "jump_high": "cmu:16_03", "jump_high_2": "cmu:16_04", "jump_run": "cmu:75_03", "jump_run_2": "cmu:49_04"},
+    "celebrations": {"happy": "cmu:79_69", "happy_2": "cmu:80_43", "happy_3": "cmu:142_08", "superhero": "cmu:55_22", "aeroplane_run": "100style:Aeroplane_FR", "cartwheel": "cmu:90_02", "arguing": "cmu:80_48", "angry_talk": "cmu:18_10", "sad": "cmu:79_71", "sad_walk": "cmu:82_10", "angry_walk": "cmu:17_01"}
+  }
+}
