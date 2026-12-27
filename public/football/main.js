@@ -73,7 +73,7 @@
   function begin(a, b, extra) {
     Sound.start(); if (!W) { mode = 'load'; ui.innerHTML = `<section class="home">${ART}<div class="side"><h1>صافرة</h1><p class="wait">جارٍ تجهيز الملعب…</p></div></section>`; }
     if (matchMedia('(pointer:coarse)').matches) { const d = document.documentElement; d.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); }
-    if (!W) { const go = () => setTimeout(() => { if (world()) begin2(a, b, extra); }, 60); Promise.race([document.fonts?.load('40px Lalezar', 'صافرة') || 0, new Promise(r => setTimeout(r, 1500))]).then(go, go); return; }
+    if (!W) { const go = () => setTimeout(() => { if (world()) begin2(a, b, extra); }, 60); Promise.all([HUMAN.load(), Promise.race([document.fonts?.load('40px Lalezar', 'صافرة') || 0, new Promise(r => setTimeout(r, 1500))]).catch(() => { })]).then(go, noAssets); return; }
     begin2(a, b, extra);
   }
   function begin2(a, b, extra) {
@@ -152,7 +152,7 @@
     else {
       let fx = b.x, fz = b.z; if (m.state === 'goal') { fx = clamp(fx, -50, 50); }
       if (tall()) { fx = clamp(fx, -47, 47); const near = por ? 19 : 17; P = v3(fx - d * near, por ? 17 : 12.5, fz * .72); L = v3(fx + d * 5, 0, fz * .8); fov = por ? 56 : 42; }
-      else { const far = opt.cam === 'far'; fx = clamp(fx + (m.ball.owner ? m.dir[m.ball.owner.team] * 5 : 0), -47, 47); P = v3(fx * .97, far ? 22 : 16, fz * .72 + (far ? 37 : 28)); L = v3(fx, 0, fz * .72 - 1); fov = 34; }
+      else { const far = opt.cam === 'far'; fx = clamp(fx + (m.ball.owner ? m.dir[m.ball.owner.team] * 5 : 0), -47, 47); P = v3(fx * .97, far ? 19 : 13.6, fz * .74 + (far ? 41 : 31)); L = v3(fx, 0, fz * .74 - (far ? 6 : 4.6)); fov = 31; }
       if (m.state === 'set' && m.sp.type === 'corner' && !tall()) { P.y += 2; }
     }
     if (!cam.p || camSnap) { cam.p = P; cam.l = L; camSnap = false; } else { const q = 1 - Math.exp(-h * k); cam.p.lerp(P, q); cam.l.lerp(L, q); }
@@ -161,28 +161,35 @@
   let lastState = ''; const rd = $('radar'), rc = rd.getContext('2d');
   function radar() { const por = portrait(), w = rd.clientWidth * 2, h = rd.clientHeight * 2; if (rd.width !== w || rd.height !== h) { rd.width = w; rd.height = h; } const c = rc, d = m.dir[0] || 1, T2 = tall(), X = (x, z) => T2 ? (por ? [(z * d + 34) / 68 * w, (52.5 - x * d) / 105 * h] : [(x * d + 52.5) / 105 * w, (z * d + 34) / 68 * h]) : [(x + 52.5) / 105 * w, (z + 34) / 68 * h]; c.fillStyle = '#1f3d22'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffffff88'; c.lineWidth = 2; c.strokeRect(1, 1, w - 2, h - 2); c.beginPath(); if (por) { c.moveTo(0, h / 2); c.lineTo(w, h / 2); } else { c.moveTo(w / 2, 0); c.lineTo(w / 2, h); } c.stroke();
     for (const p of m.pl) { if (p.off) continue; const [x, y] = X(p.x, p.z), me = p === m.ctl; c.beginPath(); c.arc(x, y, me ? 8 : 5.5, 0, 7); c.fillStyle = m.kits[p.team].a; c.fill(); c.lineWidth = me ? 4 : 1.5; c.strokeStyle = me ? '#fff' : '#0009'; c.stroke(); } const [x, y] = X(m.ball.x, m.ball.z); c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fillStyle = '#ffe94a'; c.fill(); }
+  const pv = v3(0, 0, 0), stick = (el, x, y, z, k = '-50%') => { pv.set(x, y, z).project(W.cam); const on = pv.z < 1 && Math.abs(pv.x) < 1.05 && Math.abs(pv.y) < 1.05; el.style.transform = `translate(${((pv.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - pv.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,${k})`; return on; };
+  function tags() {
+    const p = m.ctl, on = mode === 'play' && !rep && !view && p && !p.off && ['play', 'set', 'dead'].includes(m.state), w = $('who'), g = $('mate'), P = $('pow'), t = passTo;
+    w.style.visibility = on && stick(w, p.x, 2.68, p.z, '-104%') ? 'visible' : 'hidden'; const gt = on && t && stick(g, t.x, 2.62, t.z, '-104%'); g.style.visibility = gt ? 'visible' : 'hidden'; if (gt && g.dataset.n !== t.name) { g.dataset.n = t.name; g.textContent = t.name; }
+    if (m.state === 'pen' || !on) P.style.transform = `translate(${innerWidth / 2}px,${innerHeight * .8}px) translate(-50%,-50%)`; else stick(P, p.x, -.32, p.z);
+  }
+  let passTo = null;
   function marks() {
-    W.hideMarks(); if (mode !== 'play' || rep) return; const p = m.ctl; if (m.state === 'pen') { const Q = m.pen; if (Q.human && Q.ph !== 'fly' && Q.ph !== 'done') { W.ret.visible = true; W.ret.position.set(52.5 * Q.s, Q.ay, Q.az * Q.s); } return; }
-    if (!p || p.off || !['play', 'set', 'dead'].includes(m.state)) return; W.ring.visible = W.arrow.visible = true; W.ring.position.set(p.x, 0, p.z); W.arrow.position.set(p.x, 2.35 + Math.sin(time * 5) * .06, p.z); W.arrow.rotation.y = time * 2;
+    passTo = null; W.hideMarks(); if (mode !== 'play' || rep) return; const p = m.ctl; if (m.state === 'pen') { const Q = m.pen; if (Q.human && Q.ph !== 'fly' && Q.ph !== 'done') { W.ret.visible = true; W.ret.position.set(52.5 * Q.s, Q.ay, Q.az * Q.s); } return; }
+    if (!p || p.off || !['play', 'set', 'dead'].includes(m.state)) return; W.ring.visible = W.arrow.visible = true; W.ring.position.set(p.x, 0, p.z); W.arrow.position.set(p.x, 2.2 + Math.sin(time * 5) * .05, p.z); W.arrow.quaternion.copy(W.cam.quaternion); W.mate.quaternion.copy(W.cam.quaternion);
     if (m.state === 'set' && m.sp.team === 0) { W.aim.visible = true; W.aim.position.set(m.ball.x, 0, m.ball.z); W.aim.rotation.y = m.sp.aim; }
-    const I = m.inp; if (m.state === 'play' && m.ball.owner === p && p.i) { const a = I.mag > .25 ? [I.x, I.z] : [Math.sin(p.rot), Math.cos(p.rot)], t = m.pickTarget(p, a[0], a[1], 9 + (held.pass || 0) * 30); if (t) { W.tgt.visible = true; W.tgt.position.set(t.x, 0, t.z); } }
+    const I = m.inp; if (m.state === 'play' && m.ball.owner === p && p.i) { const a = I.mag > .25 ? [I.x, I.z] : [Math.sin(p.rot), Math.cos(p.rot)], t = m.pickTarget(p, a[0], a[1], 9 + (held.pass || 0) * 30); if (t) { passTo = t; W.tgt.visible = true; W.tgt.position.set(t.x, 0, t.z); W.lane.visible = true; const b = m.ball, dx = t.x - b.x, dz = t.z - b.z, d = Math.hypot(dx, dz); W.lane.position.set(b.x, 0, b.z); W.lane.rotation.y = Math.atan2(dx, dz); W.lane.scale.set(1, 1, Math.max(.1, d - .7)); W.run.visible = t.sp > 2.5; W.run.position.set(t.x + Math.sin(t.rot) * 1.6, 0, t.z + Math.cos(t.rot) * 1.6); W.run.rotation.y = t.rot; W.mate.visible = true; W.mate.position.set(t.x, 2.2, t.z); } }
   }
 
   /* ---------- الحلقة ---------- */
-  let last = 0, fps = 0, fn = 0; const quality = () => { if (!W) return; const hi = opt.q === 'hi'; W.shadows(hi); squad.blob.visible = !hi; W.ratio(Math.min(devicePixelRatio || 1, hi ? 2 : safe.low ? 1.1 : phone ? 1.6 : 1.25)); };
+  let last = 0, fps = 0, fn = 0; const quality = () => { if (!W) return; const hi = opt.q === 'hi'; W.shadows(hi); squad.real(hi); W.ratio(Math.min(devicePixelRatio || 1, hi ? 2 : safe.low ? 1.1 : phone ? 1.6 : 1.25)); };
   function frame(t) {
     requestAnimationFrame(frame); if (!m || !W || mode === 'idle' || mode === 'load') { last = t; return; } const raw = (t - last) / 1000, h = Math.min(.05, raw || .016); last = t; time += h;
-    fps += raw; if (++fn === 90) { const a = fps / 90; if (a > .024 && a < .3 && mode === 'play' && !document.hidden) { if (W.pr > 1.05) W.ratio(Math.max(1, W.pr - .3)); else if (a > .034) { W.shadows(false); squad.blob.visible = true; } } fps = fn = 0; }
+    fps += raw; if (++fn === 90) { const a = fps / 90; if (a > .024 && a < .3 && mode === 'play' && !document.hidden) { if (W.pr > 1.05) W.ratio(Math.max(1, W.pr - .3)); else if (a > .034) { W.shadows(false); squad.real(false); } } fps = fn = 0; }
     if (mode === 'play' && !rep && !paused) { pads(); input(h); }
     if (!paused && !rep) { const n = Math.ceil(h / .0168); for (let i = 0; i < n; i++) { m.step(h / n); if (mode === 'play') record(h / n); if (paused) break; } if (mode === 'demo') { if (m.state === 'half') m.secondHalf(); if (m.state === 'goaldone') { m.afterGoal(); } if (m.state === 'end' && m.st > 2) demo(); } }
     let b = m.ball; if (rep) { const i = Math.floor(rep.t), f = frames[i], g = frames[Math.min(i + 1, frames.length - 1)]; if (!f || i >= frames.length - 1) endReplay(); else { b = drawSnap(f, g, rep.t - i); rep.t += h * 30 * (frames.length - rep.t < 85 ? .5 : .95); } }
     if (!rep) { b = m.ball; for (let i = 0; i < 23; i++) { const p = m.pl[i] || m.ref; if (p.off || p.ref && m.pens) { squad.hide(i); continue; } p.dy = p.dive ? p.dive.y : 1; squad.pose(i, p, time); } squad.flush(); }
-    W.setBall(b, h); squad.ballBlob(b); marks(); camera(h, b); joy = Math.max(0, joy - h * .16); W.u.joy.value = Math.max(joy, m.excite * .22); Sound.crowd(paused ? 0 : Math.max(m.excite, joy)); W.draw(h, clamp(b.x, -44, 44), clamp(b.z, -28, 28));
-    if (mode === 'play' && fn % 3 === 0) { radar(); const mi = m.pens ? 90 : m.min, cap = m.half * 45, x = Math.min(mi, cap), s = `${String(x | 0).padStart(2, '0')}:${String((x % 1) * 60 | 0).padStart(2, '0')}`; $('ck').textContent = m.pens ? 'ترجيح' : mi > cap ? `${cap}+${Math.ceil(mi - cap)}` : s; const p = m.ctl; if (p) { $('wn').textContent = `${p.num} ${p.name}`; $('ws').style.width = p.stam * 100 + '%'; } const pn = m.state === 'pen' || !!m.pens; hud.className = m.state.startsWith('goal') || m.state === 'end' ? 'calm' : ''; rd.hidden = pn; $('who').hidden = pn; hud.hidden = !!view || !!rep; }
+    W.setBall(b, h); squad.ballBlob(b); marks(); camera(h, b); joy = Math.max(0, joy - h * .16); W.u.joy.value = Math.max(joy, m.excite * .22); Sound.crowd(paused ? 0 : Math.max(m.excite, joy)); W.draw(h, clamp(b.x, -44, 44), clamp(b.z, -28, 28)); tags();
+    if (mode === 'play' && fn % 3 === 0) { radar(); const mi = m.pens ? 90 : m.min, cap = m.half * 45, x = Math.min(mi, cap), s = `${String(x | 0).padStart(2, '0')}:${String((x % 1) * 60 | 0).padStart(2, '0')}`; $('ck').textContent = m.pens ? 'ترجيح' : mi > cap ? `${cap}+${Math.ceil(mi - cap)}` : s; const p = m.ctl; if (p) { $('wn').textContent = p.name; $('ws').style.width = p.stam * 100 + '%'; } const pn = m.state === 'pen' || !!m.pens; hud.className = m.state.startsWith('goal') || m.state === 'end' ? 'calm' : ''; rd.hidden = pn; hud.hidden = !!view || !!rep; }
   }
   const size = () => { if (!W) return; W.size(innerWidth, innerHeight); camSnap = true; };
   const fail = t => { running(false); mode = 'idle'; m = null; hud.hidden = true; ui.innerHTML = `<section class="home">${ART}<div class="side"><h1>صافرة</h1><p>${t}</p><button class="go" data-a="reload">إعادة التشغيل</button></div></section>`; };
-  A.reload = () => location.reload();
+  A.reload = () => location.reload(); const noAssets = () => fail('تعذر تحميل ملفات اللاعبين. تحقق من الاتصال، ثم أعد التشغيل.');
   function world() {
     if (W) return true;
     try {
@@ -198,5 +205,5 @@
   };
   addEventListener('resize', size); window.SAF = { get m() { return m; }, get W() { return W; }, get mode() { return mode; }, get rep() { return rep; }, opt, A, safe, back }; requestAnimationFrame(frame);
   if (phone) { mode = 'idle'; $('gl').hidden = true; show('home'); }
-  else if (world()) { running(false); demo(); show('home'); document.fonts?.load('40px Lalezar', 'صافرة').then(() => W.reboard()).catch(() => { }); }
+  else HUMAN.load().then(() => { if (!world()) return; running(false); demo(); show('home'); document.fonts?.load('40px Lalezar', 'صافرة').then(() => W.reboard()).catch(() => { }); }, noAssets);
 }

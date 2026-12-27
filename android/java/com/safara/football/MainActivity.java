@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
             String path = r.getUrl().getPath();
             if (HOST.equals(r.getUrl().getHost()) && path != null && path.length() > 1) {
                 try {
-                    boolean text = !path.endsWith(".woff2");
+                    boolean text = path.endsWith(".html") || path.endsWith(".js") || path.endsWith(".css") || path.endsWith(".txt");
                     return new WebResourceResponse(mime(path), text ? "utf-8" : null, getAssets().open("www" + path));
                 } catch (IOException ignored) { }
             }
@@ -133,6 +133,9 @@ public class MainActivity extends Activity {
         if (p.endsWith(".js")) return "text/javascript";
         if (p.endsWith(".css")) return "text/css";
         if (p.endsWith(".woff2")) return "font/woff2";
+        if (p.endsWith(".jpg")) return "image/jpeg";
+        if (p.endsWith(".webp")) return "image/webp";
+        if (p.endsWith(".bin")) return "application/octet-stream";
         return "text/plain";
     }
 }

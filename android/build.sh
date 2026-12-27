@@ -5,9 +5,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 KEY=${SAFARA_KEYSTORE:-$PWD/safara.keystore}; export SAFARA_PASS=${SAFARA_PASS:-safara-football}
-rm -rf build; mkdir -p build/assets/www build/three build/cls build/stub build/dex
+rm -rf build; mkdir -p build/assets/www/a build/three build/cls build/stub build/dex
 W=build/assets/www
 cp ../public/football/*.{js,css,html} fonts/*.woff2 fonts/fonts.css fonts/OFL-*.txt $W/
+cp ../public/football/a/* $W/a/
 (cd build/three && npm pack --silent three@0.159.0 >/dev/null && tar xzf three-*.tgz package/build/three.min.js package/LICENSE)
 cp build/three/package/build/three.min.js $W/; cp build/three/package/LICENSE $W/LICENSE-three.txt
 sed -i -e 's#https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js#three.min.js#' -e 's#https://fonts.googleapis.com/css2[^"]*#fonts.css#' $W/index.html

@@ -1,0 +1,179 @@
+/* اللاعبون: مجسم بشري واحد بعظام يُرسم لكل اللاعبين دفعة واحدة.
+   مصفوفات العظام وألوان كل لاعب في صورة أرقام صغيرة تقرؤها بطاقة الرسوم. */
+const N = 23, NB = 21, TW = NB * 3 + 5, RAD = Math.PI / 180;
+const HUMAN = { ready: null, load(base = 'a/') {
+  const img = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(f)); i.src = base + f; });
+  return this.ready ||= Promise.all([fetch(base + 'human.bin').then(r => { if (!r.ok) throw new Error('human.bin'); return r.arrayBuffer(); }), img('skin.jpg'), img('hair.webp'), img('shirt.webp'), img('crowd.webp')]).then(([b, skin, hair, shirt, crowd]) => {
+    const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); Object.assign(this, { h, b: b.slice(4 + n), skin, hair, shirt, crowd }); return this;
+  }).catch(e => { this.ready = null; throw e; });
+} };
+function canvasTex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+/* يحرر نسخة الصورة من الذاكرة بعد رفعها إلى بطاقة الرسوم */
+const freeAfter = t => { t.onUpdate = () => { t.onUpdate = null; const c = t.image; setTimeout(() => { c.width = c.height = 1; }, 0); }; return t; };
+/* ---------- رياضيات مصفوفات 3x3 مضغوطة ---------- */
+const mul3 = (o, a, b) => { for (let r = 0; r < 3; r++) { const x = a[r * 3], y = a[r * 3 + 1], z = a[r * 3 + 2]; o[r * 3] = x * b[0] + y * b[3] + z * b[6]; o[r * 3 + 1] = x * b[1] + y * b[4] + z * b[7]; o[r * 3 + 2] = x * b[2] + y * b[5] + z * b[8]; } return o; };
+const _x = new Float64Array(9), _y = new Float64Array(9), _z = new Float64Array(9), _t = new Float64Array(9), _l = new Float64Array(9);
+const RX = a => { const c = Math.cos(a), s = Math.sin(a); _x[0] = 1; _x[1] = _x[2] = _x[3] = _x[6] = 0; _x[4] = c; _x[5] = -s; _x[7] = s; _x[8] = c; return _x; };
+const RY = a => { const c = Math.cos(a), s = Math.sin(a); _y[4] = 1; _y[1] = _y[3] = _y[5] = _y[7] = 0; _y[0] = c; _y[2] = s; _y[6] = -s; _y[8] = c; return _y; };
+const RZ = a => { const c = Math.cos(a), s = Math.sin(a); _z[8] = 1; _z[2] = _z[5] = _z[6] = _z[7] = 0; _z[0] = c; _z[1] = -s; _z[3] = s; _z[4] = c; return _z; };
+/* ---------- الهيكل ---------- */
+class Skeleton {
+  constructor(h) {
+    this.par = h.rig.parent; this.off = h.rig.off; this.names = h.rig.bones; this.ix = {}; this.names.forEach((n, i) => { this.ix[n] = i; });
+    this.R = Array.from({ length: NB }, () => new Float64Array(9)); this.P = Array.from({ length: NB }, () => new Float64Array(3));
+    this.bR = h.bind.map(b => { const q = b.slice(0, 9); return [q[0], q[3], q[6], q[1], q[4], q[7], q[2], q[5], q[8]]; }); this.bP = h.bind.map(b => b.slice(9));
+    const I = this.ix; /* نقاط التلامس مع الأرض: [عظم، إزاحة، نصف قطر] */
+    this.cp = []; for (const s of ['L', 'R']) this.cp.push([I['foot' + s], [0, -.088, -.05], 0], [I['toe' + s], [0, -.034, 0], 0], [I['toe' + s], [0, -.03, .075], 0], [I['shin' + s], [0, 0, .01], .055], [I['hand' + s], [0, -.09, 0], .03], [I['fore' + s], [0, 0, 0], .045], [I['clav' + s], [s === 'L' ? .15 : -.15, 0, 0], .085]);
+    this.cp.push([I.hips, [.09, -.06, -.05], .1], [I.hips, [-.09, -.06, -.05], .1], [I.head, [0, .11, .02], .11], [I.chest, [0, .12, -.03], .1], [I.chest, [0, .12, .08], .08]);
+  }
+  /* يحسب كل العظام من زوايا المفاصل؛ يعيد أدنى نقطة قبل تثبيت الارتفاع */
+  solve(p, yaw, scale = 1) {
+    const { R, P, off, par } = this, D = DI, set = (i, m) => { const q = par[i]; mul3(R[i], R[q], m); const o = off[i], a = R[q]; P[i][0] = P[q][0] + a[0] * o[0] + a[1] * o[1] + a[2] * o[2]; P[i][1] = P[q][1] + a[3] * o[0] + a[4] * o[1] + a[5] * o[2]; P[i][2] = P[q][2] + a[6] * o[0] + a[7] * o[1] + a[8] * o[2]; };
+    const g = k => p[D[k]] * RAD, eu = (x, y, z) => mul3(_l, mul3(_t, RY(y), RZ(z)), RX(x));
+    P[0].fill(0); R[0].set(eu(g('hx'), yaw + g('hy'), g('hz')));
+    const sx = g('sx'), sy = g('sy'), sz = g('sz'), nx = g('nx'), ny = g('ny'); set(1, eu(sx * .45, sy * .4, sz * .45)); set(2, eu(sx * .55, sy * .6, sz * .55)); set(3, eu(nx * .45, ny * .4, 0)); set(4, eu(nx * .55, ny * .6, -sz * .4));
+    for (let k = 0; k < 2; k++) {
+      const s = k ? 'R' : 'L', m = k ? -1 : 1, a = 5 + k * 4, l = 13 + k * 4, F = p[D['aF' + s]], B = p[D['aB' + s]], el = Math.max(0, Math.max(B, Math.abs(F) * .9) - 50) * .24;
+      set(a, eu(0, 0, m * el * RAD)); const cB = Math.max(-10, B - (B > 50 ? el * .8 : 0)); mul3(_t, RX(-F * RAD), RZ(m * cB * RAD)); set(a + 1, mul3(_l, _t, RY(-m * g('aT' + s)))); set(a + 2, RX(-g('e' + s))); set(a + 3, RX(-g('w' + s)));
+      mul3(_t, RX(-g('f' + s)), RZ(m * g('b' + s))); set(l, mul3(_l, _t, RY(m * g('t' + s)))); set(l + 1, RX(g('k' + s))); set(l + 2, RX(-g('n' + s))); set(l + 3, RX(-g('o' + s)));
+    }
+    let lo = 9; for (const [i, o, r] of this.cp) { const a = R[i], y = P[i][1] + a[3] * o[0] + a[4] * o[1] + a[5] * o[2] - r; if (y < lo) lo = y; } return lo;
+  }
+}
+/* ---------- الحركة: سرعة + فعل + قصور ذاتي بين الحركات ---------- */
+class Animator {
+  constructor(h) {
+    this.sk = new Skeleton(h); this.g = bakeGaits(48); this.act = buildActs(); const n = 48, buf = new Array(ND);
+    this.g.forEach((c, i) => this.plant(c, GAITS[i], n));
+    this.st = Array.from({ length: N }, () => ({ t: -9, ph: 0, sp: 0, vx: 0, vz: 0, ax: 0, az: 0, yaw: 0, key: '', off: new Float64Array(ND), last: new Float64Array(ND), io: 9, y: .9, fy: 0, look: 0, x: 0, z: 0 })); this.a = new Float64Array(ND); this.b = buf; this.ball = null;
+  }
+  /* يثبّت القدم على العشب طوال الارتكاز: يحل الفخذ والركبة ليتحرك المشط للخلف بسرعة الجري نفسها */
+  plant(c, g, n) {
+    const K = this.sk, I = K.ix, C = g.con, fade = .13, cl = (v, a, b) => Math.max(a, Math.min(b, v)), air = t => g.air * Math.max(0, Math.cos(12.566 * (t - .43)));
+    /* ارتفاع الحوض: متوسط ناعم */
+    let Y = c.map((p, i) => air(i / n) - K.solve(p, 0)); for (let k = 0; k < 3; k++) Y = Y.map((_, i) => (Y[(i + n - 2) % n] + 2 * Y[(i + n - 1) % n] + 3 * Y[i] + 2 * Y[(i + 1) % n] + Y[(i + 2) % n]) / 9); const y0 = Math.min(...Y), ym = Y.reduce((a, b) => a + b) / n; Y = Y.map(v => ym + (v - ym) * .7 - .006);
+    /* لا يرتفع الحوض أكثر مما تصل إليه الساق الممدودة */
+    const LL = (() => { const z = new Array(ND).fill(0); K.solve(z, 0); return Math.hypot(...[0, 1, 2].map(k => K.P[I.thighL][k] - K.P[I.footL][k])); })() * .992, TO = Math.hypot(K.off[I.toeL][1], K.off[I.toeL][2]), TA = Math.atan2(K.off[I.toeL][2], -K.off[I.toeL][1]), sm = a => a.map((_, i) => (a[(i + n - 1) % n] + 2 * a[i] + a[(i + 1) % n]) / 4), m0 = Math.round(C * n); let zmid = 0;
+    { zmid = g.mid; const cap = new Array(n).fill(9); for (let u = 0; u <= m0; u++) { const p = c[u], pitch = (p[DI.hx] - p[DI.fL] + p[DI.kL] - p[DI.nL]) * RAD; K.solve(p, 0); const h = K.P[I.thighL], a = TA - pitch, az = zmid + g.len * (m0 / 2 - u) / n - Math.sin(a) * TO, ay = .036 + Math.cos(a) * TO, v = ay + Math.sqrt(Math.max(.01, LL * LL - (az - h[2]) ** 2)) - h[1]; cap[u] = Math.min(cap[u], v); const w = (u + n / 2) % n; cap[w] = Math.min(cap[w], v); } for (let k = 0; k < 10; k++) Y = sm(Y.map((v, i) => Math.min(v, cap[i]))); const over = Math.max(...Y.map((v, i) => v - cap[i])); if (over > 0) Y = Y.map(v => v - over * .8); }
+    const src = c.map(p => p.slice()), D = [];
+    for (const [s, o] of [['L', 0], ['R', .5]]) {
+      const F = DI['f' + s], Q = DI['k' + s], A = DI['n' + s], toe = I['toe' + s], d = [], m = Math.round(C * n), mid = Math.round(C * n * .5), zc = zmid;
+      for (let u = 0; u <= m; u++) {
+        const j = ((u - Math.round(o * n)) % n + n) % n, p = src[j].slice(), pitch = p[DI.hx] - p[F] + p[Q] - p[A]; K.solve(p, 0); const ty = .036 + Math.max(0, u < m * .3 ? Math.min(.045, K.P[toe][1] + Y[j] - .036) * (1 - u / m / .3) : 0) - Y[j], tz = zc + g.len * (mid - u) / n, f0 = p[F], k0 = p[Q], a0 = p[A], ev = () => { p[A] = p[DI.hx] - p[F] + p[Q] - pitch; K.solve(p, 0); return [K.P[toe][1] - ty, K.P[toe][2] - tz]; };
+        for (let it = 0; it < 14; it++) { const e = ev(); if (Math.hypot(...e) < 4e-4) break; p[F] += .5; const a = ev(); p[F] -= .5; p[Q] += .5; const b = ev(); p[Q] -= .5; const a1 = (a[0] - e[0]) * 2, a2 = (a[1] - e[1]) * 2, b1 = (b[0] - e[0]) * 2, b2 = (b[1] - e[1]) * 2, l = 2e-7, A1 = a1 * a1 + b1 * b1 + l, A2 = a1 * a2 + b1 * b2, A3 = a2 * a2 + b2 * b2 + l, q = A1 * A3 - A2 * A2, x = (-e[0] * A3 + e[1] * A2) / q, y = (-e[1] * A1 + e[0] * A2) / q; p[F] += cl(a1 * x + a2 * y, -10, 10); p[Q] = cl(p[Q] + cl(b1 * x + b2 * y, -10, 10), 4, 95); } ev(); d.push([p[F] - f0, p[Q] - k0, p[A] - a0]);
+      }
+      D.push([F, Q, A, o, m, d]);
+    }
+    const W = Math.round(fade * n), S = x => x * x * (3 - 2 * x);
+    for (const [F, Q, A, o, m, d] of D) for (let j = 0; j < n; j++) { const u = (j + Math.round(o * n)) % n; let q = [0, 0, 0]; if (u <= m) q = d[u]; else if (u - m < W) { const w = S(1 - (u - m) / W); q = d[m].map(v => v * w); } else if (n - u < W) { const w = S(1 - (n - u) / W); q = d[0].map(v => v * w); } c[j][F] = src[j][F] + q[0]; c[j][Q] = Math.max(2, src[j][Q] + q[1]); c[j][A] = src[j][A] + q[2]; }
+    c.len = g.len; c.y = Y;
+  }
+  gait(sp, ph, o) {
+    const G = this.g; let i = 0; while (i < 2 && GAITS[i + 1].v < sp) i++; const u = Math.max(0, Math.min(1, (sp - GAITS[i].v) / (GAITS[i + 1].v - GAITS[i].v))), n = 48, f = ((ph % 1) + 1) % 1 * n, a = Math.floor(f), w = f - a, A = G[i], B = G[i + 1], a1 = (a + 1) % n;
+    for (let d = 0; d < ND; d++) o[d] = (A[a][d] * (1 - w) + A[a1][d] * w) * (1 - u) + (B[a][d] * (1 - w) + B[a1][d] * w) * u; const air = A.air * (1 - u) + B.air * u; o[DI.lift] = air * Math.max(0, Math.cos(12.566 * (ph - .43))); this.gy = (A.y[a] * (1 - w) + A.y[a1] * w) * (1 - u) + (B.y[a] * (1 - w) + B.y[a1] * w) * u; return A.len * (1 - u) + B.len * u;
+  }
+  /* يعيد {y ارتفاع الحوض} ويملأ sk */
+  pose(i, s, time, scale) {
+    const S = this.st[i], dt = time - S.t, dx = s.x - S.x, dz = s.z - S.z, o = this.a, jump = dt <= 0 || dt > .2 || dx * dx + dz * dz > 6; const k = r => jump ? 1 : 1 - Math.exp(-dt * r);
+    if (dt === 0 && S.t > 0) { /* نفس اللحظة */ } else {
+      const vx = jump ? Math.sin(s.rot) * s.sp : dx / dt, vz = jump ? Math.cos(s.rot) * s.sp : dz / dt, ox = S.vx, oz = S.vz; S.vx += (vx - S.vx) * k(12); S.vz += (vz - S.vz) * k(12);
+      if (!jump) { S.ax += ((S.vx - ox) / dt - S.ax) * k(7); S.az += ((S.vz - oz) / dt - S.az) * k(7); } else S.ax = S.az = 0;
+      let dy = s.rot - S.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); S.yaw += dy * k(13);
+    }
+    const c = Math.cos(S.yaw), n = Math.sin(S.yaw), vf = S.vx * n + S.vz * c, vl = S.vx * c - S.vz * n, af = S.ax * n + S.az * c, al = S.ax * c - S.az * n, sp = Math.hypot(vf, vl), back = vf < -.25 * Math.abs(vl) - .15;
+    /* الأرجل تتجه مع الحركة والجذع يبقى باتجاه النظر */
+    let leg = sp > .35 ? Math.atan2(back ? -vl : vl, Math.abs(vf)) : 0; leg = Math.max(-1.15, Math.min(1.15, leg)) * Math.min(1, sp / 1.2); S.fy += (leg - S.fy) * k(9);
+    const len = this.gait(Math.max(sp, .9), S.ph, o) * scale; if (!jump) S.ph += (back ? -1 : 1) * sp * dt / len / Math.max(.55, Math.min(1, (sp - .25) / .9));
+    const { an, at } = s; let name = an === AN.kick ? 'kick' : an === AN.poke ? 'poke' : an === AN.slide ? 'slide' : an === AN.dive ? 'dive' : an === AN.head ? 'head' : an === AN.fall ? 'fall' : an === AN.hold ? 'hold' : an === AN.throwin ? (at > 98 ? 'throwgo' : 'throwin') : an === AN.party ? (sp > 1.5 ? 'party' + (1 + i % 2) : 'party0') : an === AN.spin ? 'spin' : an === AN.sad ? 'sad' : '', extra = 0;
+    const idle = this.act[i === 0 || i === 11 ? 'gk' : 'idle'], w = 1 - Math.max(0, Math.min(1, (sp - .25) / .9)); if (w > 0) { idle.at(time * .9 + i * 1.7, this.b); const q = w * w * (3 - 2 * w); for (let d = 0; d < ND; d++) o[d] += (this.b[d] - o[d]) * q; }
+    /* الميل مع التسارع والانعطاف */
+    const cl = (v, m) => Math.max(-m, Math.min(m, v)), mv = 1 - w; o[DI.hx] += cl(af * 1.5, 11) * mv * (back ? .5 : 1); o[DI.fL] += cl(af * 1.5, 11) * mv; o[DI.fR] += cl(af * 1.5, 11) * mv; o[DI.hz] -= cl(al * 2.1, 15) * mv; o[DI.sz] += cl(al * .7, 5) * mv; if (back) o[DI.hx] -= 7 * mv;
+    let mir = 0, ty = 0;
+    if (name) {
+      const A = this.act[name], tt = name === 'throwgo' ? at - 98.6 : at; A.at(name === 'kick' ? tt + .09 : name.startsWith('party') ? tt + i * .13 : tt, this.b); let q = this.b; mir = name === 'dive' ? s.side > 0 : name === 'kick' ? i % 5 === 2 : name === 'spin' ? s.side < 0 : name === 'slide' ? i % 3 === 1 : 0; if (mir) q = mirrorPose(q); if (name === 'dive') q[DI.lift] *= Math.max(.12, Math.min(1.5, (s.dy || 1) / 1.15));
+      if (A.used) { for (const d of A.used) o[d] = q[d]; } else for (let d = 0; d < ND; d++) o[d] = q[d];
+      if (name === 'spin') { const u = Math.min(1, at / .5); extra = s.side * u * u * (3 - 2 * u) * 6.2832; } if (name === 'dive' || name === 'slide' || name === 'fall') S.fy *= .8;
+    }
+    /* النظر إلى الكرة */
+    const free = !name || name === 'hold' || an === AN.sad; if (this.ball && free) { let a = Math.atan2(this.ball.x - s.x, this.ball.z - s.z) - S.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); ty = Math.abs(a) > 2.3 ? 0 : cl(a / RAD, 62); } S.look += (ty - S.look) * k(6); o[DI.ny] += S.look * .72; o[DI.sy] += S.look * .28;
+    /* مزج بالقصور الذاتي عند تغيّر الحركة */
+    const key = name || 'move'; if (key !== S.key) { for (let d = 0; d < ND; d++) S.off[d] = jump ? 0 : S.last[d] - o[d]; S.io = 0; S.key = key; } else if (!jump) S.io += dt; const bt = name === 'kick' || name === 'poke' ? .12 : .26; if (S.io < bt) { const u = 1 - S.io / bt, q = u * u * (3 - 2 * u); for (let d = 0; d < ND; d++) o[d] += S.off[d] * q; } for (let d = 0; d < ND; d++) S.last[d] = o[d];
+    o[DI.hy] += S.fy / RAD; o[DI.sy] -= S.fy / RAD * .85; o[DI.ny] -= S.fy / RAD * .15;
+    const lo = this.sk.solve(o, S.yaw + extra), full = name && !this.act[name].used, iq = w * w * (3 - 2 * w), y = full ? o[DI.lift] - lo : Math.max(this.gy * (1 - iq) - lo * iq, -lo - .012); S.y += (y - S.y) * (jump ? 1 : k(38)); if (S.y < y - .03) S.y = y - .03; S.t = time; S.x = s.x; S.z = s.z; return S.y * scale;
+  }
+}
+/* ---------- الرسم ---------- */
+const SKV = `
+attribute vec4 skI,skW,aux;attribute float part,ao,pid;uniform sampler2D bt;
+#define T(i) texelFetch(bt,ivec2(i,int(pid)),0)
+mat4 bone(float b){int i=int(b+.5)*3;vec4 a=T(i),c=T(i+1),d=T(i+2);return mat4(a.x,c.x,d.x,0.,a.y,c.y,d.y,0.,a.z,c.z,d.z,0.,a.w,c.w,d.w,1.);}
+`, SKM = 'mat4 SM=bone(skI.x)*skW.x+bone(skI.y)*skW.y+bone(skI.z)*skW.z+bone(skI.w)*skW.w;';
+class Squad {
+  constructor(scene, lvl = 2) {
+    this.lvl = lvl; const g = this.g = new THREE.Group(); scene.add(g); const H = HUMAN, h = H.h; this.an = new Animator(h); this.sk = this.an.sk;
+    this.data = new Float32Array(TW * N * 4); this.bt = new THREE.DataTexture(this.data, TW, N, THREE.RGBAFormat, THREE.FloatType); this.bt.needsUpdate = true;
+    const px = lvl > 1 ? 2048 : lvl ? 1024 : 512, tx = (im, w, hh) => { const t = freeAfter(canvasTex(w, hh, x => x.drawImage(im, 0, 0, w, hh))); t.flipY = false; return t; }; const skin = tx(H.skin, px, px), hair = tx(H.hair, lvl > 1 ? 1024 : 512, lvl > 1 ? 1024 : 512);
+    this.kw = lvl > 1 ? 1024 : 512; this.kc = document.createElement('canvas'); this.kc.width = this.kw; this.kc.height = this.kw / 2 * 5; this.kit = new THREE.CanvasTexture(this.kc); this.kit.colorSpace = THREE.SRGBColorSpace; this.kit.flipY = false; this.kit.anisotropy = 4;
+    this.dig = canvasTex(1024, 128, (x, w, hh) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, hh); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 124px "Arial Black",Impact,"Roboto Condensed",sans-serif'; for (let i = 0; i < 10; i++) { x.save(); x.translate((i + .5) * w / 10, 70); x.scale(.98 * 90 / Math.max(90, x.measureText(i).width), 1); x.fillText(i, 0, 0); x.restore(); } }, false); this.dig.flipY = false;
+    this.u = { bt: { value: this.bt }, skin: { value: skin }, kit: { value: this.kit }, dig: { value: this.dig }, hairT: { value: hair }, gy: { value: 0 }, sd: { value: new THREE.Vector3(.3, 1, -.5) } };
+    const Mat = lvl > 1 ? THREE.MeshStandardMaterial : THREE.MeshLambertMaterial, opt = lvl > 1 ? { roughness: .72, metalness: 0 } : {};
+    const vs = (s, extra = '') => { Object.assign(s.uniforms, this.u); s.vertexShader = SKV + 'varying vec4 vC;varying vec2 vU,vL;varying vec3 vNum;varying vec3 vNc;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', SKM + 'vec3 objectNormal=mat3(SM)*normal;').replace('#include <begin_vertex>', 'vec3 transformed=(SM*vec4(position,1.)).xyz;' + extra); };
+    const body = new Mat(opt); body.onBeforeCompile = s => { vs(s, `
+      vec4 e0=T(${NB * 3}),e1=T(${NB * 3 + 1}),e2=T(${NB * 3 + 2}),e3=T(${NB * 3 + 3}),e4=T(${NB * 3 + 4});int P=int(part+.5);float A=mix(.62,1.,ao);vC=vec4(e1.rgb*A,1.);vL=vec2(-1.);vNum=vec3(e0.w,0.,0.);vNc=e4.rgb;
+      vec2 tile=vec2(mod(e0.x,2.),floor(e0.x*.5));vU=(tile+uv)*.5;
+      if(P==0)vC.rgb=mix(vC.rgb,vC.rgb*e2.rgb,aux.x*e0.y);
+      if(P==8)vC=vec4(vec3(A),1.);
+      if(e1.w>.5&&(P==1||P==2)){vC=vec4((P==1?e4.rgb:vec3(.93))*A,0.);}
+      if(P==4){vC=vec4(vec3(A),2.);vL=uv;vU=vec2(uv.x,(e0.z+uv.y*.8)*.2);}
+      if(P==5){vC=vec4(vec3(A),2.);vU=vec2(uv.x,(e0.z+.82+uv.y*.08)*.2);}
+      if(P==6){vC=vec4(vec3(A),2.);vU=vec2(.5,(e0.z+.92+uv.y*.07)*.2);}
+      if(P==7)vC=vec4(e3.rgb*(.35+.95*aux.x)*A,0.);`);
+      s.fragmentShader = 'uniform sampler2D skin,kit,dig;varying vec4 vC;varying vec2 vU,vL;varying vec3 vNum,vNc;\nfloat dg(vec2 q,float n){float two=step(9.5,n);q.x=two>.5?q.x*2.:q.x*2.-.5;if(q.x<0.||q.x>=(two>.5?2.:1.)||q.y<0.||q.y>1.)return 0.;float d=two>.5?(q.x<1.?floor(n/10.):mod(n,10.)):n;return textureLod(dig,vec2((d+.04+fract(q.x)*.92)*.1,q.y),0.).r;}\n' + s.fragmentShader.replace('#include <map_fragment>', `
+      vec3 k1=texture2D(skin,vU).rgb,k2=texture2D(kit,vU).rgb;vec3 cc=vC.a<.4?vec3(1.):vC.a<1.5?k1:k2;cc*=vC.rgb;
+      if(vL.x>=0.&&vNum.x>.5){float n=dg((vL-vec2(.108,.30))/vec2(.142,.36),vNum.x);n=max(n,dg((vL-vec2(.60,.34))/vec2(.04,.1),vNum.x));cc=mix(cc,texture2D(kit,vec2(.985,vU.y)).rgb*vC.rgb,smoothstep(.35,.65,n));}
+      diffuseColor.rgb*=cc;`); };
+    const hm = new Mat({ ...opt, side: THREE.DoubleSide, alphaTest: .42 }); hm.onBeforeCompile = s => { vs(s, `vec4 e2=T(${NB * 3 + 2});vC=vec4(e2.rgb*mix(.5,1.25,ao),1.);vU=uv;`); s.fragmentShader = 'uniform sampler2D hairT;varying vec4 vC;varying vec2 vU;\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec4 hh=texture2D(hairT,vU);diffuseColor=vec4(vC.rgb*hh.rgb*1.5,hh.a);'); };
+    const dep = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); dep.onBeforeCompile = s => { s.uniforms.bt = this.u.bt; s.vertexShader = SKV + s.vertexShader.replace('#include <begin_vertex>', SKM + 'vec3 transformed=(SM*vec4(position,1.)).xyz;'); };
+    /* ظل مُسقط على العشب للهواتف: رخيص وبلا خريطة ظلال */
+    const flat = new THREE.MeshBasicMaterial({ color: '#04140a', transparent: true, opacity: .42, depthWrite: false, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); flat.onBeforeCompile = s => { Object.assign(s.uniforms, this.u); s.vertexShader = 'uniform vec3 sd;' + SKV + s.vertexShader.replace('#include <begin_vertex>', SKM + 'vec3 transformed=(SM*vec4(position,1.)).xyz;transformed.xz-=sd.xz/sd.y*transformed.y;transformed.y=.012;'); };
+    const geo = (m, ids) => { const G = new THREE.InstancedBufferGeometry(), B = H.b; const S = 28, raw = new Uint8Array(B, m.v, m.nv * S), dv = new DataView(B, m.v, m.nv * S), F = (n, w, fn) => { const a = new Float32Array(m.nv * w); for (let i = 0; i < m.nv; i++) fn(a, i * w, i * S); G.setAttribute(n, new THREE.BufferAttribute(a, w)); };
+      const U = (n, w, o, norm, T = Uint8Array) => { const a = new T(m.nv * w); for (let i = 0; i < m.nv; i++) for (let k = 0; k < w; k++) a[i * w + k] = raw[i * S + o + k]; G.setAttribute(n, new THREE.BufferAttribute(a, w, norm)); };
+      F('position', 3, (a, i, o) => { for (let k = 0; k < 3; k++) a[i + k] = dv.getInt16(o + k * 2, true) / 16383 * h.scale; }); F('uv', 2, (a, i, o) => { a[i] = dv.getUint16(o + 12, true) / 65535; a[i + 1] = dv.getUint16(o + 14, true) / 65535; }); F('part', 1, (a, i, o) => { a[i] = dv.getUint16(o + 6, true); });
+      F('normal', 3, (a, i, o) => { for (let k = 0; k < 3; k++) a[i + k] = dv.getInt8(o + 8 + k) / 127; }); U('ao', 1, 11, true); U('skI', 4, 16, false); U('skW', 4, 20, true); U('aux', 4, 24, true);
+      G.setIndex(new THREE.BufferAttribute(new Uint16Array(B.slice(m.i, m.i + m.ni * 2)), 1)); const pid = new THREE.InstancedBufferAttribute(new Float32Array(N), 1); for (let i = 0; i < N; i++) pid.array[i] = i; G.setAttribute('pid', pid); G.instanceCount = ids ?? N; return G; };
+    const M = {}; for (const m of h.meshes) M[m.n] = m; const mesh = (G, m) => { const x = new THREE.Mesh(G, m); x.frustumCulled = false; g.add(x); return x; };
+    this.body = mesh(geo(M.body), body); this.body.receiveShadow = lvl > 1; this.hairM = [0, 1, 2, 3, 4].map(k => mesh(geo(M['hair' + k], 0), hm)); const lowG = geo(M.low); this.flat = mesh(lowG, flat); this.flat.renderOrder = 1; this.cast = mesh(lowG, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); this.cast.castShadow = true; this.cast.customDepthMaterial = dep;
+    const bg = new THREE.PlaneGeometry(1.3, 1.3); bg.rotateX(-Math.PI / 2); this.blob = new THREE.InstancedMesh(bg, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: .75, map: canvasTex(32, 32, x => { const q = x.createRadialGradient(16, 16, 1, 16, 16, 16); q.addColorStop(0, 'rgba(0,16,0,.7)'); q.addColorStop(.5, 'rgba(0,16,0,.25)'); q.addColorStop(1, 'rgba(0,16,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 32, 32); }) }), N + 1); this.blob.frustumCulled = false; g.add(this.blob); this.bm = new THREE.Matrix4(); this.c = new THREE.Color(); this.sc = new Float32Array(N).fill(1);
+    this.real(lvl > 1); H.skin = H.hair = H.crowd = H.b = null; /* الصور في بطاقة الرسوم الآن */
+  }
+  /* ظلال حقيقية أو مُسقطة */
+  real(on) { this.cast.visible = on; this.flat.visible = !on; }
+  drawKit(row, k) {
+    const w = this.kw, h = w / 2, x = this.kc.getContext('2d', { willReadFrequently: true }), y0 = row * h, sh = Math.round(h * .8), X = v => v * w, body = (fn) => { for (const [a, b] of [[.0, .36], [.40, .715]]) { x.save(); x.beginPath(); x.rect(X(a), y0, X(b - a), sh); x.clip(); x.translate(X((a + b) / 2), y0); fn(X(.33)); x.restore(); } };
+    x.fillStyle = k.a; x.fillRect(0, y0, w, h); x.fillStyle = k.b; const sl = () => x.fillRect(X(.715), y0, X(.285), sh);
+    if (k.pat === 'stripes') { body(W => { for (let i = -4; i < 5; i += 2) x.fillRect((i - .5) * W / 9, 0, W / 9, sh); }); for (let i = 0; i < 6; i += 2) x.fillRect(X(.73 + i * .04), y0, X(.026), sh); }
+    if (k.pat === 'hoops') { body(W => { for (let i = 0; i < 4; i++) x.fillRect(-W, sh * (.2 + i * .22), 2 * W, sh * .11); }); }
+    if (k.pat === 'half') sl(); if (k.pat === 'side') { sl(); body(W => { x.fillRect(-W * .56, 0, W * .14, sh); x.fillRect(W * .42, 0, W * .14, sh); }); }
+    if (k.pat === 'chest') body(W => x.fillRect(-W, sh * .42, 2 * W, sh * .15)); if (k.pat === 'sash') body(W => { x.beginPath(); x.moveTo(-W * .42, sh * .08); x.lineTo(-W * .18, sh * .08); x.lineTo(W * .46, sh * .9); x.lineTo(W * .2, sh * .9); x.fill(); });
+    const im = x.getImageData(0, y0, w, sh), d = im.data, S = (this.sm ||= (() => { const c = document.createElement('canvas'); c.width = w; c.height = sh; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(HUMAN.shirt, 0, 0, w, sh); return q.getImageData(0, 0, w, sh).data; })()), B = this.c.set(k.b), br = [B.r, B.g, B.b].map(v => Math.pow(v, 1 / 2.2) * 255);
+    for (let i = 0; i < d.length; i += 4) { const l = S[i] / 219, t = Math.min(1, (S[i + 1] + S[i + 2]) / 255); for (let c = 0; c < 3; c++) d[i + c] = Math.min(255, (d[i + c] * (1 - t) + br[c] * t) * l); } x.putImageData(im, 0, y0);
+    const strip = (a, b, c, trim, at) => { x.fillStyle = c; x.fillRect(0, y0 + h * a, w, h * (b - a) + 1); if (trim) { x.fillStyle = trim; x.fillRect(0, y0 + h * at[0], w, h * (at[1] - at[0])); } }; strip(.805, .912, k.sh, k.sh === k.b ? k.a : k.b, [.893, .912]); strip(.912, 1, k.so, k.so === k.b ? k.a : k.b, [.926, .933]); x.fillStyle = k.num; x.fillRect(X(.972), y0, X(.028), sh);
+  }
+  dress(match) {
+    const kits = [match.kits[0], match.gkKits[0], match.kits[1], match.gkKits[1], { a: '#1c1c22', b: '#e8e14a', pat: 'side', sh: '#18181c', so: '#18181c', num: '#fff' }]; kits.forEach((k, i) => this.drawKit(i, k)); this.kit.needsUpdate = true; const by = [[], [], [], [], []], D = this.data, lin = (o, c, m = 1) => { this.c.set(c); D[o] = this.c.r * m; D[o + 1] = this.c.g * m; D[o + 2] = this.c.b * m; };
+    for (let i = 0; i < N; i++) {
+      const p = match.pl[i], L = p ? p.look : ['#d9a679', '#17110e', '#111'], o = (i * TW + NB * 3) * 4, r = (i * 7919 + (p ? p.num * 131 : 5)) % 97 / 97, lum = this.c.set(L[0]).getHSL({}).l, tile = lum < .42 ? 3 : lum < .6 ? 2 : r < .5 ? 0 : 1, dark = tile === 3, gk = p && !p.i, kit = p ? p.team * 2 + (p.i ? 0 : 1) : 4;
+      const st = dark ? (r < .55 ? 0 : r < .75 ? 4 : 1) : r < .2 ? 0 : r < .5 ? 1 : r < .8 ? 2 : 3; by[st].push(i); D[o] = tile; D[o + 1] = st === 0 && !dark ? .75 : st ? .55 : .25; D[o + 2] = kit; D[o + 3] = p ? p.num : 0;
+      const m = [1, .98, .96, 1.75][tile] * (.86 + r * .28); D[o + 4] = m; D[o + 5] = m * .985; D[o + 6] = m * .97; D[o + 7] = gk ? 1 : 0; lin(o + 8, L[1], 1.3); D[o + 11] = 0; lin(o + 12, L[2]); lin(o + 16, kits[kit].a); this.sc[i] = 1.02 + ((i * 53 + (p ? p.num : 0) * 17) % 19) / 19 * .1 + (gk ? .03 : 0);
+    }
+    by.forEach((l, k) => { const G = this.hairM[k].geometry, a = G.attributes.pid; l.forEach((v, j) => { a.array[j] = v; }); a.needsUpdate = true; G.instanceCount = l.length; this.hairM[k].visible = l.length > 0; }); this.an.st.forEach(s => { s.t = -9; });
+  }
+  pose(i, s, time) {
+    const k = this.sc[i], y = this.an.pose(i, s, time, k), sk = this.sk, D = this.data; let o = i * TW * 4;
+    for (let b = 0; b < NB; b++) { const R = mul3(_t, sk.R[b], sk.bR[b]), P = sk.P[b], j = sk.bP[b]; for (let r = 0; r < 3; r++, o += 4) { const a = R[r * 3], c = R[r * 3 + 1], d = R[r * 3 + 2]; D[o] = a * k; D[o + 1] = c * k; D[o + 2] = d * k; D[o + 3] = (P[r] - a * j[0] - c * j[1] - d * j[2]) * k + (r === 0 ? s.x : r === 1 ? y : s.z); } }
+    const h = Math.min(1, Math.max(0, y - .6)); this.bm.makeScale(1, 1, 1).setPosition(s.x + sk.P[2][0] * .5, .022, s.z + sk.P[2][2] * .5); this.blob.setMatrixAt(i, this.bm);
+  }
+  hide(i) { const o = i * TW * 4; for (let b = 0; b < NB * 12; b++) this.data[o + b] = b % 12 === 7 ? -50 : 0; this.bm.makeScale(0, 0, 0); this.blob.setMatrixAt(i, this.bm); }
+  ballBlob(b) { this.an.ball = b; const k = Math.max(.12, .3 - b.y * .03); this.bm.makeScale(k, 1, k).setPosition(b.x, .027, b.z); this.blob.setMatrixAt(N, this.bm); this.blob.instanceMatrix.needsUpdate = true; }
+  flush() { this.bt.needsUpdate = true; }
+}
