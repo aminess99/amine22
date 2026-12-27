@@ -191,7 +191,12 @@
       return true;
     } catch (e) { console.error(e); W = null; fail('تعذر تشغيل الرسوم ثلاثية الأبعاد. حدّث المتصفح، ثم أعد التشغيل.'); return false; }
   }
-  addEventListener('resize', size); window.SAF = { get m() { return m; }, get W() { return W; }, get mode() { return mode; }, get rep() { return rep; }, opt, A, safe }; requestAnimationFrame(frame);
+  /* زر الرجوع في تطبيق أندرويد: يعيد false حين يكون الخروج هو المطلوب */
+  const back = () => {
+    if (rep) endReplay(); else if (view === 'home' || mode === 'idle' && !view) return false; else if (mode === 'play' && !view) doPause(); else if (view === 'pause') A.resume(); else if (['opts', 'how', 'quick', 'shoot', 'cup', 'cupPick'].includes(view)) A.back();
+    return true;
+  };
+  addEventListener('resize', size); window.SAF = { get m() { return m; }, get W() { return W; }, get mode() { return mode; }, get rep() { return rep; }, opt, A, safe, back }; requestAnimationFrame(frame);
   if (phone) { mode = 'idle'; $('gl').hidden = true; show('home'); }
   else if (world()) { running(false); demo(); show('home'); document.fonts?.load('40px Lalezar', 'صافرة').then(() => W.reboard()).catch(() => { }); }
 }

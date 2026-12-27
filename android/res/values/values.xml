@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">صافرة</string>
+  <color name="red">#C9211D</color>
+  <style name="Game" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <item name="android:windowBackground">@color/red</item>
+    <item name="android:colorPrimaryDark">@color/red</item>
+  </style>
+</resources>
