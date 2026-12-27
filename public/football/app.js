@@ -1,7 +1,7 @@
 /* حالة التطبيق والإعدادات المحفوظة وتجهيز الفريقين */
 const $ = i => document.getElementById(i), ui = $('ui'), hud = $('hud');
 const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem('saf-' + k) || '{}')); } catch { return d; } }, save = (k, v) => { try { localStorage.setItem('saf-' + k, JSON.stringify(v)); } catch { } };
-const opt = load('opt', { a: 0, b: 8, diff: 1, half: 120, form: '4-3-3', cam: 'side', mute: false, q: '', fps: 60, light: 'auto', wx: 'auto', voice: 'ar', music: true, style: 'balanced', press: 1, line: 1, assist: 1, bsize: 1, sens: 1, stick: 'float', pos: {} }), cupS = load('cup', { on: false });
+const opt = load('opt', { a: 0, b: 8, diff: 1, half: 120, form: '4-3-3', cam: 'wide', camc: null, intro: true, mute: false, q: '', fps: 60, light: 'auto', wx: 'auto', voice: 'ar', music: true, style: 'balanced', press: 1, line: 1, assist: 1, asw: 'lvl', bsize: 1, sens: 1, stick: 'float', pos: {} }), cupS = load('cup', { on: false });
 const pick = a => a[Math.random() * a.length | 0], shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let W, squad, m = null, mode = 'demo', paused = false, frames = [], rep = null, demoT = 0, slow = 0, cupGame = false, recStop = 0;
 /* الهواتف: لا رسوم ثلاثية الأبعاد في القائمة، ونسخة أخف داخل المباراة */

@@ -1,7 +1,7 @@
 /* لغة الشبكة المشتركة بين الهاتف والخادم. نفس الملف يعمل في الجهتين */
-const NET_V = 1, SNAP_HZ = 30, STATES = ['idle', 'play', 'dead', 'set', 'goal', 'goaldone', 'half', 'end', 'pen', 'solo'], PHS = ['aim', 'run', 'fly', 'done'], KINDS = ['', 'pass', 'lob', 'shot', 'head', 'loose', 'through', 'clear'];
+const NET_V = 2, SNAP_HZ = 30, STATES = ['idle', 'play', 'dead', 'set', 'goal', 'goaldone', 'half', 'end', 'pen', 'solo'], PHS = ['aim', 'run', 'fly', 'done'], KINDS = ['', 'pass', 'lob', 'shot', 'head', 'loose', 'through', 'clear'];
 /* ما يلزم الهاتف ليتوقع حركة لاعبه بدقة */
-const PRED = ['x', 'z', 'vx', 'vz', 'rot', 'ph', 'at', 'stun', 'boost', 'faceT', 'face', 'tu', 'cutCd', 'stam', 'fit', 'wx', 'wz', 'ws'], TAU = Math.PI * 2;
+const PRED = ['x', 'z', 'vx', 'vz', 'rot', 'ph', 'at', 'stun', 'boost', 'faceT', 'face', 'tu', 'cutCd', 'dash', 'hand', 'stam', 'fit', 'wx', 'wz', 'ws'], TAU = Math.PI * 2;
 const SNAP_LEN = 52 + 23 * 17 + PRED.length * 4, INP_LEN = 6;
 const P_OFF = 52, E_OFF = P_OFF + 23 * 17, wrap = a => ((a % TAU) + TAU) % TAU;
 function encSnap(m, side, time, ack, moods) {
@@ -24,14 +24,14 @@ function decSnap(B, side) {
   PRED.forEach((k, i) => { let x = v.getFloat32(E_OFF + i * 4, true); if (side && (k === 'x' || k === 'z' || k === 'vx' || k === 'vz' || k === 'wx' || k === 'wz')) x = -x; if (side && (k === 'rot' || k === 'face')) x += Math.PI; s.me[k] = x; }); return s;
 }
 /* أمر حركة واحد لكل خطوة 1/60 من الثانية: ستة بايتات. الضيف يقلب الاتجاه قبل الإرسال */
-function encInputs(list, side) { const B = new ArrayBuffer(6 + list.length * INP_LEN), v = new DataView(B), f = side ? -1 : 1; v.setUint8(0, 2); v.setUint8(1, list.length); v.setUint32(2, list[0].seq, true); list.forEach((I, i) => { const o = 6 + i * INP_LEN, c = x => clamp(Math.round(x * 127), -127, 127); v.setInt8(o, c(I.x * f)); v.setInt8(o + 1, c(I.z * f)); v.setInt8(o + 2, c(I.sx)); v.setInt8(o + 3, c(I.sy)); v.setUint8(o + 4, clamp(Math.round(I.mag * 255), 0, 255)); v.setUint8(o + 5, (I.sprint ? 1 : 0) | (I.press ? 2 : 0) | (I.double ? 4 : 0)); }); return B; }
+function encInputs(list, side) { const B = new ArrayBuffer(6 + list.length * INP_LEN), v = new DataView(B), f = side ? -1 : 1; v.setUint8(0, 2); v.setUint8(1, list.length); v.setUint32(2, list[0].seq, true); list.forEach((I, i) => { const o = 6 + i * INP_LEN, c = x => clamp(Math.round(x * 127), -127, 127); v.setInt8(o, c(I.x * f)); v.setInt8(o + 1, c(I.z * f)); v.setInt8(o + 2, c(I.sx)); v.setInt8(o + 3, c(I.sy)); v.setUint8(o + 4, clamp(Math.round(I.mag * 255), 0, 255)); v.setUint8(o + 5, (I.sprint ? 1 : 0) | (I.press ? 2 : 0) | (I.double ? 4 : 0) | (I.jock ? 8 : 0)); }); return B; }
 /* نفس التقريب في الجهتين، حتى يطابق التوقع حساب الخادم */
-const quantInp = I => { const c = x => clamp(Math.round(x * 127), -127, 127) / 127; return { x: c(I.x), z: c(I.z), sx: c(I.sx), sy: c(I.sy), mag: clamp(Math.round(I.mag * 255), 0, 255) / 255, sprint: !!I.sprint, press: !!I.press, double: !!I.double }; };
+const quantInp = I => { const c = x => clamp(Math.round(x * 127), -127, 127) / 127; return { x: c(I.x), z: c(I.z), sx: c(I.sx), sy: c(I.sy), mag: clamp(Math.round(I.mag * 255), 0, 255) / 255, sprint: !!I.sprint, press: !!I.press, double: !!I.double, jock: !!I.jock }; };
 function decInputs(v) {
   if (v.byteLength < 6) return null; const n = v.getUint8(1), s = v.getUint32(2, true); if (!n || n > 12 || v.byteLength !== 6 + n * INP_LEN) return null; const L = [];
-  for (let i = 0; i < n; i++) { const o = 6 + i * INP_LEN, c = k => Math.max(-127, v.getInt8(o + k)) / 127, g = v.getUint8(o + 5); let x = c(0), z = c(1); const l = Math.hypot(x, z); if (l > 1.02) { x /= l; z /= l; } L.push({ seq: s + i, x, z, sx: c(2), sy: c(3), mag: Math.min(1, v.getUint8(o + 4) / 255), sprint: !!(g & 1), press: !!(g & 2), double: !!(g & 4) }); } return L;
+  for (let i = 0; i < n; i++) { const o = 6 + i * INP_LEN, c = k => Math.max(-127, v.getInt8(o + k)) / 127, g = v.getUint8(o + 5); let x = c(0), z = c(1); const l = Math.hypot(x, z); if (l > 1.02) { x /= l; z /= l; } L.push({ seq: s + i, x, z, sx: c(2), sy: c(3), mag: Math.min(1, v.getUint8(o + 4) / 255), sprint: !!(g & 1), press: !!(g & 2), double: !!(g & 4), jock: !!(g & 8) }); } return L;
 }
 /* الأحداث: نرسل رقم اللاعب بدل كائنه */
-const NEV = new Set(['kick', 'skill', 'slide', 'bump', 'tackle', 'block', 'catch', 'save', 'punch', 'spill', 'rush', 'cut', 'whistle', 'bounce', 'post', 'net', 'set', 'dead', 'goal', 'goalDone', 'half', 'end', 'pen', 'penRes', 'sub', 'restart', 'pensNext', 'second']);
+const NEV = new Set(['kick', 'skill', 'slide', 'dash', 'first', 'bump', 'tackle', 'block', 'catch', 'save', 'punch', 'spill', 'rush', 'cut', 'whistle', 'bounce', 'post', 'net', 'set', 'dead', 'goal', 'goalDone', 'half', 'end', 'pen', 'penRes', 'sub', 'restart', 'pensNext', 'second']);
 const packEv = d => { if (d === null || typeof d !== 'object') return typeof d === 'number' ? Math.round(d * 100) / 100 : d; if (d.man) return { $p: d.id }; const o = {}; for (const k in d) { const x = d[k]; if (typeof x !== 'function' && k !== 'mark') o[k] = packEv(x); } return o; };
 const openEv = (d, m, side) => { if (d === null || typeof d !== 'object') return d; if ('$p' in d) return m.pl[flipId(d.$p, side)]; const o = {}; for (const k in d) o[k] = openEv(d[k], m, side); if (side) { if (typeof o.team === 'number') o.team = 1 - o.team; if (typeof o.aim === 'number') o.aim += Math.PI; if (typeof o.s === 'number') o.s = -o.s; if ('y' in o && typeof o.z === 'number') o.z = -o.z; } return o; };

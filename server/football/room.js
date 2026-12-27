@@ -1,5 +1,5 @@
 // غرفة مباراة: الخادم وحده يحسبها. الهاتف يرسل اتجاه العصا والأزرار فقط، ولا يستطيع إرسال موقع أو نتيجة.
-const E = require('./engine'), H = 1 / 60, AWAY = 30, LAG_MAX = .2, CMDS = new Set(['pass', 'shoot', 'through', 'lob', 'skill', 'slide', 'switch']);
+const E = require('./engine'), H = 1 / 60, AWAY = 30, LAG_MAX = .2, CMDS = new Set(['pass', 'shoot', 'through', 'lob', 'skill', 'slide', 'switch', 'tackle', 'dash']), MODS = new Set(['power', 'curve', 'chip']);
 const elo = (a, b, s) => { const d = Math.round(32 * (s - 1 / (1 + 10 ** ((b - a) / 400)))); return [Math.max(100, a + d), Math.max(100, b - d)]; };
 let nid = 1;
 class Room {
@@ -7,7 +7,7 @@ class Room {
   constructor(seats, o) {
     this.id = nid++; this.env = o.env || { light: ['day', 'dusk', 'night'][Math.random() * 3 | 0], rain: Math.random() < .2 ? 1 : 0 }; this.o = { half: 120, ranked: true, away: AWAY, ...o }; this.time = 0; this.acc = 0; this.over = false; this.t0 = Date.now(); this.hist = []; this.evs = [];
     this.s = seats.map((x, i) => ({ ...x, side: i, q: [], last: null, ack: 0, on: true, gone: 0, rtt: .1, cmdT: 0, cmds: 0, skip: false, miss: 0 }));
-    this.m = new E.Match({ teams: seats.map(x => E.TEAMS[x.team]), human: 0, two: true, diff: 2, half: this.o.half, forms: seats.map(x => x.form), tac: seats.map(x => x.tac), assist: seats.map(x => x.assist), coach: false, wet: this.env.rain, lazy: true, on: (e, d) => this.event(e, d) });
+    this.m = new E.Match({ teams: seats.map(x => E.TEAMS[x.team]), human: 0, two: true, diff: 2, half: this.o.half, forms: seats.map(x => x.form), tac: seats.map(x => x.tac), assist: seats.map(x => x.assist), asw: seats.map(x => x.asw || ''), coach: false, wet: this.env.rain, lazy: true, on: (e, d) => this.event(e, d) });
     this.m.past = t => this.past(t); for (const x of this.s) this.start(x); this.m.begin();
   }
   start(x) { const o = this.s[1 - x.side], m = this.m; x.send({ t: 'start', side: x.side, room: this.id, ranked: this.o.ranked, half: this.o.half, first: m.first, env: this.env, me: { team: x.team, form: x.form, tac: x.tac, elo: x.elo }, opp: { team: o.team, form: o.form, name: o.name, elo: o.elo }, goals: m.goals.map(E.packEv), subs: m.subLog.map(e => ({ team: e.team, slot: e.on.i, k: e.k })) }); }
@@ -23,7 +23,7 @@ class Room {
     if (this.over) return; const now = this.time; if (now - x.cmdT > 1) { x.cmdT = now; x.cmds = 0; } if (++x.cmds > 14) return;
     if (c.a === 'sub') { if (Number.isInteger(c.slot) && c.slot >= 0 && c.slot < 11 && Number.isInteger(c.k) && c.k >= 0 && c.k < 7) this.m.sub(x.side, c.slot, c.k); }
     else if (c.a === 'unsub') this.m.unsub(x.side, c.slot); else if (c.a === 'form') { if (Object.hasOwn(E.FORMS, c.v)) this.m.setForm(x.side, c.v); } else if (c.a === 'tac') this.m.setTac(x.side, cleanTac(c.v));
-    else if (c.a === 'skip') x.skip = true; else if (CMDS.has(c.a)) { const p = Number(c.p); this.m.cmd(c.a, Number.isFinite(p) ? Math.min(1, Math.max(0, p)) : .4, x.side); }
+    else if (c.a === 'skip') x.skip = true; else if (CMDS.has(c.a)) { const p = Number(c.p); this.m.cmd(c.a, Number.isFinite(p) ? Math.min(1, Math.max(0, p)) : .4, x.side, MODS.has(c.m) ? c.m : ''); }
   }
   leave(x) { if (this.over || !x.on) return; x.on = false; x.gone = this.time; this.m.U[x.side].away = true; x.q = []; const o = this.s[1 - x.side]; if (o.on) o.send({ t: 'opp', away: true, secs: this.o.away }); }
   back(x, send) { x.send = send; x.on = true; x.q = []; x.last = null; x.ack = 0; this.m.U[x.side].away = false; this.m.U[x.side].inp = zero(); this.m.U[x.side].ctl ||= this.m.pl[x.side * 11 + 9]; this.start(x); const o = this.s[1 - x.side]; if (o.on) o.send({ t: 'opp', away: false }); }
@@ -50,6 +50,6 @@ class Room {
     this.s.forEach((s, i) => s.on && s.send({ t: 'over', reason, ranked: this.o.ranked, win: w < 0 ? -1 : w === i ? 0 : 1, score: i ? [y, x] : [x, y], elo: [s.elo, i ? eb : ea], stats: i ? [this.m.stats[1], this.m.stats[0]] : this.m.stats })); this.o.done?.(this, r);
   }
 }
-const zero = () => ({ x: 0, z: 0, sx: 0, sy: 0, mag: 0, sprint: false, press: false, double: false });
+const zero = () => ({ x: 0, z: 0, sx: 0, sy: 0, mag: 0, sprint: false, press: false, double: false, jock: false });
 const cleanTac = v => ({ style: Object.hasOwn(E.STYLES, v?.style) ? v.style : 'balanced', press: [0, 1, 2].includes(v?.press) ? v.press : 1, line: [0, 1, 2].includes(v?.line) ? v.line : 1 });
 module.exports = { Room, cleanTac, elo };

@@ -1,0 +1,39 @@
+/* كل أرقام الكاميرا والتحكم والمساعدة في مكان واحد. غيّر رقماً هنا فيتغير في اللعبة والخادم معاً.
+   المسافات بالمتر، والزوايا بالدرجات، والأزمنة بالثواني. */
+const TUNE = {
+  sim: { step: 1 / 60, max: 4 }, /* خطوة الفيزياء ثابتة، والرسم يُنعَّم بين خطوتين */
+  cam: {
+    /* view: side من جانب الملعب، goal خلف الهجوم. h الارتفاع، d البعد، a ميل الكاميرا نحو المرمى، fov زاوية العدسة، zoom التكبير،
+       follow سرعة التتبع، smooth النعومة. box كم تقترب عند منطقة الجزاء، spread كم تبتعد عند انتشار اللعب، pan دوران الكاميرا في مكانها، track تتبع العرض */
+    presets: {
+      wide: { n: 'ديناميكية واسعة', view: 'side', h: 15.5, d: 31, a: 7, fov: 31, zoom: 1, follow: 6, smooth: .35, box: .2, spread: 1, pan: 0, track: .82 },
+      zoom: { n: 'ديناميكية قريبة', view: 'side', h: 11.5, d: 25.5, a: 15, fov: 32, zoom: 1, follow: 6.5, smooth: .35, box: .26, spread: .75, pan: 0, track: .88 },
+      stadium: { n: 'الملعب', view: 'side', h: 25, d: 46, a: 0, fov: 30, zoom: 1, follow: 5, smooth: .5, box: .1, spread: .35, pan: 0, track: .64 },
+      broadcast: { n: 'البث التلفزيوني', view: 'side', h: 19, d: 41, a: 0, fov: 26, zoom: 1, follow: 5.5, smooth: .45, box: .3, spread: .7, pan: .62, track: .55 },
+      vertical: { n: 'عمودية', view: 'goal', h: 13, d: 18, a: 0, fov: 42, zoom: 1, follow: 6, smooth: .3, box: .12, spread: .6, pan: 0, track: .76 },
+    },
+    /* حدود أشرطة الكاميرا المخصصة: [أقل، أكثر، خطوة، الاسم] */
+    sliders: { h: [6, 30, .5, 'الارتفاع'], d: [14, 52, 1, 'البعد'], a: [0, 25, 1, 'الزاوية'], fov: [22, 55, 1, 'مجال الرؤية'], zoom: [.7, 1.6, .05, 'التكبير'], follow: [2, 12, .5, 'سرعة التتبع'], smooth: [0, 1, .05, 'النعومة'] },
+    portrait: { h: 1.5, d: 1.2, fov: 1.34, track: .94 }, /* الهاتف بالطول: عمودية دائماً، أعلى وأوسع */
+    lead: 4.5, ballLead: .28, seen: .74, crowd: 7, zoomOut: .75, zoomIn: 1.25, maxOut: 1.32, boxFrom: 20, boxFull: 40, tilt: .145, lift: 3.5,
+    swoop: 27, /* أقصى سرعة متوسطة للانتقال بين لقطتين */
+    blend: { goalA: 1.15, goalB: 1.3, card: .8, play: .9, kick: 0, end: 0, pen: .8 }, /* مدة الانتقال الناعم إلى كل لقطة */
+  },
+  cine: { intro: 8.2, kick: 1.2, kickRise: 1.9, goalB: 2.75, end: 4.2, repFrom: 135, repSlow: 58, repSpeed: .95, repSlowSpeed: .45 },
+  stick: { R: [66, 52, 40], dead: .1, curve: 1.2, smooth: [.07, .045, .025] }, /* نصف قطر العصا بالبكسل، والمنطقة الميتة، وتنعيم الاتجاه حسب الحساسية */
+  pad: { dbl: .35, drag: 30, tap: .16 }, /* لمستان للاندفاع، وسحب الإصبع عن زر التسديد لاختيار نوعه */
+  charge: { shoot: [.12, .95], pass: [0, .7] },
+  /* مستويات المساعدة. cone نصف زاوية البحث عن زميل، err مضاعف الخطأ، auto بعد كم ثانية يتبدل اللاعب وحده (0 يدوي)، press ضغط تلقائي عند ترك العصا */
+  assist: [
+    { n: 'كاملة', cone: 1.2, passErr: .45, shotErr: .7, lane: 8.5, powMix: 0, auto: .7, gap: 1.5, press: 2, corner: true },
+    { n: 'متوسطة', cone: 1.0, passErr: .8, shotErr: .95, lane: 6, powMix: .45, auto: 1.1, gap: 2.5, press: 1, corner: false },
+    { n: 'يدوي', cone: .3, passErr: 1, shotErr: 1.1, lane: 0, powMix: 1, auto: 0, gap: 0, press: 0, corner: false },
+  ],
+  dash: { t: .5, v: 1.17, acc: 1.5, cd: 1.35, stam: .035, min: .3, loose: 1.35 },
+  tackle: { t: .16, reach: 1.45, base: .95, miss: .42, cd: .7, far: 3.4, foul: .3 },
+  jockey: { gap: 2.3, v: .74, near: 10, cut: 1.35 }, /* التراجع: مسافة الاحتواء، والسرعة، ومدى قطع التمريرة */
+  shots: { power: { v: 1.13, err: 1.3, wind: .1 }, curve: { v: .9, side: 92, err: .95 }, chip: { v: .62, err: 1 } },
+  hand: .28, /* مدة تسليم الحركة من الذكاء إلى عصاك بعد التبديل */
+};
+const AST = k => TUNE.assist[k] || TUNE.assist[1];
+if (typeof module !== 'undefined') module.exports = { TUNE };

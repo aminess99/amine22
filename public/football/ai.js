@@ -25,8 +25,10 @@ extend(class {
     if (this.human >= 0) {
       for (const t of [0, 1]) { if (!this.hum(t)) continue; const u = this.U[t]; u.ctlT += .1;
       if (b.owner && b.owner.team === t) { if (u.ctl !== b.owner) this.take(t, b.owner); }
-      else if (!u.ctl || u.ctl.off || !u.ctl.i || u.ctlT > 1.1 && b.target !== u.ctl) {
-        const c = u.ctl, n = this.chase[t][0]; if (n && n.i && n !== c && (!c || c.off || !c.i || hyp(c.x - b.x, c.z - b.z) > hyp(n.x - b.x, n.z - b.z) + (b.owner ? 7 : 2.5))) this.take(t, n);
+      else if (!u.ctl || u.ctl.off || !u.ctl.i || b.target !== u.ctl) {
+        /* تبديل تلقائي حسب مكان الكرة ومستوى المساعدة. لا ينتزع منك لاعباً تضغط به، واليدوي لا يبدّل في الدفاع أبداً */
+        const c = u.ctl, A = AST(u.asw === 'on' ? 0 : u.asw === 'half' ? 1 : u.asw === 'off' ? 2 : u.help), dead = !c || c.off || !c.i, ours = !b.owner && b.lastTeam === t, wait = A.auto || (ours ? 1.1 : 0), busy = !dead && b.owner && (u.inp.press || u.inp.jock || c.tk) && hyp(c.x - b.x, c.z - b.z) < 9;
+        if (dead || wait && u.ctlT > wait && !busy) { const n = b.owner ? this.nextCtl(t, false) : this.chase[t][0]; if (n && n.i && n !== c && (dead || hyp(c.x - b.x, c.z - b.z) > hyp(n.x - b.x, n.z - b.z) + (b.owner ? 5.5 * (A.gap || 2.5) / 2 : 2.5))) this.take(t, n); }
       } }
     }
   }

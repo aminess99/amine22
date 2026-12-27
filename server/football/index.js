@@ -19,7 +19,7 @@ async function start({ port = 0, db = store.open(), half = 120, away = 30, maxIp
   }
   /* البحث: نبدأ بمستوى قريب، ويتسع الفارق المسموح كل ثانية */
   function match() { const now = Date.now(); queue.sort((a, b) => a.elo - b.elo); for (let i = 0; i + 1 < queue.length; i++) { const a = queue[i], b = queue[i + 1], w = 80 + Math.max(now - a.since, now - b.since) / 1000 * 25; if (b.elo - a.elo <= w) { queue.splice(i, 2); open(a, b, true); i--; } } }
-  const setWant = (c, d) => { const o = d.want || {}; c.want = { team: Number.isInteger(o.team) && E.TEAMS[o.team] ? o.team : 0, form: Object.hasOwn(E.FORMS, o.form) ? o.form : '4-3-3', tac: cleanTac(o.tac), assist: [0, 1, 2].includes(o.assist) ? o.assist : 1 }; };
+  const setWant = (c, d) => { const o = d.want || {}; c.want = { team: Number.isInteger(o.team) && E.TEAMS[o.team] ? o.team : 0, form: Object.hasOwn(E.FORMS, o.form) ? o.form : '4-3-3', tac: cleanTac(o.tac), assist: [0, 1, 2].includes(o.assist) ? o.assist : 1, asw: ['on', 'half', 'off'].includes(o.asw) ? o.asw : '' }; };
   const ACT = {
     async hi(c, d) {
       if (c.pid) return; if (d.v !== E.NET_V) { c.send({ t: 'err', e: 'version' }); return; } if (typeof d.key !== 'string' || !/^[0-9a-f]{48,128}$/.test(d.key)) { c.send({ t: 'err', e: 'key' }); return; }

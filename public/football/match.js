@@ -4,7 +4,7 @@ class Match {
     this.cfg = Object.assign({ human: 0, diff: 1, half: 120, forms: ['4-3-3', '4-3-3'], cup: false, shoot: false, assist: 1, on: () => { } }, c);
     this.on = this.cfg.on; this.human = this.cfg.human; this.two = !!this.cfg.two; this.D = DIFF[this.cfg.diff];
     /* لكل فريق متحكم مستقل: الأوامر، واللاعب المختار، ومستوى المساعدة (0 مبتدئ، 1 عادي، 2 محترف). في اللعب الفردي يُستعمل واحد فقط */
-    const as = [].concat(this.cfg.assist); this.U = [0, 1].map(t => ({ inp: { x: 0, z: 0, sx: 0, sy: 0, mag: 0, sprint: false, press: false, double: false }, buf: null, ctl: null, ctlT: 0, help: this.human < 0 ? 1 : as[t] ?? as[0], away: false }));
+    const as = [].concat(this.cfg.assist); this.U = [0, 1].map(t => ({ inp: { x: 0, z: 0, sx: 0, sy: 0, mag: 0, sprint: false, press: false, double: false, jock: false }, buf: null, ctl: null, ctlT: 0, seen: [], asw: [].concat(this.cfg.asw ?? '')[t] || '', help: this.human < 0 ? 1 : as[t] ?? as[0], away: false }));
     this.teams = c.teams; this.score = [0, 0]; this.dir = [1, -1]; this.half = 1; this.t = 0; this.added = 0;
     this.stats = [0, 1].map(() => ({ shots: 0, on: 0, pass: 0, ok: 0, poss: 0, foul: 0, corner: 0, off: 0, save: 0, yel: 0, red: 0 }));
     this.goals = []; this.pl = [];
@@ -32,7 +32,8 @@ class Match {
   hum(t) { return !this.U[t].away && (this.two || t === this.human); }
   get mine() { return this.U[this.human < 0 ? 0 : this.human]; }
   get inp() { return this.mine.inp; } get buf() { return this.mine.buf; } set buf(v) { this.mine.buf = v; } get ctl() { return this.mine.ctl; } set ctl(v) { this.mine.ctl = v; } get ctlT() { return this.mine.ctlT; } set ctlT(v) { this.mine.ctlT = v; } get help() { return this.mine.help; } set help(v) { this.mine.help = v; }
-  take(t, p) { this.U[t].ctl = p; this.U[t].ctlT = 0; }
+  /* تسليم التحكم: اللاعب الجديد يكمل حركته، ثم تأخذ عصاك القيادة خلال ربع ثانية */
+  take(t, p) { const u = this.U[t]; if (u.ctl !== p) { p.hand = this.state === 'play' && this.ball.owner !== p ? TUNE.hand : 0; p.look = false; } u.ctl = p; u.ctlT = 0; }
   begin() { if (this.cfg.solo) this.startSolo(); else if (this.cfg.shoot) this.startShootout(); else this.kickoff(this.first); }
   /* التدريب: لاعب واحد وكرة وملعب، بلا خصوم ولا وقت */
   startSolo() { for (const p of this.pl) if (p !== this.ctl) { p.off = true; p.x = 0; p.z = -60; } this.has = 0; this.place(this.ctl, 8, 0, Math.PI / 2); this.soloBall(); }
@@ -51,7 +52,7 @@ class Match {
   /* سقوط: من يركض يتعثر ويتدحرج، ومن يُضرب من أمامه يسقط على ظهره */
   drop(p, by) { this.anim(p, AN.fall); const f = by ? Math.sin(p.rot) * (by.x - p.x) + Math.cos(p.rot) * (by.z - p.z) : 0; p.side = Math.random() < .5 ? 1 : -1; p.mv = p.sp > 3.2 ? 1 : f > .25 ? 2 : 0; }
   near(x, z, list, skip) { let b = null, bd = 1e9; for (const p of list) { if (p === skip) continue; const d = hyp(p.x - x, p.z - z); if (d < bd) { bd = d; b = p; } } return [b, bd]; }
-  place(p, x, z, rot) { p.x = x; p.z = z; p.y = 0; p.vx = p.vz = p.sp = 0; p.an = 0; p.at = 0; p.stun = 0; p.cd = 0; p.dive = null; p.run = 0; p.runTo = null; p.wind = null; p.face = null; p.mark = null; p.role = ''; p.call = 0; p.look = false; p.tx = p.qx = x; p.tz = p.qz = z; if (rot !== undefined) p.rot = rot; }
+  place(p, x, z, rot) { p.x = x; p.z = z; p.y = 0; p.vx = p.vz = p.sp = 0; p.an = 0; p.at = 0; p.stun = 0; p.cd = 0; p.dive = null; p.run = 0; p.runTo = null; p.wind = null; p.tk = null; p.dash = 0; p.hand = 0; p.face = null; p.mark = null; p.role = ''; p.call = 0; p.look = false; p.tx = p.qx = x; p.tz = p.qz = z; if (rot !== undefined) p.rot = rot; }
   setState(s) { this.state = s; this.st = 0; }
   resetBall(x, z) { Object.assign(this.ball, { x, y: BR, z, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, knuck: 0, owner: null, kind: '', target: null, flags: null }); this.path = []; }
   step(h) {
@@ -90,7 +91,7 @@ class Match {
   play(h) {
     const b = this.ball; b.t0 = (b.t0 || 0) + h; for (const u of this.U) if (u.buf && (u.buf.t -= h) <= 0) u.buf = null;
     for (const p of this.pl) {
-      if (p.off) continue; p.cd -= h; p.stun -= h; p.run -= h; p.skillCd = (p.skillCd || 0) - h; p.boost = (p.boost || 0) - h; p.call -= h; if (p.wind) { this.windUp(p, h); if (this.state !== 'play') return; }
+      if (p.off) continue; p.cd -= h; p.stun -= h; p.run -= h; p.skillCd = (p.skillCd || 0) - h; p.boost = (p.boost || 0) - h; p.dash = (p.dash || 0) - h; p.dashCd = (p.dashCd || 0) - h; p.tkCd = (p.tkCd || 0) - h; p.call -= h; if (p.tk) { this.tackleHit(p, h); if (this.state !== 'play') return; } if (p.wind) { this.windUp(p, h); if (this.state !== 'play') return; }
       if (p === this.U[p.team].ctl && this.hum(p.team)) this.userMove(p, h);
       else if (!p.i) this.keeper(p, h);
       else if (b.owner === p) this.aiBall(p, h);
