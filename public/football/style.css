@@ -83,3 +83,5 @@ h1,h2,.d{font-family:Lalezar,"Arial Black",sans-serif;font-weight:400;margin:0;l
 @media(prefers-reduced-motion:reduce){#wipe.go,#big{animation:none}.side button,#toast{transition:none}}
 
 @media(max-height:480px) and (orientation:landscape){.card>.cta:last-child,.card>.row:last-child{position:sticky;bottom:-12px;z-index:1;margin-bottom:-12px;flex:none}.card>.row:last-child{background:#fff;padding:6px 0 12px}}
+
+#perf{position:fixed;z-index:6;top:calc(10px + var(--st));left:calc(12px + var(--sl));background:#14141ccc;color:#fff;padding:5px 12px;font-size:13px;line-height:1.55;display:grid;pointer-events:none}#perf b{font:400 22px/1.1 Lalezar,sans-serif}#perf[hidden]{display:none}
