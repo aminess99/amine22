@@ -5416,5 +5416,14 @@
   "kb": 2264.1,
   "in_repo": true,
   "web": "web/stadiums/stadium_03/stadium_03.glb"
+ },
+ "stadiums/stadium_04/stadium_04.glb": {
+  "kind": "stadiums",
+  "quality": "أصلي، منخفض المضلعات",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 2448.7,
+  "in_repo": true,
+  "web": "web/stadiums/stadium_04/stadium_04.glb"
  }
 }

@@ -2,5 +2,5 @@
   "_": "التمرير والتسديد. passErr وshotErr مضاعفان للخطأ: أصغر = أدق",
   "pass": { "err": 1, "max": 25, "arrive": 9.2, "through": 4.4, "pressed": 1.25 },
   "shot": { "err": 1, "base": 16, "power": 18, "head": 13, "headPower": 5, "volley": { "v": 1.04, "err": 1.45 } },
-  "decide": { "shot": 1, "pass": 1, "dribble": 1, "risk": 0.62, "noise": 0.055, "min": 0.075 }
+  "decide": { "shot": 1, "pass": 1, "risk": 0.62, "noise": 0.055, "min": 0.075 }
 }

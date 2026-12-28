@@ -44,7 +44,7 @@ moves.bin — recorded human motion, retargeted to this game's skeleton.
   "Free mocap pack 05: Soccer" by Anderson Rohr (andersonrohr.gumroad.com/l/mocap_pack5): free in personal and commercial
   projects, attribution optional; the pack itself may not be redistributed, resold or repackaged.
 
-st1.glb, st2.glb, st3.glb, grass.webp: original work made for this game (tools/football/stadium). CC0 1.0.
+st1.glb, st2.glb, st3.glb, st4.glb, grass.webp: original work made for this game (tools/football/stadium). CC0 1.0.
 
 sfx.bin — stadium, ball and whistle sounds.
   Sounds from Freesound (cut, faded, filtered and mixed for this game). CC BY licences: https://creativecommons.org/licenses/by/3.0/ and /by/4.0/

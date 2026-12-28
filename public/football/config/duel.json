@@ -1,7 +1,7 @@
 {
   "_": "الالتحام وافتكاك الكرة. الأوزان: كم يؤثر كل عامل في نتيجة المواجهة",
   "weights": { "def": 1.15, "str": 0.5, "bal": 0.55, "speed": 0.35, "timing": 0.7, "angle": 0.9, "tired": 0.4, "body": 0.5 },
-  "stand": 0.3, "jostle": -0.35, "slide": 0.55,
+  "stand": 0.3, "slide": 0.55,
   "rate": 2.3, "rateUser": 0.9, "ratePress": 2.5, "rateJockey": 1.2,
   "shoulder": { "min": 5, "str": 0.55, "lose": 0.45, "foul": 0.4 },
   "air": { "height": 0.035, "str": 0.4, "timing": 0.5, "pos": 0.35 }

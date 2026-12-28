@@ -3,11 +3,11 @@
  "failed": 0,
  "sections": {
   "licenses": {
-   "checked": 602,
+   "checked": 603,
    "failed": []
   },
   "json": {
-   "checked": 36,
+   "checked": 38,
    "failed": []
   },
   "manifest": {
@@ -23,11 +23,11 @@
    "failed": []
   },
   "stadiums": {
-   "checked": 3,
+   "checked": 4,
    "failed": []
   },
   "web": {
-   "checked": 182,
+   "checked": 183,
    "failed": []
   },
   "players": {
@@ -36,10 +36,10 @@
   }
  },
  "totals": {
-  "kb": 78568,
-  "web_kb": 34115,
-  "gpu_mb": 719.1,
-  "web_gpu_mb": 180.3
+  "kb": 81017,
+  "web_kb": 35324,
+  "gpu_mb": 733.3,
+  "web_gpu_mb": 183.8
  },
  "files": [
   {
@@ -2269,6 +2269,17 @@
    "web_kb": 1122,
    "gpu_mb": 15.84,
    "web_gpu_mb": 3.97
+  },
+  {
+   "file": "stadiums/stadium_04/stadium_04.glb",
+   "triangles": 26612,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 17,
+   "kb": 2449,
+   "web_kb": 1209,
+   "gpu_mb": 14.22,
+   "web_gpu_mb": 3.56
   }
  ]
 }

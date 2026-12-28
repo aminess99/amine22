@@ -42,9 +42,9 @@
    "after_kb": 571
   },
   "stadiums": {
-   "files": 3,
-   "before_kb": 6450,
-   "after_kb": 3250
+   "files": 4,
+   "before_kb": 8899,
+   "after_kb": 4459
   }
  },
  "files": [
@@ -1138,6 +1138,12 @@
    "file": "stadiums/stadium_03/stadium_03.glb",
    "before_kb": 2264,
    "after_kb": 1122,
+   "textures": 18
+  },
+  {
+   "file": "stadiums/stadium_04/stadium_04.glb",
+   "before_kb": 2449,
+   "after_kb": 1209,
    "textures": 18
   }
  ]
