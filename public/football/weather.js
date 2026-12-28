@@ -2,7 +2,7 @@
 const LIGHTS = {
   day: { sky: [[0, '#2f6fbf'], [.3, '#5a9ad8'], [.44, '#a9cdec'], [.5, '#dfeaf2'], [.54, '#a9b4b0'], [1, '#6f7a70']], fog: '#b7cde0', far: 460, hemi: ['#e6f1ff', '#5a7a48', 2.05], sun: ['#fff1d6', 4.1, -24, 44, 25], fill: ['#cfe0ff', .55], ex: 1, lamp: 0, roof: '#eef2f6', cloud: .5, stand: 1.1, yard: '#6d7a5c' },
   dusk: { sky: [[0, '#141a3c'], [.28, '#2c2f63'], [.42, '#8a5a7c'], [.49, '#ee9a6b'], [.53, '#6b4a5e'], [1, '#20202c']], fog: '#5a4a63', far: 380, hemi: ['#dfe6ff', '#3f6a35', 1.7], sun: ['#fff3df', 3, -14, 46, 26], fill: ['#a9b8ff', .9], ex: 1.08, lamp: .8, roof: '#fff6e2', cloud: 0, stand: 1.05, yard: '#4d3640' },
-  night: { sky: [[0, '#02030a'], [.3, '#060a1c'], [.44, '#0f1733'], [.5, '#22294a'], [.54, '#141828'], [1, '#0a0b12']], fog: '#141a2e', far: 330, hemi: ['#b4c6ff', '#1f4a26', 1.2], sun: ['#eaf1ff', 3.1, -10, 48, 20], fill: ['#b9c8ff', 1.35], ex: 1.12, lamp: 1, roof: '#fffdf4', cloud: 0, stand: .78, yard: '#10121c' },
+  night: { sky: [[0, '#02030a'], [.3, '#060a1c'], [.44, '#0f1733'], [.5, '#22294a'], [.54, '#141828'], [1, '#0a0b12']], fog: '#141a2e', far: 330, hemi: ['#b4c6ff', '#1f4a26', 1.2], sun: ['#eaf1ff', 3.1, -10, 48, 20], fill: ['#b9c8ff', 1.35], ex: 1.12, lamp: 1, roof: '#fffdf4', cloud: 0, stand: .92, yard: '#10121c' },
 };
 const envOf = (l, w) => ({ light: LIGHTS[l] ? l : ['day', 'dusk', 'night'][Math.random() * 3 | 0], rain: w === 'rain' ? 1 : w === 'clear' ? 0 : Math.random() < .22 ? 1 : 0 });
 Object.assign(World.prototype, {

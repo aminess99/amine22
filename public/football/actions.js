@@ -14,9 +14,16 @@ extend(class {
     if (target && target.i && this.hum(p.team)) this.take(p.team, target);
     this.path = this.predict(); this.on('kick', { p, kind, pow: hyp(vx, vz) });
   }
-  strike(p, mv, ang, fn) {
-    if (this.state !== 'play' || p.an === AN.hold) { fn(); return; } if (p.wind) return;
-    const d = [.07, .13, .11][mv]; this.anim(p, AN.kick); p.mv = mv; p.at = HIT[mv] - d; p.wind = { t: d, fn }; if (ang !== null) { p.face = ang; p.faceT = d + .2; }
+  /* القدم المناسبة: القوية عادةً. وإن كانت الكرة ستذهب بعيداً عن اتجاه جسمه ضربها بالقدم التي تفتح تلك الجهة، وإن أغلق خصم جهة القوية أبعد الكرة عنه */
+  footFor(p, dir) {
+    const F = TUNE.foot, rel = angd(dir, p.rot); let f = p.foot; if (Math.abs(rel) > F.turn && Math.abs(rel) < 2.2) f = rel < 0 ? -1 : 1;
+    else { const [o, d] = this.near(p.x, p.z, this.act(1 - p.team)); if (o && d < F.near) { const a = angd(Math.atan2(o.x - p.x, o.z - p.z), p.rot); if (Math.abs(a) > .5 && Math.abs(a) < 2.4 && (a < 0 ? 1 : -1) === f) f = -f; } }
+    p.weak = f !== p.foot; return f;
+  }
+  strike(p, mv, ang, fn, dir = ang ?? p.rot) {
+    const ft = this.state === 'play' ? this.footFor(p, dir) : p.foot; if (this.state !== 'play') p.weak = false;
+    if (this.state !== 'play' || p.an === AN.hold) { p.side = ft; fn(); return; } if (p.wind) return;
+    const d = [.07, .13, .11][mv]; this.anim(p, AN.kick, ft); p.mv = mv; p.at = HIT[mv] - d; p.wind = { t: d, fn }; if (ang !== null) { p.face = ang; p.faceT = d + .2; }
   }
   windUp(p, h) {
     const w = p.wind; if (this.ball.owner !== p || p.stun > 0) { p.wind = null; return; }
@@ -34,16 +41,40 @@ extend(class {
     }
     return best || (cone < 1.5 && !pro ? this.pickTarget(p, ax, az, ideal, through, 1.75) : null);
   }
-  pass(p, ax, az, pow, type) { /* type: pass | through | lob */
-    const a = this.aimPass(p, ax, az, pow, type); this.passTo(p, a.m, type, ax, az, a.ideal, a.free);
+  pass(p, ax, az, pow, type, mod = '') { /* type: pass | through | lob. mod: chip بينية فوق الدفاع، power سريعة، one مرّر وانطلق */
+    const a = this.aimPass(p, ax, az, pow, type, mod); this.passTo(p, a.m, type, ax, az, a.ideal, a.free, mod, a.spot);
+    if (mod === 'one' && p.i && this.state === 'play') { const s = this.dir[p.team]; p.run = 2.2; p.runTo = [clamp(Math.min(p.x * s + 15, Math.max(this.offLine(p.team) - .4, p.x * s + 4)) * s, 3 - PL, PL - 3), clamp(p.z + (a.m && a.m.z > p.z ? -3 : 3), -30, 30)]; p.role = 'run'; p.call = 1.4; }
+  }
+  /* تحليل البينية: لكل زميل نجرب نقاطاً أمامه وعلى جانبيه خلف الدفاع، ونقارن زمن وصوله (حسب سرعته واتجاه جريه) بزمن وصول أسرع مدافع والحارس وبزمن الكرة.
+     تفوز المساحة التي يصلها زميلنا أولاً، والأقرب إلى اتجاه عصاك والقوة التي ضغطتها */
+  throughSpot(p, m, ax, az, ideal, high) {
+    const s = this.dir[p.team], b = this.ball, T = TUNE.through, foes = this.act(1 - p.team), a0 = Math.atan2(ax, az), top = this.top(m) * .96; let best = null, bv = -99;
+    for (const g of T.lead) for (const w of T.wide) {
+      const x = clamp(m.x + m.vx * .35 + s * g, 3.5 - PL, PL - 3.5), z = clamp(m.z + m.vz * .35 + w, 2 - PW, PW - 2), dx = x - b.x, dz = z - b.z, d = hyp(dx, dz); if (d < 6 || d > (high ? 52 : 42)) continue;
+      const ang = Math.abs(angd(Math.atan2(dx, dz), a0)); if (ang > 1.25) continue;
+      const rx = x - m.x, rz = z - m.z, rl = hyp(rx, rz) || 1, vr = (m.vx * rx + m.vz * rz) / rl, tr = (rl - clamp(vr, -3, 8) * .28) / top + .3;
+      const arr = clamp(9 - tr * 2.1, T.slow, T.fast), tb = high ? clamp(d / 16.5, .95, 2.5) : 2 * d / (Math.min(25, rollV(d, arr)) + arr), at = Math.max(tr, tb); let tf = 9;
+      for (const o of foes) { const l = hyp(x - o.x, z - o.z), t = o.i ? Math.max(0, l - .7) / (this.top(o) * .95) + .25 : Math.max(0, l - 1) / 7.2 + .3; if (t < tf) tf = t; }
+      const ln = high ? 1.4 : clamp(this.lane(b.x, b.z, x, z, foes), -1, 1.8), v = clamp(tf - at, -1.6, 1) * T.margin + ln * T.lane + (x - m.x) * s * .035 - ang * T.dir - Math.abs(d - ideal) * .035 - Math.abs(w) * .02 - Math.max(0, tr - tb) * .6 - Math.max(0, tb - tr - .6) * .3 + (Math.abs(z) < 16 ? .12 : 0);
+      if (v > bv) { bv = v; best = { x, z, v, arr, margin: tf - at, tr, tb, lane: ln }; }
+    } return best;
+  }
+  aimThrough(p, ax, az, pow, ideal, mod) {
+    const H = AST(this.U[p.team].help), s = this.dir[p.team], line = this.offLine(p.team), a0 = Math.atan2(ax, az), high = mod === 'chip'; let best = null, bv = -99;
+    for (const m of this.act(p.team)) {
+      if (m === p || !m.i || m.x * s > line + .3) continue; const dx = m.x - p.x, dz = m.z - p.z, d = hyp(dx, dz); if (d < 3 || d > 44) continue; if (Math.abs(angd(Math.atan2(dx, dz), a0)) > H.cone + .45) continue;
+      const q = this.throughSpot(p, m, ax, az, ideal, high); if (!q) continue; const v = q.v + (m.run > 0 ? .5 : 0) + (m.call > 0 ? .15 : 0) + m.base[0] * .35 + (m.pace - .75) * .8 + (m.x - p.x) * s * .012; if (v > bv) { bv = v; best = { m, spot: q }; }
+    } return best;
   }
   /* أين ستذهب التمريرة؟ بمساعدة: إلى أفضل زميل. يدوي: إلى النقطة التي تشير إليها بالضبط، والقوة هي المسافة */
-  aimPass(p, ax, az, pow, type) {
-    const ideal = type === 'lob' ? 16 + pow * 28 : 9 + pow * 24; if (!(this.hum(p.team) && this.U[p.team].help === 2) || this.state === 'set') return { m: this.pickTarget(p, ax, az, ideal, type === 'through'), ideal, free: false };
+  aimPass(p, ax, az, pow, type, mod = '') {
+    const ideal = type === 'lob' ? 16 + pow * 28 : 9 + pow * 24, hu = this.hum(p.team);
+    if (type === 'through' && hu && this.state === 'play' && this.U[p.team].help !== 2) { const q = this.aimThrough(p, ax, az, pow, ideal + 5, mod); if (q) return { m: q.m, spot: q.spot, ideal, free: false }; }
+    if (!(this.hum(p.team) && this.U[p.team].help === 2) || this.state === 'set') return { m: this.pickTarget(p, ax, az, ideal, type === 'through'), ideal, free: false };
     const x = clamp(p.x + ax * ideal, -PL + .5, PL - .5), z = clamp(p.z + az * ideal, -PW + .5, PW - .5); let m = null, mv = 99; for (const q of this.act(p.team)) { if (q === p || !q.i) continue; const a = Math.abs(angd(Math.atan2(q.x - p.x, q.z - p.z), Math.atan2(ax, az))), v = hyp(q.x - x, q.z - z); if ((a < AST(2).cone || v < 7) && v < mv) { mv = v; m = q; } }
     return { m: mv < 16 ? m : null, ideal, free: true, x, z };
   }
-  passTo(p, m, type, ax, az, ideal, free) {
+  passTo(p, m, type, ax, az, ideal, free, mod = '', spot = null) {
     const s = this.dir[p.team], b = this.ball; let tx, tz;
     const thr = this.state === 'set' && this.sp.type === 'throw';
     if (m && !free) {
@@ -52,32 +83,34 @@ extend(class {
       for (let k = 0; k < 3; k++) { const d = hyp(tx - b.x, tz - b.z), t = type === 'lob' ? clamp(d / 17.5, .85, 2.6) : 2 * d / (Math.min(25, rollV(d, arr)) + arr); tx = m.x + m.vx * t * .95; tz = m.z + m.vz * t * .95; }
       /* إلى القدم البعيدة عن المدافع */
       if (type === 'pass') { const [o, od] = this.near(m.x, m.z, this.act(1 - p.team)); if (o && od < 3) { tx += (m.x - o.x) / (od || 1) * .45; tz += (m.z - o.z) / (od || 1) * .45; } }
-      if (type === 'through') {
+      if (spot) { tx = spot.x; tz = spot.z; m.run = 2.2; m.runTo = [tx, tz]; m.role = 'run'; m.call = 0; }
+      else if (type === 'through') {
         if (m.run > 0 && m.runTo) { const rx = m.runTo[0] - m.x, rz = m.runTo[1] - m.z, l = hyp(rx, rz) || 1, g = clamp(d0 * .42, 5.5, Math.max(6, Math.min(13, l + 2))); tx = m.x + rx / l * g; tz = m.z + rz / l * g; }
         else { const g = clamp(d0 * .32, 5, 10); tx += s * g + (ax || 0) * 2; tz += (az || 0) * 3; }
         tx = clamp(tx, -PL + 2.5, PL - 2.5); m.run = 2; m.runTo = [tx, tz]; m.role = 'run'; m.call = 0; }
       tx = clamp(tx, -PL + 1, PL - 1); tz = clamp(tz, -PW + .8, PW - .8);
     } else { tx = p.x + ax * ideal; tz = p.z + az * ideal; }
     let dx = tx - b.x, dz = tz - b.z, d = hyp(dx, dz) || 1;
-    const e = gauss() * (1.12 - p.pas) * (type === 'lob' ? .22 : .16) * (this.pressure(p) < 1.6 ? 1.6 : 1) * (this.hum(p.team) ? AST(this.U[p.team].help).passErr : 1), c = Math.cos(e), n = Math.sin(e);
+    const e = gauss() * (1.12 - p.pas) * (type === 'lob' ? .22 : .16) * (this.pressure(p) < 1.6 ? 1.6 : 1) * (this.hum(p.team) ? AST(this.U[p.team].help).passErr : 1) * (p.weak ? TUNE.foot.pass : 1) * (spot ? .7 : 1), c = Math.cos(e), n = Math.sin(e);
     [dx, dz] = [(dx * c - dz * n) / d, (dx * n + dz * c) / d];
     if (thr) { d = Math.min(d, 24); b.y = 2; const [vx, vy, vz] = loftBall(b, b.x + dx * d, .8, b.z + dz * d, clamp(d / 13, .5, 1.5), -8); this.kick(p, vx, vy, vz, 'lob', m, -8); return; }
+    if (type === 'through' && mod === 'chip') { const t = spot ? clamp(d / 16.5, .95, 2.5) : clamp(d / 17, .95, 2.5), [vx, vy, vz] = loftBall(b, b.x + dx * d, BR, b.z + dz * d, t, -30); this.kick(p, vx, vy, vz, 'lob', m, -30); return; }
     if (type === 'lob') { d = clamp(d, 8, 55); const box = m && (PL - tx * s) < 16 && Math.abs(tz) < 14, [vx, vy, vz] = loftBall(b, b.x + dx * d, box && d > 13 ? 1.75 : BR, b.z + dz * d, clamp(d / 17.5, .85, 2.6), -22); this.kick(p, vx, vy, vz, 'lob', m, -22); return; }
     /* شبه مساعدة: القوة التي ضغطتها تسرّع التمريرة أو تبطئها حول القوة المناسبة */
-    const mix = !free && m && ideal && this.hum(p.team) ? AST(this.U[p.team].help).powMix : 0, v = Math.min(25, rollV(d, type === 'through' ? 4.4 : free ? 6.5 : 9.2) * (mix > 0 && mix < 1 ? 1 + mix * clamp((ideal - d) / d, -.4, .6) * .45 : 1)); this.kick(p, dx * v, 0, dz * v, 'pass', m, v / BR * .75);
+    const mix = !free && m && ideal && this.hum(p.team) ? AST(this.U[p.team].help).powMix : 0, v = Math.min(25, rollV(d, spot ? spot.arr : type === 'through' ? 4.4 : free ? 6.5 : 9.2) * (mod === 'power' ? TUNE.passHard : 1) * (mix > 0 && mix < 1 ? 1 + mix * clamp((ideal - d) / d, -.4, .6) * .45 : 1)); this.kick(p, dx * v, 0, dz * v, 'pass', m, v / BR * .75);
   }
   /* mod: '' عادية، power قوية، curve مقوسة، chip ساقطة. aim: نقطة z على خط المرمى (يدوي) */
   shoot(p, pow, az, kind, mod = '', aim) {
     const s = this.dir[p.team], b = this.ball, gx = PL * s, d = hyp(gx - b.x, b.z), gk = this.gkOf(1 - p.team), human = this.hum(p.team), hp = this.U[p.team].help, M = TUNE.shots[mod] || null; if (human && hp === 0 && kind !== 'head' && !M) pow = Math.min(pow, .86);
     let z = aim !== undefined ? aim : az !== null && Math.abs(az) > .2 ? human && hp === 0 ? Math.sign(az) * 2.95 : az * 3.35 : (gk.z > (b.z * .1) ? -1 : 1) * 2.7;
-    let y = mod === 'power' ? .3 + pow * 1.35 : .25 + Math.pow(pow, 1.5) * 2.05;
+    let y = mod === 'low' ? .12 + pow * .22 : mod === 'power' ? .3 + pow * 1.35 : .25 + Math.pow(pow, 1.5) * 2.05;
     /* الجسم المائل عن الهدف والجري والتعب والضغط والقوة الزائدة: كلها تقلل الدقة، والأول يقلل السرعة أيضاً */
     const off = kind === 'head' || this.state === 'set' ? 0 : Math.abs(angd(Math.atan2(gx - b.x, z - b.z), p.rot)) / Math.PI, run = kind === 'head' ? 0 : p.sp / 9;
-    const e = (.65 + d * .085) * (1.5 - p.sho) * (this.pressure(p) < 1.4 ? 1.45 : 1) * (.82 + 2.6 * Math.pow(Math.max(0, pow - .45), 1.7)) * (1 + off * 1.3 + run * .22 + (1 - p.stam) * .35) * (human ? AST(hp).shotErr : this.human < 0 ? .95 : this.D.err) * (M ? M.err : 1);
-    const v = (kind === 'head' ? 13 + 5 * pow : (16 + 18 * pow) * (.86 + .16 * p.sho)) * (1 - off * .42) * (M ? M.v : 1);
+    const e = (.65 + d * .085) * (1.5 - p.sho) * (this.pressure(p) < 1.4 ? 1.45 : 1) * (.82 + 2.6 * Math.pow(Math.max(0, pow - .45), 1.7)) * (p.weak && kind !== 'head' ? TUNE.foot.err : 1) * (1 + off * (p.side < 0 === angd(Math.atan2(gx - b.x, z - b.z), p.rot) < 0 ? 1.25 : 1.6) + run * .22 + (1 - p.stam) * .35) * (human ? AST(hp).shotErr : this.human < 0 ? .95 : this.D.err) * (M ? M.err : 1);
+    const v = (kind === 'head' ? 13 + 5 * pow : (16 + 18 * pow) * (.86 + .16 * p.sho)) * (1 - off * .42) * (M ? M.v : 1) * (p.weak && kind !== 'head' ? TUNE.foot.v : 1);
     /* قوة متوسطة: لف جانبي حول الحارس. قوة عالية: دوران أمامي يهبط بالكرة، أو كرة بلا دوران */
     const placed = kind !== 'head' && (mod === 'curve' || !mod && pow < .72 && d > 9), hard = kind !== 'head' && (mod === 'power' || !mod && pow > .72), knuck = hard && d > 19 && Math.random() < .3;
-    const side = kind === 'head' ? 0 : -clamp(-z / 3.4 + b.z / 16, -1, 1) * s * (mod === 'curve' ? M.side : placed ? 66 : 18) * (knuck ? 0 : 1), top = kind === 'head' ? 0 : hard ? (knuck ? 0 : 26) : y < .5 ? 20 : -6;
+    const side = kind === 'head' ? 0 : -clamp(-z / 3.4 + b.z / 16, -1, 1) * s * (mod === 'curve' ? M.side : placed ? 66 : 18) * (knuck ? 0 : 1), top = kind === 'head' ? 0 : mod === 'low' ? 24 : hard ? (knuck ? 0 : 26) : y < .5 ? 20 : -6;
     y = Math.max(.12, y + (pow > .92 ? rnd(0, 1.2) : 0)); let [vx, vy, vz] = mod === 'chip' ? loftBall(b, gx, 1.15, z, clamp(d / 12, .95, 1.9), -14) : aimBall(b, gx, y, z, v, top, side);
     const ea = gauss() * e / d, eu = gauss() * e * .55 / d, c = Math.cos(ea), n = Math.sin(ea); [vx, vz] = [vx * c - vz * n, vx * n + vz * c]; vy = Math.max(.25, vy + eu * v);
     this.lastShooter = p; this.stats[p.team].shots++; this.kick(p, vx, vy, vz, kind || 'shot', null, top, side); if (knuck) { b.knuck = rnd(.1, 6.2); b.knuck2 = rnd(3, 6); }
@@ -97,7 +130,7 @@ extend(class {
   }
   cmd(a, pow = .4, t = this.human, mod = '') { ground(this.cfg.wet);
     if (t < 0 || !this.hum(t)) return; const u = this.U[t];
-    if (this.state === 'pen') { this.penCmd(a, pow, t); return; }
+    if (this.state === 'pen') { this.penCmd(a, pow, t, mod); return; }
     const p = u.ctl, b = this.ball; if (!p) return;
     const mine = b.owner === p && this.state === 'play' || this.state === 'set' && this.sp.taker === p;
     if (a === 'dash') { if (this.state === 'play') this.dash(p); return; }
@@ -138,14 +171,14 @@ extend(class {
     if (a === 'shoot') {
       const far = hyp(PL * this.dir[p.team] - this.ball.x, this.ball.z);
       if (set === 'throw' || set === 'kickoff') this.pass(p, x, z, pow, 'pass');
-      else if (set === 'goalkick' || p.an === AN.hold || far > 42) this.strike(p, 2, Math.atan2(x, z), () => this.pass(p, x, z, .9, 'lob'));
+      else if (set === 'goalkick' || p.an === AN.hold || far > 42) this.strike(p, 2, Math.atan2(x, z), () => this.pass(p, x, z, .9, 'lob'), Math.atan2(x, z));
       else {
         const b = this.ball, s = this.dir[p.team], az = I.mag > .25 ? z : null, man = this.U[p.team].help === 2 && az !== null && x * s > .12, aim = man ? clamp(b.z + z / (x * s) * (PL - b.x * s), -11, 11) : undefined; /* يدوي: الكرة تذهب حيث تشير العصا، ولو خارج المرمى */
-        this.strike(p, 1, null, () => this.shoot(p, pow, az, undefined, mod, aim)); if (mod === 'power' && p.wind) p.wind.t += TUNE.shots.power.wind;
+        this.strike(p, 1, null, () => this.shoot(p, pow, az, undefined, mod, aim), Math.atan2(PL * s - b.x, (aim ?? (az ? Math.sign(az) * 2.6 : 0)) - b.z)); if (mod === 'power' && p.wind) p.wind.t += TUNE.shots.power.wind;
       }
     }
     else if (a === 'skill') this.skill(p, x, z);
-    else if (a === 'pass' || a === 'through' || a === 'lob') this.strike(p, a === 'lob' ? 2 : 0, null, () => this.pass(p, x, z, pow, a));
+    else if (a === 'pass' || a === 'through' || a === 'lob') this.strike(p, a === 'lob' ? 2 : 0, null, () => this.pass(p, x, z, pow, a, mod), Math.atan2(x, z));
   }
   skill(p, x, z) {
     if (p.skillCd > 0 || p.an === AN.hold || p.wind) return; p.skillCd = 1.9; const rel = x === undefined ? 0 : angd(Math.atan2(x, z), p.rot), A = Math.abs(rel);
@@ -168,7 +201,8 @@ extend(class {
     } return best;
   }
   slide(p) {
-    if (p.stun > 0 || p.an === AN.slide) return; const b = this.ball; let a = p.rot; if (hyp(b.x - p.x, b.z - p.z) < 5) a = Math.atan2(b.x + b.vx * .15 - p.x, b.z + b.vz * .15 - p.z);
+    const late = p.tkCd > TUNE.tackle.cd - .35 && p.an !== AN.fall; /* سحبة على «تدخل»: يتحول التدخل الواقف إلى انزلاق */
+    if (p.stun > 0 && !late || p.an === AN.slide) return; if (late) { p.stun = 0; p.tk = null; } const b = this.ball; let a = p.rot; if (hyp(b.x - p.x, b.z - p.z) < 5) a = Math.atan2(b.x + b.vx * .15 - p.x, b.z + b.vz * .15 - p.z);
     this.anim(p, AN.slide); p.rot = a; p.vx = Math.sin(a) * 9.2; p.vz = Math.cos(a) * 9.2; p.slid = false; this.on('slide');
   }
   /* تصادم الأجسام: دفع متبادل حسب الكتلة، والالتحام القوي يُفقد التوازن */
@@ -224,7 +258,7 @@ extend(class {
     if (r) this.go(p, r[0], r[1], top * .92, .25); else this.go(p, o.x + ax * 8, o.z + az * 8, top * .9, .4);
   }
   drive(p, h) {
-    const b = this.ball, I = this.U[p.team].inp, mine = b.owner === p, top = this.top(p); let sp = (I.sprint ? top : 5.3) * (mine ? .94 : 1) * Math.min(1, .35 + I.mag * .75); if (p.dash > 0) sp = top * TUNE.dash.v; const auto = AST(this.U[p.team].help).press;
+    const b = this.ball, I = this.U[p.team].inp, mine = b.owner === p, top = this.top(p), R = TUNE.sprint; p.spr = clamp((p.spr || 0) + (I.sprint && I.mag > .15 ? h / R.up : -h / R.down), 0, 1); let sp = (R.jog + (top - R.jog) * p.spr * (2 - p.spr)) * (mine ? .94 : 1) * Math.min(1, .35 + I.mag * .75); if (p.dash > 0) sp = top * TUNE.dash.v; const auto = AST(this.U[p.team].help).press;
     if (p.an === AN.hold) { p.holdT += h; p.ws = 0; if (I.mag > .25) p.rot += clamp(angd(Math.atan2(I.x, I.z), p.rot), -6 * h, 6 * h); if (p.holdT > 5) this.keepThrow(p); return; }
     if (mine) {
       p.keep = 0; if (p.boost > 0) sp = Math.max(sp, top * 1.12); if (I.mag > .15) this.setv(p, I.x, I.z, sp); else if (p.boost > 0 || p.dash > 0) this.setv(p, Math.sin(p.rot), Math.cos(p.rot), sp); else p.ws = 0; return;

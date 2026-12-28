@@ -1,7 +1,7 @@
 /* لغة الشبكة المشتركة بين الهاتف والخادم. نفس الملف يعمل في الجهتين */
-const NET_V = 2, SNAP_HZ = 30, STATES = ['idle', 'play', 'dead', 'set', 'goal', 'goaldone', 'half', 'end', 'pen', 'solo'], PHS = ['aim', 'run', 'fly', 'done'], KINDS = ['', 'pass', 'lob', 'shot', 'head', 'loose', 'through', 'clear'];
+const NET_V = 3, SNAP_HZ = 30, STATES = ['idle', 'play', 'dead', 'set', 'goal', 'goaldone', 'half', 'end', 'pen', 'solo'], PHS = ['aim', 'run', 'fly', 'done'], KINDS = ['', 'pass', 'lob', 'shot', 'head', 'loose', 'through', 'clear'];
 /* ما يلزم الهاتف ليتوقع حركة لاعبه بدقة */
-const PRED = ['x', 'z', 'vx', 'vz', 'rot', 'ph', 'at', 'stun', 'boost', 'faceT', 'face', 'tu', 'cutCd', 'dash', 'hand', 'stam', 'fit', 'wx', 'wz', 'ws'], TAU = Math.PI * 2;
+const PRED = ['x', 'z', 'vx', 'vz', 'rot', 'ph', 'at', 'stun', 'boost', 'faceT', 'face', 'tu', 'cutCd', 'dash', 'hand', 'stam', 'fit', 'wx', 'wz', 'ws', 'spr'], TAU = Math.PI * 2;
 const SNAP_LEN = 52 + 23 * 17 + PRED.length * 4, INP_LEN = 6;
 const P_OFF = 52, E_OFF = P_OFF + 23 * 17, wrap = a => ((a % TAU) + TAU) % TAU;
 function encSnap(m, side, time, ack, moods) {

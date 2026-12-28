@@ -25,8 +25,10 @@ class World {
         ` + s.fragmentShader.replace('#include <map_fragment>', `
         vec3 gx=texture2D(gt,vP*.72).rgb;float g1=gx.r,g2=texture2D(gt,vP.yx*.115+.37).r,g3=texture2D(gl2,vP*.021).r,g4=texture2D(gl2,vP*.13+.5).r;
         float band=bnd((vP.x+52.5)/5.25);if(pat>1.5)band=bnd(length(vP)/5.25);else if(pat>.5){float k=bnd((vP.y+34.)/5.667);band=band+k-2.*band*k;}
-        vec3 gc=mix(vec3(.030,.098,.012),vec3(.052,.150,.020),band);
-        gc*=.52+.62*g1+.36*g2;gc*=.86+.28*g3;gc=mix(gc,gc*vec3(1.22,1.02,.8),g4*.22);gc=mix(gc,gc*mix(vec3(.72,1.06,.8),vec3(1.5,1.02,.72),gx.g),.55);
+        vec3 gc=mix(vec3(.035,.084,.016),vec3(.044,.110,.018),band);
+        gc*=.40+.74*g1+.46*g2;gc*=.80+.40*g3;gc=mix(gc,gc*vec3(1.22,1.02,.8),g4*.22);gc=mix(gc,gc*mix(vec3(.72,1.06,.8),vec3(1.5,1.02,.72),gx.g),.55);
+        /* خصل فاتحة ممتدة مع اتجاه القص، وبقع أغمق بينها */
+        float f1=texture2D(gl2,vP*vec2(.34,1.35)+.13).r,f2=texture2D(gl2,vP*vec2(.83,2.7)+.61).r,f3=texture2D(gl2,vP.yx*vec2(.23,.31)+.29).r;gc*=.90+.20*f3;gc+=vec3(.030,.052,.008)*(smoothstep(.62,.95,f1*.5+f2*.55)*(.3+.8*g1));gc*=1.-.13*smoothstep(.55,.9,1.-(f1*.4+f2*.6));
         vec2 q=abs(vP)-vec2(49.6,0.);float w=exp(-dot(q*vec2(.42,.24),q*vec2(.42,.24)))*(.35+.65*g4);gc=mix(gc,vec3(.105,.098,.034)*(.6+.7*g1),w*.42);
         if(abs(vP.x)>54.5||abs(vP.y)>36.)gc*=.82;
         float ld=lines(vP),aa=max(fwidth(vP.x)+fwidth(vP.y),.004)*.55,ln=clamp((.062-ld)/aa+.5,0.,1.)*min(1.,.124/aa);gc=mix(gc,vec3(.74,.78,.72)*(.72+.42*g1),ln*.93);
@@ -47,9 +49,13 @@ class World {
   }
   hitNet(d) { const n = this.nets[d.s]; n.t = 0; n.z = d.z; n.y = d.y; n.a = Math.min(1.1, d.v / 22); }
   reboard() { for (const m of this.bm || []) { this.s.remove(m); m.geometry.dispose(); m.material.map.dispose(); } this.boards(); }
-  boards() { this.bm = [];
-    const words = ['صافرة', 'العب بنزاهة', 'كرة القدم للجميع', 'صوت واحد', 'احترم الحكم', 'ليلة كروية'], cols = ['#e5322d', '#ffffff', '#1f1b2e', '#ffffff', '#e5322d', '#1f1b2e'];
-    const bw = this.lvl > 1 ? 3072 : 1536, t = canvasTex(bw, bw / 32, (x, w, h) => { const cw = w / 6; words.forEach((s, i) => { x.fillStyle = cols[i]; x.fillRect(i * cw, 0, cw + 1, h); x.fillStyle = cols[i] === '#ffffff' ? '#e5322d' : '#fff'; x.font = `${h * .67}px Lalezar,Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, (i + .5) * cw, h / 2 + 4); }); }); t.wrapS = THREE.RepeatWrapping; this.bt = [];
+  /* شريط إعلانات ضوئي متصل بلونين لكل ملعب، بكلمات وأشكال من تصميم اللعبة */
+  boards() { this.bm = []; const [bg, fg] = this.sta?.ex.ads || { 1: ['#101a44', '#ffffff'], 2: ['#0d3d28', '#ffe27a'], 3: ['#0b566f', '#ffffff'], 4: ['#0a0f96', '#ffe817'] }[this.sta?.id] || ['#101a44', '#ffffff'], words = ['العب بشغف', 'صافرة', 'كرة القدم للجميع', 'SAFARA', 'الملعب ملعبنا'], pal = ['#e5322d', '#ff8a1f', '#18a058', '#ffffff'];
+    const bw = [1024, 2048, 4096][this.lvl], t = canvasTex(bw, bw / 32, (x, w, h) => {
+      x.fillStyle = bg; x.fillRect(0, 0, w, h); x.font = `${h * .84}px Lalezar,Arial`; x.textAlign = 'left'; x.textBaseline = 'middle'; const ws = words.map(q => x.measureText(q).width), gap = (w - ws.reduce((p, q) => p + q, 0)) / words.length, u = Math.min(h * .72, gap / 4.4); let X = gap / 2;
+      const shape = (k, X, Y) => { x.fillStyle = pal[k % 4]; x.beginPath(); if (k % 4 === 0) { x.moveTo(X, Y + u); x.lineTo(X + u * .8, Y); x.lineTo(X + u * .8, Y + u); } else if (k % 4 === 1) { x.arc(X, Y + u, u * .8, -Math.PI / 2, 0); x.lineTo(X, Y + u); } else if (k % 4 === 2) { x.moveTo(X, Y); x.lineTo(X + u * .3, Y); x.lineTo(X + u * .8, Y + u); x.lineTo(X + u * .5, Y + u); } else x.arc(X + u * .4, Y + u / 2, u * .34, 0, 7); x.fill(); };
+      words.forEach((q, i) => { x.fillStyle = fg; x.fillText(q, X, h * .55); X += ws[i]; for (let k = 0; k < 3; k++) shape(k + i, X + gap / 2 - u * 1.5 + k * u * 1.05, (h - u) / 2); X += gap; });
+    }); t.wrapS = THREE.RepeatWrapping; t.anisotropy = Math.min(8, this.r.capabilities.getMaxAnisotropy()); this.bt = [];
     const put = (l, x, z, r) => { const q = t.clone(); q.needsUpdate = true; q.repeat.x = l / 34; this.bt.push(q); const m = new THREE.Mesh(new THREE.PlaneGeometry(l, 1), new THREE.MeshBasicMaterial({ map: q, color: '#d8d8d8' })); m.position.set(x, .5, z); m.rotation.y = r; this.s.add(m); this.bm.push(m); };
     put(108, 0, -38.2, 0); put(108, 0, 38.2, Math.PI); put(72, -58, 0, Math.PI / 2); put(72, 58, 0, -Math.PI / 2); for (const x of [-1, 1]) for (const z of [-1, 1]) put(4.6, x * 56, z * 37.1, Math.atan2(-x, -z)); this.screens?.(t);
   }
@@ -59,12 +65,12 @@ class World {
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(.125, 20, 14), new THREE.MeshStandardMaterial({ map: t, roughness: .4 })); this.ball.castShadow = true; this.s.add(this.ball); this.ax = new THREE.Vector3();
   }
   marks() {
-    const b = (g, c, o = 1) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide })); this.s.add(m); return m; };
-    const ring = (a, c, o) => { const g = new THREE.RingGeometry(a, a + .1, 36); g.rotateX(-Math.PI / 2); g.translate(0, .03, 0); return b(g, c, o); };
-    this.ring = ring(.55, '#ffffff', .95); this.tgt = ring(.6, '#e5322d', .95); const tri = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.27, .34, 0, 0, -.12, 0, .27, .34, 0], 3)); return g; }, up = (c, k) => { const m = b(tri(), c); m.material.depthTest = false; m.renderOrder = 5; const e = b(tri(), '#1f1b2e', .75); e.material.depthTest = false; e.renderOrder = 4; e.scale.setScalar(1.28); e.position.y = -.035; m.add(e); m.scale.setScalar(k); return m; }; this.arrow = up('#ff3b30', 1.15); this.mate = up('#ffe94a', .9);
+    const b = (g, c, o = 1) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, toneMapped: false, depthWrite: false, side: THREE.DoubleSide })); this.s.add(m); return m; };
+    const ring = (a, c, o) => { const g = new THREE.RingGeometry(a, a + .13, 40); g.rotateX(-Math.PI / 2); g.translate(0, .03, 0); return b(g, c, o); };
+    this.ring = ring(.78, '#ffffff', .72); this.tgt = ring(.6, '#e5322d', .95); const tri = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.27, .34, 0, 0, -.12, 0, .27, .34, 0], 3)); return g; }, up = (c, k) => { const m = b(tri(), c); m.material.depthTest = false; m.renderOrder = 5; const e = b(tri(), '#1f1b2e', .75); e.material.depthTest = false; e.renderOrder = 4; e.scale.setScalar(1.28); e.position.y = -.035; m.add(e); m.scale.setScalar(k); return m; }; this.arrow = up('#10bdf0', 1.2); this.mate = up('#ffe94a', .9);
     /* خط التمرير: من الكرة إلى المستلم */
-    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute([-.1, .035, .6, .1, .035, .6, .24, .035, 1, -.24, .035, 1], 3)); lg.setIndex([0, 1, 2, 0, 2, 3]); this.lane = b(lg, '#ffffff', .34); lg.attributes.position.setZ(0, .04); lg.attributes.position.setZ(1, .04);
-    const cg = new THREE.BufferGeometry(), cp = []; for (const o of [0, .42, .84]) cp.push(-.34, .04, o, 0, .04, o + .4, 0, .04, o + .66, -.34, .04, o, 0, .04, o + .66, -.34, .04, o + .26, .34, .04, o, 0, .04, o + .66, 0, .04, o + .4, .34, .04, o, .34, .04, o + .26, 0, .04, o + .66); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); this.run = b(cg, '#ffe94a', .85);
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute([-.2, .035, .6, .2, .035, .6, .2, .035, 1, -.2, .035, 1], 3)); lg.setIndex([0, 1, 2, 0, 2, 3]); this.lane = b(lg, '#ffffff', .34); lg.attributes.position.setZ(0, .04); lg.attributes.position.setZ(1, .04);
+    const cg = new THREE.BufferGeometry(), cp = []; for (const o of [0, .42, .84]) cp.push(-.34, .04, o, 0, .04, o + .4, 0, .04, o + .66, -.34, .04, o, 0, .04, o + .66, -.34, .04, o + .26, .34, .04, o, 0, .04, o + .66, 0, .04, o + .4, .34, .04, o, .34, .04, o + .26, 0, .04, o + .66); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); this.run = b(cg, '#17c7c4', .95);
     const ag = new THREE.PlaneGeometry(.5, 6, 1, 1); ag.rotateX(-Math.PI / 2); ag.translate(0, .04, 4.2); this.aim = b(ag, '#ffffff', .6); this.aim.material.map = canvasTex(32, 192, x => { x.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { x.globalAlpha = 1 - i * .17; const y = 160 - i * 36; x.beginPath(); x.moveTo(0, y); x.lineTo(16, y - 22); x.lineTo(32, y); x.lineTo(32, y + 9); x.lineTo(16, y - 13); x.lineTo(0, y + 9); x.fill(); } });
     this.aim.material.map.flipY = true; const rg = new THREE.RingGeometry(.24, .34, 28); this.ret = b(rg, '#ffe94a'); this.ret.material.depthTest = false; this.ret.renderOrder = 6; const dg = new THREE.Mesh(new THREE.CircleGeometry(.07, 16), new THREE.MeshBasicMaterial({ color: '#ff3b30', depthTest: false })); dg.renderOrder = 7; this.ret.add(dg); this.ret.rotation.y = Math.PI / 2;
     this.hideMarks();

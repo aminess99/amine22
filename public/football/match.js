@@ -23,7 +23,7 @@ class Match {
     const T = this.teams[t], f = this.formOf(t)[i], man = rosterOf(T)[who], a = man.ab; ln = ln || lineOf(i, f); const out = T.id === 'club' && man.ln !== ln ? .92 : 1, q = k => a[k] / 100 * out; /* خارج مركزه يفقد من مستواه */
     return {
       id: t * 11 + i, team: t, i, ln, base: f, who, man, look3: man.look, name: man.name, num: man.num || (who < 11 ? NUMBERS[who] : who + 1),
-      x: 0, y: 0, z: 0, vx: 0, vz: 0, rot: 0, ph: rnd(0, 6), sp: 0, an: 0, at: 0, side: 1,
+      x: 0, y: 0, z: 0, vx: 0, vz: 0, rot: 0, ph: rnd(0, 6), sp: 0, an: 0, at: 0, side: 1, foot: who % 4 === 1 ? -1 : 1, weak: false, spr: 0,
       pace: q('pace'), sho: q('sho'), pas: q('pas'), dri: q('dri'), def: q('def'), gk: q('gk'), sta: q('sta'), stam: 1, fit: 1, cd: 0, stun: 0, think: 0, run: 0, wx: 0, wz: 0, ws: 0, dd: 0, yel: 0, off: false, dive: null, holdT: 0, tried: -1,
       mass: 74 + (man.look.h - 180) * .75 + man.look.build * 7, mv: 0, call: 0, look: false, tx: 0, tz: 0, tv: 1, role: '', mark: null,
     };
@@ -33,7 +33,7 @@ class Match {
   get mine() { return this.U[this.human < 0 ? 0 : this.human]; }
   get inp() { return this.mine.inp; } get buf() { return this.mine.buf; } set buf(v) { this.mine.buf = v; } get ctl() { return this.mine.ctl; } set ctl(v) { this.mine.ctl = v; } get ctlT() { return this.mine.ctlT; } set ctlT(v) { this.mine.ctlT = v; } get help() { return this.mine.help; } set help(v) { this.mine.help = v; }
   /* تسليم التحكم: اللاعب الجديد يكمل حركته، ثم تأخذ عصاك القيادة خلال ربع ثانية */
-  take(t, p) { const u = this.U[t]; if (u.ctl !== p) { p.hand = this.state === 'play' && this.ball.owner !== p ? TUNE.hand : 0; p.look = false; } u.ctl = p; u.ctlT = 0; }
+  take(t, p) { const u = this.U[t]; if (u.ctl !== p) { p.hand = this.state === 'play' && this.ball.owner !== p ? TUNE.hand : 0; p.look = false; p.spr = clamp((p.sp - TUNE.sprint.jog) / 2.6, 0, 1); } u.ctl = p; u.ctlT = 0; }
   begin() { if (this.cfg.solo) this.startSolo(); else if (this.cfg.shoot) this.startShootout(); else this.kickoff(this.first); }
   /* التدريب: لاعب واحد وكرة وملعب، بلا خصوم ولا وقت */
   startSolo() { for (const p of this.pl) if (p !== this.ctl) { p.off = true; p.x = 0; p.z = -60; } this.has = 0; this.place(this.ctl, 8, 0, Math.PI / 2); this.soloBall(); }
@@ -48,7 +48,7 @@ class Match {
   get min() { return [0, 45, 90, 105][this.half - 1] + this.t / this.len * (this.half > 2 ? 15 : 45); }
   mult(p) { return this.hum(p.team) || this.human < 0 ? 1 : this.D.spd; }
   top(p) { return (6.9 + p.pace * 1.5) * this.mult(p) * (.88 + .12 * p.stam); }
-  anim(p, a, side) { p.an = a; p.at = 0; p.mv = 0; if (a !== AN.kick) p.wind = null; if (side) p.side = side; }
+  anim(p, a, side) { p.an = a; p.at = 0; p.mv = 0; if (a === AN.kick) p.side = side || p.foot || 1; if (a !== AN.kick) p.wind = null; if (side) p.side = side; }
   /* سقوط: من يركض يتعثر ويتدحرج، ومن يُضرب من أمامه يسقط على ظهره */
   drop(p, by) { this.anim(p, AN.fall); const f = by ? Math.sin(p.rot) * (by.x - p.x) + Math.cos(p.rot) * (by.z - p.z) : 0; p.side = Math.random() < .5 ? 1 : -1; p.mv = p.sp > 3.2 ? 1 : f > .25 ? 2 : 0; }
   near(x, z, list, skip) { let b = null, bd = 1e9; for (const p of list) { if (p === skip) continue; const d = hyp(p.x - x, p.z - z); if (d < bd) { bd = d; b = p; } } return [b, bd]; }

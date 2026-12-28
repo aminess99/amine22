@@ -18,6 +18,12 @@ def stair():
     im = noise(64, 64, (176, 174, 170), 5); d = ImageDraw.Draw(im)
     for y in (0, 32): d.rectangle([0, y, 64, y + 5], fill=(214, 178, 62)); d.rectangle([0, y + 20, 64, y + 31], fill=(118, 117, 118))
     return im
+def stairg():  # درج خرساني عريض: سطح فاتح وحافة ظل
+    im = noise(128, 64, (168, 166, 160), 5, .8); d = ImageDraw.Draw(im, 'RGBA')
+    for y in (0, 32): d.rectangle([0, y, 128, y + 1], fill=(205, 203, 197, 255)); d.rectangle([0, y + 19, 128, y + 31], fill=(96, 95, 94, 150)); d.rectangle([0, y + 19, 128, y + 20], fill=(70, 70, 72, 160))
+    return im
+def smooth():  # حاجز أبيض أملس بفواصل خفيفة
+    im = noise(128, 64, (222, 223, 222), 2, 2); d = ImageDraw.Draw(im); d.line([0, 0, 0, 64], fill=(168, 170, 172), width=1); d.line([0, 1, 128, 1], fill=(240, 240, 238), width=2); return im
 def rail():
     im = Image.new('RGBA', (128, 64), (225, 227, 232, 0)); d = ImageDraw.Draw(im); q = (226, 228, 233, 255); d.rectangle([0, 1, 128, 7], fill=q); d.rectangle([0, 34, 128, 37], fill=q); d.rectangle([0, 0, 6, 64], fill=q)
     for i in range(1, 12): d.rectangle([i * 11, 8, i * 11 + 2, 64], fill=q)

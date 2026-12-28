@@ -36,7 +36,7 @@ function onEvent(e, d) {
   else if (e === 'soloEnd') { if (d) { Sound.whistle(1); Sound.cheer(.5, 2); toast('هدف!'); } } else if (e === 'goalDone') { $('big').hidden = true; if (frames.length > 60) startReplay(); else endReplay(); }
   else if (e === 'half') { paused = true; if (m.online) paused = false; setTimeout(() => mode === 'play' && m.state === 'half' && show('half'), 900); }
   else if (e === 'pensNext') { toast('تعادل: إلى ركلات الترجيح', 2500); const M = m; setTimeout(() => { if (m === M && mode === 'play') { wipe(); setTimeout(() => m === M && M.startShootout(), 300); } }, 1800); }
-  else if (e === 'pen') { camSnap = true; Sound.whistle(1); if (d.so) { pensUI(); if (m.pens.n[0] + m.pens.n[1] > 0) wipe(); } toast(d.human ? 'وجّه بالعصا، ثم اضغط تسديد' : d.keep ? 'ثبّت العصا نحو جهة القفز' : '', 2600); }
+  else if (e === 'pen') { camSnap = true; Sound.whistle(1); if (d.so) { pensUI(); if (m.pens.n[0] + m.pens.n[1] > 0) wipe(); } toast(d.human ? 'وجّه بالعصا، ثم اضغط تسديد' : d.keep ? 'اختر جهة القفز بالأزرار أو بالعصا' : '', 2600); }
   else if (e === 'penRes') { pensUI(); const g = d.out === 'goal'; if (d.out !== 'save') toast(g ? 'هدف!' : 'ضاعت!'); g ? Sound.cheer(.7, 1.6) : Sound.miss(.9); buzz(50); joy = g ? .7 : .2; }
   else if (e === 'end') { const w = m.winner; Sound.cheer(w === 0 ? 1 : .4, 4); if (w === 1) Sound.boo(.7); joy = w === 0 ? 1 : 0; const M = m, L = m.online ? 1500 : TUNE.cine.end * 1000; if (!m.online) setTimeout(() => { if (m === M && mode === 'play' && !rep) { wipe(); setTimeout(() => m === M && mode === 'play' && cineEnd(), 270); } }, 900); setTimeout(() => { if (m === M && mode === 'play') { paused = true; $('pens').hidden = true; view === 'pause' && show(''); clubDone(); show('end'); } }, L); }
 }

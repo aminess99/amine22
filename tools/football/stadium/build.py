@@ -1,4 +1,4 @@
-# يبني الملاعب الثلاثة: python3 build.py <مجلد اللعبة a/> <football-assets/stadiums> [رقم]
+# يبني الملاعب الأربعة: python3 build.py <مجلد اللعبة a/> <football-assets/stadiums> [رقم]
 # المتر وحدة القياس، وY لأعلى، ومركز الملعب في الأصل. الحد الداخلي للمدرجات لا يقل عن 60×41 حتى تبقى حدود الكاميرا صحيحة
 import sys, os, json, numpy as np, trimesh
 import tex, glb
@@ -45,7 +45,7 @@ def bowl(hx, hz, R, gap=13.4, ca=22.5, cs=3):  # حلقة مغلقة بأركا�
         for i in range(k): A, B = (np.radians(deg + 90 * f / k) for f in (i, i + 1)); S = [St(cc, rot(A + (B - A) * j / cs), R, AIS * (1 - 2 * j / cs)) for j in range(cs + 1)]; out.append(S)
     return out
 def side_of(st): return 'NESW'[int(round(np.degrees(np.arctan2(st.n[0], -st.n[2])) / 90)) % 4]  # N الجهة البعيدة عن الكاميرا، S القريبة
-def tier(G, blocks, d0, y0, nr, dd, dy, seats, closed, wall='conc', base=0, voms=(), rows=(4, 8), seatpat=None, rail=True, ends=None):
+def tier(G, blocks, d0, y0, nr, dd, dy, seats, closed, wall='conc', base=0, voms=(), rows=(4, 8), seatpat=None, rail=True, ends=None, stair='stair'):
     """مدرج: لكل صف أرضية ومقاعد، وممرات بدرج، ومداخل، وحاجز أمامي"""
     nb = len(blocks); IN = lambda s: -s.n
     for bi, S in enumerate(blocks):
@@ -64,7 +64,7 @@ def tier(G, blocks, d0, y0, nr, dd, dy, seats, closed, wall='conc', base=0, voms
         # الممر بعد هذه الكتلة
         if closed or bi < nb - 1:
             A, B = S[-1], blocks[(bi + 1) % nb][0]
-            for r in range(nr): d, y = d0 + r * dd, y0 + r * dy; G.quad(nd, 'stair', A.at(d, y), B.at(d, y), B.at(d + dd, y + dy), A.at(d + dd, y + dy), UP - A.n, ((0, 1), (1, 1), (1, 0), (0, 0)))
+            for r in range(nr): d, y = d0 + r * dd, y0 + r * dy; G.quad(nd, stair, A.at(d, y), B.at(d, y), B.at(d + dd, y + dy), A.at(d + dd, y + dy), UP - A.n, ((0, 1), (1, 1), (1, 0), (0, 0)))
         E = list(zip(S[:-1], S[1:])) + ([(S[-1], blocks[(bi + 1) % nb][0])] if closed or bi < nb - 1 else [])
         for A, B in E:  # الجدار الأمامي والدرابزين
             L = np.linalg.norm(A.at(d0, 0) - B.at(d0, 0)); G.quad(nd, wall, A.at(d0 - .5, base), B.at(d0 - .5, base), B.at(d0 - .5, y0), A.at(d0 - .5, y0), IN(A), ((0, (y0 - base) / 3), (L / 3, (y0 - base) / 3), (L / 3, 0), (0, 0))); G.quad(nd, 'tread', A.at(d0 - .5, y0), B.at(d0 - .5, y0), B.at(d0 + .02, y0), A.at(d0 + .02, y0), UP)
@@ -190,6 +190,22 @@ def coast():
         a = i / 46 * 2 * np.pi; n = V(np.cos(a), 0, np.sin(a)); r = rng.uniform(5, 13); x, z = np.clip(n[0] * 1.6, -1, 1) * (hx - R) + n[0] * (R + D + r), np.clip(n[2] * 1.6, -1, 1) * (hz - R) + n[2] * (R + D + r)
         if z > -52: pl.append((x, z))
     plants(G, pl, 'palm', rng); horizon(G, h=70, y=-3); dugouts(G, -44.45); yard(G); return G, dict(name='ملعب الساحل', pat=2, roof=[-2, 99, 99, 99], cam=[60, 41, 11], hall=0, fog=0)
+# ───────── 4: ملعب الليلة الزرقاء: مقاعد زرقاء، وممرات خرسانية عريضة، وحاجز أبيض منخفض، وصفوف قريبة من العشب
+def blue():
+    global AIS
+    keep, AIS = AIS, 1.2; G = Geo(); B = bowl(60, 41, 10, 15); AIS = keep; E = edges(B, True); nb = len(B); v1 = [i for i in range(nb) if i % 3 == 1]; v2 = [i for i in range(nb) if i % 2]
+    band(G, E, 'stand_', 'smooth', -.35, 0, -.1, 1.3, IN, 4); band(G, E, 'stand_', 'smooth', -.1, 1.3, .5, 1.42, UP, 4)
+    D, Y = tier(G, B, 1.0, 2.2, 18, .86, .5, ['seatA'], True, 'smooth', 1.4, v1, (11, 15), None, True, None, 'stairg'); band(G, E, 'stand_', 'dark', D, Y, D, 13.0, IN); band(G, E, 'stand_', 'conc', D, 13.0, 17.0, 13.0, -UP)
+    band(G, E, 'stand_', 'smooth', 16.9, 10.9, 16.9, 11.9, IN, 4); band(G, E, 'led_', 'led', 16.88, 11.9, 16.88, 13.15, IN, 24, None, (1, 1), True)
+    D, Y = tier(G, B, 17.5, 13.2, 17, .9, .7, ['seatA'], True, 'smooth', 13.15, v2, (7, 11), None, True, None, 'stairg'); band(G, E, 'stand_', 'boxes', D, Y, D, Y + 2.9, IN, 8, None, (1, 1), True); band(G, E, 'stand_', 'panel', D, Y + 2.9, D + .4, 34.0, IN)
+    IY, OY, DI, DO = 35.4, 34.2, 13, 36; band(G, E, 'roof_', 'skylight', DI, IY, DI + 9, IY - .4, -UP, 6); band(G, E, 'roof_', 'roof', DI + 9, IY - .4, DO, OY, -UP, 6, None, (1, 3)); band(G, E, 'roof_', 'roof', DI, IY + .9, DO, OY + .9, UP, 6); band(G, E, 'roof_', 'smooth', DI, IY - .5, DI, IY + 1, IN); band(G, E, 'roof_', 'lamp', DI + .1, IY - .55, DI + 1.1, IY - .62, -UP, 1.6, .8, (1, 1), True)
+    for S in B:
+        A = S[0]; nd = side_of(A); a, b = A.at(DI + .3, IY - .4), A.at(DO - 1, OY - .2); G.quad('roof_' + nd, 'truss', a - UP * 1.4, b - UP * 2.6, b, a, None, ((0, 1), (6, 1), (6, 0), (0, 0))); G.beam('roof_' + nd, 'steel', A.at(DO - 1.2, Y), A.at(DO - 1.2, OY), .32)
+        g = [S[-1].at(.55, 1.42), S[-1].at(.55, 1.42) + (B[(B.index(S) + 1) % nb][0].at(.55, 1.42) - S[-1].at(.55, 1.42))]; G.quad('stand_' + side_of(S[-1]), 'rail', g[0], g[1], g[1] + UP * 1.5, g[0] + UP * 1.5, None, ((0, 1), (1.6, 1), (1.6, 0), (0, 0)))  # بوابة عند أسفل كل ممر
+    band(G, E, 'facade_', 'louvre', 37, 0, 39, 17, OUT, 4); band(G, E, 'facade_', 'louvre', 39, 17, 36, 35, OUT, 4); band(G, E, 'facade_', 'white', 38.9, 16.4, 39.1, 17.6, OUT)
+    for s in (-1, 1): screen(G, V(s * 74.5, 31.6, 0), V(-s, -.16, 0), 15, 6.2)
+    for i in range(0, len(E), 6): p = E[i][0].at(DI + .6, IY - 1); G.lamps.append([*p.tolist(), 9])
+    dugouts(G, -40.45); yard(G); return G, dict(name='ملعب الليلة الزرقاء', pat=0, roof=[DI, DI, DI, DI], cam=[60, 41, 10], hall=1, fog=1)
 def clock():
     from PIL import Image, ImageDraw
     im = Image.new('RGB', (128, 128), (240, 238, 230)); d = ImageDraw.Draw(im); d.ellipse([4, 4, 124, 124], fill=(250, 249, 244), outline=(30, 32, 44), width=7)
@@ -197,10 +213,10 @@ def clock():
     d.line([64, 64, 64, 24], fill=(30, 32, 44), width=5); d.line([64, 64, 92, 74], fill=(30, 32, 44), width=6); return im
 def mats(i):
     from PIL import Image
-    S = [('#b91d26', '#f1eff0', '#b91d26'), ('#1f5a3c', '#d8b04a', '#1f5a3c'), ('#1f7fa6', '#f2efe6', '#d9774a')][i]; sail = Image.new('RGB', (64, 64), (246, 243, 236)); d = tex.ImageDraw.Draw(sail); [d.line([k, 0, k, 64], fill=(222, 218, 208)) for k in range(0, 64, 16)]
-    A = [tex.seat(c) for c in S]; pc = [(120, 124, 130), (112, 106, 100), (196, 182, 158)][i]
-    M = dict(seatA=dict(im=A[0]), seatB=dict(im=A[1]), seatC=dict(im=A[2]), tread=dict(im=tex.conc()), conc=dict(im=tex.conc()), stair=dict(im=tex.stair()), white=dict(im=tex.panel((222, 224, 228))), panel=dict(im=tex.panel((150, 154, 162))), louvre=dict(im=tex.corr((186, 192, 202))), brick=dict(im=tex.brick()), stone=dict(im=tex.conc((222, 205, 176))), dark=dict(color=(.035, .035, .045)), steel=dict(color=(.42, .44, .48)), ground=dict(im=tex.conc(pc)), boxes=dict(im=tex.boxes(), glow=1), rail=dict(im=tex.rail(), alpha=1, two=1), truss=dict(im=tex.truss(), alpha=1, two=1), roof=dict(im=tex.corr((168, 172, 180))), skylight=dict(im=tex.corr((226, 234, 240)), glow=1), tiles=dict(im=tex.tiles((74, 82, 92) if i == 1 else (150, 84, 60))), lamp=dict(im=tex.lamp(), glow=1), led=dict(color=(.55, .06, .07), glow=1), screen=dict(color=(.05, .06, .1), glow=1), glass=dict(color=(.62, .72, .78), two=1), bench=dict(color=(.72, .07, .1)), arch=dict(im=tex.arch(), alpha=1, two=1), sail=dict(im=sail), sailin=dict(im=sail), frond=dict(im=tex.frond(), alpha=1, two=1), leaf=dict(im=tex.leaf(), alpha=1, two=1), trunk=dict(color=(.24, .17, .11)), house=dict(im=tex.house()), clock=dict(im=clock()), post=dict(color=(.95, .95, .95), rough=.35), net=dict(im=tex.net(), alpha=1, two=1), pitch=dict(im=tex.pitch(i), fmt='JPEG'))
-    if i: M['horizon'] = dict(im=tex.horizon(['', 'town', 'coast'][i]), alpha=1, two=1)
+    S = [('#b91d26', '#f1eff0', '#b91d26'), ('#1f5a3c', '#d8b04a', '#1f5a3c'), ('#1f7fa6', '#f2efe6', '#d9774a'), ('#1d2a86', '#f2efe6', '#1d2a86')][i]; sail = Image.new('RGB', (64, 64), (246, 243, 236)); d = tex.ImageDraw.Draw(sail); [d.line([k, 0, k, 64], fill=(222, 218, 208)) for k in range(0, 64, 16)]
+    A = [tex.seat(c) for c in S]; pc = [(120, 124, 130), (112, 106, 100), (196, 182, 158), (124, 126, 132)][i]
+    M = dict(seatA=dict(im=A[0]), seatB=dict(im=A[1]), seatC=dict(im=A[2]), tread=dict(im=tex.conc()), conc=dict(im=tex.conc()), stair=dict(im=tex.stair()), stairg=dict(im=tex.stairg()), smooth=dict(im=tex.smooth()), white=dict(im=tex.panel((222, 224, 228))), panel=dict(im=tex.panel((150, 154, 162))), louvre=dict(im=tex.corr((186, 192, 202))), brick=dict(im=tex.brick()), stone=dict(im=tex.conc((222, 205, 176))), dark=dict(color=(.035, .035, .045)), steel=dict(color=(.42, .44, .48)), ground=dict(im=tex.conc(pc)), boxes=dict(im=tex.boxes(), glow=1), rail=dict(im=tex.rail(), alpha=1, two=1), truss=dict(im=tex.truss(), alpha=1, two=1), roof=dict(im=tex.corr((168, 172, 180))), skylight=dict(im=tex.corr((226, 234, 240)), glow=1), tiles=dict(im=tex.tiles((74, 82, 92) if i == 1 else (150, 84, 60))), lamp=dict(im=tex.lamp(), glow=1), led=dict(color=(.55, .06, .07), glow=1), screen=dict(color=(.05, .06, .1), glow=1), glass=dict(color=(.62, .72, .78), two=1), bench=dict(color=(.72, .07, .1)), arch=dict(im=tex.arch(), alpha=1, two=1), sail=dict(im=sail), sailin=dict(im=sail), frond=dict(im=tex.frond(), alpha=1, two=1), leaf=dict(im=tex.leaf(), alpha=1, two=1), trunk=dict(color=(.24, .17, .11)), house=dict(im=tex.house()), clock=dict(im=clock()), post=dict(color=(.95, .95, .95), rough=.35), net=dict(im=tex.net(), alpha=1, two=1), pitch=dict(im=tex.pitch(i), fmt='JPEG'))
+    if i in (1, 2): M['horizon'] = dict(im=tex.horizon(['', 'town', 'coast'][i]), alpha=1, two=1)
     return M
 SEE = {'rail', 'truss', 'glass', 'frond', 'leaf', 'horizon', 'net', 'arch', 'screen', 'led', 'lamp'}; THIN = {'skylight'}
 def bake(G):
@@ -231,9 +247,9 @@ def bake(G):
     from PIL import Image, ImageFilter
     im = Image.fromarray(np.uint8(np.stack([day, ao, ao], 1).reshape(124, 180, 3) * 255)).filter(ImageFilter.GaussianBlur(.8)); return im, n
 if __name__ == '__main__':
-    game, lib = sys.argv[1:3]; only = [int(a) - 1 for a in sys.argv[3:]] or [0, 1, 2]
+    game, lib = sys.argv[1:3]; only = [int(a) - 1 for a in sys.argv[3:]] or [0, 1, 2, 3]
     for i in only:
-        G, ex = [grand, old, coast][i](); im, n = bake(G); nodes = {nd: {m: q for m, q in g.items()} for nd, g in G.g.items()}; nodes['crowd'] = {'': dict(P=G.crowdP, uv=None, L=G.crowdL, I=None)}; M = mats(i)
+        G, ex = [grand, old, coast, blue][i](); im, n = bake(G); nodes = {nd: {m: q for m, q in g.items()} for nd, g in G.g.items()}; nodes['crowd'] = {'': dict(P=G.crowdP, uv=None, L=G.crowdL, I=None)}; M = mats(i)
         # لون الخط: المصابيح ومقاس وهجها، وحدود الكاميرا
         ex.update(id=i + 1, lamps=[[round(v, 2) for v in l] for l in G.lamps], license='CC0 1.0', author='Safara'); pl = [('pitch_light', glb.png(im), 'image/png')]
         os.makedirs(game, exist_ok=True); glb.write(f'{game}/st{i + 1}.glb', nodes, M, ex, pl); T = Geo(); goals(T); T.quad('pitch', 'pitch', V(-60, 0, 41), V(60, 0, 41), V(60, 0, -41), V(-60, 0, -41), UP, ((0, 1), (1, 1), (1, 0), (0, 0)))
