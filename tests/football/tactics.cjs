@@ -1,5 +1,5 @@
 // المرحلة 4: هل تغيّر التعليمات التكتيكية سلوك الفريق فعلاً؟   node tests/football/tactics.cjs [مباريات]
-const { Match, TEAMS } = require('./load.cjs'), N = +process.argv[2] || 16;
+const { Match, TEAMS } = require('./load.cjs'), N = +process.argv[2] || 40; /* 16 مباراة لا تكفي: التذبذب بين تشغيلين أكبر من الفارق المطلوب */
 function play(tac) { // الفريق 0 بالتعليمات، والفريق 1 متوازن، ونفس القوة
   const r = { line: 0, ln: 0, press: 0, pn: 0, wide: 0, wn: 0, fwd: 0, pass: 0, passF: 0, long: 0, poss: 0, rec: 0, rn: 0, gd: 0, stam: 0, fwx: 0 };
   for (let g = 0; g < N; g++) {
