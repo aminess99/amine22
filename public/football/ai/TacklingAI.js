@@ -34,7 +34,7 @@ extend(class {
     if ((p.tk.t -= h) > 0) return; p.tk = null; const T = TUNE.tackle, b = this.ball, o = b.owner; if (!o || o.team === p.team || o.an === AN.hold || p.stun > 0) return;
     if (hyp(b.x - p.x, b.z - p.z) > T.reach) { p.stun = T.miss; return; } const f = Math.cos(angd(Math.atan2(p.x - o.x, p.z - o.z), o.rot)), hu = this.hum(p.team);
     const ch = clamp(this.duel(p, o) + (hu ? [.1, .03, -.02][this.U[p.team].help] : 0), .05, .94);
-    if (Math.random() < ch) { this.steal(p, o, .72); return; } if (f < -.4 && Math.random() < T.foul) { this.foul(p, o); return; } p.stun = T.miss;
+    if (Math.random() < ch) { this.steal(p, o, .72); return; } if (Math.random() < (f < -.4 ? T.foul : CFG.duel.foul.side * (.5 + p.agg * .7))) { this.foul(p, o); return; } p.stun = T.miss;
   }
   steal(o, p, keep) {
     const b = this.ball; p.cd = .75; p.stun = .38; this.on('tackle', o); b.last = o; b.lastTeam = o.team; b.passBy = null; b.flags = null; b.kick++;

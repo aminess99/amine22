@@ -29,6 +29,7 @@ extend(class {
   }
   pass(p, ax, az, pow, type, mod = '') { /* type: pass | through | lob. mod: chip بينية فوق الدفاع، power سريعة، one مرّر وانطلق */
     const a = this.aimPass(p, ax, az, pow, type, mod); this.passTo(p, a.m, type, ax, az, a.ideal, a.free, mod, a.spot);
+    if (mod !== 'one' && type === 'pass' && a.m && p.i && this.hum(p.team) && this.state === 'play') this.giveGo(p, a.m, CFG.ball.decide.giveGo); /* لاعبك يتحرك بعد التمريرة كزملائه */
     if (mod === 'one' && p.i && this.state === 'play') { const s = this.dir[p.team]; p.run = 2.2; p.runTo = [clamp(Math.min(p.x * s + 15, Math.max(this.offLine(p.team) - .4, p.x * s + 4)) * s, 3 - PL, PL - 3), clamp(p.z + (a.m && a.m.z > p.z ? -3 : 3), -30, 30)]; p.role = 'run'; p.call = 1.4; }
   }
   /* أين ستذهب التمريرة؟ بمساعدة: إلى أفضل زميل. يدوي: إلى النقطة التي تشير إليها بالضبط، والقوة هي المسافة */

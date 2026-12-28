@@ -50,8 +50,9 @@ extend(class {
     const back = Math.sqrt(C.body * C.body - side * side); b.x = p.x - uz * side - ux * back; b.z = p.z + ux * side - uz * back; const flags = p.team === b.lastTeam ? b.flags : null; this.deflect(p); b.flags = flags; if (!p.an && p.stun <= 0 && b.y < .7) this.anim(p, AN.poke, side > 0 ? -1 : 1); return true;
   }
   deflect(p) { /* انعكاس عن الجسم: يعتمد على موضع الاصطدام وسرعة اللاعب */
-    const b = this.ball, l = hyp(b.x - p.x, b.z - p.z) || 1, a = Math.atan2(b.x - p.x, b.z - p.z) + rnd(-.35, .35), nx = Math.sin(a), nz = Math.cos(a), rx = b.vx - p.vx, rz = b.vz - p.vz, vn = rx * nx + rz * nz, e = rnd(.35, .55);
+    const b = this.ball, l = hyp(b.x - p.x, b.z - p.z) || 1, a = Math.atan2(b.x - p.x, b.z - p.z) + rnd(-.35, .35), nx = Math.sin(a), nz = Math.cos(a), shot = b.isShot === b.kick, fx = b.vx, fz = b.vz, rx = b.vx - p.vx, rz = b.vz - p.vz, vn = rx * nx + rz * nz, e = rnd(.35, .55);
     if (vn < 0) { b.vx -= (1 + e) * vn * nx; b.vz -= (1 + e) * vn * nz; } b.vx = b.vx * .72 + p.vx * .2; b.vz = b.vz * .72 + p.vz * .2; b.vy = Math.abs(b.vy) * .4 + rnd(.4, 3.2) * Math.min(1, -vn / 14); b.wx *= .3; b.wz *= .3; b.wy = rnd(-20, 20); b.knuck = 0;
+    if (shot && Math.random() < CFG.duel.brave.glance) { const g = rnd(.35, .6), w = rnd(5, 10) * (b.z < 0 ? -1 : 1); b.vx = fx * g; b.vz = fz * g + w; b.vy = rnd(1, 5); } /* تلمس طرف ساقه وتكمل طريقها منحرفة: كثيراً ما تخرج ركنية */
     b.last = p; b.lastTeam = p.team; b.kind = 'loose'; b.kick++; b.target = null; b.flags = null; b.passBy = null; p.cd = .3; this.path = this.predict(); this.on('block');
   }
 });

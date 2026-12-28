@@ -16,9 +16,11 @@ extend(class {
         const KP = this.plan(T), delay = this.tm[T].mode === 'delay' && !this.inBox(own, T), gx = -PL * s, d = hyp(gx - own.x, own.z) || 1, dd = hyp(own.x - p.x, own.z - p.z);
         const far = userT && (this.U[T].help === 0 || !ctl || hyp(ctl.x - b.x, ctl.z - b.z) > 9 || this.inBox(own, T)), cv = ch[1] && hyp(ch[1].x - own.x, ch[1].z - own.z) < 7, tr = this.tm[T].trig, K = (userT ? 1 : this.D.think) * clamp(1 - KP.press * .45, .5, 1.7) * (1.35 - p.agg * .5), hold = KP.press < -.6 && b.x * s > 6 && !this.inBox(own, T) ? 5 : 0;
         p.duel = (p.duel || 0) - h; if (p.duel < -(tr ? .3 : cv ? .8 : 1.5) * K - (p.wait || 0)) { p.duel = tr ? rnd(.8, 1.3) : rnd(.5, .9); p.wait = rnd(0, .4) * K; }
-        const jock = Math.min(2.4, this.D.press), gap = userT ? (this.U[T].inp.double ? 0 : far ? (p.duel > 0 ? 0 : 1.7) : 4.2) : (dd > jock + 1.4 ? jock : p.duel > 0 ? 0 : Math.max(1.1, jock * .75)) + (delay ? 1.6 : 0) + (userT && this.inp.double ? 0 : hold);
+        const jock = Math.min(2.4, this.D.press); let gap = userT ? (this.U[T].inp.double ? 0 : far ? (p.duel > 0 ? 0 : 1.7) : 4.2) : (dd > jock + 1.4 ? jock : p.duel > 0 ? 0 : Math.max(1.1, jock * .75)) + (delay ? 1.6 : 0) + (userT && this.inp.double ? 0 : hold);
         p.look = dd < 7; if (!userT && dd < 2.4 && dd > 1.2 && own.sp > 5 && !delay && Math.random() < h * .3 * p.agg * this.D.tack && !this.inBox(own, T)) this.slide(p);
-        const lead = .16; this.go(p, own.x + own.vx * lead + (gx - own.x) / d * gap, own.z + own.vz * lead - own.z / d * gap, top, .1); return;
+        /* حامل مسرع نحو مرمانا: يبدأ التراجع معه قبل أن يصل، بحسب قراءته للعب. من يندفع إليه يفوته */
+        const N = CFG.duel.contain, on = own.sp > N.sprint && dd > 1 && ((gx - own.x) * own.vx - own.z * own.vz) / d > N.sprint * .7 && (p.x * s < own.x * s), lead = on ? clamp(dd / N.per * (userT || this.human < 0 ? 1 : this.D.read), N.min, N.max) : N.min; if (on && !userT) gap = Math.max(gap, p.duel > 0 ? N.gap * .5 : N.gap);
+        this.go(p, own.x + own.vx * lead + (gx - own.x) / d * gap, own.z + own.vz * lead - own.z / d * gap, top, .1); return;
       }
     } else p.look = false;
     const run = (p.role === 'run' || p.role === 'decoy' || p.role === 'drop') && p.run > 0, stick = p.role === 'mark' && p.mark != null && this.order(p) === 'man', q = Math.min(1, h * (run || stick ? 20 : p.role === 'mark' || p.role === 'cover' || p.role === 'box' || p.role === 'lane' ? 6 : 3)); p.qx = p.qx === undefined ? p.tx : p.qx + (p.tx - p.qx) * q; p.qz = p.qz === undefined ? p.tz : p.qz + (p.tz - p.qz) * q;

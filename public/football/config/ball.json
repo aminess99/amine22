@@ -5,5 +5,5 @@
   "cross": { "curl": 46, "wide": 13, "deep": 24, "low": 1.25 },
   "clear": { "min": 30, "max": 46, "t": 2.3 },
   "net": { "depth": 1.95, "give": 0.16 },
-  "decide": { "shot": 1, "pass": 1, "risk": 0.62, "noise": 0.055, "min": 0.075 }
+  "decide": { "shot": 1, "far": 19, "farCost": 0.007, "pass": 1, "risk": 0.8, "trust": { "pass": 0.4, "lob": 0.9, "through": 0.74 }, "swap": 0.04, "giveGo": 0.65, "noise": 0.055, "min": 0.075 }
 }
