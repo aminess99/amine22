@@ -62,7 +62,7 @@ class World {
   makeBall() {
     const f = (1 + Math.sqrt(5)) / 2, V = []; for (const a of [-1, 1]) for (const b of [-f, f]) V.push([0, a, b], [a, b, 0], [b, 0, a]); V.forEach(v => { const l = Math.hypot(...v); v[0] /= l; v[1] /= l; v[2] /= l; });
     const t = canvasTex(256, 128, (x, w, h) => { const d = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = i / w * 6.2832, q = j / h * Math.PI, v = [-Math.cos(p) * Math.sin(q), Math.cos(q), Math.sin(p) * Math.sin(q)], s = V.map(a => a[0] * v[0] + a[1] * v[1] + a[2] * v[2]).sort((a, b) => b - a), o = (j * w + i) * 4, c = s[0] > .945 ? [229, 50, 45] : s[0] > .925 ? [30, 27, 46] : s[0] - s[1] < .012 ? [150, 150, 160] : [252, 252, 252]; d.data.set([...c, 255], o); } x.putImageData(d, 0, 0); });
-    this.ball = new THREE.Mesh(new THREE.SphereGeometry(.125, 20, 14), new THREE.MeshStandardMaterial({ map: t, roughness: .4 })); this.ball.castShadow = true; this.s.add(this.ball); this.ax = new THREE.Vector3();
+    this.ball = new THREE.Mesh(new THREE.SphereGeometry(.125, 20, 14), new THREE.MeshStandardMaterial({ map: t, roughness: .4 })); this.ball.castShadow = true; this.s.add(this.ball); this.ghost = [.34, .24, .16, .1, .05].map(o => { const g = new THREE.Mesh(this.ball.geometry, new THREE.MeshStandardMaterial({ map: t, roughness: .4, transparent: true, opacity: o, depthWrite: false })); g.visible = false; this.s.add(g); return g; }); this.ax = new THREE.Vector3();
   }
   marks() {
     const b = (g, c, o = 1) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, toneMapped: false, depthWrite: false, side: THREE.DoubleSide })); this.s.add(m); return m; };
@@ -76,7 +76,9 @@ class World {
     this.hideMarks();
   }
   hideMarks() { for (const k of ['ring', 'tgt', 'arrow', 'aim', 'ret', 'mate', 'lane', 'run']) this[k].visible = false; }
-  setBall(b, h) { const m = this.ball, dx = b.x - m.position.x, dz = b.z - m.position.z, d = Math.hypot(dx, dz); const w = b.owner === null && b.wx !== undefined ? Math.hypot(b.wx, b.wy, b.wz) : 0; if (w > .5) { this.ax.set(b.wx / w, b.wy / w, b.wz / w); m.rotateOnWorldAxis(this.ax, Math.min(.9, w * h)); } else if (d > 1e-4 && d < 3) { this.ax.set(dz / d, 0, -dx / d); m.rotateOnWorldAxis(this.ax, d / .125 * .6); } m.position.set(b.x, b.y + .015, b.z); }
+  /* أثر الحركة: ما تراه عدسة حقيقية من كرة سريعة. يظهر فوق 13 م/ث ويزيد مع السرعة، ولا يطول أكثر من نصف متر */
+  blurBall(b) { const v = Math.hypot(b.vx || 0, b.vy || 0, b.vz || 0), on = b.owner === null && v > 13, k = on ? Math.min(.5, (v - 9) * .022) / v / this.ghost.length : 0; this.ghost.forEach((g, i) => { g.visible = on; if (on) { const n = (i + 1) * k; g.position.set(b.x - b.vx * n, Math.max(.11, b.y + .015 - b.vy * n), b.z - b.vz * n); g.quaternion.copy(this.ball.quaternion); } }); }
+  setBall(b, h) { this.blurBall(b); const m = this.ball, dx = b.x - m.position.x, dz = b.z - m.position.z, d = Math.hypot(dx, dz); const w = b.owner === null && b.wx !== undefined ? Math.hypot(b.wx, b.wy, b.wz) : 0; if (w > .5) { this.ax.set(b.wx / w, b.wy / w, b.wz / w); m.rotateOnWorldAxis(this.ax, Math.min(.9, w * h)); } else if (d > 1e-4 && d < 3) { this.ax.set(dz / d, 0, -dx / d); m.rotateOnWorldAxis(this.ax, d / .125 * .6); } m.position.set(b.x, b.y + .015, b.z); }
   shadows(on) { const n = on > 1 ? 2048 : 1024, s = this.sun.shadow; if (on && s.mapSize.x !== n) { s.mapSize.setScalar(n); s.map?.dispose(); s.map = null; } this.sun.castShadow = !!on; }
   ratio(p) { this.pr = p; this.r.setPixelRatio(p); this.size(this.w, this.h); }
   size(w, h) { this.w = w; this.h = h; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }

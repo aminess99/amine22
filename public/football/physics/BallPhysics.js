@@ -2,7 +2,8 @@
    x على طول الملعب، z على عرضه، y للأعلى. الوحدة متر وثانية. */
 const PL = 52.5, PW = 34, GW = 3.66, GH = 2.44, BR = .11, GRAV = 9.8;
 /* العشب المبلل: الكرة تنزلق وتتدحرج أسرع. يضبطها محرك المباراة قبل كل خطوة */
-let ROLL = 2.4, SKID = 3.6; const ground = wet => { ROLL = wet ? 1.9 : 2.4; SKID = wet ? 2.4 : 3.6; };
+/* ROLL تباطؤ الدحرجة: كرة تنزل من منحدر 1 م تتدحرج نحو 5 م، والمطلوب في ملاعب المحترفين 4 إلى 8 */
+let ROLL = 1.2, SKID = 3.6; const ground = wet => { ROLL = wet ? .88 : 1.2; SKID = wet ? 2.4 : 3.6; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const hyp = Math.hypot;
 const rnd = (a, b) => a + Math.random() * (b - a);

@@ -157,7 +157,7 @@
   "power": {
    "value": {
     "ground_max": 25,
-    "arrive": 9.2
+    "arrive": 10.6
    },
    "unit": "m/s",
    "source": "code",
@@ -166,9 +166,9 @@
   },
   "launch_speed": {
    "value": {
-    "8m": 12.22,
-    "18m": 15.85,
-    "30m": 20.56
+    "8m": 12.84,
+    "18m": 15.59,
+    "30m": 19.4
    },
    "unit": "m/s",
    "source": "measured",
@@ -177,15 +177,15 @@
   "accuracy": {
    "value": {
     "full_assist": {
-     "18m": 0.2,
+     "18m": 0.18,
      "30m": 0.33
     },
     "medium": {
-     "18m": 0.35,
+     "18m": 0.34,
      "30m": 0.55
     },
     "manual": {
-     "18m": 0.42,
+     "18m": 0.41,
      "30m": 0.73
     }
    },
@@ -285,8 +285,8 @@
   },
   "friction": {
    "value": {
-    "rolling_dry": 2.4,
-    "rolling_wet": 1.9,
+    "rolling_dry": 1.2,
+    "rolling_wet": 0.88,
     "sliding_dry": 3.6,
     "sliding_wet": 2.4,
     "bounce": 0.42
@@ -324,8 +324,8 @@
   },
   "roll_from_10ms": {
    "value": [
-    16.38,
-    3.52
+    27.36,
+    6.23
    ],
    "unit": "[m, s]",
    "source": "measured",
@@ -358,9 +358,9 @@
   },
   "success": {
    "value": {
-    "front": 0.65,
+    "front": 0.7,
     "side": 0.53,
-    "behind": 0.29
+    "behind": 0.28
    },
    "unit": "نسبة",
    "source": "measured",

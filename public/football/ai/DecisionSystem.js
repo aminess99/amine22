@@ -17,9 +17,11 @@ extend(class {
   }
   decide(p, T, s, foes, dg, no, nd, D) {
     const K = this.plan(T), C = CFG.ball.decide, lx = p.x * s, wide = Math.abs(p.z) > 14, press = nd < 1.6 ? 1 : nd < 3 ? .5 : 0, noise = () => (Math.random() + Math.random() - 1) * C.noise * D.think * (1.75 - p.com) * (1 + press), risk = C.risk * (1 - K.mind * .35) * (K.keep ? 1.15 : 1), lose = (x, z) => (this.worth(-x, z) - .08) * risk;
+    /* في المرتدة لا يلعب التمريرة الآمنة إلى الخلف: يقدّر التقدم، ويثق أقل بالقصيرة، ويسدد أبكر قبل أن يتنظم الدفاع */
+    const rush = K.phase === 'counter' || K.phase === 'chance' && this.hasT < C.rush.time ? K.counter ? 1 : C.rush.other : 0, trust = C.trust.pass * (1 - rush * C.rush.trust);
     let U = -9, act = null; const see = (u, a) => { if (u > U) { U = u; act = a; } };
     /* التسديد */
-    const xg = dg < 34 ? this.xg(p) : 0; if (xg > .018) see((.33 + xg * 2.25 + (p.sho - .78) * .25 + (K.phase === 'chance' ? .03 : 0) + (K.final && K.lead < 0 ? .05 : 0) - Math.max(0, dg - C.far) * C.farCost) * C.shot + noise() * .8, 'shot');
+    const xg = dg < 34 ? this.xg(p) : 0; if (xg > .018) see((.33 + xg * 2.25 + (p.sho - .78) * .25 + (K.phase === 'chance' ? .03 : 0) + (K.final && K.lead < 0 ? .05 : 0) - Math.max(0, dg - C.far) * C.farCost * (1 - rush * C.rush.far)) * C.shot + noise() * .8, 'shot');
     /* العرضية: من الطرف إلى من دخل المنطقة */
     let cross = null; if (wide && lx > 31) { let bv = -9, n = 0; for (const q of this.act(T)) { if (q === p || q.x * s < 36 || Math.abs(q.z) > 13) continue; n++; const o = this.near(q.x, q.z, foes)[1], low = this.passChance(p, q, q.x, q.z, false, foes, nd), v = Math.min(5, o) * .5 + low * 1.8 + (q.call > 0 ? .7 : 0) + q.tall * .03 + rnd(0, .8); if (v > bv) { bv = v; cross = { m: q, t: low > .62 && lx > 40 ? 'pass' : 'lob' }; } } if (cross) see(.475 + Math.min(3, n) * .04 + (K.wings ? .09 : K.keep ? -.06 : 0) + (lx > 40 ? .05 : 0) + noise(), 'cross'); }
     /* التمرير: احتمال النجاح × قيمة المكان الجديد - احتمال القطع × خطر فقدها هناك */
@@ -27,7 +29,7 @@ extend(class {
     const line = this.offLine(T); let best = null, kind = 'pass', bp = -9;
     for (const m of this.act(T)) {
       if (m === p) continue; const d0 = hyp(m.x - p.x, m.z - p.z); if (d0 < 5 || d0 > 30 + p.vis * 18 || m.x * s > line + .1 + (1 - p.vis) * 1.6) continue; const tt = d0 / 14, fx = clamp(m.x + m.vx * tt, 1 - PL, PL - 1), fz = clamp(m.z + m.vz * tt, 1 - PW, PW - 1), open = Math.min(9, this.near(fx, fz, foes)[1]), d = hyp(fx - p.x, fz - p.z);
-      const g0 = this.passChance(p, m, fx, fz, false, foes, nd), g = g0 + (1 - g0) * C.trust.pass, extra = (m.call > 0 ? .02 : 0) + (m === p.gave && fx * s > lx + 3 ? .02 : 0) + (K.wings && Math.abs(fz) > 19 && fx * s > lx - 8 ? .03 : 0) + Math.min(.05, open * .007) + clamp(fx * s - lx, -14, 22) * (K.fwd - .06) * .06 - (m.i ? 0 : .07), W = this.worth(fx * s, fz);
+      const g0 = this.passChance(p, m, fx, fz, false, foes, nd), g = g0 + (1 - g0) * trust, extra = rush * clamp(fx * s - lx, -12, 18) * C.rush.fwd + (m.call > 0 ? .02 : 0) + (m === p.gave && fx * s > lx + 3 ? .02 : 0) + (K.wings && Math.abs(fz) > 19 && fx * s > lx - 8 ? .03 : 0) + Math.min(.05, open * .007) + clamp(fx * s - lx, -14, 22) * (K.fwd - .06) * .06 - (m.i ? 0 : .07), W = this.worth(fx * s, fz);
       let v = g * (W + extra) - (1 - g) * lose(fx * s, fz), k = 'pass';
       if (d > 17) { const q = this.passChance(p, m, fx, fz, true, foes, nd) * C.trust.lob, u = q * (W + extra - .015 + K.long * .06 + (crowd > 3 && open > 6 && (fz - p.z) * Math.sign(p.z || 1) < -22 ? C.swap : 0)) - (1 - q) * lose(fx * s, fz) * .75; if (u > v) { v = u; k = 'lob'; } }
       if (m.run > 0 && m.runTo && m.runK !== 'back') { const x = m.runTo[0], z = m.runTo[1], q = this.passChance(p, m, x, z, false, this.field(1 - T), nd) * C.trust.through * (m.runK === 'decoy' ? .8 : 1), u = q * (this.worth(x * s, z) + .06 + (K.counter && K.phase === 'counter' ? .05 : 0) + (p.vis - .78) * .2) - (1 - q) * lose(x * s, z) * .8; if (u > v) { v = u; k = 'through'; } }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.safara.football" android:versionCode="20" android:versionName="2.13.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.safara.football" android:versionCode="21" android:versionName="2.15">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
   <!-- لا يطلب التطبيق إذن الإنترنت: كل شيء داخل الملف. (build.sh يضيفه حين يُفعَّل خادم الأونلاين) -->
   <uses-permission android:name="android.permission.VIBRATE" />

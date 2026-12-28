@@ -6,7 +6,7 @@ extend(class {
   /* احتمال نجاح التمريرة: هل يصل مدافع إلى خطها قبل الكرة؟ وكم حول المستلم من مساحة؟ وهل هو مستعد؟ ودقة الممرر والضغط عليه.
      الأرضية تُقطع على طول الطريق، والعالية عند هبوطها فقط */
   passChance(p, m, x, z, high, foes, press) {
-    const b = this.ball, dx = x - b.x, dz = z - b.z, L = hyp(dx, dz) || 1, B = CFG.ball.pass, v0 = high ? 17 : Math.min(B.max, rollV(L, B.arrive)), v1 = high ? 15 : B.arrive; let worst = 9, open = 9, crowd = 0;
+    const b = this.ball, dx = x - b.x, dz = z - b.z, L = hyp(dx, dz) || 1, B = CFG.ball.pass, v0 = high ? B.air : Math.min(B.max, rollV(L, B.arrive)), v1 = high ? B.air - 2 : B.arrive; let worst = 9, open = 9, crowd = 0;
     for (const o of foes) {
       const od = hyp(o.x - x, o.z - z); if (od < open) open = od; if (od < 4) crowd++; let u = ((o.x - b.x) * dx + (o.z - b.z) * dz) / (L * L); if (u < .03) continue; u = Math.min(1, high ? Math.max(.86, u) : u);
       const px = b.x + dx * u, pz = b.z + dz * u, l = hyp(o.x + o.vx * .25 - px, o.z + o.vz * .25 - pz); if (l > 9) continue; const tb = u * L / (v0 - (v0 - v1) * u * .5), to = Math.max(0, l - (o.i ? .85 : 1.3)) / 7 + (.34 - o.rea * .18), g = to - tb; if (g < worst) worst = g;
@@ -45,8 +45,8 @@ extend(class {
     const thr = this.state === 'set' && this.sp.type === 'throw';
     if (m && !free) {
       /* نقطة اللقاء: زمن وصول الكرة يحدد مكان الزميل، ومكانه يحدد زمن الوصول. ثلاث جولات تكفي */
-      const d0 = hyp(m.x - b.x, m.z - b.z), arr = type === 'through' ? 4.4 : 9.2; tx = m.x; tz = m.z;
-      for (let k = 0; k < 3; k++) { const d = hyp(tx - b.x, tz - b.z), t = type === 'lob' ? clamp(d / 17.5, .85, 2.6) : 2 * d / (Math.min(CFG.ball.pass.max, rollV(d, arr)) + arr); tx = m.x + m.vx * t * .95; tz = m.z + m.vz * t * .95; }
+      const d0 = hyp(m.x - b.x, m.z - b.z), arr = type === 'through' ? CFG.ball.pass.through : CFG.ball.pass.arrive; tx = m.x; tz = m.z;
+      for (let k = 0; k < 3; k++) { const d = hyp(tx - b.x, tz - b.z), t = type === 'lob' ? clamp(d / CFG.ball.pass.air, .85, 2.9) : 2 * d / (Math.min(CFG.ball.pass.max, rollV(d, arr)) + arr); tx = m.x + m.vx * t * .95; tz = m.z + m.vz * t * .95; }
       /* إلى القدم البعيدة عن المدافع */
       if (type === 'pass') { const [o, od] = this.near(m.x, m.z, this.act(1 - p.team)); if (o && od < 3) { tx += (m.x - o.x) / (od || 1) * .45; tz += (m.z - o.z) / (od || 1) * .45; } }
       if (spot) { tx = spot.x; tz = spot.z; m.run = 2.2; m.runTo = [tx, tz]; m.role = 'run'; m.call = 0; }
@@ -61,11 +61,11 @@ extend(class {
     [dx, dz] = [(dx * c - dz * n) / d, (dx * n + dz * c) / d];
     /* العرضية من الطرف: مقوسة بحسب القدم. اليمنى تلفها إلى يسار الممرر، واليسرى بالعكس. وlow: أرضية سريعة أمام المرمى */
     const X = CFG.ball.cross, lx = b.x * s, wing = type === 'lob' && p.i && !thr && Math.abs(b.z) > X.wide && lx > X.deep && tx * s > 33 && Math.abs(tz) < 16;
-    if (type === 'lob' && mod === 'low') { const v = Math.min(CFG.ball.pass.max, rollV(d, 9.2) * X.low); this.kick(p, dx * v, rnd(0, .8), dz * v, 'pass', m, v / BR * .6); this.ball.cross = this.ball.kick; return; }
+    if (type === 'lob' && mod === 'low') { const v = Math.min(CFG.ball.pass.max, rollV(d, CFG.ball.pass.arrive) * X.low); this.kick(p, dx * v, rnd(0, .8), dz * v, 'pass', m, v / BR * .6); this.ball.cross = this.ball.kick; return; }
     if (thr) { d = Math.min(d, 24); b.y = 2; const [vx, vy, vz] = loftBall(b, b.x + dx * d, .8, b.z + dz * d, clamp(d / 13, .5, 1.5), -8); this.kick(p, vx, vy, vz, 'lob', m, -8); return; }
     if (type === 'through' && mod === 'chip') { const t = spot ? clamp(d / 16.5, .95, 2.5) : clamp(d / 17, .95, 2.5), [vx, vy, vz] = loftBall(b, b.x + dx * d, BR, b.z + dz * d, t, -30); this.kick(p, vx, vy, vz, 'lob', m, -30); return; }
-    if (type === 'lob') { d = clamp(d, 8, 55); const box = m && (PL - tx * s) < 16 && Math.abs(tz) < 14, [vx, vy, vz] = loftBall(b, b.x + dx * d, box && d > 13 ? 1.75 : BR, b.z + dz * d, clamp(d / 17.5, .85, 2.6), -22, wing ? X.curl * p.side : 0); this.kick(p, vx, vy, vz, 'lob', m, -22, wing ? X.curl * p.side : 0); if (wing) this.ball.cross = this.ball.kick; return; }
+    if (type === 'lob') { d = clamp(d, 8, 55); const box = m && (PL - tx * s) < 16 && Math.abs(tz) < 14, [vx, vy, vz] = loftBall(b, b.x + dx * d, box && d > 13 ? 1.75 : BR, b.z + dz * d, clamp(d / (wing ? CFG.ball.cross.air : CFG.ball.pass.air), .85, 2.9), -22, wing ? X.curl * p.side : 0); this.kick(p, vx, vy, vz, 'lob', m, -22, wing ? X.curl * p.side : 0); if (wing) this.ball.cross = this.ball.kick; return; }
     /* شبه مساعدة: القوة التي ضغطتها تسرّع التمريرة أو تبطئها حول القوة المناسبة */
-    const mix = !free && m && ideal && this.hum(p.team) ? AST(this.U[p.team].help).powMix : 0, v = Math.min(CFG.ball.pass.max, rollV(d, spot ? spot.arr : type === 'through' ? 4.4 : free ? 6.5 : 9.2) * (mod === 'power' ? TUNE.passHard : 1) * (mix > 0 && mix < 1 ? 1 + mix * clamp((ideal - d) / d, -.4, .6) * .45 : 1)); this.kick(p, dx * v, 0, dz * v, 'pass', m, v / BR * .75);
+    const mix = !free && m && ideal && this.hum(p.team) ? AST(this.U[p.team].help).powMix : 0, v = Math.min(CFG.ball.pass.max, rollV(d, spot ? spot.arr : type === 'through' ? CFG.ball.pass.through : free ? 6.5 : CFG.ball.pass.arrive) * (mod === 'power' ? TUNE.passHard : 1) * (mix > 0 && mix < 1 ? 1 + mix * clamp((ideal - d) / d, -.4, .6) * .45 : 1)); this.kick(p, dx * v, 0, dz * v, 'pass', m, v / BR * .75);
   }
 });
