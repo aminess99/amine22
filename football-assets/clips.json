@@ -4,6 +4,7 @@
     "100style": {"repo": "codepawl/100style-glb", "rev": "17ebff7d6ae49df7fb4117cdc8bd635c2e7d3dd3"}
   },
   "library": {
+    "afl": {"page": "https://zenodo.org/records/8371258", "csv": "https://zenodo.org/api/records/8371258/files/kinematic_data.csv/content", "sha256": "e90939d28d42e36f4742d6e31ee69abfc813753ac8c68c882e371c753b440a27"},
     "ual": {"zip": "https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip", "sha256": "18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2", "file": "Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb"}
   },
   "half_speed": ["139", "141", "143"],

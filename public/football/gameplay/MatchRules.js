@@ -25,8 +25,8 @@ extend(class {
     if (this.state !== 'play') return;
     /* بطاقة تأجلت لأن اللعب استمر: تُرفع عند أول توقف */
     this.adv = null; const L = this.late && !(info && info.card) && this.late.shift(); if (L) info = { ...info, card: L.card, p: L.p, late: true }; const D = CFG.rules.lost; this.lost += (info && info.card ? D.card : 0) + (type === 'pen' ? D.pen : info && info.foul ? D.foul : 0);
-    const dg = hyp(PL * this.dir[team] - x, z), quick = !(info && info.card) && this.near(x, z, type === 'goalkick' ? [this.gkOf(team)] : this.field(team))[1] < CFG.rules.quick.near && (type === 'throw' || type === 'goalkick' || type === 'freekick' && dg > CFG.rules.quick.far);
-    this.pend = { type, team, x, z, card: info && info.card, p: info && info.p, quick, want: false }; this.setState('dead'); this.free(); this.ball.target = null; this.cut = false;
+    const dg = hyp(PL * this.dir[team] - x, z), hurt = this.pl.some(p => p.hurt === 2 && !p.off && this.queue[p.team].some(q => q.slot === p.i)), quick = !hurt && !(info && info.card) && this.near(x, z, type === 'goalkick' ? [this.gkOf(team)] : this.field(team))[1] < CFG.rules.quick.near && (type === 'throw' || type === 'goalkick' || type === 'freekick' && dg > CFG.rules.quick.far);
+    this.pend = { type, team, x, z, card: info && info.card, p: info && info.p, quick, hurt, want: false }; this.setState('dead'); this.free(); this.ball.target = null; this.cut = false;
     if (quick && !this.hum(team)) { const Q = CFG.rules.quick, K = this.plan(team); this.pend.want = Math.random() < Q.ai + (K.counter ? Q.counter : 0) + K.mind * Q.mind; }
     this.on('dead', { type, team, info, quick });
   }
@@ -88,7 +88,7 @@ extend(class {
     const o = v.team, s = this.dir[o], R = CFG.rules, b = this.ball, had = b.owner === v; this.stats[p.team].foul++;
     /* آخر مدافع أسقط من كان منفرداً؟ */
     const lx = v.x * s, last = had && lx > R.red.lastFrom && Math.abs(v.z) < 21 && !this.field(p.team).some(q => q !== p && q.x * s > lx - .5 && Math.abs(q.z - v.z * (1 - (q.x * s - lx) / (PL - lx + 1))) < 9);
-    this.drop(v, p); v.stun = 1.1; const pen0 = v.x * s > 36 && Math.abs(v.z) < 20.15;
+    this.drop(v, p); v.stun = 1.1; this.knock(v, p.an === AN.slide ? CFG.rules.injury.slide : CFG.rules.injury.foul); const pen0 = v.x * s > 36 && Math.abs(v.z) < 20.15;
     const behind = Math.abs(angd(p.rot, v.rot)) < .9; let card = null; const straight = last && !pen0 && Math.random() < R.red.last || p.an === AN.slide && behind && Math.random() < R.red.slide * (.5 + p.agg);
     if (straight) { card = 'red'; this.stats[p.team].red++; }
     else if (last || Math.random() < (behind ? .6 : .22)) { p.yel++; card = 'yel'; this.stats[p.team].yel++; if (p.yel > 1) { card = 'red'; this.stats[p.team].red++; } }

@@ -13,6 +13,7 @@
  "gameplay/BallController.js",
  "gameplay/PlayerController.js",
  "gameplay/MatchRules.js",
+  "gameplay/InjurySystem.js",
  "ai/TeamAI.js",
  "ai/TeamCoordinationAI.js",
  "ai/TacticalAI.js",

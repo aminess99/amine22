@@ -12,7 +12,7 @@ extend(class {
         if (a.an || a.stun > 0 || !a.i || o.tk) continue; /* من يتدخل على الكرة يُحكم على تدخله وحده، لا على دفعته */ const hit = -vn * o.mass / a.mass * (1 + (o.str - a.str) * CFG.duel.shoulder.str + (o.bal - a.bal) * .4) * (b.owner === a ? .85 : 1) * (a.shield > 0 ? .8 : 1) * rnd(.7, 1.2); if (hit < CFG.duel.shoulder.min) continue;
         /* دفعة عادية: يهتز. أقوى من توازنه: يتعثر ويحاول اللحاق بنفسه. أقوى بكثير: يسقط بلا خطأ */
         const U = CFG.duel.stumble, side = Math.sign(Math.cos(a.rot) * nx * sg - Math.sin(a.rot) * nz * sg) || 1, firm = hit - (a.bal - .75) * U.bal + (1 - a.stam) * .8, down = firm > U.fall && a.sp > 1.5;
-        if (down) { this.drop(a, o); a.stun = 1; this.on('stumble', { p: a, down }); } else { this.anim(a, AN.bump, side); a.stun = .3; if (firm > U.min && a.sp > 2) { a.mv = 5; a.stun = U.stun; this.on('stumble', { p: a, down }); } }
+        if (down) { this.drop(a, o); a.stun = 1; this.knock(a, CFG.rules.injury.fall); this.on('stumble', { p: a, down }); } else { this.anim(a, AN.bump, side); a.stun = .3; if (firm > U.min && a.sp > 2) { a.mv = 5; a.stun = U.stun; this.on('stumble', { p: a, down }); } }
         if (b.owner === a) { const back = Math.cos(angd(Math.atan2(nx * sg, nz * sg), a.rot)) < -.55; if (back && hit > 5.4 && this.state === 'play' && Math.random() < CFG.duel.shoulder.foul * (.4 + o.agg * .8)) { this.foul(o, a); return; } if (Math.random() < CFG.duel.shoulder.lose + (.75 - a.bal)) { this.free(); b.kind = 'loose'; b.passBy = null; b.flags = null; b.kick++; b.target = null; b.vx = a.vx * .8 + rnd(-2, 2); b.vz = a.vz * .8 + rnd(-2, 2); a.cd = .35; this.path = this.predict(); this.pathAge = 0; this.tick = 0; } }
       }
     } }
@@ -43,6 +43,6 @@ extend(class {
       if (p.faceT > 0 || !(p.sp <= .7 && b.owner === p)) { const e = angd(a, p.rot), T = CFG.player.turn, m = (p.an === AN.cut || p.faceT > 0 ? T.fast : T.normal) * h; p.rot += clamp(e * Math.min(1, T.gain * h), -m, m); }
     }
     /* fit: لياقة المباراة، تنقص بالجري ولا تعود إلا في الاستراحة. stam: نَفَس اللاعب الآن، وسقفه fit */
-    if (this.state === 'play' && !this.cfg.solo) p.fit = Math.max(.35, p.fit - (p.i ? .62 : .15) * (1.8 - p.sta) * p.sp * p.sp / 49 * h / this.cfg.half); p.stam = clamp(p.stam + (p.sp > 6.4 ? -.022 : p.sp < 4 ? .012 : .002) * h, .25, p.fit);
+    if (this.state === 'play' && !this.online) this.strain(p, h); if (this.state === 'play' && !this.cfg.solo) p.fit = Math.max(.35, p.fit - (p.i ? .62 : .15) * (1.8 - p.sta) * p.sp * p.sp / 49 * h / this.cfg.half); p.stam = clamp(p.stam + (p.sp > 6.4 ? -.022 : p.sp < 4 ? .012 : .002) * h, .25, p.fit);
   }
 });

@@ -51,5 +51,6 @@ class Room {
   }
 }
 const zero = () => ({ x: 0, z: 0, sx: 0, sy: 0, mag: 0, sprint: false, press: false, double: false, jock: false });
-const cleanTac = v => ({ style: Object.hasOwn(E.STYLES, v?.style) ? v.style : 'balanced', press: [0, 1, 2].includes(v?.press) ? v.press : 1, line: [0, 1, 2].includes(v?.line) ? v.line : 1, mark: [0, 1, 2].includes(v?.mark) ? v.mark : 1 });
+const cleanWho = w => Object.fromEntries((w && typeof w === 'object' ? Object.entries(w) : []).filter(([i, k]) => /^([1-9]|10)$/.test(i) && Object.hasOwn(E.ORDERS, k)).slice(0, E.CFG.team.orders.max));
+const cleanTac = v => ({ style: Object.hasOwn(E.STYLES, v?.style) ? v.style : 'balanced', press: [0, 1, 2].includes(v?.press) ? v.press : 1, line: [0, 1, 2].includes(v?.line) ? v.line : 1, mark: [0, 1, 2].includes(v?.mark) ? v.mark : 1, who: cleanWho(v?.who) });
 module.exports = { Room, cleanTac, elo };

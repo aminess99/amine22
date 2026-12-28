@@ -19,11 +19,12 @@ extend(class {
         const lead = .16; this.go(p, own.x + own.vx * lead + (gx - own.x) / d * gap, own.z + own.vz * lead - own.z / d * gap, top, .1); return;
       }
     } else p.look = false;
-    const run = (p.role === 'run' || p.role === 'decoy' || p.role === 'drop') && p.run > 0, q = Math.min(1, h * (run ? 20 : p.role === 'mark' || p.role === 'cover' || p.role === 'box' || p.role === 'lane' ? 6 : 3)); p.qx = p.qx === undefined ? p.tx : p.qx + (p.tx - p.qx) * q; p.qz = p.qz === undefined ? p.tz : p.qz + (p.tz - p.qz) * q;
+    const run = (p.role === 'run' || p.role === 'decoy' || p.role === 'drop') && p.run > 0, stick = p.role === 'mark' && p.mark != null && this.order(p) === 'man', q = Math.min(1, h * (run || stick ? 20 : p.role === 'mark' || p.role === 'cover' || p.role === 'box' || p.role === 'lane' ? 6 : 3)); p.qx = p.qx === undefined ? p.tx : p.qx + (p.tx - p.qx) * q; p.qz = p.qz === undefined ? p.tz : p.qz + (p.tz - p.qz) * q;
     let x = p.qx, z = p.qz;
     if (run && own && own.team === T && !own.wind) { const lim = this.offLine(T) - .35 + (p.slack || 0); /* توقيت الجري بشري: قد يسبق الخط قليلاً */ if (x * s > lim) x = lim * s; }
+    if (stick) { const o = this.pl[p.mark]; x += o.vx * .3; z += o.vz * .3; } /* رقابة لصيقة: يتحرك معه لا خلفه */
     p.look = own && own.team !== T || !own && !attacking;
     const d = hyp(x - p.x, z - p.z); if (p.rest ? d < 1.7 : d < .7) { p.rest = true; p.ws = 0; return; } p.rest = false;
-    this.setv(p, x - p.x, z - p.z, Math.min(top * (run ? 1 : p.tv), 1 + d * (run ? 3 : p.tv > .9 ? 1.5 : .85)));
+    this.setv(p, x - p.x, z - p.z, Math.min(top * (run || stick ? 1 : p.tv), 1 + d * (run || stick ? 3 : p.tv > .9 ? 1.5 : .85)));
   }
 });

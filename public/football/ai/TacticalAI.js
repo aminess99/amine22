@@ -1,6 +1,9 @@
 /* التكتيك والتشكيلة: أسلوب اللعب، الضغط، خط الدفاع، تغيير الخطة أثناء المباراة، والتبديلات */
 const STYLES = Object.fromEntries(Object.entries(CFG.team.styles).map(([k, v]) => [k, v.n])), MARKS = ['منطقة', 'مختلطة', 'رجل لرجل'], PRESS = ['هادئ', 'عادي', 'عالٍ'], LINES = ['متأخر', 'عادي', 'متقدم'];
-const TAC0 = { style: 'balanced', press: 1, line: 1, mark: 1 }, SUBS = 5, BENCH = ['gk', 'df', 'df', 'mf', 'mf', 'fw', 'fw'];
+const TAC0 = { style: 'balanced', press: 1, line: 1, mark: 1 }, SUBS = 5,
+  /* تعليمات لاعب واحد: [الاسم، لمن] */
+  ORDERS = { stay: ['يبقى في الخلف', 'df mf'], up: ['يتقدم دائماً', 'df mf'], wide: ['يلتزم الخط', 'df mf fw'], press: ['يضغط دائماً', 'mf fw'], wait: ['ينتظر المرتدة', 'mf fw'], man: ['رقابة لصيقة', 'df mf'] },
+  ordersFor = p => Object.keys(ORDERS).filter(k => ORDERS[k][1].includes(p.ln) && (k !== 'wide' || Math.abs(p.base[1]) > .6)), BENCH = ['gk', 'df', 'df', 'mf', 'mf', 'fw', 'fw'];
 extend(class {
   initTactics() {
     this.tac = [0, 1].map(t => ({ ...TAC0, ...(this.cfg.tac && this.cfg.tac[t]) })); this.queue = [[], []]; this.used = [0, 0]; this.subLog = []; this.revT = 0;
@@ -26,6 +29,9 @@ extend(class {
     for (const p of this.pl) if (p.team === t) { p.base = f[p.i]; p.ln = lineOf(p.i, f[p.i]); }
   }
   setTac(t, o) { Object.assign(this.tac[t], o); }
+  /* تعليمة هذا اللاعب بحسب مركزه في التشكيل، فيرثها البديل. تُهمل إن لم تعد تناسب خطه */
+  order(p) { const w = this.tac[p.team].who, k = w && w[p.i]; return k && ORDERS[k] && ORDERS[k][1].includes(p.ln) ? k : ''; }
+  setOrder(t, slot, k) { const w = { ...this.tac[t].who }; if (!k || w[slot] === k) delete w[slot]; else { if (!ORDERS[k] || !w[slot] && Object.keys(w).length >= CFG.team.orders.max) return false; w[slot] = k; } this.setTac(t, { who: w }); return true; }
   subsLeft(t) { return SUBS - this.used[t] - this.queue[t].length; }
   /* يُسجَّل التبديل الآن، ويدخل البديل عند أول توقف للكرة */
   sub(t, slot, k) {
@@ -42,10 +48,15 @@ extend(class {
       const e = { team: t, out, on: p, min: Math.min(this.cap, Math.floor(this.min) + 1) }; this.subLog.push(e); this.on('sub', e);
     } this.queue[t] = []; }
   }
+  /* تعليمات المدرب الآلي للاعبيه: أسرع مهاجم ينتظر المرتدة، والظهيران يتقدمان عند التأخر ويبقيان عند التقدم */
+  coachOrders(t, d) {
+    const c = this.tac[t], w = {}, L = this.act(t); if (c.style === 'counter' || c.style === 'long') { const f = L.filter(p => p.ln === 'fw').sort((a, b) => b.pace - a.pace)[0]; if (f) w[f.i] = 'wait'; }
+    if (d) for (const p of L) if (p.ln === 'df' && Math.abs(p.base[1]) > .6) w[p.i] = d < 0 ? 'up' : 'stay'; c.who = w;
+  }
   /* مدرب الخصم: يغيّر أسلوبه حسب النتيجة، ويبدّل المتعبين والمنذرين بعد الدقيقة 55 */
   review() {
     for (const t of [0, 1]) { if (this.hum(t) || this.cfg.solo) continue; const d = this.score[t] - this.score[1 - t], m = this.min, end = this.half > 2 ? 105 : 72;
-      if (this.cfg.coach !== false) { const c0 = this.tac0 || (this.tac0 = this.tac.map(c => ({ ...c }))); this.tac[t] = m > end && d < 0 ? { ...c0[t], style: ['keep', 'deep'].includes(c0[t].style) ? 'high' : c0[t].style, press: 2, line: 2 } : m > end && d > 0 ? { ...c0[t], style: c0[t].style === 'long' ? 'long' : 'counter', press: 0, line: 0 } : { ...c0[t] }; }
+      if (this.cfg.coach !== false) { const c0 = this.tac0 || (this.tac0 = this.tac.map(c => ({ ...c }))); this.tac[t] = m > end && d < 0 ? { ...c0[t], style: ['keep', 'deep'].includes(c0[t].style) ? 'high' : c0[t].style, press: 2, line: 2 } : m > end && d > 0 ? { ...c0[t], style: c0[t].style === 'long' ? 'long' : 'counter', press: 0, line: 0 } : { ...c0[t] }; this.coachOrders(t, m > end ? Math.sign(d) : 0); }
       if (m < 55 || this.subsLeft(t) < 1 || m < this.revT) continue;
       const tired = this.act(t).filter(p => p.i && !p.sent && !this.queue[t].some(q => q.slot === p.i)).map(p => [p.fit - (p.yel ? .12 : 0), p]).sort((a, b) => a[0] - b[0]);
       let n = 0; for (const [v, p] of tired) { if (n > 1 || v > .75) break; const k = this.bench[t].findIndex((b, j) => !b.gone && b.ln === p.ln && !this.queue[t].some(q => q.k === j)); if (k >= 0 && this.sub(t, p.i, k)) n++; }

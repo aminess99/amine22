@@ -50,7 +50,7 @@ extend(class {
     if (this.past && d > .85 && d < 2.2) { const g = this.past(p.team); if (g && g.o === o && g.y < .7) d = Math.min(d, at(g.x, g.z)); } /* أونلاين: نحكم بما كان على شاشة المنزلق */
     if (d < .85 && b.y < .7 && (!o || o.team !== p.team && o.an !== AN.hold)) {
       p.slid = true; if (o && o.i && !o.an && o.hopT !== b.kick && Math.random() < (o.boost > 0 ? .75 : clamp(.36 + (o.dri + o.rea - p.def - p.awr) * .5, .08, .7))) { o.hopT = b.kick; this.anim(o, AN.hop); return; } const clean = o ? Math.random() < clamp(.86 + this.edge(p, o) * .3, .55, .97) * (Math.abs(angd(p.rot, o.rot)) < .8 ? .55 : 1) : true;
-      if (clean) { if (o) { o.stun = .6; o.cd = .8; this.drop(o, p); } this.free(); b.last = p; b.lastTeam = p.team; b.kind = 'loose'; b.passBy = null; b.flags = null; b.kick++; b.target = null; const v = rnd(5, 9); b.vx = Math.sin(p.rot) * v; b.vz = Math.cos(p.rot) * v; b.vy = rnd(0, 2); p.cd = .5; this.path = this.predict(); this.on('tackle', p); return; }
+      if (clean) { if (o) { o.stun = .6; o.cd = .8; this.drop(o, p); this.knock(o, CFG.rules.injury.fall); } this.free(); b.last = p; b.lastTeam = p.team; b.kind = 'loose'; b.passBy = null; b.flags = null; b.kick++; b.target = null; const v = rnd(5, 9); b.vx = Math.sin(p.rot) * v; b.vz = Math.cos(p.rot) * v; b.vy = rnd(0, 2); p.cd = .5; this.path = this.predict(); this.on('tackle', p); return; }
       this.foul(p, o); return;
     }
     for (const q of this.act(1 - p.team)) if (hyp(q.x - p.x, q.z - p.z) < .62 && q.an !== AN.fall) { p.slid = true; if (Math.random() < .8) this.foul(p, q); return; }

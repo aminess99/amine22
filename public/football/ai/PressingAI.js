@@ -8,7 +8,7 @@ extend(class {
     let up = 0, dn = 0; for (const o of foes) if (o.i && o.x * s < lx + 4) up++; for (const p of all) if (p.x * s < lx - 1) dn++;
     T.mode = lost && K.press > -1.2 ? 'counter' : up > dn + 1 && lx < 8 ? 'delay' : K.press > .4 && lx > -14 ? 'high' : lx < -30 ? 'box' : 'block';
     /* هل يستحق الأمر الضغط الآن؟ على الخط، أو ظهره للمرمى، أو لمسة ثقيلة، أو فقدنا الكرة للتو، أو تعليمات المدرب */
-    T.trig = !!own && T.mode !== 'delay' && (Math.abs(c.z) > 26 || !facing || this.po.gap > 1.05 || this.po.s === 'receive' && this.po.at < .3 || T.mode === 'counter' || lx < -34 || T.mode === 'high');
+    T.trig = !!own && T.mode !== 'delay' && (Math.abs(c.z) > 26 || !facing || this.po.gap > 1.05 || this.po.s === 'receive' && this.po.at < .3 || T.mode === 'counter' || lx < -34 || pr && this.order(pr) === 'press' || T.mode === 'high');
     /* أخطر من يمكنه الاستلام الآن: زميل متقدم وخط التمرير إليه مفتوح */
     const on = !!own || !!b.target && b.target.team !== t; let out = null, ov = -1; if (on) for (const o of foes) { if (!o.i || o === c) continue; const d = hyp(o.x - c.x, o.z - c.z); if (d < 5 || d > 30) continue; const v = this.worth(-o.x * s, o.z) + Math.min(1.5, this.lane(c.x, c.z, o.x, o.z, all)) * .08 - d * .004 + (o.run > 0 ? .08 : 0); if (v > ov) { ov = v; out = o; } } T.out = out;
     /* 1. الضاغط يقترب من زاوية تحجب هذا الزميل بظله، لا من خط مستقيم */

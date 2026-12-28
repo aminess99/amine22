@@ -37,7 +37,7 @@ extend(class {
   }
   /* اندفاع: قفزة سرعة قصيرة. بالكرة تبتعد عن القدم فيسهل قطعها، وتكلف من اللياقة */
   dash(p) {
-    const D = TUNE.dash; if (p.dashCd > 0 || p.stun > 0 || p.stam < D.min || p.an === AN.slide || p.an === AN.fall || p.an === AN.hold || p.wind) return false; p.dash = D.t; p.dashCd = D.cd; p.stam = Math.max(.25, p.stam - D.stam); p.fit = Math.max(.35, p.fit - D.stam * .12);
+    const D = TUNE.dash; if (p.hurt === 2 || p.dashCd > 0 || p.stun > 0 || p.stam < D.min || p.an === AN.slide || p.an === AN.fall || p.an === AN.hold || p.wind) return false; p.dash = D.t; p.dashCd = D.cd; p.stam = Math.max(.25, p.stam - D.stam); p.fit = Math.max(.35, p.fit - D.stam * .12);
     const I = this.U[p.team].inp, a = I.mag > .25 ? Math.atan2(I.x, I.z) : p.rot, v = Math.max(p.sp, 3); if (Math.abs(angd(a, p.rot)) < 1.2) { p.vx = Math.sin(a) * v; p.vz = Math.cos(a) * v; } this.on('dash', p); return true;
   }
   userMove(p, h) {

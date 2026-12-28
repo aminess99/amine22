@@ -52,7 +52,7 @@ class Net {
   }
   event(E) {
     const g = this.g, M = g.M, s = g.side; if (E.e === 'sub') { this.doSub(M, s ? 1 - E.d.team : E.d.team, E.d.slot, E.d.k); return; } const d = openEv(E.d, M, s);
-    if (E.e === 'goal') { M.goals.push(d); M.gl = d; } if (E.e === 'set') M.sp = d; if (E.e === 'pen') { M.pen = { ...d, human: d.team === 0, keep: d.team === 1 }; M.on('pen', M.pen); return; } if (E.e === 'end') { M.stats = s ? [E.stats[1], E.stats[0]] : E.stats; return; } if (E.stats) M.stats = s ? [E.stats[1], E.stats[0]] : E.stats; if (E.e === 'kick') { M.ball.last = d.p; if (d.kind === 'shot') M.lastShooter = d.p; } M.on(E.e, d);
+    if (E.e === 'goal') { M.goals.push(d); M.gl = d; } if (E.e === 'set') M.sp = d; if (E.e === 'pen') { M.pen = { ...d, human: d.team === 0, keep: d.team === 1 }; M.on('pen', M.pen); return; } if (E.e === 'injury' && d.team === 0 && d.k >= 0) M.queue[0] = [...M.queue[0].filter(x => x.slot !== d.slot && x.k !== d.k), { slot: d.slot, k: d.k }]; if (E.e === 'end') { M.stats = s ? [E.stats[1], E.stats[0]] : E.stats; return; } if (E.stats) M.stats = s ? [E.stats[1], E.stats[0]] : E.stats; if (E.e === 'kick') { M.ball.last = d.p; if (d.kind === 'shot') M.lastShooter = d.p; } M.on(E.e, d);
   }
   doSub(M, t, slot, k) { const q = M.queue; M.queue = [[], []]; M.queue[t] = [{ slot, k }]; M.makeSubs(); M.queue = q; M.queue[t] = M.queue[t].filter(x => x.k !== k && x.slot !== slot); if (t === 0 && this.g.ctl === slot) this.g.P = null; }
 }

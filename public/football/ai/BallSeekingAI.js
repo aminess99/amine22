@@ -27,7 +27,7 @@ extend(class {
       let best = null, bt = 1e9, sec = null, s2 = 1e9;
       for (const p of this.act(t)) {
         if (p.stun > .5 || !p.i && (b.owner || !this.keeperZone(p, b))) continue; let v;
-        if (b.owner) { const s = this.dir[t], o = b.owner, d = hyp(p.x - b.x, p.z - b.z); v = this.eta(p, o.x + o.vx * .3, o.z + o.vz * .3) + (p.x * s > b.x * s + .5 ? .5 : 0) + (p.ln === 'df' && d > 9 ? .4 : 0) - (p.awr + p.agg - 1.4) * .25 - (this.last && this.last[t] === p ? .25 : 0); }
+        if (b.owner) { const s = this.dir[t], o = b.owner, d = hyp(p.x - b.x, p.z - b.z); v = this.eta(p, o.x + o.vx * .3, o.z + o.vz * .3) + (p.x * s > b.x * s + .5 ? .5 : 0) + (p.ln === 'df' && d > 9 ? .4 : 0) - (p.awr + p.agg - 1.4) * .25 - (this.order(p) === 'press' ? CFG.team.orders.press : this.order(p) === 'wait' && d > 6 ? -1.5 : 0) - (this.last && this.last[t] === p ? .25 : 0); }
         else { p.mp = this.meet(p); v = p.mp.t - (this.last && this.last[t] === p ? .12 : 0); if (b.target === p) v -= 1.5; else if (b.kind === 'pass' && b.lastTeam !== t && this.blind(p)) v += 1.4; }
         if (v < bt) { s2 = bt; sec = best; bt = v; best = p; } else if (v < s2) { s2 = v; sec = p; }
       } return [best, sec];
