@@ -5,8 +5,8 @@ extend(class {
     const b = this.ball, L = this.pl;
     for (let i = 0; i < 22; i++) { const p = L[i]; if (p.off) continue; for (let j = i + 1; j < 22; j++) {
       const q = L[j]; if (q.off) continue; const dx = q.x - p.x, dz = q.z - p.z; if (dx > .74 || dx < -.74 || dz > .74 || dz < -.74) continue; const d = hyp(dx, dz) || .01; if (d > .74) continue;
-      const nx = dx / d, nz = dz / d, dn = p.an === AN.fall || q.an === AN.fall || p.an === AN.slide || q.an === AN.slide, M = p.mass + q.mass, k = (.74 - d) * (dn ? .25 : .55); p.x -= nx * k * q.mass / M; p.z -= nz * k * q.mass / M; q.x += nx * k * p.mass / M; q.z += nz * k * p.mass / M; if (dn) continue;
-      const vn = (q.vx - p.vx) * nx + (q.vz - p.vz) * nz; if (vn >= 0) continue; const J = -vn * 1.12 * p.mass * q.mass / M; p.vx -= nx * J / p.mass; p.vz -= nz * J / p.mass; q.vx += nx * J / q.mass; q.vz += nz * J / q.mass;
+      const nx = dx / d, nz = dz / d, dn = p.an === AN.fall || q.an === AN.fall || p.an === AN.slide || q.an === AN.slide, hp = p.an === AN.hold, hq = q.an === AN.hold, pm = hp ? 900 : p.mass, qm = hq ? 900 : q.mass, M = pm + qm, k = (.74 - d) * (dn ? .25 : .55); p.x -= nx * k * qm / M; p.z -= nz * k * qm / M; q.x += nx * k * pm / M; q.z += nz * k * pm / M; if (dn) continue; /* الحارس والكرة في يديه لا يُدفع */
+      const vn = (q.vx - p.vx) * nx + (q.vz - p.vz) * nz; if (vn >= 0) continue; const J = -vn * 1.12 * pm * qm / M; p.vx -= nx * J / pm; p.vz -= nz * J / pm; q.vx += nx * J / qm; q.vz += nz * J / qm;
       if (vn > -3.4 || p.team === q.team) continue; if (vn < -4.6) this.on('bump', -vn);
       for (const [a, o, sg] of [[p, q, 1], [q, p, -1]]) {
         if (a.an || a.stun > 0 || !a.i || o.tk) continue; /* من يتدخل على الكرة يُحكم على تدخله وحده، لا على دفعته */ const hit = -vn * o.mass / a.mass * (1 + (o.str - a.str) * CFG.duel.shoulder.str + (o.bal - a.bal) * .4) * (b.owner === a ? .85 : 1) * (a.shield > 0 ? .8 : 1) * rnd(.7, 1.2); if (hit < CFG.duel.shoulder.min) continue;

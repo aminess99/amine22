@@ -4,7 +4,7 @@ const POSS = { CONTROL: 'control', LOOSE: 'loose', AIR: 'air', PASS: 'pass', SHO
 extend(class {
   /* how: كيف وصلت إليه؟ receive من زميل، intercept قطعها، tackle افتكها، loose كرة حرة، hold بيدي الحارس */
   own(p, how = 'loose') {
-    const b = this.ball, P = this.po, was = P.team; b.owner = p; p.feet = false; b.last = p; b.lastTeam = p.team; b.target = null; b.kind = '';
+    const b = this.ball, P = this.po, was = P.team; this.shotBy = null; b.owner = p; p.feet = false; b.last = p; b.lastTeam = p.team; b.target = null; b.kind = '';
     if (was !== p.team) { P.team = p.team; P.t = 0; P.seq = 0; P.won = { p, how, at: this.t, x: p.x }; this.turnover(p, how); } else if (how === 'receive') P.seq++;
     P.how = how; P.by = p; P.at = 0;
   }

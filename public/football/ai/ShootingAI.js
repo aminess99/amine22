@@ -17,7 +17,7 @@ extend(class {
     const C = Q.contact, hx = gauss(), hy = gauss(), ea = hx * e / d, eu = -hy * e * .55 / d, c = Math.cos(ea), n = Math.sin(ea), loss = kind === 'head' ? 1 : 1 - C.loss * Math.min(1.5, hx * hx + hy * hy) * Math.min(1.4, e); [vx, vz] = [(vx * c - vz * n) * loss, (vx * n + vz * c) * loss]; vy = Math.max(.25, vy + eu * v); p.hit = { x: hx, y: hy, first: !!fst };
     this.lastShooter = p; this.stats[p.team].shots++; this.kick(p, vx, vy, vz, kind || 'shot', null, top + (kind === 'head' || knuck ? 0 : hy * C.top), side - (kind === 'head' || knuck ? 0 : hx * C.side)); if (knuck) { b.knuck = rnd(.1, 6.2); b.knuck2 = rnd(3, 6); }
     b.isShot = b.kick; b.mod = mod; this.path = this.predict();
-    const on = this.path.find(q => q.x * s >= PL); b.shotOn = !!on && Math.abs(on.z) < GW && on.y < GH; if (b.shotOn) this.stats[p.team].on++;
+    const on = this.path.find(q => q.x * s >= PL); b.shotOn = !!on && Math.abs(on.z) < GW && on.y < GH; if (b.shotOn) this.stats[p.team].on++; this.shotBy = { p, on: b.shotOn, t: this.t };
     this.sight(gk, p); if (this.state === 'play' && kind !== 'head') this.brave(p, z);
   }
   /* احتمال الهدف من هنا الآن: زاوية المرمى المفتوحة، والمسافة، ومن يقف في الطريق، ومكان الحارس، والضغط، والقدم، والمهارة */

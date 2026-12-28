@@ -16,9 +16,9 @@ extend(class {
     }
   }
   contact() {
-    const b = this.ball, v = hyp(b.vx, b.vy, b.vz); let c = null, cd = 99;
+    const b = this.ball, v = hyp(b.vx, b.vy, b.vz); let c = null, cd = 99; const hands = b.safe && b.safe.k === b.kick && this.t < b.safe.t ? b.safe.team : -1;
     for (const p of this.pl) {
-      if (p.off) continue; if (p.cd > 0 || p.stun > 0 && p.an !== AN.dive || p.an === AN.slide) { if (this.body(p)) return; continue; } const dx = b.x - p.x, dz = b.z - p.z, d = hyp(dx, dz);
+      if (p.off || hands >= 0 && p.team !== hands) continue; if (p.cd > 0 || p.stun > 0 && p.an !== AN.dive || p.an === AN.slide) { if (this.body(p)) return; continue; } const dx = b.x - p.x, dz = b.z - p.z, d = hyp(dx, dz);
       if (!p.i && this.inBox(p, p.team) && b.lastTeam !== p.team || !p.i && b.target === p) { if (this.save(p, dx, dz, d, v) || this.body(p)) return; continue; }
       if (!p.i && p.an === AN.dive) continue;
       const tgt = b.target === p, reach = tgt ? 1.05 : .8; if (d > reach || b.y > 2.45) continue; if (d > CFG.player.control.meet && b.y < 1.35 && (b.vx - p.vx) * dx + (b.vz - p.vz) * dz < -CFG.player.control.closing * d) continue; /* ما زالت تقترب: يلمسها بقدمه لا من بعيد. أما الواقفة بقربه فيأخذها فوراً */

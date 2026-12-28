@@ -16,7 +16,7 @@ extend(class {
     this.beginSet('kickoff', team, k);
   }
   beginSet(type, team, taker) {
-    this.sp = { type, team, taker, wait: type === 'kickoff' ? .9 : rnd(1.1, 1.9), aim: this.dir[team] > 0 ? Math.PI / 2 : -Math.PI / 2, quick: type !== 'kickoff' && !!this.pend && !!this.pend.want && this.state === 'dead' };
+    this.sp = { type, team, taker, wait: type === 'kickoff' ? CFG.rules.kickoff : rnd(1.1, 1.9), aim: this.dir[team] > 0 ? Math.PI / 2 : -Math.PI / 2, quick: type !== 'kickoff' && !!this.pend && !!this.pend.want && this.state === 'dead' };
     this.ball.lastTeam = team; this.setState('set'); for (const u of this.U) u.buf = null;
     for (const t of [0, 1]) if (this.hum(t)) this.U[t].ctl = t === team ? taker : this.near(this.ball.x, this.ball.z, this.field(t))[0];
     this.on('set', this.sp);
@@ -131,8 +131,10 @@ extend(class {
     const v = k === 1 ? Math.abs(b.vx) : k === 2 ? Math.abs(b.vz) : Math.abs(b.vy); if (v > 3) this.on('net', { z: b.z, y: b.y, s, v }); if (k === 1) { b.x = s * (PL + N.depth + BR); b.vx *= -N.give; b.vz *= .7; } else if (k === 2) { b.z = zs * (GW + BR); b.vz *= -N.give; b.vx *= .7; } else { b.y = GH + BR; b.vy *= -N.give; b.vx *= .8; b.vz *= .8; }
   }
   net() { this.netOut(); const b = this.ball, ax = Math.abs(b.x), s = Math.sign(b.x); if (ax > PL && ax < PL + 3 && Math.abs(b.z) < GW + .2 && b.y < GH + .1 && b.inNet) { if (ax > PL + 1.9) { b.x = s * (PL + 1.9); if (Math.abs(b.vx) > 4) this.on('net', { z: b.z, y: b.y, s, v: Math.abs(b.vx) }); b.vx *= -.12; b.vz *= .4; b.vy *= .5; } if (Math.abs(b.z) > GW - .12) { b.z = Math.sign(b.z) * (GW - .12); b.vz *= -.1; } if (b.y > GH - .12) { b.y = GH - .12; b.vy *= -.1; } } else if (ax > PL + 5 || Math.abs(b.z) > PW + 4) { b.vx *= -.2; b.vz *= -.2; b.x = clamp(b.x, -PL - 5, PL + 5); b.z = clamp(b.z, -PW - 4, PW + 4); } return false; }
+  /* تسديدة نحو المرمى لمسها الحارس أو مدافع ثم دخلت: الهدف لمن سددها. والهدف العكسي لكرة لم تكن ذاهبة إلى المرمى */
   goal(side) {
-    const b = this.ball, t = this.dir[0] === side ? 0 : 1; this.score[t]++; let p = b.last, og = false; b.inNet = true; if (p.team !== t) { const sh = this.lastShot; og = true; }
+    const b = this.ball, t = this.dir[0] === side ? 0 : 1; this.score[t]++; let p = b.last, og = false; b.inNet = true; const sh = this.shotBy, hit = sh && sh.p.team === t && this.t - sh.t < CFG.rules.ownGoal ? sh : null; if (p.team !== t) { if (hit && hit.on) { if (hit.saved) this.stats[p.team].save--; /* لمسها ولم يمنعها: ليس تصدياً */ p = hit.p; } else og = true; }
+    if (!og && !(hit && hit.on)) { const S = this.stats[t]; S.on++; if (!hit) S.shots++; } this.shotBy = null;
     const g = { team: t, p, og, min: Math.min(this.cap, Math.floor(this.min) + 1), plus: Math.max(0, Math.floor(this.min) + 1 - this.cap), assist: !og && p.assist || null }; this.goals.push(g); this.gl = g; this.lost += CFG.rules.lost.goal; this.advEnd(); this.setState('goal'); this.free(); this.on('goal', g);
   }
   party(h) {
@@ -142,7 +144,7 @@ extend(class {
         const T = this.st, me = p === g.p, d = me ? 0 : hyp(p.x - g.p.x, p.z - g.p.z);
         if (me) {
           if (g.style === undefined) g.style = Math.random() * 4 | 0;
-          if (p.an !== AN.knee && !(g.style > 1 && T > 2.1)) this.go(p, 47 * s, Math.sign(p.z || 1) * 29, 7, 1.5); else p.ws = 0;
+          if (p.an !== AN.knee && !(g.style > 1 && T > 2.1)) this.go(p, 47 * s, 29, 7, 1.5) /* نحو الزاوية القريبة من الكاميرا: يُرى وجهه لا ظهره */; else p.ws = 0;
           if (T > .45 && p.an !== AN.party && p.an !== AN.knee) { this.anim(p, AN.party); p.mv = g.style === 1 ? 1 : 2; }
           if (T > 1.9 && !g.fin) { if (g.style === 0) { if (p.sp > 4) { g.fin = 1; this.anim(p, AN.knee); p.face = p.rot; } } else if (g.style > 1 && T > 2.1) { g.fin = 1; this.anim(p, AN.party); p.mv = g.style === 2 ? 4 : 3; p.face = Math.atan2(-p.x * .1, 1); p.faceT = 1; } }
         } else if (g.og || d > 45) p.ws = 0;
@@ -198,7 +200,7 @@ extend(class {
   penKick() {
     const P = this.pen, b = this.ball, { k, gk, s } = P, M = TUNE.pen[P.mod], e = (1.15 - k.sho) * (P.pow > .88 ? 2.4 : 1) * (P.human ? .8 : 1) * (M ? M.err : 1), side = s; let z = P.az * side + gauss() * e, y = Math.max(.12, (P.mod === 'low' ? .14 : P.mod === 'chip' ? 1.35 : P.ay) + gauss() * e * .6 + (P.pow > .88 ? rnd(0, 1.5) : 0));
     const v = (15 + 13 * P.pow) * (M ? M.v : 1), d = hyp(11, z); this.anim(k, AN.kick); [b.vx, b.vy, b.vz] = P.mod === 'chip' ? loftBall(b, PL * s, y, z, 1.05, 6) : aimBall(b, PL * s, y, z, v, 6, 0); Object.assign(b, spinOf(b.vx, b.vz, 6, 0)); b.knuck = 0; b.last = k; b.lastTeam = k.team; b.kick++; b.kind = 'shot'; P.ph = 'fly'; P.t = 0; k.assist = null;
-    this.stats[k.team].shots++; if (Math.abs(z) < GW && y < GH) this.stats[k.team].on++; this.on('kick', { p: k, kind: 'shot', pow: v });
+    this.stats[k.team].shots++; this.shotBy = { p: k, on: Math.abs(z) < GW && y < GH, t: this.t }; if (this.shotBy.on) this.stats[k.team].on++; this.on('kick', { p: k, kind: 'shot', pow: v });
     let dz, dy; if (P.keep) { const I = this.U[gk.team].inp, ix = I.sx; dz = Math.abs(ix) < .3 ? 0 : Math.sign(ix) * -s * 2.3 * -1; dy = I.sy < -.35 ? 1.8 : .6; } else { const lv = [.14, .24, .33, .4][this.cfg.diff], ok = Math.random() < lv; dz = ok ? clamp(z, -2.7, 2.7) : [-2.3, 0, 2.3][Math.random() * 3 | 0]; dy = ok ? y : 1; }
     P.dz = dz; if (Math.abs(dz) > .4) { this.dive(gk, dz, dy, .42); gk.vz = clamp(dz, -2.5, 2.5) / .62; }
   }

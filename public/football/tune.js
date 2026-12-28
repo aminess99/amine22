@@ -15,11 +15,11 @@ const TUNE = {
     /* حدود أشرطة الكاميرا المخصصة: [أقل، أكثر، خطوة، الاسم] */
     sliders: { h: [6, 30, .5, 'الارتفاع'], d: [14, 52, 1, 'البعد'], a: [0, 25, 1, 'الزاوية'], fov: [22, 55, 1, 'مجال الرؤية'], zoom: [.7, 1.6, .05, 'التكبير'], follow: [2, 12, .5, 'سرعة التتبع'], smooth: [0, 1, .05, 'النعومة'] },
     portrait: { h: 1.5, d: 1.2, fov: 1.34, track: .94 }, /* الهاتف بالطول: عمودية دائماً، أعلى وأوسع */
-    lead: 4.5, ballLead: .28, seen: .74, crowd: 7, zoomOut: .75, zoomIn: 1.25, maxOut: 1.32, boxFrom: 20, boxFull: 40, tilt: .145, lift: 3.5,
+    lead: 4.5, ballLead: .28, toward: .5, rush: 1.6, /* rush: بدأ اللعب والكاميرا لم تصل بعد؟ تسرع */ seen: .74, crowd: 7, zoomOut: .75, zoomIn: 1.25, maxOut: 1.32, boxFrom: 20, boxFull: 40, tilt: .145, lift: 3.5,
     swoop: 27, /* أقصى سرعة متوسطة للانتقال بين لقطتين */
-    blend: { goalA: 1.15, goalB: 1.3, card: .8, play: .9, kick: 0, end: 0, pen: .8 }, /* مدة الانتقال الناعم إلى كل لقطة */
+    blend: { goalA: 1.4, goalB: 1.3, card: .8, play: .9, kick: 0, end: 0, pen: .8 }, /* مدة الانتقال الناعم إلى كل لقطة */
   },
-  cine: { intro: 8.2, kick: 1.2, kickRise: 1.9, goalB: 2.75, end: 4.2, repFrom: 135, repSlow: 58, repSpeed: .95, repSlowSpeed: .45 },
+  cine: { intro: 8.2, kick: .9, kickRise: 2, goalB: 2.75, end: 4.2, repFrom: 135, repSlow: 58, repSpeed: .95, repSlowSpeed: .45 },
   stick: { R: [66, 52, 40], dead: .1, curve: 1.2, smooth: [.07, .045, .025] }, /* نصف قطر العصا بالبكسل، والمنطقة الميتة، وتنعيم الاتجاه حسب الحساسية */
   pad: { dbl: .35, drag: 26, far: 74, tap: .16, keys: .2 }, /* لمستان للانطلاقة. drag سحب الإصبع عن الزر لاختيار نوع اللعبة، وfar سحبة طويلة. keys: زمن تدرّج عصا لوحة المفاتيح */
   charge: { shoot: [.12, .95], pass: [0, .7] },

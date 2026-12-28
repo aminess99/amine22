@@ -5,5 +5,5 @@
   "save": { "base": 1.2, "speed": 0.0125, "wide": 0.22, "gk": 0.8 },
   "out": { "k": 0.13, "min": 0.7, "max": 9 }, "sweep": { "margin": 0.3, "far": 17, "bold": 6 },
   "reflex": { "far": 14, "t": 0.36, "base": 0.3, "rea": 1.4, "gk": 1.1, "wide": 1.75 },
-  "cross": { "margin": 0.3 }, "hold": [1.1, 2.2]
+  "cross": { "margin": 0.3 }, "hold": [1.1, 2.2], "inside": 0.55, "safe": 0.45
 }

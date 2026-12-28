@@ -4,7 +4,7 @@ extend(class {
   keepThrow(p) {
     const T = p.team, s = this.dir[T], K = this.plan(T), foes = this.act(1 - T); let m = null, bv = -9, kind = 'pass';
     for (const q of this.act(T)) { if (q === p) continue; const d = hyp(q.x - p.x, q.z - p.z); if (d < 7 || d > 58) continue; const open = Math.min(9, this.near(q.x, q.z, foes)[1]), far = d > 27, g = this.passChance(p, q, q.x + q.vx * d / 15, q.z + q.vz * d / 15, far, foes, 9), v = g * (.35 + this.worth(q.x * s, q.z)) - (1 - g) * (far ? .12 : .75) + open * .012 + (far ? K.long * .12 + (K.counter ? .08 : 0) + (K.press > .4 ? 0 : 0) : K.keep ? .08 : 0) + (far && q.tall > 4 ? .04 : 0) + rnd(0, .06); if (v > bv) { bv = v; m = q; kind = far ? 'lob' : 'pass'; } }
-    p.an = 0; if (!m) m = this.act(T).filter(q => q.ln === 'fw')[0]; this.passTo(p, m, kind, s, 0, 40);
+    p.hands = p.an === AN.hold; p.an = 0; if (!m) m = this.act(T).filter(q => q.ln === 'fw')[0]; this.passTo(p, m, kind, s, 0, 40);
   }
   /* لحظة التسديد: زمن رد فعله، وهل حجب أحد رؤيته، وخطأ تقديره الأول. لا يعرف أين ستذهب الكرة، بل يقدّر */
   sight(gk, by) {
@@ -69,7 +69,7 @@ extend(class {
       if (p.tried === b.kick) return false; if (d < 1.1 && b.y < 2.5) { if (b.lastTeam !== p.team && v > 8 && this.slip(p, v)) this.spill(p, v); else if (this.backPass(p)) { this.own(p, 'receive'); p.feet = true; p.holdT = 0; b.vx = b.vy = b.vz = 0; b.flags = b.passBy = null; if (this.hum(p.team)) this.take(p.team, p); this.on('feet', p); } else this.hold(p); return true; } return false; }
     if (Math.abs(dx) > .55 || p.tried === b.kick) return false; const az = Math.abs(dz), Q = CFG.keeper, reach = p.an === AN.dive ? Q.reach.dive : Q.reach.stand, low = p.an === AN.dive ? (b.y < 2.35) : b.y < 2.5; if (az > reach || !low) return false;
     p.tried = b.kick; const pr = clamp(Q.save.base - v * Q.save.speed - az * Q.save.wide + (p.gk - .8) * Q.save.gk, .2, .97) * (this.human >= 0 && !this.hum(p.team) ? [.8, .92, 1, 1.05][this.cfg.diff] : 1);
-    if (Math.random() > pr) return false; this.stats[p.team].save++; this.on('save', p);
+    if (Math.random() > pr) return false; this.stats[p.team].save++; if (this.shotBy) this.shotBy.saved = true; this.on('save', p);
     if (v < 19 && az < .8 || az < .4 && Math.random() < .6) { if (this.slip(p, v)) this.spill(p, v); else this.hold(p); return true; }
     const s = this.dir[p.team]; b.vx = s * rnd(1, 5) * (Math.random() < .35 ? -1 : 1); b.vz = (Math.sign(dz) || 1) * rnd(4, 8); b.vy = rnd(1, 4); b.last = p; b.lastTeam = p.team; b.kick++; b.kind = 'loose'; b.target = null; b.flags = null; p.cd = .5; this.path = this.predict(); return true;
   }

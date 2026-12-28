@@ -6,7 +6,7 @@
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z), ease = x => { x = clamp(x, 0, 1); return x * x * x * (x * (x * 6 - 15) + 10); };
 const cam = { p: null, l: null }, rig = { key: '', t: 1, dur: 0, tp: v3(0, 0, 0), tl: v3(0, 0, 0), q: new THREE.Quaternion(), fov: 32, vp: v3(0, 0, 0), from: { p: v3(0, 0, 0), q: new THREE.Quaternion(), v: v3(0, 0, 0), fov: 32, d: 30 } };
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _up = v3(0, 1, 0), _last = v3(0, 0, 0), _ray = new THREE.Ray(), cA = v3(0, 0, 0), cB = v3(0, 0, 0);
-let partyA = null, camSnap = true, joy = 0, time = 0;
+let partyA = null, partyS = { x: 0, v: 0 }, camSnap = true, joy = 0, time = 0;
 /* نابض حرج التخميد: يصل بلا اهتزاز ولا تجاوز */
 const spring = (s, to, T, h) => { const w = 2 / Math.max(.02, T), x = w * h, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x), d = s.x - to, t = (s.v + w * d) * h; s.v = (s.v - w * t) * e; s.x = to + (d + t) * e; return s.x; };
 const S1 = (x = 0) => ({ x, v: 0 }), fo = { ax: 0, az: 0, x: S1(), z: S1(), s: S1(1), q: S1(), l: S1(), c: S1() };
@@ -31,7 +31,9 @@ const cP = v3(0, 0, 0), cL = v3(0, 0, 0), play = { P: cP, L: cL, fov: 32, S: 1, 
 function playShot(h, b, snap) {
   const C = camCfg(), U = TUNE.cam, o = m.ball.owner, goal = C.view === 'goal', d = m.dir[0] || 1; let tx, tz;
   if (o) { const p = sim.at(o), s = m.dir[o.team]; tx = p.x * .7 + b.x * .3 + (goal ? 0 : s * U.lead * Math.min(1, .45 + p.sp / 12)); tz = p.z * .7 + b.z * .3; }
-  else { tx = b.x + clamp((b.vx || 0) * U.ballLead, -7, 7); tz = b.z + clamp((b.vz || 0) * U.ballLead * .5, -3, 3); }
+  else { tx = b.x + clamp((b.vx || 0) * U.ballLead, -7, 7); tz = b.z + clamp((b.vz || 0) * U.ballLead * .5, -3, 3);
+    /* تمريرة في الطريق: تميل الكاميرا نحو من سيستلمها، حتى تراه قبل أن تصله */
+    const T = m.ball.target || (m.ctl && m.ball.lastTeam === 0 ? m.ctl : null); if (T && !T.off && m.state === 'play') { const p = sim.at(T); tx += clamp((p.x - b.x) * U.toward, -9, 9); tz += clamp((p.z - b.z) * U.toward, -10, 10); } }
   tx = clamp(tx, -47, 47); tz = clamp(tz, -33, 33);
   /* انتشار اللعب: هل يظهر حامل الكرة ومن حوله؟ */
   const fov = C.fov * RAD, R = Math.hypot(C.h, C.d) / C.zoom, half = Math.tan(fov / 2) * W.cam.aspect * R, K = goal ? 'z' : 'x', c = goal ? fo.z.x : fo.x.x; let need = Math.abs((goal ? b.z : b.x) - c) + 4; const near = [], corner = m.state === 'set' && m.sp?.type === 'corner' ? 2 : 0;
@@ -56,8 +58,8 @@ function shotOf(h, b) {
   if (rep) { const s = rep.s, P = rep.v ? v3(s * 58.5, 5.2, 9 + b.z * .15) : v3(b.x * .8 - s * 3, 3.4, b.z + 13), L = v3(b.x, rep.v ? b.y : Math.max(.8, b.y), b.z); return { key: 'rep' + rep.n, P, L, fov: wide(58, rep.v ? 36 : 34), k: 5 }; }
   if (m.state === 'pen' || m.pens && m.state !== 'end') { const Q = m.pen; if (Q) { const s = Q.s, u = 41.5 * s; return { key: 'pen', P: Q.keep ? v3(u - 7.5 * s, 2.6, 0) : v3(u - 6.6 * s, 2.3, -.5 * s), L: v3(52.5 * s, 1.35, 0), fov: wide(62, 36), k: 8 }; } }
   if (m.state === 'goal' && m.st > .9 || m.state === 'goaldone' && rig.key.startsWith('goal')) { /* أمام وجه المسجل، ثم تبتعد لترى الفريق والمدرج */
-    const p = sim.at(m.gl.p); if (partyA === null) partyA = p.rot; partyA += angd(p.rot, partyA) * Math.min(1, h * 2.2); const v = m.gl.p;
-    if (m.st < TUNE.cine.goalB && m.state === 'goal') { const a = partyA + .32, r = wide(5.2, 4.4); return { key: 'goalA', P: v3(p.x + Math.sin(a) * r + v.vx * .25, 1.75, p.z + Math.cos(a) * r + v.vz * .25), L: v3(p.x, 1.32, p.z), fov: wide(50, 34), k: 6 }; }
+    const p = sim.at(m.gl.p); const to = 1.2 * Math.sin(p.rot); /* تبقى في جهة الكاميرا (وإليها يلتفت المحتفل) وتميل مع اتجاهه، فلا تدور دورة كاملة حوله */ if (partyA === null) partyS = S1(to); partyA = spring(partyS, to, .5, h); const v = m.gl.p;
+    if (m.st < TUNE.cine.goalB && m.state === 'goal') { const a = partyA + .32, r = wide(6, 5.6); return { key: 'goalA', P: v3(p.x + Math.sin(a) * r + v.vx * .25, 1.75, p.z + Math.cos(a) * r + v.vz * .25), L: v3(p.x, 1.42, p.z), fov: wide(50, 34), k: 6 }; }
     const a = partyA - .35 - m.st * .06, r = wide(9.5, 8.4); return { key: 'goalB', P: v3(p.x + Math.sin(a) * r, 2.7, p.z + Math.cos(a) * r), L: v3(p.x, 1.5, p.z), fov: wide(54, 38), k: 4 };
   } partyA = null;
   if (m.ref.an === AN.card) { const r = m.ref, a = r.rot + .75, q = wide(5.4, 4.6); return { key: 'card', P: v3(r.x + Math.sin(a) * q, 1.7, r.z + Math.cos(a) * q), L: v3(r.x + Math.sin(r.rot) * .7, 1.35, r.z + Math.cos(r.rot) * .7), fov: wide(50, 34), k: 6 }; }
@@ -69,10 +71,15 @@ function camera(h, b) {
   /* لقطة جديدة: قطع إذا غطتها ستارة، وإلا انتقال ناعم من حيث نحن */
   if (s.key !== r.key || camSnap) {
     const B = TUNE.cam.blend, dur = camSnap || !cam.p ? 0 : r.key === 'kick' && s.key === 'play' ? TUNE.cine.kickRise  : B[s.key] ? clamp(cam.p.distanceTo(s.P) / TUNE.cam.swoop, B[s.key], 1.8) : 0; r.tp.copy(s.P); r.tl.copy(s.L);
-    if (dur) { F.p.copy(cam.p); F.q.copy(r.q); F.fov = c.fov; F.v.copy(r.vp).clampLength(0, 45); F.d = cam.p.distanceTo(cam.l); } r.dur = dur; r.t = 0; r.key = s.key; camSnap = false;
+    if (dur) { F.p.copy(cam.p); F.q.copy(r.q); F.fov = c.fov; F.v.copy(r.vp).clampLength(0, 45); F.d = cam.p.distanceTo(cam.l); F.c = s.L.clone(); F.a0 = Math.atan2(cam.p.x - s.L.x, cam.p.z - s.L.z); F.R0 = Math.hypot(cam.p.x - s.L.x, cam.p.z - s.L.z); F.turn = angd(Math.atan2(s.P.x - s.L.x, s.P.z - s.L.z), F.a0); } r.dur = dur; r.t = 0; r.key = s.key; camSnap = false;
   } else if (s.k) { const q = 1 - Math.exp(-h * s.k); r.tp.lerp(s.P, q); r.tl.lerp(s.L, q); } else { r.tp.copy(s.P); r.tl.copy(s.L); }
-  if (!cam.p) { cam.p = r.tp.clone(); cam.l = r.tl.clone(); } _last.copy(cam.p); _q.setFromRotationMatrix(_m4.lookAt(r.tp, r.tl, _up)); r.t += h; const D = r.tp.distanceTo(r.tl);
-  if (r.t < r.dur) { const e = ease(r.t / r.dur), g = r.t * Math.max(0, 1 - r.t / r.dur); cA.copy(F.p).addScaledVector(F.v, g); cam.p.copy(cA).lerp(r.tp, e); r.q.copy(F.q).slerp(_q, e); r.fov = F.fov + (s.fov - F.fov) * e; cam.l.set(0, 0, -(F.d + (D - F.d) * e)).applyQuaternion(r.q).add(cam.p); }
+  if (!cam.p) { cam.p = r.tp.clone(); cam.l = r.tl.clone(); } _last.copy(cam.p); _q.setFromRotationMatrix(_m4.lookAt(r.tp, r.tl, _up)); r.t += h * (m.state === 'play' && s.key === 'play' ? TUNE.cam.rush : 1); const D = r.tp.distanceTo(r.tl);
+  if (r.t < r.dur) { const e = ease(r.t / r.dur), g = r.t * Math.max(0, 1 - r.t / r.dur); cA.copy(F.p).addScaledVector(F.v, g);
+    if (s.key === 'goalA') { /* تدور حول المسجل وعينها عليه، بدل خط مستقيم يمر على مرمى فارغ */
+      const L = r.tl, a1 = Math.atan2(r.tp.x - L.x, r.tp.z - L.z), R1 = Math.hypot(r.tp.x - L.x, r.tp.z - L.z); F.turn += angd(a1 - F.a0, F.turn); /* متصلة: لا تعكس جهة الدوران في منتصفه */
+      const a = F.a0 + F.turn * e, R = F.R0 + (R1 - F.R0) * e; cam.p.set(F.c.x + (L.x - F.c.x) * e + Math.sin(a) * R + F.v.x * g * (1 - e), F.p.y + (r.tp.y - F.p.y) * e + F.v.y * g * (1 - e), F.c.z + (L.z - F.c.z) * e + Math.cos(a) * R + F.v.z * g * (1 - e)); cam.p.lerp(clearOf(cB.copy(cam.p)), 1 - e); _q.setFromRotationMatrix(_m4.lookAt(cam.p, L, _up)); r.q.copy(F.q).slerp(_q, ease(r.t / r.dur * 1.6));
+    } else { cam.p.copy(cA).lerp(r.tp, e); r.q.copy(F.q).slerp(_q, e); }
+     r.fov = F.fov + (s.fov - F.fov) * e; cam.l.set(0, 0, -(F.d + (D - F.d) * e)).applyQuaternion(r.q).add(cam.p); }
   else { cam.p.copy(r.tp); cam.l.copy(r.tl); r.q.copy(_q); r.fov = s.fov; }
   if (h > 1e-4) r.vp.copy(cam.p).sub(_last).divideScalar(h); c.position.copy(cam.p); c.quaternion.copy(r.q); if (Math.abs(c.fov - r.fov) > .005) { c.fov = r.fov; c.updateProjectionMatrix(); }
 }

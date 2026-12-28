@@ -2,7 +2,7 @@
 const { Match, TEAMS, CFG, ORDERS, AN } = require('./load.cjs'); let bad = 0, n = 0; const ok = (t, c, x = '') => { n++; if (!c) bad++; console.log(c ? '✓' : '✗', t, x); }, wait = m => { for (let i = 0; i < 60 * 40 && m.state !== 'play'; i++) m.step(1 / 60); };
 const mk = (o = {}) => { const ev = []; const m = new Match({ teams: [TEAMS[13], TEAMS[13]], human: -1, diff: 2, half: 100, coach: false, on: (e, d) => ev.push([e, d]), ...o }); m.begin?.(); m.ev = ev; return m; };
 if (process.argv[2]) { /* قياس تعليمة واحدة في مباريات كاملة */
-  const [k, slots] = [process.argv[2], process.argv[3].split(',').map(Number)], N = 9, mkd = [], r = { x: 0, xn: 0, d: 0, dn: 0, wide: 0, near: 0, chase: 0, cn: 0, gd: 0 };
+  const [k, slots] = [process.argv[2], process.argv[3].split(',').map(Number)], N = 2 * 9, mkd = [], r = { x: 0, xn: 0, d: 0, dn: 0, wide: 0, near: 0, chase: 0, cn: 0, gd: 0 };
   for (let g = 0; g < N; g++) { const m = mk({ injuries: false }); if (k !== '-') for (const s of slots) m.setOrder(0, s, k); let end = 0; const on = m.on; m.on = (e, d) => { if (e === 'end') end = 1; };
     for (let i = 0; !end && i < 60 * 400; i++) { m.step(1 / 60); if (m.state === 'half') m.secondHalf(); if (m.state === 'goaldone') m.afterGoal(); if (m.state !== 'play' || i % 9) continue; const s = m.dir[0], b = m.ball;
       for (const j of slots) { const p = m.pl[j]; if (p.off) continue; if (m.has === 0) { r.x += p.x * s - b.x * s; r.wide += Math.abs(p.z); r.xn++; } else { r.d += p.x * s - b.x * s; r.dn++; if (b.owner && b.x * s > 0) { r.cn++; if (m.chase[0][0] === p) r.chase++; } if (p.mark != null && p.role === 'mark' && m.hasT > 2 && b.x * s < 0) { const o = m.pl[p.mark]; mkd.push(Math.hypot(o.x - p.x, o.z - p.z)); } } } }

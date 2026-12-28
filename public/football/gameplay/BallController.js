@@ -1,7 +1,7 @@
 /* الكرة مع اللاعب: الركل والاستلام والحمل */
 extend(class {
   kick(p, vx, vy, vz, kind, target, top = 0, side = 0) {
-    const b = this.ball; this.free();
+    const b = this.ball; this.free(); b.safe = p.an === AN.hold || p.hands ? { k: b.kick + 1, t: this.t + CFG.keeper.safe, team: p.team } : null; p.hands = false; /* تخرج من يدي الحارس: لا يحق لخصم أن يعترضها فوراً */
     /* رمية التماس تنطلق من فوق الخط وإلى داخل الملعب، ولو صوّب اللاعب على امتداد الخط: وإلا احتُسبت خارجة لحظة رميها */
     if (this.state === 'set' && this.sp.type === 'throw') { const s = Math.sign(b.z) || 1, v = hyp(vx, vz), n = v * CFG.rules.throwIn; b.z = s * PW; if (vz * -s < n) { vz = -s * n; vx = (Math.sign(vx) || 1) * Math.sqrt(v * v - n * n); } }
     b.vx = vx; b.vy = vy; b.vz = vz; Object.assign(b, spinOf(vx, vz, top, side)); b.knuck = 0; b.kind = kind; b.target = target || null;
@@ -45,7 +45,9 @@ extend(class {
   }
   carry(h) {
     const b = this.ball, p = b.owner, px = b.x, pz = b.z;
-    if (p.an === AN.hold) { b.x = p.x + Math.sin(p.rot) * .34; b.z = p.z + Math.cos(p.rot) * .34; b.y = p.mv === 1 ? .3 + .82 * smooth01((p.at - .5) / .75) : p.mv === 2 ? 1.95 - .83 * smooth01(p.at / .6) : 1.12; b.vx = p.vx; b.vz = p.vz; b.vy = 0; return; }
+    if (p.an === AN.hold) { const X = PL - CFG.keeper.inside; /* الكرة في يديه لا تعبر خط المرمى، ولو دفعه أحد أو أمسكها واقفاً عليه: يخطو إلى الملعب */
+      if (Math.abs(p.x) > X) { const s = Math.sign(p.x); if (p.vx * s > 0) p.vx = 0; p.x -= s * Math.min(Math.abs(p.x) - X, 2.4 * h); }
+      b.x = p.x + Math.sin(p.rot) * .34; b.z = p.z + Math.cos(p.rot) * .34; b.y = p.mv === 1 ? .3 + .82 * smooth01((p.at - .5) / .75) : p.mv === 2 ? 1.95 - .83 * smooth01(p.at / .6) : 1.12; b.x = clamp(b.x, .2 - PL, PL - .2); b.vx = p.vx; b.vz = p.vz; b.vy = 0; return; }
     if (!p.i && this.inBox(p, p.team) && !p.feet) { this.hold(p); return; }
     if (p.nextSkill && p.an === AN.spin && p.at >= COMBO.at * SLEN[p.mv]) { const n = p.nextSkill; p.nextSkill = null; this.skill(p, n.x, n.z, n.mod); if (b.owner !== p) return; }
     /* القدم المختارة هي التي تلمس: اليسرى بعد اليمنى بنصف خطوة */ const u = ((p.ph / 6.2832 - (p.tf < 0 ? .92 : .42)) % 1 + 1) % 1, push = Math.sin(Math.PI * Math.pow(u, .62)), sk = p.an === AN.spin ? p.mv : -1, w = sk < 0 ? 0 : Math.sin(Math.min(1, p.at / SLEN[sk]) * Math.PI), G = CFG.player.control;
