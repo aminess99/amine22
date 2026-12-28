@@ -18,13 +18,13 @@ extend(class {
   contact() {
     const b = this.ball, v = hyp(b.vx, b.vy, b.vz); let c = null, cd = 99;
     for (const p of this.pl) {
-      if (p.off || p.cd > 0 || p.stun > 0 && p.an !== AN.dive || p.an === AN.slide) continue; const dx = b.x - p.x, dz = b.z - p.z, d = hyp(dx, dz);
-      if (!p.i && this.inBox(p, p.team) && b.lastTeam !== p.team || !p.i && b.target === p) { if (this.save(p, dx, dz, d, v)) return; continue; }
+      if (p.off) continue; if (p.cd > 0 || p.stun > 0 && p.an !== AN.dive || p.an === AN.slide) { if (this.body(p)) return; continue; } const dx = b.x - p.x, dz = b.z - p.z, d = hyp(dx, dz);
+      if (!p.i && this.inBox(p, p.team) && b.lastTeam !== p.team || !p.i && b.target === p) { if (this.save(p, dx, dz, d, v) || this.body(p)) return; continue; }
       if (!p.i && p.an === AN.dive) continue;
-      const tgt = b.target === p, reach = tgt ? 1.05 : .8; if (d > reach || b.y > 2.45) continue; if (d > CFG.player.control.meet && b.y < 1.35 && (b.vx - p.vx) * dx + (b.vz - p.vz) * dz < 0) continue; /* ما زالت تقترب: يلمسها بقدمه لا من بعيد */
-      if (b.y > 1.35) { if (p.tried === b.kick || v > 24 || !this.wantsHead(p)) continue; const X = CFG.duel.air, w = d + rnd(0, .5) - (p.tall * X.height + p.str * X.str) - (p.an === AN.head && Math.abs(p.at - .3) < .14 ? X.timing : 0) - (p.ln === 'df' && p.x * this.dir[p.team] < 0 ? p.awr : p.pos) * X.pos; if (w < cd) { cd = w; c = p; } continue; }
-      if (p.team !== b.lastTeam && !tgt && b.kind !== 'loose' && v > 5) { const cut = this.U[p.team].inp.jock && p === this.U[p.team].ctl ? TUNE.jockey.cut : 1; if (p.tried === b.kick) continue; const shot = b.isShot === b.kick, blk = shot && p.blk === b.kick; if (d > (blk ? CFG.duel.brave.reach : Math.min(.8, .62 * cut))) continue; p.tried = b.kick; const ch = blk ? CFG.duel.brave.stop : shot ? .5 : cut * clamp(1.15 - v * .034, .3, .95) * (this.hum(p.team) || this.human < 0 ? .85 : [.35, .5, .68, .85][this.cfg.diff]); if (Math.random() > ch) continue; if (shot || v > 19) { this.deflect(p); return; } }
-      else if (v > 21 && !tgt) continue;
+      const tgt = b.target === p, reach = tgt ? 1.05 : .8; if (d > reach || b.y > 2.45) continue; if (d > CFG.player.control.meet && b.y < 1.35 && (b.vx - p.vx) * dx + (b.vz - p.vz) * dz < -CFG.player.control.closing * d) continue; /* ما زالت تقترب: يلمسها بقدمه لا من بعيد. أما الواقفة بقربه فيأخذها فوراً */
+      if (b.y > 1.35) { if (p.tried === b.kick || v > 24 || !this.wantsHead(p)) { if (this.body(p)) return; continue; } const X = CFG.duel.air, w = d + rnd(0, .5) - (p.tall * X.height + p.str * X.str) - (p.an === AN.head && Math.abs(p.at - .3) < .14 ? X.timing : 0) - (p.ln === 'df' && p.x * this.dir[p.team] < 0 ? p.awr : p.pos) * X.pos; if (w < cd) { cd = w; c = p; } continue; }
+      if (p.team !== b.lastTeam && !tgt && b.kind !== 'loose' && v > 5) { const cut = this.U[p.team].inp.jock && p === this.U[p.team].ctl ? TUNE.jockey.cut : 1; if (p.tried === b.kick) { if (this.body(p)) return; continue; } const shot = b.isShot === b.kick, blk = shot && p.blk === b.kick; if (d > (blk ? CFG.duel.brave.reach : Math.min(.8, .62 * cut))) continue; p.tried = b.kick; const ch = blk ? CFG.duel.brave.stop : shot ? .5 : cut * clamp(1.15 - v * .034, .3, .95) * (this.hum(p.team) && p === this.U[p.team].ctl ? CFG.duel.readUser : this.hum(p.team) || this.human < 0 ? .85 : [.35, .5, .68, .85][this.cfg.diff]); if (Math.random() > ch) { if (this.body(p)) return; continue; } if (shot || v > 19) { this.deflect(p); return; } }
+      else if (v > 21 && !tgt) { if (this.body(p)) return; continue; }
       if (d < cd) { cd = d; c = p; }
     }
     if (c && this.cfg.hand && this.handball(c, v)) return;
@@ -42,6 +42,12 @@ extend(class {
   handball(p, v) {
     const b = this.ball; if (!p.i || b.y < .8 || b.y > 1.5 || v < 9 || b.kind === 'head') return false; const side = Math.abs((b.x - p.x) * Math.cos(p.rot) - (b.z - p.z) * Math.sin(p.rot)); if (side < .4 || side > .75 || Math.random() > .55) return false;
     const t = 1 - p.team, s = this.dir[t]; this.stats[p.team].foul++; this.dead(p.x * s > 36 && Math.abs(p.z) < 20.15 ? 'pen' : 'freekick', t, clamp(b.x, -51, 51), clamp(b.z, -33, 33), { foul: true, hand: true, card: null, p }); return true;
+  }
+  /* الجسم صلب: كرة مسارها يمر من لاعب واقف ترتد عنه، ولو فاتته محاولة قطعها. نفحص المسار كله لا نقطة واحدة، فالكرة السريعة تقطع 40 سم في الخطوة */
+  body(p) {
+    const C = CFG.player.control, b = this.ball; if (b.owner || b.last === p || p.nut === b.kick || b.y > C.bodyTop || (p.an === AN.fall || p.an === AN.dive) && (p.at < .3 || b.y > .5) /* المرميّ على العشب يسدّ الكرة الأرضية فقط */ || p.an === AN.slide || p.an === AN.hop || p.an === AN.hold) return false;
+    const rx = b.vx - p.vx, rz = b.vz - p.vz, r = hyp(rx, rz); if (r < 2) return false; const ux = rx / r, uz = rz / r, dx = b.x - p.x, dz = b.z - p.z, along = dx * ux + dz * uz, side = dx * -uz + dz * ux; if (Math.abs(side) > C.body || along < -C.body || along > r / 60) return false;
+    const back = Math.sqrt(C.body * C.body - side * side); b.x = p.x - uz * side - ux * back; b.z = p.z + ux * side - uz * back; const flags = p.team === b.lastTeam ? b.flags : null; this.deflect(p); b.flags = flags; if (!p.an && p.stun <= 0 && b.y < .7) this.anim(p, AN.poke, side > 0 ? -1 : 1); return true;
   }
   deflect(p) { /* انعكاس عن الجسم: يعتمد على موضع الاصطدام وسرعة اللاعب */
     const b = this.ball, l = hyp(b.x - p.x, b.z - p.z) || 1, a = Math.atan2(b.x - p.x, b.z - p.z) + rnd(-.35, .35), nx = Math.sin(a), nz = Math.cos(a), rx = b.vx - p.vx, rz = b.vz - p.vz, vn = rx * nx + rz * nz, e = rnd(.35, .55);

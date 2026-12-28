@@ -38,7 +38,7 @@ extend(class {
     /* بين القدمين: الكرة تمر من تحت المدافع واللاعب يلحق بها من جانبه. وإن قرأها المدافع أغلق ساقيه وبقيت عنده */
     if (mv === 9) {
       const a = Math.atan2(o.x + o.vx * .1 - p.x, o.z + o.vz * .1 - p.z), v = Math.max(6.4, p.sp + 2.6); if (!win) { this.on('skill', { p, k: K.k, win }); this.steal(o, p, .6); return; }
-      this.free(); Object.assign(b, { kind: 'loose', passBy: null, flags: null, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vy: 0, last: p, lastTeam: p.team, target: p, ...spinOf(Math.sin(a), Math.cos(a), v / BR, 0) }); b.kick++; b.touchBy = p; p.cd = .28; o.cd = .55; this.path = this.predict(); this.pathAge = 0; this.tick = 0;
+      this.free(); Object.assign(b, { kind: 'loose', passBy: null, flags: null, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vy: 0, last: p, lastTeam: p.team, target: p, ...spinOf(Math.sin(a), Math.cos(a), v / BR, 0) }); b.kick++; b.touchBy = p; p.cd = .28; o.cd = .55; o.nut = b.kick; /* ساقاه مفتوحتان: لا ترتد عنه */ this.path = this.predict(); this.pathAge = 0; this.tick = 0;
     }
     /* لاعب ماهر من الذكاء يصل مهارة بأخرى إن لم يُخدع المدافع بعد */
     if (!win && o && d < 2.8 && mv !== 6 && mv !== 9 && !this.hum(p.team) && p.combo < COMBO.max && Math.random() < (p.dri - .74) * 1.6) p.nextSkill = { x: Math.sin(p.rot - p.side * .8), z: Math.cos(p.rot - p.side * .8), mod: '' };

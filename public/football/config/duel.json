@@ -2,7 +2,7 @@
   "_": "الالتحام وافتكاك الكرة. الأوزان: كم يؤثر كل عامل في نتيجة المواجهة",
   "weights": { "def": 1.15, "str": 0.5, "bal": 0.55, "speed": 0.35, "timing": 0.7, "angle": 0.9, "tired": 0.4, "body": 0.5 },
   "stand": 0.3, "slide": 0.55,
-  "rate": 2.3, "rateUser": 0.9, "ratePress": 2.5, "rateJockey": 1.2,
+  "rate": 2.3, "readUser": 1, "rateUser": 0.9, "ratePress": 2.5, "rateJockey": 1.2,
   "shoulder": { "min": 5, "str": 0.55, "lose": 0.45, "foul": 0.4 },
   "stumble": { "min": 11.3, "fall": 14, "bal": 2.4, "stun": 0.55 },
   "brave": { "far": 6.5, "side": 1.7, "base": 0.22, "awr": 0.55, "reach": 0.95, "stop": 0.6 },
