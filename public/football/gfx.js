@@ -4,7 +4,7 @@
 const QL = {
   low: { lvl: 0, g: 0, mm: 7, pr: 1, sh: 0, lod: 420, blades: 0 },
   med: { lvl: 1, g: 1, mm: 13, pr: phone ? 1.6 : 1.25, sh: 0, lod: 190, blades: 9000 },
-  high: { lvl: phone ? 1 : 2, g: 2, mm: 23, pr: phone ? 2 : 2.5, sh: phone ? 1 : 2, lod: 120, blades: phone ? 16000 : 30000 },
+  high: { lvl: phone ? 1 : 2, g: 2, mm: 23, pr: phone ? 2 : 2.5, sh: 1, lod: 120, blades: phone ? 16000 : 30000 },
 };
 opt.q = { lite: safe.low ? 'low' : 'med', hi: 'high', ultra: 'high' }[opt.q] || opt.q; if (!QL[opt.q]) opt.q = phone ? 'med' : 'high'; const Q = () => QL[opt.q];
 const GFX = {

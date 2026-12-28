@@ -49,7 +49,8 @@ motion.bin — motion matching database (walking, running, stops, turns, side st
   "The 100STYLE Dataset" by Ian Mason, Sebastian Starke, Taku Komura, https://www.ianxmason.com/100style/, CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/). Changes: short excerpts of the styles Neutral and Rushed, retargeted, resampled to 30 frames per second.
 
-st1.glb, st2.glb, st3.glb, st4.glb, grass.webp: original work made for this game (tools/football/stadium). CC0 1.0.
+st1.glb, st2.glb, st3.glb, st4.glb: original work made for this game (tools/football/stadium). CC0 1.0.
+ball.webp, ball_n.webp, turf.webp, turf_n.webp, conc_n.webp, metal_n.webp: original work, computed by tools/football/env/make.py (no outside pictures). CC0 1.0.
 
 sfx.bin — stadium, ball and whistle sounds.
   Sounds from Freesound (cut, faded, filtered and mixed for this game). CC BY licences: https://creativecommons.org/licenses/by/3.0/ and /by/4.0/

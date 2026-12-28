@@ -3,8 +3,8 @@
 const N = 23, NB = 21, TW = NB * 3 + 9, NEX = 8, RAD = Math.PI / 180;
 const HUMAN = { ready: null, load(base = 'a/') {
   const img = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(f)); i.src = base + f; });
-  return this.ready ||= Promise.all([fetch(base + 'human.bin').then(r => { if (!r.ok) throw new Error('human.bin'); return r.arrayBuffer(); }), img('heads.webp'), img('heads_n.webp'), img('body.webp'), img('body_n.webp'), img('shirt.webp'), img('crowd.webp'), img('grass.webp'), ...['moves.bin', 'motion.bin'].map(f => this.h ? null : fetch(base + f).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null))]).then(([b, heads, headsN, body, bodyN, shirt, crowd, grass, mv, mo]) => {
-    const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); if (this.h) { h.moves = this.h.moves; h.motion = this.h.motion; } else { h.moves = mv && readMoves(mv); h.motion = null; } if (h.moves && mo) { const D = new MotionDB(mo); if (D.ok) h.motion = D; } Object.assign(this, { h, b: b.slice(4 + n), heads, headsN, body, bodyN, shirt, crowd, grass }); return this;
+  return this.ready ||= Promise.all([fetch(base + 'human.bin').then(r => { if (!r.ok) throw new Error('human.bin'); return r.arrayBuffer(); }), img('heads.webp'), img('heads_n.webp'), img('body.webp'), img('body_n.webp'), img('shirt.webp'), img('crowd.webp'), ...['moves.bin', 'motion.bin'].map(f => this.h ? null : fetch(base + f).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null))]).then(([b, heads, headsN, body, bodyN, shirt, crowd, mv, mo]) => {
+    const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); if (this.h) { h.moves = this.h.moves; h.motion = this.h.motion; } else { h.moves = mv && readMoves(mv); h.motion = null; } if (h.moves && mo) { const D = new MotionDB(mo); if (D.ok) h.motion = D; } Object.assign(this, { h, b: b.slice(4 + n), heads, headsN, body, bodyN, shirt, crowd }); return this;
   }).catch(e => { this.ready = null; throw e; });
 } };
 function canvasTex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
@@ -70,7 +70,7 @@ class Squad {
     this.body = set(M.body, body); this.heads = h.heads.map((_, k) => set(M['head' + k], head)); this.info = h.heads; this.lodT = M.body.ni.map((n, i) => (n + M.head7.ni[i]) / 3); this.ho = new Uint8Array(N);
     const lowG = geo(M.low)[0]; lowG.instanceCount = N; this.flat = mesh(lowG, flat); this.flat.renderOrder = 1; this.cast = mesh(lowG, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); this.cast.castShadow = true; this.cast.customDepthMaterial = dep;
     const bg = new THREE.PlaneGeometry(1.3, 1.3); bg.rotateX(-Math.PI / 2); this.blob = new THREE.InstancedMesh(bg, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: .75, map: canvasTex(32, 32, x => { const q = x.createRadialGradient(16, 16, 1, 16, 16, 16); q.addColorStop(0, 'rgba(0,16,0,.7)'); q.addColorStop(.5, 'rgba(0,16,0,.25)'); q.addColorStop(1, 'rgba(0,16,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 32, 32); }) }), N + 1); this.blob.frustumCulled = false; g.add(this.blob); this.bm = new THREE.Matrix4(); this.c = new THREE.Color(); this.sc = new Float32Array(N).fill(1); this.wx = new Float32Array(N); this.wz = new Float32Array(N); this.hid = new Uint8Array(N); this.v4 = new THREE.Vector4();
-    this.real(lvl > 1); H.heads = H.headsN = H.body = H.bodyN = H.crowd = H.grass = H.b = null; /* الصور في بطاقة الرسوم الآن */
+    this.real(lvl > 1); H.heads = H.headsN = H.body = H.bodyN = H.crowd = H.b = null; /* الصور في بطاقة الرسوم الآن */
   }
   /* ظلال حقيقية أو مُسقطة */
   real(on) { this.cast.visible = on; this.flat.visible = !on; }

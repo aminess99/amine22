@@ -19,7 +19,7 @@ THREE_DIR=<node_modules/three> node check.cjs ../../../football-assets/players <
 ```sh
 pip install numpy pillow trimesh embreex ; cd tools/football/stadium
 python3 build.py ../../../public/football/a ../../../football-assets/stadiums [1 2 3]   # نسخة اللعبة ونسخة المكتبة
-python3 grass.py ../../../public/football/a/grass.webp                                  # خامة العشب
+python3 ../env/make.py ../../../public/football/a                                         # صور الكرة والعشب والإسمنت والمعدن
 python3 blender_check.py <ملف.glb> <خرج.glb>                                            # يحتاج: pip install bpy
 THREE_DIR=<node_modules/three r159> node check.cjs ../../../football-assets/stadiums <تقرير.json> <صورة.png>
 ```
