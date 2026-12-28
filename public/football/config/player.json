@@ -1,7 +1,7 @@
 {
   "_": "حركة اللاعب: متر وثانية وراديان. كل صفة من 0 إلى 1",
   "speed": { "base": 6.6, "pace": 1.9, "tired": 0.12 },
-  "accel": { "user": 17, "ai": 14.5, "fade": 0.58, "skill": 0.35, "cut": 27 },
+  "accel": { "user": 17, "ai": 14.5, "fade": 0.58, "skill": 0.35, "cut": 27, "root": 22 },
   "brake": { "user": 19, "ai": 16.5 },
   "turn": { "normal": 10, "fast": 15, "gain": 13 },
   "reaction": { "slow": 0.36, "fast": 0.1 },

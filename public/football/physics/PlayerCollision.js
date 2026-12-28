@@ -20,14 +20,14 @@ extend(class {
   move(p, h) {
     if (p.an) { p.at += h; const L = p.an === AN.kick ? KLEN[p.mv] : p.an === AN.spin ? SLEN[p.mv] : ANLEN[p.an]; if (p.at > L) { p.an = 0; p.at = 0; if (p.dive) p.dive = null; } }
     p.cutCd = (p.cutCd || 0) - h; let tx = p.wx * p.ws, tz = p.wz * p.ws, acc = 16; const v0 = hyp(p.vx, p.vz), top = 8.6, user = p === this.U[p.team].ctl;
-    if (p.an === AN.slide) { tx = tz = 0; acc = p.at < .4 ? 6 : 24; }
-    else if (p.an === AN.dive) { acc = p.at < .55 ? 0 : 16; tx = tz = 0; }
+    const owned = p.an && this.rootCarry(p, h), aim = p.an && !owned && p.stun <= 0 && this.rootAim(p, tx, tz);
+    if (owned) { tx = p.vx; tz = p.vz; }
     else if (p.an === AN.knee) { tx = tz = 0; acc = 4.2; }
-    else if (p.stun > 0 || p.an === AN.fall) { tx *= .15; tz *= .15; acc = p.an === AN.fall && p.mv === 1 ? 6 : 11; }
-    else if (p.an === AN.kick && p.at < HIT[p.mv] + .08) { tx *= .7; tz *= .7; }
+    else if (p.stun > 0 || p.an === AN.fall) { tx *= .15; tz *= .15; acc = 11; }
+    else if (aim) { [tx, tz] = aim; acc = CFG.player.accel.root; }
     else {
       const dot = tx * p.vx + tz * p.vz, turn = v0 > .5 && p.ws > .5 ? Math.abs(angd(Math.atan2(tx, tz), Math.atan2(p.vx, p.vz))) : 0;
-      const A = CFG.player.accel; if (p.an === AN.cut) acc = A.cut; else if (dot > 0 && p.ws > v0) acc = (user ? A.user : A.ai) * (1 - A.fade * Math.min(1, v0 / top)) * (1 + (p.acc - .77) * A.skill); else acc = user ? CFG.player.brake.user : CFG.player.brake.ai; if (p.dash > 0) acc *= TUNE.dash.acc;
+      const A = CFG.player.accel; if (p.an === AN.cut) acc = A.cut; else if (dot > 0 && p.ws > v0) acc = (user ? A.user : A.ai) * (1 - A.fade * Math.min(1, v0 / top)) * (1 + (p.acc - .77) * A.skill); else { acc = user ? CFG.player.brake.user : CFG.player.brake.ai; if (p.ws < .3) acc *= CFG.root.stop.base - CFG.root.stop.fade * v0 / top; } if (p.dash > 0) acc *= TUNE.dash.acc;
       p.tu = turn > 1.45 ? (p.tu || 0) + h : 0; if (p.tu > (user ? .02 : .09) && v0 > (user ? 4.1 : 4.7) && p.ws > 2.8 && !p.an && p.cutCd <= 0) { this.anim(p, AN.cut, Math.sign(angd(Math.atan2(tx, tz), Math.atan2(p.vx, p.vz)))); p.cutCd = user ? .7 : 1.5; }
     }
     const dx = tx - p.vx, dz = tz - p.vz, d = hyp(dx, dz), k = Math.min(1, acc * h / (d || 1)); p.vx += dx * k; p.vz += dz * k;

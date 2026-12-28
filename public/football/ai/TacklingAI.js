@@ -15,7 +15,7 @@ extend(class {
   tackle(p) {
     const T = TUNE.tackle, b = this.ball, d = hyp(b.x - p.x, b.z - p.z); if (p.tkCd > 0 || p.tk || p.stun > 0 || p.an === AN.slide || p.an === AN.fall) return false;
     if (d > T.far) return this.dash(p); /* بعيد عن الكرة: يندفع ليصل أولاً */
-    const a = Math.atan2(b.x + b.vx * T.t - p.x, b.z + b.vz * T.t - p.z), v = Math.min(6.5, 2.4 + d * 2.1); p.vx = p.vx * .4 + Math.sin(a) * v; p.vz = p.vz * .4 + Math.cos(a) * v; this.anim(p, AN.poke); p.face = a; p.faceT = .35; p.tk = { t: T.t }; p.tkCd = T.cd; return true;
+    const a = Math.atan2(b.x + b.vx * T.t - p.x, b.z + b.vz * T.t - p.z), v = Math.min(6.5, 2.4 + d * 2.1), w = this.rootWarp('poke', T.t, T.t); p.vx = (p.vx * .4 + Math.sin(a) * v) * w; p.vz = (p.vz * .4 + Math.cos(a) * v) * w; this.anim(p, AN.poke); p.face = a; p.faceT = .35; p.tk = { t: T.t }; p.tkCd = T.cd; return true;
   }
   tackleHit(p, h) {
     if ((p.tk.t -= h) > 0) return; p.tk = null; const T = TUNE.tackle, b = this.ball, o = b.owner; if (!o || o.team === p.team || o.an === AN.hold || p.stun > 0) return;

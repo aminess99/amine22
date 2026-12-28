@@ -178,8 +178,8 @@ function readMoves(b) {
 }
 /* مقطع مسجل بواجهة الحركات نفسها؛ tail: مفاتيح مكتوبة تكمل ما بعد التسجيل */
 function capAct(m, tail) {
-  const { T, fps, loop, lf } = m, N = T.length, L = loop ? N / fps : (N - 1) / fps, K = tail && [[L, T[N - 1]], ...tail.map(([t, v]) => [t, DOF.map((d, i) => v[i === DI.nL ? 'nL' : i === DI.nR ? 'nR' : d] || 0)])];
-  return { len: K ? K.at(-1)[0] : L, loop, cap: 1, used: null, at(t, o) {
+  const { T, fps, loop, lf, con } = m, N = T.length, L = loop ? N / fps : (N - 1) / fps, K = tail && [[L, T[N - 1]], ...tail.map(([t, v]) => [t, DOF.map((d, i) => v[i === DI.nL ? 'nL' : i === DI.nR ? 'nR' : d] || 0)])];
+  return { len: K ? K.at(-1)[0] : L, loop, con, cap: 1, used: null, at(t, o) {
     if (K && t > L) { let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++; const u = Math.max(0, Math.min(1, (t - K[i][0]) / (K[i + 1][0] - K[i][0]))), w = u * u * (3 - 2 * u); for (let d = 0; d < ND; d++) o[d] = K[i][1][d] + (K[i + 1][1][d] - K[i][1][d]) * w; return o; }
     if (lf && t > L) t = lf + (t - lf) % (L - lf);
     t = loop ? ((t % L) + L) % L : Math.max(0, Math.min(L, t)); const x = t * fps, a = Math.min(N - 1, Math.floor(x)), w = x - a, A = T[a], B = T[loop ? (a + 1) % N : Math.min(N - 1, a + 1)]; for (let d = 0; d < ND; d++) o[d] = A[d] + (B[d] - A[d]) * w; return o;

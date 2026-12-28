@@ -4,11 +4,11 @@ import json, csv, os, re, glob
 H = os.path.dirname(os.path.abspath(__file__)); A = os.path.abspath(H + '/../../football-assets'); D = A + '/documentation/'; J = lambda f: json.load(open(f, encoding='utf8'))
 def W(f, x): json.dump(x, open(f, 'w', encoding='utf8'), ensure_ascii=False, indent=1); open(f, 'a').write('\n')
 # ---- الحركات
-M = J(D + 'animation_manifest.json'); C = J(D + 'contact_frames.json'); src = open(H + '/moves-list.cjs', encoding='utf8').read(); used = lambda k: bool(re.search(r"['/]" + re.escape(k.split('/')[1]) + r"'", src))
+M = J(D + 'animation_manifest.json'); C = J(D + 'contact_frames.json'); src = open(H + '/moves-list.cjs', encoding='utf8').read(); mm = open(H + '/motion.cjs', encoding='utf8').read(); inmm = lambda k: bool(re.search(r"['/ ]" + re.escape(k.split('/')[1]) + r"[' ]", mm)); used = lambda k: bool(re.search(r"['/]" + re.escape(k.split('/')[1]) + r"'", src))
 if os.path.exists(A + '/animations/soccer/manifest.json'): M |= J(A + '/animations/soccer/manifest.json')
 CORE = 'dribbling passing shooting goalkeeper tackling'.split(); LIC = {'cmu': 'CMU: مجاني لكل استعمال، ويُمنع بيع بيانات الحركة وحدها', '100style': 'CC BY 4.0', 'rohr': 'مجاني تجارياً، ويُمنع إعادة توزيع الملفات منفصلة'}
 for k, v in M.items():
-    c = k.split('/')[0]; v['category'] = c; v['license'] = LIC[v['source']]; v['in_game'] = v['source'] != '100style' and used(k); v['tpose_reference'] = {'cmu': 'animations/skeleton/cmu_rest.glb', '100style': 'animations/skeleton/100style_rest.glb', 'rohr': 'العقد في وضع الراحة داخل الملف نفسه'}[v['source']]
+    c = k.split('/')[0]; v['category'] = c; v['license'] = LIC[v['source']]; v['in_game'] = v['source'] != '100style' and used(k) or v['source'] != 'rohr' and inmm(k); v['tpose_reference'] = {'cmu': 'animations/skeleton/cmu_rest.glb', '100style': 'animations/skeleton/100style_rest.glb', 'rohr': 'العقد في وضع الراحة داخل الملف نفسه'}[v['source']]
     v['quality'] = {'rohr': 'عالية: مسجلة لكرة القدم', '100style': 'عالية: تسجيل نظيف', 'cmu': 'متوسطة: تسجيل قديم عام، يحتاج تنعيماً'}[v['source']]; v['importance'] = 'أساسية' if v['in_game'] else 'مهمة' if c in CORE or k in ('locomotion/walk', 'locomotion/run', 'locomotion/idle') else 'إضافية'
     if v['source'] == 'rohr' and v.get('contact_frame'): C[k] = dict(frame=v['contact_frame'], foot=v['foot'], method='أقصى سرعة للقدم (تقدير آلي)' + ('؛ الأقوى من عدة لمسات' if c == 'dribbling' else ''))
     v.setdefault('foot', C.get(k, {}).get('foot')); v.setdefault('contact_frame', C.get(k, {}).get('frame'))
@@ -51,7 +51,7 @@ open(D + 'CREDITS.md', 'w', encoding='utf8').write(f'''# Credits — «صافر�
 Characters adapted from Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT License (full text: players/LICENSE-Rocketbox.txt). Crowd and skeleton built from MakeHuman data, CC0.
 
 ## Motion
-- The 100STYLE Dataset — Ian Mason, CC BY 4.0, https://www.ianxmason.com/100style/ (في المكتبة فقط، لا في اللعبة)
+- The 100STYLE Dataset — Ian Mason, CC BY 4.0, https://www.ianxmason.com/100style/ (مقاطع قصيرة معدّلة في `a/motion.bin`)
 - The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 - "Free mocap pack 05: Soccer" by Anderson Rohr (attribution optional).
 

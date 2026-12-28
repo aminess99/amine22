@@ -13,7 +13,7 @@ const sim = {
   view(raw) {
     const k = raw ? 1 : this.k;
     for (let i = 0; i < 23; i++) {
-      const p = m.pl[i] || m.ref, a = this.A[i], v = this.vw[i]; v.id = p.id; v.team = p.team; v.i = p.i; v.off = p.off; v.ref = p.ref; v.side = p.side; v.an = p.an; v.at = p.at; v.mv = p.mv; v.call = p.call; v.look = p.look; v.dy = p.dive ? p.dive.y : 1; v.x = p.x; v.z = p.z; v.ph = p.ph; v.sp = p.sp; v.rot = p.rot;
+      const p = m.pl[i] || m.ref, a = this.A[i], v = this.vw[i]; v.id = p.id; v.team = p.team; v.i = p.i; v.off = p.off; v.ref = p.ref; v.side = p.side; v.an = p.an; v.at = p.at; v.mv = p.mv; v.call = p.call; v.look = p.look; v.wx = p.wx; v.wz = p.wz; v.ws = p.ws; v.dy = p.dive ? p.dive.y : 1; v.x = p.x; v.z = p.z; v.ph = p.ph; v.sp = p.sp; v.rot = p.rot;
       if (k >= 1 || a.p !== p || a.off !== p.off || Math.abs(a.x - p.x) + Math.abs(a.z - p.z) > 1.2) continue;
       for (const f of SVF) v[f] = a[f] + (p[f] - a[f]) * k; v.rot = a.rot + angd(p.rot, a.rot) * k; if (a.an === p.an && p.at >= a.at) v.at = a.at + (p.at - a.at) * k;
     }

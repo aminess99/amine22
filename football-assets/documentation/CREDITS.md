@@ -6,7 +6,7 @@
 Characters adapted from Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, MIT License (full text: players/LICENSE-Rocketbox.txt). Crowd and skeleton built from MakeHuman data, CC0.
 
 ## Motion
-- The 100STYLE Dataset — Ian Mason, CC BY 4.0, https://www.ianxmason.com/100style/ (في المكتبة فقط، لا في اللعبة)
+- The 100STYLE Dataset — Ian Mason, CC BY 4.0, https://www.ianxmason.com/100style/ (مقاطع قصيرة معدّلة في `a/motion.bin`)
 - The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 - "Free mocap pack 05: Soccer" by Anderson Rohr (attribution optional).
 

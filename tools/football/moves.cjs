@@ -50,18 +50,20 @@ function fit(T, p0, iters = 14) {
 }
 const START = new Array(ND).fill(0); Object.entries({ kL: 15, kR: 15, fL: 9, fR: 9, aBL: 12, aBR: 12, eL: 25, eR: 25, aTL: 12, aTR: 12, wL: 6, wR: 6 }).forEach(([k, v]) => { START[DI[k]] = v; });
 /* خطأ النقل بالدرجات لكل طرف */
-const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) / RAD, ERR = {};
+const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) / RAD, ERR = {}, CON = {};
 function track(C, times, yaw, name) {
   C.cal ||= (() => { const T = C.tg(C.rest, 0), p = fit(T, START, 40), k = {}; for (const d of ['sx', 'nx', 'nL', 'nR']) k[d] = p[DI[d]]; return k; })();
   const M = C.M, low = t => { const o = C.solve(t).P, r = C.rest.P, a = []; for (const s of ['lL', 'lR']) a.push(o[M[s][3]][1] - .03, o[M[s][2]][1] - .09, o[M[s][1]][1] - .055); for (const s of ['aL', 'aR']) a.push(o[M[s][2]][1] - .04, o[M[s][0]][1] - .09, (o[(s === 'aL' ? 'l' : 'r') + 'fingers_end'] || [0, 9])[1] - .02); a.push(o[M.hips][1] - .12, o[M.head][1] - .1); return Math.min(...a); };
   const all = []; for (let t = 0; t < C.dur; t += .1) all.push(low(t)); all.sort((a, b) => a - b); const floor = all[all.length * .1 | 0]; let p = START, e = [];
-  const out = times.map((t, i) => { const T = C.tg(C.solve(t), yaw); p = fit(T, p, i ? 10 : 40); SK.solve(p, 0); const P = SK.P, d = (a, b) => nrm([0, 1, 2].map(k => P[b][k] - P[a][k])); for (const s of ['L', 'R']) e.push(ang(d(I['thigh' + s], I['shin' + s]), T['l' + s][0]), ang(d(I['shin' + s], I['foot' + s]), T['l' + s][1]), ang(d(I['arm' + s], I['fore' + s]), T['a' + s][0]), ang(d(I['fore' + s], I['hand' + s]), T['a' + s][1])); const q = p.slice(); for (const k in C.cal) q[DI[k]] -= C.cal[k] * (k[0] === 'n' && k !== 'nx' ? 1 : .85); for (const s of ['L', 'R']) { const a = q[DI['n' + s]]; q[DI['o' + s]] = a < -8 ? Math.min(28, (-8 - a) * 1.6) : 0; q[DI['w' + s]] = 8; } q[DI.lift] = Math.max(0, low(t) - floor - .06); return q; });
+  const out = times.map((t, i) => { const T = C.tg(C.solve(t), typeof yaw === 'function' ? yaw(t) : yaw); p = fit(T, p, i ? 10 : 40); SK.solve(p, 0); const P = SK.P, d = (a, b) => nrm([0, 1, 2].map(k => P[b][k] - P[a][k])); for (const s of ['L', 'R']) e.push(ang(d(I['thigh' + s], I['shin' + s]), T['l' + s][0]), ang(d(I['shin' + s], I['foot' + s]), T['l' + s][1]), ang(d(I['arm' + s], I['fore' + s]), T['a' + s][0]), ang(d(I['fore' + s], I['hand' + s]), T['a' + s][1])); const q = p.slice(); for (const k in C.cal) q[DI[k]] -= C.cal[k] * (k[0] === 'n' && k !== 'nx' ? 1 : .85); for (const s of ['L', 'R']) { const a = q[DI['n' + s]]; q[DI['o' + s]] = a < -8 ? Math.min(28, (-8 - a) * 1.6) : 0; q[DI['w' + s]] = 8; } q[DI.lift] = Math.max(0, low(t) - floor - .06); return q; });
+  /* متى تحمل كل قدم وزن الجسم؟ [يسار، يمين]: فترات بزمن اللعبة (60 لقطة في الثانية) */
+  if (times.length > 8) { const q = times.map(t => C.solve(t).P), fl = ['lL', 'lR'].flatMap(s => q.map(o => o[M[s][3]][1])).sort((a, b) => a - b)[times.length * .12 | 0]; CON[name] = ['lL', 'lR'].map(s => { const v = q.map((o, i) => { const j = Math.max(0, i - 1), k = Math.min(q.length - 1, i + 1), A = q[j][M[s][3]], B = q[k][M[s][3]]; return o[M[s][3]][1] < fl + .06 && Math.hypot(B[0] - A[0], B[2] - A[2]) * 60 / (k - j) < 1.3; }), R = []; let a = -1; v.push(false); v.forEach((x, i) => { if (x && a < 0) a = i; else if (!x && a >= 0) { if (i - a > 3) R.push([+(a / 60).toFixed(3), +(i / 60).toFixed(3)]); a = -1; } }); return R; }); }
   e.sort((a, b) => a - b); ERR[name] = [e[e.length >> 1].toFixed(1), e[e.length * .95 | 0].toFixed(1)]; return out;
 }
 const smooth = (T, k = 1) => { for (; k--;) T = T.map((p, i) => p.map((v, d) => (T[Math.max(0, i - 1)][d] + 2 * v + T[Math.min(T.length - 1, i + 1)][d]) / 4)); return T; };
 /* يجعل المقطع يتكرر بلا قفزة: يذوب آخره في أوله */
 const loopify = (T, n) => { const L = T.length - n; return T.slice(0, L).map((p, i) => i < n ? p.map((v, d) => { const u = i / n, w = u * u * (3 - 2 * u); return T[L + i][d] * (1 - w) + v * w; }) : p); };
 const heading = (C, a, b) => { const p = C.pos(a, C.M.hips), q = C.pos(b, C.M.hips); return -Math.atan2(q[0] - p[0], q[2] - p[2]); }, face = (C, t) => { const o = C.solve(t), v = qr(qm(o.Q[C.M.hips], qi(C.rest.Q[C.M.hips])), [0, 0, 1]); return -Math.atan2(v[0], v[2]); };
-module.exports = { clip, track, smooth, loopify, heading, face, SK, I, DI, ND, DOF, mirrorPose, ERR, H, nrm, sub };
+module.exports = { clip, track, qm, qi, qr, smooth, loopify, heading, face, SK, I, DI, ND, DOF, mirrorPose, ERR, CON, H, nrm, sub };
 if (require.main !== module) return;
 require('./moves-list.cjs');

@@ -24,6 +24,15 @@ python3 blender_check.py <ملف.glb> <خرج.glb>                              
 THREE_DIR=<node_modules/three r159> node check.cjs ../../../football-assets/stadiums <تقرير.json> <صورة.png>
 ```
 
+## الحركات
+
+```sh
+python3 mocap.py              # ينزّل تسجيلات CMU و100STYLE المختارة
+node moves.cjs                # a/moves.bin: الأفعال (تسديد، تصدٍّ، سقوط...) ودورتا المشي والجري
+node motion.cjs               # a/motion.bin: قاعدة Motion matching
+node root.cjs ; node config.cjs   # config/root.json: مسار الجسم داخل الأفعال
+```
+
 ## النماذج القديمة (حتى 2.2): MakeHuman
 
 بقي منها صور الجمهور وهيكل العظام (`rocket/rig.json`).

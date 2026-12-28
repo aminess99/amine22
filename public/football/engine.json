@@ -7,6 +7,7 @@
  "gameplay/MatchManager.js",
  "gameplay/PossessionManager.js",
  "animation/AnimationController.js",
+ "animation/RootMotion.js",
  "physics/PlayerCollision.js",
  "physics/InteractionSystem.js",
  "gameplay/BallController.js",

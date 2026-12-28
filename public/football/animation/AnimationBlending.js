@@ -35,6 +35,37 @@ class Animator {
     /* فروق الجسم المقيسة من التسجيلات: الكبح والانطلاق والانعطاف (يساراً ويميناً) والمواجهة */
     this.lay = mv && { brake: mv.brake.T[0], start: mv.start.T[0], turnL: mv.turn.T[0], turnR: mirrorPose(mv.turn.T[0]), guard: mv.guard.T[0], drib: mv.drib && mv.drib.T[0] };
     this.st = Array.from({ length: N }, () => ({ t: -9, ph: 0, sp: 0, vx: 0, vz: 0, ax: 0, az: 0, yaw: 0, key: '', off: new Float64Array(ND), y: .9, fy: 0, look: 0, src: new Float64Array(ND), sv: new Float64Array(ND), ov: new Float64Array(ND), fc: new Float32Array(8), cl: new Float64Array(6), ex: 0, exo: 0, exv: 0, dr: 0, ask: 0, w: 1, yr: 0, mir: 0, x: 0, z: 0 })); this.a = new Float64Array(ND); this.b = buf; this.ball = null; this.own = -1;
+    /* Motion matching: hot = من يستعمله الآن (الأقرب إلى الكرة والكاميرا)، lock = تثبيت القدم */
+    this.mm = h.motion || null; this.lock = true; this.hot = new Uint8Array(N).fill(1); this.q = new Float64Array(MMF); this.tv = [0, 0]; this.st.forEach(S => Object.assign(S, { mf: -1, mm: 0, mt: 0, mc: 0, tf: new Float64Array(6), tv: new Float64Array(6), tl: new Float64Array(6), lk: [{ on: 0, x: 0, z: 0, ox: 0, oz: 0 }, { on: 0, x: 0, z: 0, ox: 0, oz: 0 }] }));
+    const feet = (p, y) => { const lo = this.sk.solve(p, 0), I = this.sk.ix, P = this.sk.P; return ['toeL', 'toeR'].flatMap(k => [P[I[k]][0], P[I[k]][1] + (y ?? -lo), P[I[k]][2]]); }; this.gf = this.g.map(c => c.map((p, i) => feet(p, c.y[i]))); this.idf = feet(this.act.idle.at(0, buf));
+  }
+  /* كلفة البقاء على دورة الجري المستقيمة، وأنسب طور لها */
+  gaitCost(S, q, v, leg, back, own) {
+    const c0 = (a, b, d) => { const e = (a - b) * MMW[d]; return e * e; }; let c = leg * leg * 7 * Math.min(1, v) + (back ? 5 : 0), n = this.g[0].length, x = S.vl, z = S.vf; for (let k = 0; k < 3; k++) c += c0(x * MMT[k], q[14 + k * 2], 14 + k * 2) + c0(z * MMT[k], q[15 + k * 2], 15 + k * 2) + c0(0, q[20 + k * 2], 20 + k * 2) + c0(1, q[21 + k * 2], 21 + k * 2);
+    if (v < .35) { let f = 0; for (let d = 0; d < 6; d++) f += c0(this.idf[d], q[d], d); for (let d = 6; d < 12; d++) f += c0(0, q[d], d); this.gph = S.ph; return c + f * .6; }
+    let i = 0; while (i < 2 && GAITS[i + 1].v < v) i++; const u = Math.max(0, Math.min(1, (v - GAITS[i].v) / (GAITS[i + 1].v - GAITS[i].v))), A = this.gf[i], B = this.gf[i + 1], fr = v / (this.g[i].len * (1 - u) + this.g[i + 1].len * u) * n / 2; let best = 1e9, at = 0;
+    const one = j => { const a = (j + 1) % n, b = (j + n - 1) % n; let f = 0; for (let d = 0; d < 6 && f < best; d++) { const p = A[j][d] + (B[j][d] - A[j][d]) * u, w = (A[a][d] + (B[a][d] - A[a][d]) * u - A[b][d] - (B[b][d] - A[b][d]) * u) * fr + (d % 3 === 2 ? v : 0); f += c0(p, q[d], d) + c0(w, q[6 + d], 6 + d); } if (f < best) { best = f; at = j; } };
+    if (own) one(Math.round((((S.ph % 1) + 1) % 1) * n) % n); else for (let j = 0; j < n; j += 2) one(j); this.gph = own ? S.ph : Math.floor(S.ph) + at / n; return c + best;
+  }
+  /* يختار بين دورة الجري واللقطات المسجلة، ويتقدم في اللقطة الحالية بسرعة تناسب سرعة اللاعب */
+  match(i, s, S, dt, sp, leg, back, own, jump) {
+    const M = this.mm, q = this.q; if (jump || S.cold) { S.mf = -1; S.mt = i % 7 * .02; return; } mmWish(S, s, this.ball, q); const fast = Math.max(sp, S.want), on = S.mf >= 0; let must = 0;
+    if (on) { M.vel(S.mf, S.mm, this.tv); const v = Math.hypot(this.tv[0], this.tv[1]); S.mf += dt * M.fps * (v > .6 && sp > .3 ? Math.max(.75, Math.min(1.45, sp / v)) : 1); if (S.mf >= M.end[Math.floor(S.mf)] - 1 || S.mf >= S.me) { S.mf = Math.min(S.mf, S.me); must = 1; } }
+    if (fast > (on ? 5.7 : 5)) { if (on) { this.toeq(S, q); this.gaitCost(S, q, sp, 0, 0, own); S.mf = -1; S.ph = this.gph; S.mc++; } S.mt = .05; return; }
+    if ((S.mt -= dt) > 0 && !must) return; S.mt = .11 + i % 5 * .01; this.toeq(S, q); const g = this.gaitCost(S, q, sp, leg, back, own), gp = this.gph; for (let d = 0; d < MMF; d++) q[d] *= MMW[d];
+    const cj = on ? Math.round(S.mf) + (S.mm ? M.n : 0) : -99, cur = must ? 1e9 : on ? M.dist(cj, q) : g, j = M.find(q, cj, Math.min(cur * .72 - .25, on ? g * .8 : 1e9)); this.scan = (this.scan || 0) + 1;
+    if (j >= 0) { S.mm = j >= M.n ? 1 : 0; S.mf = j % M.n; S.me = M.end[S.mf] - 1; S.mc++; } else if (on && (g < cur * 1.1 || must)) { S.mf = -1; S.ph = gp; S.mc++; }
+  }
+  toeq(S, q) { for (let d = 0; d < 6; d++) { q[d] = S.tf[d]; q[6 + d] = S.tv[d]; } }
+  /* مكان المشطين وسرعتهما في إطار اللاعب، ثم تثبيت القدم التي تحمل الوزن */
+  feet(S, s, y, scale, dt, jump, cL, cR) {
+    const K = this.sk, I = K.ix, t = [I.toeL, I.toeR];
+    if (this.lock) for (let k = 0; k < 2; k++) {
+      const P = K.P[t[k]], L = S.lk[k], x = s.x + P[0] * scale, z = s.z + P[2] * scale; if (jump) { L.on = 0; L.ox = L.oz = 0; continue; }
+      if (k ? cR : cL) { if (!L.on) { L.on = 1; L.x = x + L.ox; L.z = z + L.oz; } let a = L.x - x, b = L.z - z; const m = Math.hypot(a, b), X = .3; if (m > X) { a *= X / m; b *= X / m; L.x = x + a; L.z = z + b; } L.ox = a; L.oz = b; } else { L.on = 0; const e = Math.exp(-13 * dt); L.ox *= e; L.oz *= e; }
+      if (Math.abs(L.ox) + Math.abs(L.oz) > .003) legIK(K, k, L.ox / scale, 0, L.oz / scale);
+    }
+    const c = Math.cos(S.yaw), n = Math.sin(S.yaw); for (let k = 0; k < 2; k++) { const P = K.P[t[k]], o = k * 3, wx = s.x + P[0] * scale, wz = s.z + P[2] * scale, wy = P[1] + y; S.tf[o] = P[0] * c - P[2] * n; S.tf[o + 1] = wy; S.tf[o + 2] = P[0] * n + P[2] * c; if (!jump && dt > 0) { const a = (wx - S.tl[o]) / dt, b = (wz - S.tl[o + 2]) / dt; S.tv[o] += (a * c - b * n - S.tv[o]) * .6; S.tv[o + 1] += ((wy - S.tl[o + 1]) / dt - S.tv[o + 1]) * .6; S.tv[o + 2] += (a * n + b * c - S.tv[o + 2]) * .6; } else S.tv.fill(0); S.tl[o] = wx; S.tl[o + 1] = wy; S.tl[o + 2] = wz; }
   }
   /* يثبّت القدم على العشب طوال الارتكاز: يحل الفخذ والركبة ليتحرك المشط للخلف بسرعة الجري نفسها */
   plant(c, g, n) {
@@ -55,7 +86,7 @@ class Animator {
     }
     const W = Math.round(fade * n), S = x => x * x * (3 - 2 * x);
     for (const [F, Q, A, o, m, d] of D) for (let j = 0; j < n; j++) { const u = (j + Math.round(o * n)) % n; let q = [0, 0, 0]; if (u <= m) q = d[u]; else if (u - m < W) { const w = S(1 - (u - m) / W); q = d[m].map(v => v * w); } else if (n - u < W) { const w = S(1 - (n - u) / W); q = d[0].map(v => v * w); } c[j][F] = src[j][F] + q[0]; c[j][Q] = Math.max(2, src[j][Q] + q[1]); c[j][A] = src[j][A] + q[2]; }
-    c.len = g.len; c.y = Y;
+    c.len = g.len; c.con = g.con; c.y = Y;
   }
   gait(sp, ph, o) {
     const G = this.g; let i = 0; while (i < 2 && GAITS[i + 1].v < sp) i++; const u = Math.max(0, Math.min(1, (sp - GAITS[i].v) / (GAITS[i + 1].v - GAITS[i].v))), n = 48, f = ((ph % 1) + 1) % 1 * n, a = Math.floor(f), w = f - a, A = G[i], B = G[i + 1], a1 = (a + 1) % n;
@@ -63,34 +94,36 @@ class Animator {
   }
   /* يعيد {y ارتفاع الحوض} ويملأ sk */
   pose(i, s, time, scale) {
-    const S = this.st[i], dt = time - S.t, dx = s.x - S.x, dz = s.z - S.z, o = this.a, jump = dt <= 0 || dt > .2 || dx * dx + dz * dz > 6; const k = r => jump ? 1 : 1 - Math.exp(-dt * r);
-    if (dt === 0 && S.t > 0) { /* نفس اللحظة */ } else {
+    const S = this.st[i], dt = Math.max(0, time - S.t), dx = s.x - S.x, dz = s.z - S.z, o = this.a, jump = dt <= 0 || dt > .2 || dx * dx + dz * dz > 6; const k = r => jump ? 1 : 1 - Math.exp(-dt * r);
+    if (dt === 0 && time === S.t) { /* نفس اللحظة */ } else {
       const vx = jump ? Math.sin(s.rot) * s.sp : dx / dt, vz = jump ? Math.cos(s.rot) * s.sp : dz / dt, ox = S.vx, oz = S.vz; S.vx += (vx - S.vx) * k(12); S.vz += (vz - S.vz) * k(12);
       if (!jump) { S.ax += ((S.vx - ox) / dt - S.ax) * k(7); S.az += ((S.vz - oz) / dt - S.az) * k(7); } else S.ax = S.az = 0;
       let dy = s.rot - S.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (jump) { S.yaw = s.rot; S.yr = 0; } else { /* دوران الجسم نابض مخمّد: يبدأ وينتهي بنعومة */ const w = 17, x0 = -dy, j = S.yr + x0 * w, e = Math.exp(-w * dt), y1 = e * (x0 + j * dt); S.yr = e * (S.yr - j * w * dt); S.yaw += y1 - x0; }
     }
-    const c = Math.cos(S.yaw), n = Math.sin(S.yaw), vf = S.vx * n + S.vz * c, vl = S.vx * c - S.vz * n, af = S.ax * n + S.az * c, al = S.ax * c - S.az * n, sp = Math.hypot(vf, vl), back = S.back = jump ? vf < -.3 : S.back ? vf < -.12 * Math.abs(vl) - .05 && sp > .2 : vf < -.62 * Math.abs(vl) - .3; S.bk = jump ? +back : (S.bk || 0) + (back - (S.bk || 0)) * k(7);
+    const c = Math.cos(S.yaw), n = Math.sin(S.yaw), vf = S.vx * n + S.vz * c, vl = S.vx * c - S.vz * n, af = S.ax * n + S.az * c, al = S.ax * c - S.az * n, sp = Math.hypot(vf, vl), back = S.back = jump ? vf < -.3 : S.back ? vf < -.12 * Math.abs(vl) - .05 && sp > .2 : vf < -.62 * Math.abs(vl) - .3; S.bk = jump ? +back : (S.bk || 0) + (back - (S.bk || 0)) * k(7); S.vf = vf; S.vl = vl;
     /* الأرجل تتجه مع الحركة والجذع يبقى باتجاه النظر */
-    let leg = sp > .35 ? Math.atan2(back ? -vl : vl, Math.abs(vf)) : 0; leg = Math.max(-1.15, Math.min(1.15, leg)) * Math.min(1, sp / 1.2); S.fy += (leg - S.fy) * k(Math.abs(leg - S.fy) > 1 ? 5 : 9);
+    let leg = sp > .35 ? Math.atan2(back ? -vl : vl, Math.abs(vf)) : 0; leg = Math.max(-1.15, Math.min(1.15, leg)) * Math.min(1, sp / 1.2); const use = this.mm && this.hot[i]; if (!use) { if (S.mf >= 0) { S.mf = -1; S.mc++; } S.cold = 1; for (const l of S.lk) l.on = l.ox = l.oz = 0; } const leg0 = leg; if (use && S.mf >= 0 && !s.an) { this.mm.vel(S.mf, S.mm, this.tv); const v = Math.hypot(this.tv[0], this.tv[1]); let a = v > .5 && sp > .5 ? Math.atan2(vl, vf) - Math.atan2(this.tv[0], this.tv[1]) : 0; a = Math.atan2(Math.sin(a), Math.cos(a)); leg = Math.max(-.7, Math.min(.7, Math.abs(a) > 1.6 ? 0 : a)); } S.fy += (leg - S.fy) * k(Math.abs(leg - S.fy) > 1 ? 5 : 9);
     const { an, at } = s, mv = s.mv | 0; let name = CLIPN[an] || '', extra = 0;
     if (Array.isArray(name)) name = name[mv] || name[0]; if (name === 'shot') name = SHOTS[(i * 5 + (i > 10)) % 6]; if (name === 'poke' && i % 2) name = 'pokeb'; if (an === AN.throwin && at > 98) name = 'throwgo'; if (an === AN.party && !mv && sp > 1.5) name = 'party' + (1 + i % 2);
     if (!name && LAND[S.key] && !jump) S.ph = Math.floor(S.ph) + (S.mir ? 0 : .5) + .02;
+    if (use && name) { S.mf = -1; S.mt = 0; }
     /* من يقف ويلتف يحرّك قدميه؛ وحامل الكرة تتطابق خطوته مع لمسة الكرة */
-    const own = this.own === i && s.an !== AN.hold, stepIn = Math.min(1.1, Math.abs(S.yr) * .3) * Math.max(0, Math.min(1, 1.6 - sp * 1.25)), gs = Math.max(sp, stepIn), len = this.gait(Math.max(gs, .9), S.ph, o) * scale; if (!jump) S.ph += (back ? -1 : 1) * gs * dt / len / Math.max(.55, Math.min(1, (gs - .25) / .9));
+    const own = this.own === i && s.an !== AN.hold; if (use && !name && dt > 0) this.match(i, s, S, dt, sp, leg0, back, own, jump); const rec = use && !name && S.mf >= 0, stepIn = Math.min(1.1, Math.abs(S.yr) * .3) * Math.max(0, Math.min(1, 1.6 - sp * 1.25)), gs = Math.max(sp, stepIn), len = this.gait(Math.max(gs, .9), S.ph, o) * scale; if (!jump) S.ph += (back ? -1 : 1) * gs * dt / len / Math.max(.55, Math.min(1, (gs - .25) / .9));
     if (own && s.ph !== undefined && !back) { let e = s.ph / 6.2832 - S.ph; e -= Math.round(e); S.ph += e * (jump ? 1 : k(6)); }
     const jk = s.look && sp < 5 ? 1 : 0; S.jk = (S.jk || 0) + (jk - (S.jk || 0)) * k(6);
     const idle = this.act[i === 0 || i === 11 ? 'gk' : 'idle'], w0 = 1 - Math.max(0, Math.min(1, (gs - .25) / .9)), w = S.w = jump ? w0 : S.w + (w0 - S.w) * k(w0 > S.w ? 7 : 12); if (w > .002) { idle.at(time * .9 + i * 1.7, this.b); const q = w * w * (3 - 2 * w), bl = this.ball, rd = this.act.ready && bl && i !== 0 && i !== 11 && i < 22 && !name && Math.hypot(bl.x - s.x, bl.z - s.z) < 20 ? 1 : 0; S.rd = jump ? rd : (S.rd || 0) + (rd - (S.rd || 0)) * k(2.2);
       for (let d = 0; d < ND; d++) o[d] += (this.b[d] - o[d]) * q; if (S.rd > .01) { this.act.ready.at(time + i * 1.3, this.b); const r = q * S.rd * (.45 + .4 * (i * 7 % 5) / 4); for (let d = 0; d < ND; d++) o[d] += (this.b[d] - o[d]) * r; }
       if (this.lay && this.act.def && S.jk > .01) { this.act.def.at(time + i * .9, this.b); const r = q * S.jk; for (let d = 0; d < ND; d++) o[d] += (this.b[d] - o[d]) * r; } }
+    if (rec) this.mm.pose(S.mf, S.mm, o);
     /* الميل مع التسارع والانعطاف */
-    const cl = (v, m) => Math.max(-m, Math.min(m, v)), mg = 1 - w, Y = this.lay; o[DI.hz] -= cl(al * 2.1, 15) * mg;
+    const cl = (v, m) => Math.max(-m, Math.min(m, v)), mg = rec ? 0 : 1 - w, Y = this.lay; o[DI.hz] -= rec ? cl(al * .7, 6) : cl(al * 2.1, 15) * mg;
     if (Y) { const add = (l, q) => { if (q > .004) for (const d of LAYD) o[d] += l[d] * q; }, u01 = v => Math.max(0, Math.min(1, v)), fw = mg * (1 - S.bk), st = u01((af - 1) / 6) * fw, bk = u01((-af - 1.5) / 6) * fw, tn = u01((Math.abs(al) - 1) / 6) * fw, h = Y.start[DI.hx] * st + Y.brake[DI.hx] * bk; add(Y.start, st); add(Y.brake, bk); add(al > 0 ? Y.turnL : Y.turnR, tn * .8); o[DI.hx] += h; o[DI.fL] += h; o[DI.fR] += h; }
     else { o[DI.hx] += cl(af * 1.5, 11) * mg * (1 - .5 * S.bk); o[DI.fL] += cl(af * 1.5, 11) * mg; o[DI.fR] += cl(af * 1.5, 11) * mg; o[DI.sz] += cl(al * .7, 5) * mg; } o[DI.hx] -= 7 * mg * S.bk;
     /* الكبح: الجسم للخلف والركبتان أعمق. المدافع المواجه: وقفة منخفضة وذراعان مفتوحتان */
-    const br = Math.max(0, Math.min(1, (-af - 5) / 9)) * mg; const j = S.jk * (1 - br) * (Y && this.act.def ? mg : 1);
+    const br = Math.max(0, Math.min(1, (-af - 5) / 9)) * mg; const j = S.jk * (1 - br) * (Y && this.act.def ? mg : 1) * (rec ? .2 : 1);
     o[DI.kL] += 14 * br + 13 * j; o[DI.kR] += 14 * br + 13 * j; o[DI.fL] += 9 * br + 11 * j; o[DI.fR] += 9 * br + 11 * j; o[DI.hx] += 6 * j; o[DI.sx] += 5 * j; o[DI.aBL] += 16 * j + 14 * br; o[DI.aBR] += 16 * j + 14 * br; if (Y && j > .01) for (const d of GRDD) o[d] += Y.guard[d] * .5 * j;
     /* المراوغة: ينحني قليلاً فوق الكرة، ذراعاه للتوازن، واليمنى تدفعها عند كل خطوة */
-    S.dr += ((own && !name ? 1 : 0) - S.dr) * k(7); if (S.dr > .01) { const q = S.dr * mg, u = (((S.ph - .3) % 1) + 1) % 1, t = u < .24 ? Math.sin(u / .24 * Math.PI) : 0; if (Y && Y.drib) { for (const d of LAYD) o[d] += Y.drib[d] * q * .8; } else { o[DI.sx] += 6 * q; o[DI.hx] += 3 * q; o[DI.nx] += 9 * q; o[DI.aBL] += 13 * q; o[DI.aBR] += 13 * q; } o[DI.fR] += 9 * t * q; o[DI.kR] -= 10 * t * q; o[DI.nR] -= 14 * t * q; o[DI.tR] -= 8 * t * q; o[DI.kL] += 5 * q; }
+    S.dr += ((own && !name ? 1 : 0) - S.dr) * k(7); if (S.dr > .01) { const q = S.dr * (rec ? .6 : mg), u = (((S.ph - .3) % 1) + 1) % 1, t = u < .24 ? Math.sin(u / .24 * Math.PI) : 0; if (Y && Y.drib) { for (const d of LAYD) o[d] += Y.drib[d] * q * .8; } else { o[DI.sx] += 6 * q; o[DI.hx] += 3 * q; o[DI.nx] += 9 * q; o[DI.aBL] += 13 * q; o[DI.aBR] += 13 * q; } o[DI.fR] += 9 * t * q; o[DI.kR] -= 10 * t * q; o[DI.nR] -= 14 * t * q; o[DI.tR] -= 8 * t * q; o[DI.kL] += 5 * q; }
     /* يرفع ذراعه طالباً الكرة */
     S.ask += ((s.call > 0 && !name ? 1 : 0) - S.ask) * k(8); if (S.ask > .01) { const q = S.ask, R = i % 2 ? 'R' : 'L', wv = Math.sin(time * 9 + i) * 9; for (const [d, v] of [['aF' + R, 122 + wv], ['aB' + R, 26], ['e' + R, 16], ['aT' + R, 0]]) o[DI[d]] += (v - o[DI[d]]) * q; }
     let mir = 0, ty = 0;
@@ -102,7 +135,7 @@ class Animator {
     /* النظر إلى الكرة */
     const free = !name || name === 'hold' || an === AN.sad; if (this.ball && free) { let a = Math.atan2(this.ball.x - s.x, this.ball.z - s.z) - S.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); ty = Math.abs(a) > 2.3 ? 0 : cl(a / RAD, 62); } S.look += (ty - S.look) * k(6); o[DI.ny] += S.look * .72; o[DI.sy] += S.look * .28;
     /* انتقال ناعم: عند تغيّر الحركة نحفظ فرق الوضعية وفرق السرعة معاً، ثم يتلاشيان كنابض مخمّد؛ فلا قفزة ولا انكسار حتى لو تتابعت الحركات */
-    const key = name || 'move', SP = 700; if (jump) { S.off.fill(0); S.ov.fill(0); S.exo = S.exv = 0; }
+    const key = name || 'move' + S.mc, SP = 700; if (jump) { S.off.fill(0); S.ov.fill(0); S.exo = S.exv = 0; }
     else if (key !== S.key || name && at < S.at - .05) {
       for (let d = 0; d < ND; d++) { S.off[d] += S.src[d] + S.sv[d] * dt - o[d]; S.ov[d] = Math.max(-SP, Math.min(SP, S.ov[d] + S.sv[d])); }
       S.exo += Math.atan2(Math.sin(S.ex - extra), Math.cos(S.ex - extra));
@@ -111,6 +144,8 @@ class Animator {
     const y0 = FAST[name] || (name ? 17 : 11), dc = jump ? 0 : Math.exp(-y0 * dt); for (let d = 0; d < ND; d++) { const x0 = S.off[d]; if (!x0 && !S.ov[d]) continue; const j = S.ov[d] + x0 * y0; S.off[d] = dc * (x0 + j * dt); S.ov[d] = dc * (S.ov[d] - j * y0 * dt); if (Math.abs(S.off[d]) < .02 && Math.abs(S.ov[d]) < .5) S.off[d] = S.ov[d] = 0; o[d] += S.off[d]; }
     o[DI.kL] = Math.max(1, o[DI.kL]); o[DI.kR] = Math.max(1, o[DI.kR]); o[DI.eL] = Math.max(2, o[DI.eL]); o[DI.eR] = Math.max(2, o[DI.eR]); o[DI.lift] = Math.max(0, o[DI.lift]); S.exo *= Math.exp(-10 * dt); extra += S.exo;
     o[DI.hy] += S.fy / RAD; o[DI.sy] -= S.fy / RAD * .85; o[DI.ny] -= S.fy / RAD * .15;
-    const lo = this.sk.solve(o, S.yaw + extra), full = name && !this.act[name].used, iq = w * w * (3 - 2 * w), y = full ? o[DI.lift] - lo : Math.max(this.gy * (1 - iq) - lo * iq - .05 * (br + j) * mg, -lo - .012); S.y += (y - S.y) * (jump ? 1 : k(38)); if (S.y < y - .03) S.y = y - .03; S.t = time; S.x = s.x; S.z = s.z; return S.y * scale;
+    const lo = this.sk.solve(o, S.yaw + extra), full = rec || name && !this.act[name].used, iq = w * w * (3 - 2 * w); let y = full ? o[DI.lift] - lo : Math.max(this.gy * (1 - iq) - lo * iq - .05 * (br + j) * mg, -lo - .012); const yk = S.mc; if (jump) S.yo = 0; else if (use && yk !== S.yk) S.yo = (S.yo || 0) + S.yl - y; S.yk = yk; S.yl = y; S.yo = (S.yo || 0) * Math.exp(-11 * dt); y += S.yo; S.y += (y - S.y) * (jump ? 1 : k(38)); if (S.y < y - .03) S.y = y - .03;
+    if (use) { let cL = 0, cR = 0; if (rec) { cL = this.mm.con(S.mf, S.mm, 0); cR = this.mm.con(S.mf, S.mm, 1); } else if (name) { const c = this.act[name].con; if (c) { const [a, b] = mir ? [c[1], c[0]] : c, on = L => L && L.some(x => at >= x[0] && at < x[1]); cL = on(a); cR = on(b); } } else if (w > .6 && gs < .25) cL = cR = 1; else if (sp > .5) { let g = 0; while (g < 2 && GAITS[g + 1].v < gs) g++; const u = Math.max(0, Math.min(1, (gs - GAITS[g].v) / (GAITS[g + 1].v - GAITS[g].v))), con = (this.g[g].con ?? GAITS[g].con) * (1 - u) + (this.g[g + 1].con ?? GAITS[g + 1].con) * u, p = ((S.ph % 1) + 1) % 1, r = (p + .5) % 1; cL = p > .03 && p < con - .02; cR = r > .03 && r < con - .02; } this.feet(S, s, S.y, scale, dt, jump || S.cold, cL, cR); S.cold = 0; }
+    S.t = time; S.x = s.x; S.z = s.z; return S.y * scale;
   }
 }

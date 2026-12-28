@@ -326,7 +326,7 @@
  "animations/goalkeeper/side_left.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "مهمة",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 86.8,
   "in_repo": false,
@@ -335,7 +335,7 @@
  "animations/goalkeeper/side_right.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "مهمة",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 94.3,
   "in_repo": false,
@@ -416,7 +416,7 @@
  "animations/locomotion/hurried_run.glb": {
   "kind": "animations",
   "quality": "عالية: تسجيل نظيف",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CC BY 4.0",
   "kb": 881.7,
   "in_repo": false,
@@ -452,7 +452,7 @@
  "animations/locomotion/jog.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 62.3,
   "in_repo": false,
@@ -497,7 +497,7 @@
  "animations/locomotion/run.glb": {
   "kind": "animations",
   "quality": "عالية: تسجيل نظيف",
-  "importance": "مهمة",
+  "importance": "أساسية",
   "license": "CC BY 4.0",
   "kb": 1461.1,
   "in_repo": false,
@@ -506,7 +506,7 @@
  "animations/locomotion/run_127.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 95.9,
   "in_repo": false,
@@ -515,7 +515,7 @@
  "animations/locomotion/run_16.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 53.3,
   "in_repo": false,
@@ -524,7 +524,7 @@
  "animations/locomotion/run_16_2.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 58.3,
   "in_repo": false,
@@ -533,7 +533,7 @@
  "animations/locomotion/run_back.glb": {
   "kind": "animations",
   "quality": "عالية: تسجيل نظيف",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CC BY 4.0",
   "kb": 1938.5,
   "in_repo": false,
@@ -542,7 +542,7 @@
  "animations/locomotion/run_left.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 54.8,
   "in_repo": false,
@@ -551,7 +551,7 @@
  "animations/locomotion/run_long.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 147.4,
   "in_repo": false,
@@ -569,7 +569,7 @@
  "animations/locomotion/run_right.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 53.8,
   "in_repo": false,
@@ -578,7 +578,7 @@
  "animations/locomotion/run_side.glb": {
   "kind": "animations",
   "quality": "عالية: تسجيل نظيف",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CC BY 4.0",
   "kb": 1032.1,
   "in_repo": false,
@@ -623,7 +623,7 @@
  "animations/locomotion/run_stop_run.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 122.9,
   "in_repo": false,
@@ -659,7 +659,7 @@
  "animations/locomotion/run_turn_right.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 77.4,
   "in_repo": false,
@@ -677,7 +677,7 @@
  "animations/locomotion/sprint_2.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 48.8,
   "in_repo": false,
@@ -686,7 +686,7 @@
  "animations/locomotion/sprint_3.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 48.3,
   "in_repo": false,
@@ -740,7 +740,7 @@
  "animations/locomotion/veer_right.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 44.8,
   "in_repo": false,
@@ -749,7 +749,7 @@
  "animations/locomotion/walk.glb": {
   "kind": "animations",
   "quality": "عالية: تسجيل نظيف",
-  "importance": "مهمة",
+  "importance": "أساسية",
   "license": "CC BY 4.0",
   "kb": 2679.1,
   "in_repo": false,
@@ -758,7 +758,7 @@
  "animations/locomotion/walk_back.glb": {
   "kind": "animations",
   "quality": "عالية: تسجيل نظيف",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CC BY 4.0",
   "kb": 2955.5,
   "in_repo": false,
@@ -767,7 +767,7 @@
  "animations/locomotion/walk_plain.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CMU terms (free for all uses)",
   "kb": 102.4,
   "in_repo": false,
@@ -785,7 +785,7 @@
  "animations/locomotion/walk_run_changes.glb": {
   "kind": "animations",
   "quality": "عالية: تسجيل نظيف",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CC BY 4.0",
   "kb": 2436.5,
   "in_repo": false,
@@ -794,7 +794,7 @@
  "animations/locomotion/walk_side.glb": {
   "kind": "animations",
   "quality": "عالية: تسجيل نظيف",
-  "importance": "إضافية",
+  "importance": "أساسية",
   "license": "CC BY 4.0",
   "kb": 2025.8,
   "in_repo": false,

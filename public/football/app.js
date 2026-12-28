@@ -1,7 +1,7 @@
 /* حالة التطبيق والإعدادات المحفوظة وتجهيز الفريقين */
 const $ = i => document.getElementById(i), ui = $('ui'), hud = $('hud');
 const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem('saf-' + k) || '{}')); } catch { return d; } }, save = (k, v) => { try { localStorage.setItem('saf-' + k, JSON.stringify(v)); } catch { } };
-const opt = load('opt', { a: 0, b: 8, diff: 1, half: 120, form: '4-3-3', cam: 'wide', camc: null, intro: true, mute: false, q: '', fps: 60, light: 'auto', wx: 'auto', stad: 'auto', voice: 'ar', music: true, style: 'balanced', press: 1, line: 1, mark: 1, hand: false, assist: 1, asw: 'lvl', bsize: 1, sens: 1, stick: 'float', pos: {}, more: 0, blang: 'ar', padv: 0 }), cupS = load('cup', { on: false });
+const opt = load('opt', { a: 0, b: 8, diff: 1, half: 120, form: '4-3-3', cam: 'wide', camc: null, intro: true, mm: true, mute: false, q: '', fps: 60, light: 'auto', wx: 'auto', stad: 'auto', voice: 'ar', music: true, style: 'balanced', press: 1, line: 1, mark: 1, hand: false, assist: 1, asw: 'lvl', bsize: 1, sens: 1, stick: 'float', pos: {}, more: 0, blang: 'ar', padv: 0 }), cupS = load('cup', { on: false });
 const pick = a => a[Math.random() * a.length | 0], shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 if (opt.padv !== 2) { opt.pos = {}; opt.padv = 2; opt.stad = 4; opt.light = 'day'; save('opt', opt); } /* 2.7: شكل الأزرار تغيّر فالأماكن القديمة لا تناسبه، والملعب الجديد يظهر أولاً */
 let W, squad, m = null, mode = 'demo', paused = false, frames = [], rep = null, demoT = 0, slow = 0, cupGame = false, recStop = 0;
@@ -10,7 +10,7 @@ const phone = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory 
 if (safe.run) { crashed = true; safe.low = true; opt.q = 'low'; } /* لم تُغلق آخر مباراة بشكل طبيعي */
 const running = v => { safe.run = v; save('safe', safe); }; running(false);
 /* أربعة مستويات: lvl دقة المجسمات والخامات، pr دقة الشاشة، sh ظلال حقيقية، lod متى يُستعمل المجسم الكامل (ارتفاع اللاعب بالبكسل) */
-const QL = { low: { lvl: 0, pr: 1, sh: 0, lod: 420 }, med: { lvl: 1, pr: phone ? 1.6 : 1.25, sh: 0, lod: 190 }, high: { lvl: phone ? 1 : 2, pr: 2, sh: 1, lod: 120 }, ultra: { lvl: 2, pr: 2.6, sh: 2, lod: 0 } }; opt.q = { lite: safe.low ? 'low' : 'med', hi: 'high' }[opt.q] || opt.q; if (!QL[opt.q]) opt.q = phone ? 'med' : 'high'; const Q = () => QL[opt.q] || QL.med;
+const QL = { low: { lvl: 0, mm: 7, pr: 1, sh: 0, lod: 420 }, med: { lvl: 1, mm: 13, pr: phone ? 1.6 : 1.25, sh: 0, lod: 190 }, high: { lvl: phone ? 1 : 2, mm: 23, pr: 2, sh: 1, lod: 120 }, ultra: { lvl: 2, mm: 23, pr: 2.6, sh: 2, lod: 0 } }; opt.q = { lite: safe.low ? 'low' : 'med', hi: 'high' }[opt.q] || opt.q; if (!QL[opt.q]) opt.q = phone ? 'med' : 'high'; const Q = () => QL[opt.q] || QL.med;
 /* سقف الإطارات: يترك الإطار الذي جاء قبل موعده */
 const gate = { due: 0, ok(t, n) { if (!n) return true; const s = 1000 / n; if (t < this.due - 1.5) return false; this.due = Math.max(this.due + s, t - s / 2); return true; } };
 Sound.on = !opt.mute;

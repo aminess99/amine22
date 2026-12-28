@@ -38,12 +38,12 @@ extend(class {
     const dx = b.x - gx, d = hyp(dx, b.z) || 1; this.go(p, gx + dx / d * out, clamp(b.z / d * out, -3.2, 3.2), hyp(p.x - gx, p.z) > 5 ? top : 4.6, .15);
   }
   dive(p, dz, y, t) {
-    const v = clamp(Math.abs(dz) / t, 1, CFG.keeper.dive.base + p.gk * CFG.keeper.dive.gk) * Math.sign(dz); this.anim(p, AN.dive); p.vx = 0; p.vz = v * .86; p.dive = { y: clamp(y, .15, 2.4) }; /* كرة قريبة: قفزة أو انخفاض بخطوة، لا ارتماء كامل */ p.mv = Math.abs(dz) < 1.45 ? y > 1.45 ? 1 : y < 1 ? 2 : 0 : 0;
+    const v = clamp(Math.abs(dz) / t, 1, CFG.keeper.dive.base + p.gk * CFG.keeper.dive.gk) * Math.sign(dz); this.anim(p, AN.dive); p.vx = 0; p.dive = { y: clamp(y, .15, 2.4) }; /* كرة قريبة: قفزة أو انخفاض بخطوة، لا ارتماء كامل */ p.mv = Math.abs(dz) < 1.45 ? y > 1.45 ? 1 : y < 1 ? 2 : 0 : 0; p.vz = this.rootWarp(this.rootName(p), v * .86 * t, t);
     p.rot = this.dir[p.team] > 0 ? Math.PI / 2 : -Math.PI / 2; p.side = Math.sign(dz) * this.dir[p.team];
   }
   smother(p, o, q, gap) {
     const b = this.ball, u = this.hum(o.team) && o === this.U[o.team].ctl, k = clamp(.34 + (p.gk - .8) * 1.6 + (gap - .5) * .5 - (o.dri - .8) * .9 - (o.boost > 0 ? .2 : 0) + (u || this.human < 0 ? 0 : [.1, .04, 0, -.04][this.cfg.diff]), .12, .75);
-    this.anim(p, AN.dive); p.dive = { y: .15 }; p.rot = Math.atan2(b.x - p.x, b.z - p.z); p.side = Math.random() < .5 ? 1 : -1; const l = q || 1; p.vx = (b.x - p.x) / l * 3.2; p.vz = (b.z - p.z) / l * 3.2;
+    this.anim(p, AN.dive); p.dive = { y: .15 }; p.rot = Math.atan2(b.x - p.x, b.z - p.z); p.side = Math.random() < .5 ? 1 : -1; const l = q || 1, v = this.rootWarp('dive', 1.6, .5); p.vx = (b.x - p.x) / l * v; p.vz = (b.z - p.z) / l * v;
     if (Math.random() < k) { o.stun = Math.max(o.stun, .35); this.free(); this.hold(p); this.on('rush', p); } else p.stun = .55;
   }
   /* عرضية أو كرة عالية وسط الزحام: يبعدها بقبضتيه. وقد يخطئ التوقيت */
