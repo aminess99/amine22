@@ -44,7 +44,7 @@ def pick(o, *names):
     raise KeyError(names, list(o))
 def spd(x, w=3): v = np.linalg.norm(np.gradient(x, 1 / 60, axis=0), axis=1); return np.convolve(np.pad(v, w // 2, mode='edge'), np.ones(w) / w, 'valid')
 def look(b, group):
-    t, o, j = fk(b); hip = pick(o, 'hips', 'root', 'hip', 'pelvis') if 'DEF-hips' not in o else o['DEF-hips']; L, R = pick(o, 'ltoes', 'lefttoebase', 'LeftToe', 'ltoe', 'LeftToeBase', 'DEF-toe.L'), pick(o, 'rtoes', 'righttoebase', 'RightToe', 'rtoe', 'RightToeBase', 'DEF-toe.R'); g = hip.copy(); g[:, 1] = 0
+    t, o, j = fk(b); hip = pick(o, 'hips', 'root', 'hip', 'pelvis') if 'thigh_l' not in o else o['pelvis']; L, R = pick(o, 'ltoes', 'lefttoebase', 'LeftToe', 'ltoe', 'LeftToeBase', 'ball_l'), pick(o, 'rtoes', 'righttoebase', 'RightToe', 'rtoe', 'RightToeBase', 'ball_r'); g = hip.copy(); g[:, 1] = 0
     s = spd(g, 9); d = {'seconds': round(float(t[-1]), 2), 'fps': 60, 'frames': len(t), 'joints': len(o), 'travel_m': round(float(np.linalg.norm(g[-1] - g[0])), 2), 'path_m': round(float(np.linalg.norm(np.diff(g, axis=0), axis=1).sum()), 2), 'speed_avg': round(float(s.mean()), 2), 'speed_top': round(float(np.percentile(s, 98)), 2)}
     a = np.unwrap(np.arctan2(*np.gradient(g, axis=0)[:, [0, 2]].T)); m = s > 1
     if m.sum() > 20: k = np.where(m)[0]; d['turn_deg'] = round(float(np.degrees(np.median(a[k[-8:]]) - np.median(a[k[:8]]))))
@@ -85,12 +85,12 @@ def main():
         except Exception as e: return a, None, repr(e)[:300], r
     with cf.ThreadPoolExecutor(5) as ex: res = list(ex.map(one, jobs))
     M, K, rows = {}, {}, []
-    LIC = {'cmu': ('CMU Graphics Lab', 'https://mocap.cs.cmu.edu/', 'CMU terms (free for all uses)', 'مطلوب للنشر العلمي؛ نذكره دائماً', 'لا يجوز بيع بيانات الحركة وحدها، ولو بعد تحويلها'), '100style': ('Ian Mason (100STYLE)', 'https://www.ianxmason.com/100style/', 'CC BY 4.0', 'نعم', 'لا، بشرط ذكر المصدر'), 'ual': ('Quaternius (Universal Animation Library)', 'https://opengameart.org/content/universal-animation-library', 'CC0 1.0', 'لا، ونذكره تقديراً', 'لا')}
+    LIC = {'cmu': ('CMU Graphics Lab', 'https://mocap.cs.cmu.edu/', 'CMU terms (free for all uses)', 'مطلوب للنشر العلمي؛ نذكره دائماً', 'لا يجوز بيع بيانات الحركة وحدها، ولو بعد تحويلها'), '100style': ('Ian Mason (100STYLE)', 'https://www.ianxmason.com/100style/', 'CC BY 4.0', 'نعم', 'لا، بشرط ذكر المصدر'), 'ual2': ('Quaternius (Universal Animation Library 2)', 'https://opengameart.org/content/universal-animation-library-2', 'CC0 1.0', 'لا، ونذكره تقديراً', 'لا')}
     for (g, n, k), d, e, r in res:
         if not d: print('✗', g, n, k, e); continue
         s, c = k.split(':'); M[f'{g}/{n}'] = dict(source=s, clip=c, **{x: d[x] for x in d if x not in ('url',)}, root_motion=d['path_m'] > .3)
         if 'contact_frame' in d: K[f'{g}/{n}'] = {'frame': d['contact_frame'], 'foot': d.get('foot'), 'method': 'أقصى سرعة للقدم (تقدير آلي)' if g == 'shooting' else 'أعلى نقطة في القفز (تقدير آلي)'}
-        L = LIC[s]; rows.append([f'animations/{g}/{n}.glb', L[0], L[1], d['url'], 'GLB', '', f"{d['frames']} @ 60", f"{ {'cmu': 'CMU', 'ual': 'Rigify'}.get(s, 'XSens') } {d['joints']} عقدة", 'نعم' if d['path_m'] > .3 else 'ثابتة في المكان', L[2], 'نعم', 'نعم', 'نعم', L[3], L[4]])
+        L = LIC[s]; rows.append([f'animations/{g}/{n}.glb', L[0], L[1], d['url'], 'GLB', '', f"{d['frames']} @ 60", f"{ {'cmu': 'CMU', 'ual2': 'UE'}.get(s, 'XSens') } {d['joints']} عقدة", 'نعم' if d['path_m'] > .3 else 'ثابتة في المكان', L[2], 'نعم', 'نعم', 'نعم', L[3], L[4]])
     O = ROOT + '/documentation/'; json.dump(M, open(O + 'animation_manifest.json', 'w'), ensure_ascii=False, indent=1); json.dump(K, open(O + 'contact_frames.json', 'w'), ensure_ascii=False, indent=1)
     old = [r for r in csv.reader(open(O + 'asset_licenses.csv', encoding='utf-8-sig'))][1:] if os.path.exists(O + 'asset_licenses.csv') else []; rows = rows + [r for r in old if r and not r[0].startswith('animations/')]
     with open(O + 'asset_licenses.csv', 'w', newline='', encoding='utf-8-sig') as f: w = csv.writer(f); w.writerow(['اسم الملف', 'صاحبه', 'رابط المصدر الأصلي', 'رابط التحميل', 'النوع', 'المثلثات', 'الإطارات وFPS', 'الهيكل العظمي', 'Root Motion', 'الترخيص', 'تجاري', 'تعديل', 'دمج في لعبة تجارية', 'ذكر المصدر', 'قيود إعادة التوزيع']); w.writerows(rows)

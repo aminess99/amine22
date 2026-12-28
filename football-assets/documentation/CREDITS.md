@@ -8,7 +8,8 @@ Characters adapted from Microsoft Rocketbox Avatar Library, Copyright (c) 2020 M
 ## Motion
 - The 100STYLE Dataset — Ian Mason, CC BY 4.0, https://www.ianxmason.com/100style/ (مقاطع قصيرة معدّلة في `a/motion.bin`)
 - The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
-- Sprint legs: "Sprint_Loop" from Universal Animation Library by Quaternius, CC0 1.0 (attribution optional), https://opengameart.org/content/universal-animation-library
+- Sprint: averages of 58 maximal sprints from "Joint angles during early sprint acceleration" (K. M. Trounson et al.), CC0 1.0 (attribution optional), https://doi.org/10.5061/dryad.p2ngf1vxf
+- Slide tackle: "Slide_Start" and "Slide_Exit" from Universal Animation Library 2 by Quaternius, CC0 1.0 (attribution optional), https://opengameart.org/content/universal-animation-library-2
 - "Free mocap pack 05: Soccer" by Anderson Rohr (attribution optional).
 
 ## Commentary

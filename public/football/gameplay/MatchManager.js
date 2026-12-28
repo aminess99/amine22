@@ -52,7 +52,7 @@ class Match {
   get cap() { return [45, 90, 105, 120][this.half - 1]; }
   get min() { return [0, 45, 90, 105][this.half - 1] + this.t / this.len * (this.half > 2 ? 15 : 45); }
   mult(p) { return this.hum(p.team) || this.human < 0 ? 1 : this.D.spd; }
-  top(p) { const S = CFG.player.speed; return (S.base + p.pace * S.pace) * (p.hurt ? CFG.rules.injury[p.hurt > 1 ? 'limp' : 'slow'] : 1) * this.mult(p) * (1 - S.tired + S.tired * p.stam); }
+  top(p) { const S = CFG.player.speed; return (S.base + p.pace * S.pace) * (p.hurt ? (p.hurt > 1 ? CFG.rules.injury.limp : CFG.rules.injury.slow) : 1) * this.mult(p) * (1 - S.tired + S.tired * p.stam); }
   place(p, x, z, rot) { p.x = x; p.z = z; p.y = 0; p.vx = p.vz = p.sp = 0; p.an = 0; p.at = 0; p.stun = 0; p.cd = 0; p.dive = null; p.run = 0; p.runTo = null; p.wind = null; p.tk = null; p.dash = 0; p.hand = 0; p.face = null; p.mark = null; p.role = ''; p.call = 0; p.look = false; p.tx = p.qx = x; p.tz = p.qz = z; if (rot !== undefined) p.rot = rot; }
   setState(s) { this.state = s; this.st = 0; }
   resetBall(x, z) { this.free(); Object.assign(this.ball, { x, y: BR, z, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, knuck: 0, kind: '', target: null, flags: null, inNet: false }); this.path = []; }

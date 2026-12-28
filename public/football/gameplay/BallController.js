@@ -1,7 +1,10 @@
 /* الكرة مع اللاعب: الركل والاستلام والحمل */
 extend(class {
   kick(p, vx, vy, vz, kind, target, top = 0, side = 0) {
-    const b = this.ball; this.free(); b.vx = vx; b.vy = vy; b.vz = vz; Object.assign(b, spinOf(vx, vz, top, side)); b.knuck = 0; b.kind = kind; b.target = target || null;
+    const b = this.ball; this.free();
+    /* رمية التماس تنطلق من فوق الخط وإلى داخل الملعب، ولو صوّب اللاعب على امتداد الخط: وإلا احتُسبت خارجة لحظة رميها */
+    if (this.state === 'set' && this.sp.type === 'throw') { const s = Math.sign(b.z) || 1, v = hyp(vx, vz), n = v * CFG.rules.throwIn; b.z = s * PW; if (vz * -s < n) { vz = -s * n; vx = (Math.sign(vx) || 1) * Math.sqrt(v * v - n * n); } }
+    b.vx = vx; b.vy = vy; b.vz = vz; Object.assign(b, spinOf(vx, vz, top, side)); b.knuck = 0; b.kind = kind; b.target = target || null;
     b.last = p; b.lastTeam = p.team; b.kick++; b.t0 = 0; p.cd = .45; p.holdT = 0; b.shotOn = false;
     if (kind !== 'head') {
       if (this.sp && this.sp.type === 'throw' && this.state === 'set') { this.anim(p, AN.throwin); p.at = 98.6; p.rot = Math.atan2(vx, vz); }
@@ -49,7 +52,7 @@ extend(class {
     /* القدم التي تلمس الكرة: تتغير مع اتجاه الدوران، وتبعد الكرة عن أقرب خصم */
     if (u < .08 || p.tf === undefined) { const [o, d] = this.near(p.x, p.z, this.act(1 - p.team)), a = o ? angd(Math.atan2(o.x - p.x, o.z - p.z), p.rot) : 0, turn = p.ws > 1 ? angd(Math.atan2(p.wx, p.wz), p.rot) : 0; p.tf = d < 2.6 && Math.abs(a) > .35 && Math.abs(a) < 2.6 ? (a > 0 ? -1 : 1) : Math.abs(turn) > .3 ? (turn > 0 ? -1 : 1) : p.foot; } p.ts = (p.ts || 0) + (p.tf - (p.ts || 0)) * Math.min(1, h * 7);
     const T = p.tch; if (T && (T.t -= h) <= 0) p.tch = null; const tq = T && T.t > 0 ? Math.sin(Math.min(1, 1 - T.t / CFG.player.touch.time) * Math.PI) * T.d : 0;
-    const heavy = 1 + (.82 - p.dri) * G.loose + (p.sp > 6.2 ? .12 : 0), [r, sd] = sk >= 0 ? this.skillBall(p, sk, w) : [.4 + G.front * Math.min(4, p.sp) + (G.push + G.perSpeed * p.sp) * push * heavy + (p.dash > 0 ? .25 * push : 0), -.1 * p.ts], k = Math.min(1, h * (p.sp > 3 ? G.lagRun : G.lag) * (.72 + .36 * p.dri)), S = Math.sin(p.rot), C = Math.cos(p.rot); const qx = tq ? Math.sin(T.a) * tq : 0, qz = tq ? Math.cos(T.a) * tq : 0; b.x += (p.x + S * r + C * sd + qx - b.x) * k; b.z += (p.z + C * r - S * sd + qz - b.z) * k; b.y += (BR - b.y) * Math.min(1, h * (T && T.k !== 'foot' ? 6.5 : 12));
+    const heavy = 1 + (.82 - p.dri) * G.loose + (p.sp > 6.2 ? .12 : 0), [r, sd] = sk >= 0 ? this.skillBall(p, sk, w) : p.wind ? [G.plant, -.12 * p.side] : /* قبل الركلة تقع قدم الارتكاز بجانب الكرة، فتصير في مدى الساق */ [.4 + G.front * Math.min(4, p.sp) + (G.push + G.perSpeed * p.sp) * push * heavy + (p.dash > 0 ? .25 * push : 0), -.1 * p.ts], k = Math.min(1, h * (p.wind ? G.step : p.sp > 3 ? G.lagRun : G.lag) * (.72 + .36 * p.dri)), S = Math.sin(p.rot), C = Math.cos(p.rot); const qx = tq ? Math.sin(T.a) * tq : 0, qz = tq ? Math.cos(T.a) * tq : 0; b.x += (p.x + S * r + C * sd + qx - b.x) * k; b.z += (p.z + C * r - S * sd + qz - b.z) * k; b.y += (BR - b.y) * Math.min(1, h * (T && T.k !== 'foot' ? 6.5 : 12));
     if (h) { b.vx = (b.x - px) / h; b.vz = (b.z - pz) / h; b.wz = -b.vx / BR; b.wx = b.vz / BR; } b.vy = 0; b.wy = 0; p.safe -= h;
     if (this.lines()) return;
     for (const o of this.act(1 - p.team)) {

@@ -38,6 +38,8 @@ loop('gk', S + 'goalkeeper_save_01', .5, 4.6, 15, 14); soc('savehi', 'goalkeeper
 loop('def', S + 'defending_01', .5, 4.4, 20, 14); loop('throwin', S + 'throw_in', 4.2, 5.4, 20, 8); soc('throwgo', 'throw_in', 6.5, 7.3, .5, { at: 6 }); soc('card', 'yellow_card', .1, 2.8, 2.7, { at: 1.5 }); soc('card2', 'yellow_and_red_card', .15, 5.5, 3.6, { at: 1.5 });
 /* السقوط: تعثر وتدحرج ونهوض، وسقوط على الظهر */
 const fall = (name, f, a, b, len, turnAt) => { const C = clip('falling/' + f), n = Math.round(len * 60) + 1; put(name, f, 60, smooth(track(C, seq(a, b, n), turnAt === undefined ? heading(C, a, b) : face(C, turnAt), name))); };
+/* الزحلقة: النزول ثم الانزلاق على الورك والساق ممدودة على العشب، ثم النهوض. الأزمنة على مقاس اللعبة: التلامس بين .12 و.5 */
+{ const A = clip('tackling/slide_in'), B = clip('tackling/slide_out'), a = track(A, [...seq(.05, .45, 15), ...seq(.46, .8, 25)], 0, 'slide'), b = track(B, seq(0, .42, 24), 0, 'slide~'); put('slide', 'tackling/slide_in', 60, smooth([...a, ...b], 1).map(p => { p[DI.lift] = 0; return p; })); delete M.slide.con; }
 fall('roll', 'dive_roll_2', .5, 2.1, 1.1); fall('slip', 'slip', 2.62, 3.72, .62, 2.2);
 /* وقوف مسترخٍ، ووقوف متأهب. (تسجيلات الفرح والحزن والسقوط على اليدين جُرّبت ولم تصلح) */
 loop('idle', 'locomotion/idle_3', 1, 14, 15, 20); loop('ready', 'locomotion/idle_2', .5, 9.8, 15, 20);

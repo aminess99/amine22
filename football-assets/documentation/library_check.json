@@ -3,15 +3,15 @@
  "failed": 0,
  "sections": {
   "licenses": {
-   "checked": 616,
+   "checked": 617,
    "failed": []
   },
   "json": {
-   "checked": 38,
+   "checked": 39,
    "failed": []
   },
   "manifest": {
-   "checked": 126,
+   "checked": 127,
    "failed": []
   },
   "audio": {
@@ -19,15 +19,15 @@
    "failed": []
   },
   "animations": {
-   "checked": 128,
+   "checked": 129,
+   "failed": []
+  },
+  "web": {
+   "checked": 197,
    "failed": []
   },
   "stadiums": {
    "checked": 4,
-   "failed": []
-  },
-  "web": {
-   "checked": 196,
    "failed": []
   },
   "players": {
@@ -36,8 +36,8 @@
   }
  },
  "totals": {
-  "kb": 81900,
-  "web_kb": 35657,
+  "kb": 82071,
+  "web_kb": 35725,
   "gpu_mb": 733.3,
   "web_gpu_mb": 183.8
  },
@@ -1187,19 +1187,6 @@
    "web_error_mm": 0.5
   },
   {
-   "file": "animations/locomotion/sprint_max.glb",
-   "triangles": 0,
-   "bones": 0,
-   "morphs": 0,
-   "textures": 0,
-   "seconds": 0.67,
-   "kb": 119,
-   "web_kb": 47,
-   "gpu_mb": 0,
-   "web_gpu_mb": 0,
-   "web_error_mm": 0.3
-  },
-  {
    "file": "animations/locomotion/tight_right.glb",
    "triangles": 0,
    "bones": 0,
@@ -1701,6 +1688,32 @@
    "gpu_mb": 0,
    "web_gpu_mb": 0,
    "web_error_mm": 0.4
+  },
+  {
+   "file": "animations/tackling/slide_in.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 0.83,
+   "kb": 158,
+   "web_kb": 58,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.2
+  },
+  {
+   "file": "animations/tackling/slide_out.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 0.5,
+   "kb": 132,
+   "web_kb": 57,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.3
   },
   {
    "file": "players/boots/boots_black.glb",

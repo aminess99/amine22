@@ -791,15 +791,6 @@
   "in_repo": false,
   "web": "web/animations/locomotion/sprint_3.glb"
  },
- "animations/locomotion/sprint_max.glb": {
-  "kind": "animations",
-  "quality": "عالية: رسمها محرّك، وليست تسجيلاً",
-  "importance": "أساسية",
-  "license": "CC0 1.0",
-  "kb": 118.5,
-  "in_repo": false,
-  "web": "web/animations/locomotion/sprint_max.glb"
- },
  "animations/locomotion/tight_right.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
@@ -1150,6 +1141,24 @@
   "kb": 124.8,
   "in_repo": false,
   "web": "web/animations/tackling/guard_zigzag.glb"
+ },
+ "animations/tackling/slide_in.glb": {
+  "kind": "animations",
+  "quality": "عالية: رسمها محرّك، وليست تسجيلاً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 157.9,
+  "in_repo": false,
+  "web": "web/animations/tackling/slide_in.glb"
+ },
+ "animations/tackling/slide_out.glb": {
+  "kind": "animations",
+  "quality": "عالية: رسمها محرّك، وليست تسجيلاً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 132.1,
+  "in_repo": false,
+  "web": "web/animations/tackling/slide_out.glb"
  },
  "audio/ball/bounce1.ogg": {
   "kind": "audio",

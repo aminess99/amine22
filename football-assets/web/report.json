@@ -2,9 +2,9 @@
  "tools": "gltf-transform 4, meshoptimizer 1, ktx2-encoder 0.6 (Basis Universal)",
  "summary": {
   "animations": {
-   "files": 128,
-   "before_kb": 39733,
-   "after_kb": 12437
+   "files": 130,
+   "before_kb": 40023,
+   "after_kb": 12552
   },
   "players/boots": {
    "files": 6,
@@ -814,6 +814,18 @@
    "file": "animations/tackling/guard_zigzag.glb",
    "before_kb": 125,
    "after_kb": 38,
+   "textures": 0
+  },
+  {
+   "file": "animations/tackling/slide_in.glb",
+   "before_kb": 158,
+   "after_kb": 58,
+   "textures": 0
+  },
+  {
+   "file": "animations/tackling/slide_out.glb",
+   "before_kb": 132,
+   "after_kb": 57,
    "textures": 0
   },
   {
