@@ -6,7 +6,7 @@ const teamOf = t => typeof t === 'object' ? t : TEAMS[t];
 function begin(a, b, extra = {}, then) {
   const sid = STAD.pick(teamOf(a)), ready = W && STAD.now?.id === sid; Sound.start(); if (!ready) { mode = 'load'; ui.innerHTML = `<section class="home">${ART}<div class="side"><h1>صافرة</h1><p class="wait">جارٍ تجهيز الملعب…</p></div></section>`; }
   if (matchMedia('(pointer:coarse)').matches) { const d = document.documentElement; d.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); }
-  if (!ready) { const go = () => setTimeout(() => { if (world()) begin2(a, b, extra, then); }, 60); Promise.all([HUMAN.load(), STAD.load(sid), Promise.race([document.fonts?.load('40px Lalezar', 'صافرة') || 0, new Promise(r => setTimeout(r, 1500))]).catch(() => { })]).then(go, noAssets); return; }
+  if (!ready) { const go = () => setTimeout(() => { if (world()) begin2(a, b, extra, then); }, 60); Promise.all([HUMAN.load(), W || GFX.load(), STAD.load(sid), Promise.race([document.fonts?.load('40px Lalezar', 'صافرة') || 0, new Promise(r => setTimeout(r, 1500))]).catch(() => { })]).then(go, noAssets); return; }
   begin2(a, b, extra, then);
 }
 function begin2(a, b, extra = {}, then) {

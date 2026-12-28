@@ -10,8 +10,7 @@ let W, squad, m = null, mode = 'demo', paused = false, frames = [], rep = null, 
 const phone = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory || 8) <= 4, safe = load('safe', { low: false, run: false }); let crashed = false;
 if (safe.run) { crashed = true; safe.low = true; opt.q = 'low'; } /* لم تُغلق آخر مباراة بشكل طبيعي */
 const running = v => { safe.run = v; save('safe', safe); }; running(false);
-/* أربعة مستويات: lvl دقة المجسمات والخامات، pr دقة الشاشة، sh ظلال حقيقية، lod متى يُستعمل المجسم الكامل (ارتفاع اللاعب بالبكسل) */
-const QL = { low: { lvl: 0, mm: 7, pr: 1, sh: 0, lod: 420 }, med: { lvl: 1, mm: 13, pr: phone ? 1.6 : 1.25, sh: 0, lod: 190 }, high: { lvl: phone ? 1 : 2, mm: 23, pr: 2, sh: 1, lod: 120 }, ultra: { lvl: 2, mm: 23, pr: 2.6, sh: 2, lod: 0 } }; opt.q = { lite: safe.low ? 'low' : 'med', hi: 'high' }[opt.q] || opt.q; if (!QL[opt.q]) opt.q = phone ? 'med' : 'high'; const Q = () => QL[opt.q] || QL.med;
+/* مستويات الجودة في gfx.js */
 /* سقف الإطارات: يترك الإطار الذي جاء قبل موعده */
 const gate = { due: 0, ok(t, n) { if (!n) return true; const s = 1000 / n; if (t < this.due - 1.5) return false; this.due = Math.max(this.due + s, t - s / 2); return true; } };
 Sound.on = !opt.mute;
