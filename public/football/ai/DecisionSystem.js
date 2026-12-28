@@ -5,7 +5,7 @@ extend(class {
   aiBall(p, h) {
     if (p.wind) { this.setv(p, Math.sin(p.dd), Math.cos(p.dd), p.sp); return; }
     const T = p.team, s = this.dir[T], foes = this.act(1 - T), dg = hyp(PL * s - p.x, p.z), [no, nd] = this.near(p.x, p.z, foes), top = this.top(p) * .97; p.think -= h; p.hold = (p.hold || 0) + h;
-    if (p.think <= 0) { const D = this.human < 0 ? DIFF[2] : this.D; p.think = rnd(.16, .32) * D.think * (1.5 - p.rea * .6); if (this.decide(p, T, s, foes, dg, no, nd, D)) return; }
+    if (p.think <= 0) { const D = this.human < 0 ? DIFF[2] : this.D; p.think = rnd(.16, .32) * D.think * (1.5 - p.rea * .6) * (1 + CFG.player.fatigue.react * (1 - p.stam)); if (this.decide(p, T, s, foes, dg, no, nd, D)) return; }
     if (p.shield > 0) { p.shield -= h; this.shield(p, no, nd); return; }
     this.setv(p, Math.sin(p.dd), Math.cos(p.dd), p.boost > 0 ? top * 1.1 : nd > 2.2 || Math.cos(angd(Math.atan2(no.x - p.x, no.z - p.z), p.dd)) < .1 ? top * (this.plan(T).hold > .4 && nd > 5 && dg > 30 ? .8 : 1) : 6.6);
   }
@@ -40,14 +40,14 @@ extend(class {
     if (lx < -30 && nd < 2.2) see(.1 + (1 - p.com) * .12 + (lx < -42 ? .05 : 0) + (K.lead > 0 && K.final ? .04 : 0), 'clear');
     p.dd = ba; p.act = act; p.util = U;
     if (act === 'shot') { const q = this.shotPlan(p); p.hold = 0; this.strike(p, 1, Math.atan2(PL * s - p.x, q.az * 3.3 - p.z), () => this.shoot(p, q.pow, q.az, undefined, q.mod)); if (q.mod === 'power' && p.wind) p.wind.t += TUNE.shots.power.wind; return true; }
-    if (act === 'cross') { const { m, t } = cross; p.hold = 0; this.strike(p, t === 'lob' ? 2 : 0, Math.atan2(m.x - p.x, m.z - p.z), () => this.passTo(p, m, t)); return true; }
+    if (act === 'cross') { const { m, t } = cross; p.hold = 0; this.strike(p, t === 'lob' ? 2 : 0, Math.atan2(m.x - p.x, m.z - p.z), () => this.passTo(p, m, 'lob', undefined, undefined, undefined, false, t === 'pass' ? 'low' : '')); return true; }
     if (act === 'pass') {
       const m = best, k = kind, ax = k === 'through' ? (m.runTo && m.run > 0 ? m.runTo[0] : m.x + 9 * s) - p.x : m.x - p.x, az = k === 'through' ? (m.runTo && m.run > 0 ? m.runTo[1] : m.z) - p.z : m.z - p.z, l = hyp(ax, az) || 1; p.hold = 0; this.strike(p, k === 'lob' ? 2 : 0, Math.atan2(ax, az), () => {
         const q = k === 'through' ? this.throughSpot(p, m, ax / l, az / l, l, false) : null; this.passTo(p, m, k, ax / l, az / l, undefined, false, '', q && q.margin > -.35 ? q : null); m.gave = p;
         /* مرّر وتحرّك */ if (p.ln !== 'df' && lx > -10 && lx < 36 && p.stam > .4 && Math.random() < .5) { p.run = 1.7; p.runK = 'forward'; p.runTo = [clamp((lx + 13) * s, -49, 49), clamp(p.z + (m.z > p.z ? -4 : 4), -30, 30)]; p.call = 1; }
       }); return true;
     }
-    if (act === 'clear') { const q = rnd(-.6, .6), m = this.act(T).filter(o => o.ln === 'fw')[0]; p.hold = 0; this.strike(p, 2, Math.atan2(s, q), () => this.passTo(p, m || null, 'lob', s, q, 38)); return true; }
+    if (act === 'clear') { const q = Math.abs(p.z) > 9 ? Math.sign(p.z) * rnd(.1, .8) : rnd(-.7, .7); p.hold = 0; this.strike(p, 2, Math.atan2(s, q), () => this.clear(p, s, q)); return true; }
     if (act === 'shield') { p.shield = rnd(.3, .55); return false; } p.shield = 0;
     /* واحد ضد واحد: المراوغ يستعمل مهارته إن كان المدافع أمامه وعلى مسافة مناسبة */
     if (nd < 3 && nd > 1 && !behind && Math.random() < (.1 + Math.max(0, p.dri - .72) * 1.5) * (lx > -15 ? 1 : .25) * (K.phase === 'chance' || wide ? 1.3 : 1)) this.skill(p, Math.sin(ba), Math.cos(ba)); return false;

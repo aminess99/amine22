@@ -35,5 +35,5 @@ extend(class {
     for (const t of [0, 1]) { const p = this.chase[t][0]; if (p) p.win = b.owner ? 0 : this.chance(p, this.chase[1 - t][0]); }
   }
   /* زمن رد الفعل البشري: لا يعرف اللاعب بركلة جديدة إلا بعد لحظة تحددها صفته وصعوبة الخصم */
-  blind(p) { const R = CFG.player.reaction, k = this.hum(p.team) || this.human < 0 ? .85 : this.D.react * 3.4; return (this.ball.t0 || 0) < (R.slow - (R.slow - R.fast) * p.rea) * k; }
+  blind(p) { const R = CFG.player.reaction, k = this.hum(p.team) || this.human < 0 ? .85 : this.D.react * 3.4; return (this.ball.t0 || 0) < (R.slow - (R.slow - R.fast) * p.rea) * (1 + CFG.player.fatigue.react * (1 - p.stam)) * k; }
 });

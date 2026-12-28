@@ -1,9 +1,10 @@
 /* حالة التطبيق والإعدادات المحفوظة وتجهيز الفريقين */
 const $ = i => document.getElementById(i), ui = $('ui'), hud = $('hud');
 const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem('saf-' + k) || '{}')); } catch { return d; } }, save = (k, v) => { try { localStorage.setItem('saf-' + k, JSON.stringify(v)); } catch { } };
-const opt = load('opt', { a: 0, b: 8, diff: 1, half: 120, form: '4-3-3', cam: 'wide', camc: null, intro: true, mm: true, mute: false, q: '', fps: 60, light: 'auto', wx: 'auto', stad: 'auto', voice: 'ar', music: true, style: 'balanced', press: 1, line: 1, mark: 1, hand: false, assist: 1, asw: 'lvl', bsize: 1, sens: 1, stick: 'float', pos: {}, more: 0, blang: 'ar', padv: 0 }), cupS = load('cup', { on: false });
+const opt = load('opt', { a: 0, b: 8, diff: 1, half: 120, form: '4-3-3', cam: 'wide', camc: null, intro: true, mm: true, mute: false, q: '', fps: 60, light: 'auto', wx: 'auto', stad: 'auto', voice: 'ar', music: true, style: 'balanced', press: 1, line: 1, mark: 1, hand: true, hv: 0, assist: 1, asw: 'lvl', bsize: 1, sens: 1, stick: 'float', pos: {}, more: 0, blang: 'ar', padv: 0 }), cupS = load('cup', { on: false });
 const pick = a => a[Math.random() * a.length | 0], shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 if (opt.padv !== 2) { opt.pos = {}; opt.padv = 2; opt.stad = 4; opt.light = 'day'; save('opt', opt); } /* 2.7: شكل الأزرار تغيّر فالأماكن القديمة لا تناسبه، والملعب الجديد يظهر أولاً */
+if (opt.hv !== 1) { opt.hand = true; opt.hv = 1; save('opt', opt); } /* 2.9: لمسة اليد جزء من القوانين. يمكن إيقافها من الإعدادات */
 let W, squad, m = null, mode = 'demo', paused = false, frames = [], rep = null, demoT = 0, slow = 0, cupGame = false, recStop = 0;
 /* الهواتف: لا رسوم ثلاثية الأبعاد في القائمة، ونسخة أخف داخل المباراة */
 const phone = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory || 8) <= 4, safe = load('safe', { low: false, run: false }); let crashed = false;

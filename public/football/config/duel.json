@@ -4,5 +4,7 @@
   "stand": 0.3, "slide": 0.55,
   "rate": 2.3, "rateUser": 0.9, "ratePress": 2.5, "rateJockey": 1.2,
   "shoulder": { "min": 5, "str": 0.55, "lose": 0.45, "foul": 0.4 },
+  "stumble": { "min": 11.3, "fall": 14, "bal": 2.4, "stun": 0.55 },
+  "brave": { "far": 6.5, "side": 1.7, "base": 0.22, "awr": 0.55, "reach": 0.95, "stop": 0.6 },
   "air": { "height": 0.035, "str": 0.4, "timing": 0.5, "pos": 0.35 }
 }

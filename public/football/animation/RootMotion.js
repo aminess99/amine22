@@ -1,7 +1,7 @@
 /* Root motion: الحركة المسجلة تحدد كم يتحرك الجسم وهي تعمل. الأرقام في config/root.json، والحساب نفسه على الهاتف والخادم.
    carry: السرعة تُضرب في نسبة المنحنى بين لحظتين، فلا نحتاج إلى حفظ سرعة البداية ولا إلى إرسالها عبر الشبكة.
    aim: المنحنى يُضرب في السرعة التي يطلبها اللاعب، فيبقى التحكم له أثناء الركلة والمهارة. */
-const ROOTC = { [AN.slide]: ['slide'], [AN.dive]: ['dive', 'savehi', 'savelo'], [AN.fall]: ['fall', 'roll', 'slip'] }, ROOTA = { [AN.kick]: ['pass', 'shot', 'loft'], [AN.spin]: ['spin', 'step', 'feint', 'drag', 'double', 'spin', '', 'fake'] };
+const ROOTC = { [AN.slide]: ['slide'], [AN.dive]: ['dive', 'savehi', 'savelo'], [AN.fall]: ['fall', 'roll', 'slip'] }, ROOTA = { [AN.kick]: ['pass', 'shot', 'loft'], [AN.spin]: ['spin', 'step', 'feint', 'drag', 'double', 'spin', '', 'fake', 'sole', 'nut'] };
 const rootAt = (a, t) => { const x = clamp(t / CFG.root.step, 0, a.length - 1), i = Math.min(a.length - 2, Math.floor(x)); return a[i] + (a[i + 1] - a[i]) * (x - i); };
 extend(class {
   rootName(p) { const L = ROOTC[p.an]; return L ? L[p.mv] || L[0] : p.an === AN.poke && p.tk ? 'poke' : ''; }

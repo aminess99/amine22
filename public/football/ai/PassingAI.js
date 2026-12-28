@@ -56,11 +56,14 @@ extend(class {
       tx = clamp(tx, -PL + 1, PL - 1); tz = clamp(tz, -PW + .8, PW - .8);
     } else { tx = p.x + ax * ideal; tz = p.z + az * ideal; }
     let dx = tx - b.x, dz = tz - b.z, d = hyp(dx, dz) || 1;
-    const e = gauss() * (1.12 - p.pas) * (type === 'lob' ? .22 : .16) * (this.pressure(p) < 1.6 ? 1 + (1.55 - p.com) * .75 : 1) * CFG.ball.pass.err * (this.hum(p.team) ? AST(this.U[p.team].help).passErr : 1) * (p.weak ? 1 + (TUNE.foot.pass - 1) * (1.7 - p.wf) / .9 : 1) * (spot ? .7 : 1), c = Math.cos(e), n = Math.sin(e);
+    const e = gauss() * (1.12 - p.pas) * (type === 'lob' ? .22 : .16) * (this.pressure(p) < 1.6 ? 1 + (1.55 - p.com) * .75 : 1) * (1 + CFG.player.fatigue.pass * (1 - p.stam)) * CFG.ball.pass.err * (this.hum(p.team) ? AST(this.U[p.team].help).passErr : 1) * (p.weak ? 1 + (TUNE.foot.pass - 1) * (1.7 - p.wf) / .9 : 1) * (spot ? .7 : 1), c = Math.cos(e), n = Math.sin(e);
     [dx, dz] = [(dx * c - dz * n) / d, (dx * n + dz * c) / d];
+    /* العرضية من الطرف: مقوسة بحسب القدم. اليمنى تلفها إلى يسار الممرر، واليسرى بالعكس. وlow: أرضية سريعة أمام المرمى */
+    const X = CFG.ball.cross, lx = b.x * s, wing = type === 'lob' && p.i && !thr && Math.abs(b.z) > X.wide && lx > X.deep && tx * s > 33 && Math.abs(tz) < 16;
+    if (type === 'lob' && mod === 'low') { const v = Math.min(CFG.ball.pass.max, rollV(d, 9.2) * X.low); this.kick(p, dx * v, rnd(0, .8), dz * v, 'pass', m, v / BR * .6); this.ball.cross = this.ball.kick; return; }
     if (thr) { d = Math.min(d, 24); b.y = 2; const [vx, vy, vz] = loftBall(b, b.x + dx * d, .8, b.z + dz * d, clamp(d / 13, .5, 1.5), -8); this.kick(p, vx, vy, vz, 'lob', m, -8); return; }
     if (type === 'through' && mod === 'chip') { const t = spot ? clamp(d / 16.5, .95, 2.5) : clamp(d / 17, .95, 2.5), [vx, vy, vz] = loftBall(b, b.x + dx * d, BR, b.z + dz * d, t, -30); this.kick(p, vx, vy, vz, 'lob', m, -30); return; }
-    if (type === 'lob') { d = clamp(d, 8, 55); const box = m && (PL - tx * s) < 16 && Math.abs(tz) < 14, [vx, vy, vz] = loftBall(b, b.x + dx * d, box && d > 13 ? 1.75 : BR, b.z + dz * d, clamp(d / 17.5, .85, 2.6), -22); this.kick(p, vx, vy, vz, 'lob', m, -22); return; }
+    if (type === 'lob') { d = clamp(d, 8, 55); const box = m && (PL - tx * s) < 16 && Math.abs(tz) < 14, [vx, vy, vz] = loftBall(b, b.x + dx * d, box && d > 13 ? 1.75 : BR, b.z + dz * d, clamp(d / 17.5, .85, 2.6), -22, wing ? X.curl * p.side : 0); this.kick(p, vx, vy, vz, 'lob', m, -22, wing ? X.curl * p.side : 0); if (wing) this.ball.cross = this.ball.kick; return; }
     /* شبه مساعدة: القوة التي ضغطتها تسرّع التمريرة أو تبطئها حول القوة المناسبة */
     const mix = !free && m && ideal && this.hum(p.team) ? AST(this.U[p.team].help).powMix : 0, v = Math.min(CFG.ball.pass.max, rollV(d, spot ? spot.arr : type === 'through' ? 4.4 : free ? 6.5 : 9.2) * (mod === 'power' ? TUNE.passHard : 1) * (mix > 0 && mix < 1 ? 1 + mix * clamp((ideal - d) / d, -.4, .6) * .45 : 1)); this.kick(p, dx * v, 0, dz * v, 'pass', m, v / BR * .75);
   }

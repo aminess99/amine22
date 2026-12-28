@@ -5,12 +5,15 @@ extend(class {
     if (this.state === 'pen') { this.penCmd(a, pow, t, mod); return; }
     const p = u.ctl, b = this.ball; if (!p) return;
     const mine = b.owner === p && this.state === 'play' || this.state === 'set' && this.sp.taker === p;
+    if (a === 'quick') { if (this.state === 'dead' && this.pend.quick && this.pend.team === t) this.pend.want = true; return; }
     if (a === 'dash') { if (this.state === 'play') this.dash(p); return; }
     if (mine) { this.exec(p, a, pow, mod); return; }
     if (this.state !== 'play') return;
     if (a === 'switch') { this.switchCtl(true, t); return; }
     if (a === 'slide' && !b.owner?.i && b.owner) return;
     if (a === 'slide') { if (b.lastTeam !== t || b.owner && b.owner.team !== t) this.slide(p); return; }
+    /* كرة حرة أو عالية قرب مرمانا: «تدخل» يبعدها من أول لمسة */
+    if (a === 'clear' || a === 'tackle' && !b.owner && b.x * this.dir[t] < -22 && hyp(b.x - p.x, b.z - p.z) < 8) { if (!b.owner) u.buf = { a: 'clear', pow, mod, t: .9 }; return; }
     if (a === 'tackle') { if (b.lastTeam !== t || b.owner && b.owner.team !== t) this.tackle(p); return; }
     if (['pass', 'through', 'lob', 'shoot'].includes(a)) u.buf = { a, pow, mod, t: .9 };
   }
@@ -28,6 +31,7 @@ extend(class {
         this.strike(p, 1, null, () => this.shoot(p, pow, az, undefined, mod, aim), Math.atan2(PL * s - b.x, (aim ?? (az ? Math.sign(az) * 2.6 : 0)) - b.z)); if (mod === 'power' && p.wind) p.wind.t += TUNE.shots.power.wind;
       }
     }
+    else if (a === 'clear') { if (p.an === AN.hold || set) this.strike(p, 2, null, () => this.pass(p, x, z, .9, 'lob'), Math.atan2(x, z)); else { const s = this.dir[p.team]; if (I.mag < .25) { x = s; z = Math.sign(p.z || 1) * .45; } this.strike(p, 2, null, () => this.clear(p, x, z), Math.atan2(x, z)); } }
     else if (a === 'skill') this.skill(p, x, z, mod);
     else if (a === 'pass' || a === 'through' || a === 'lob') this.strike(p, a === 'lob' ? 2 : 0, null, () => this.pass(p, x, z, pow, a, mod), Math.atan2(x, z));
   }

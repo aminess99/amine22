@@ -1,5 +1,5 @@
 // غرفة مباراة: الخادم وحده يحسبها. الهاتف يرسل اتجاه العصا والأزرار فقط، ولا يستطيع إرسال موقع أو نتيجة.
-const E = require('./engine'), H = 1 / 60, AWAY = 30, LAG_MAX = .2, CMDS = new Set(['pass', 'shoot', 'through', 'lob', 'skill', 'slide', 'switch', 'tackle', 'dash']), MODS = new Set(['power', 'curve', 'chip', 'low', 'one', 'f', 'b', 'l', 'r']);
+const E = require('./engine'), H = 1 / 60, AWAY = 30, LAG_MAX = .2, CMDS = new Set(['pass', 'shoot', 'through', 'lob', 'skill', 'slide', 'switch', 'tackle', 'dash', 'clear', 'quick']), MODS = new Set(['power', 'curve', 'chip', 'low', 'one', 'f', 'b', 'l', 'r']);
 const elo = (a, b, s) => { const d = Math.round(32 * (s - 1 / (1 + 10 ** ((b - a) / 400)))); return [Math.max(100, a + d), Math.max(100, b - d)]; };
 let nid = 1;
 class Room {

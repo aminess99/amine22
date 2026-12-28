@@ -1,6 +1,9 @@
 {
   "_": "التمرير والتسديد. passErr وshotErr مضاعفان للخطأ: أصغر = أدق",
   "pass": { "err": 1, "max": 25, "arrive": 9.2, "through": 4.4, "pressed": 1.25 },
-  "shot": { "err": 1, "base": 16, "power": 18, "head": 13, "headPower": 5, "volley": { "v": 1.04, "err": 1.45 } },
+  "shot": { "err": 1, "base": 16, "power": 18, "head": 13, "headPower": 5, "volley": { "v": 1.04, "err": 1.45 }, "half": { "v": 1.09, "err": 1.3 }, "first": { "v": 1.05, "err": 1.14 }, "contact": { "side": 9, "top": 8, "loss": 0.05 } },
+  "cross": { "curl": 46, "wide": 13, "deep": 24, "low": 1.25 },
+  "clear": { "min": 30, "max": 46, "t": 2.3 },
+  "net": { "depth": 1.95, "give": 0.16 },
   "decide": { "shot": 1, "pass": 1, "risk": 0.62, "noise": 0.055, "min": 0.075 }
 }

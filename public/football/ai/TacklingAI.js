@@ -4,6 +4,19 @@ extend(class {
   edge(o, p) { const W = CFG.duel.weights; return W.def * ((o.def + o.awr) / 2 - p.dri) + W.str * (o.str - p.str) + W.bal * (o.bal - p.bal) + W.speed * clamp((o.sp - p.sp) / 9, -.5, .5) * .5 + W.tired * (o.stam - p.stam) * .5 - (p.boost > 0 ? W.body : 0); }
   /* احتمال نجاح الافتكاك: ما سبق مع زاوية التدخل، وتوقيته: أسهل حين تبتعد الكرة عن القدم */
   duel(o, p, kind = 'stand') { const W = CFG.duel.weights, f = Math.cos(angd(Math.atan2(o.x - p.x, o.z - p.z), p.rot)); return 1 / (1 + Math.exp(-(CFG.duel[kind] + 3 * this.edge(o, p) + W.angle * (f > .2 ? .9 : f > -.4 ? .2 : -1.1) + W.timing * clamp((this.po.gap - .5) * 2.2, -.4, 1.2) + (p.dash > 0 ? .45 : 0) - (p.shield > 0 ? .5 : 0)))); }
+  /* إبعاد الكرة عن الخطر: بعيداً وعالياً، والدقة لا تهم */
+  clear(p, x, z, head = false) {
+    const b = this.ball, s = this.dir[p.team], C = CFG.ball.clear; if (x * s < .15) x = .15 * s; const e = gauss() * .22 * (1.5 - p.com), a = Math.atan2(x, z) + e, d = head ? rnd(13, 19) : rnd(C.min, C.max) * (.8 + p.str * .25), X = clamp(b.x + Math.sin(a) * d, 2 - PL, PL - 2), Z = b.z + Math.cos(a) * d;
+    const [vx, vy, vz] = loftBall(b, X, BR, Z, head ? 1.35 : C.t, head ? 0 : -16); this.kick(p, vx, vy, vz, head ? 'head' : 'clear', null, head ? 0 : -16); this.on('clear', p);
+  }
+  /* مدافع قريب أمام المسدد يرمي جسمه في خط التسديدة */
+  brave(p, z) {
+    const B = CFG.duel.brave, b = this.ball, s = this.dir[p.team], dx = PL * s - b.x, dz = z - b.z, L = hyp(dx, dz) || 1, fx = dx / L, fz = dz / L;
+    for (const o of this.field(1 - p.team)) {
+      if (o.an || o.stun > 0 || o.tk) continue; const u = (o.x - b.x) * fx + (o.z - b.z) * fz; if (u < .9 || u > B.far) continue; const w = (o.x - b.x) * -fz + (o.z - b.z) * fx, k = Math.abs(w); if (k > B.side || Math.random() > B.base + (o.awr - .6) * B.awr + (o.agg - .7) * .3 - (1 - o.stam) * .15) continue;
+      this.anim(o, AN.poke, w > 0 === Math.cos(o.rot) * -fz - Math.sin(o.rot) * fx > 0 ? -1 : 1); o.blk = b.kick; const v = Math.min(3.4, k * 5) * Math.sign(w || 1); o.vx = o.vx * .4 + fz * v; o.vz = o.vz * .4 - fx * v; return;
+    }
+  }
   /* تراجع واحتواء: يبقى بين حامل الكرة والمرمى ووجهه للكرة. وإن كان بعيداً عنه وقف في خط التمرير إلى أخطر خصم */
   contain(p, o, I, top) {
     const J = TUNE.jockey, s = this.dir[p.team], gx = -PL * s, d = hyp(gx - o.x, o.z) || 1, dd = hyp(o.x - p.x, o.z - p.z), ax = (gx - o.x) / d, az = -o.z / d; p.look = true;

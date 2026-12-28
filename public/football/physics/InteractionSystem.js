@@ -23,18 +23,19 @@ extend(class {
       if (!p.i && p.an === AN.dive) continue;
       const tgt = b.target === p, reach = tgt ? 1.05 : .8; if (d > reach || b.y > 2.45) continue;
       if (b.y > 1.35) { if (p.tried === b.kick || v > 24 || !this.wantsHead(p)) continue; const X = CFG.duel.air, w = d + rnd(0, .5) - (p.tall * X.height + p.str * X.str) - (p.an === AN.head && Math.abs(p.at - .3) < .14 ? X.timing : 0) - (p.ln === 'df' && p.x * this.dir[p.team] < 0 ? p.awr : p.pos) * X.pos; if (w < cd) { cd = w; c = p; } continue; }
-      if (p.team !== b.lastTeam && !tgt && b.kind !== 'loose' && v > 5) { const cut = this.U[p.team].inp.jock && p === this.U[p.team].ctl ? TUNE.jockey.cut : 1; if (p.tried === b.kick) continue; if (d > Math.min(.8, .62 * cut)) continue; p.tried = b.kick; const shot = b.isShot === b.kick, ch = shot ? .5 : cut * clamp(1.15 - v * .034, .3, .95) * (this.hum(p.team) || this.human < 0 ? .85 : [.35, .5, .68, .85][this.cfg.diff]); if (Math.random() > ch) continue; if (shot || v > 19) { this.deflect(p); return; } }
+      if (p.team !== b.lastTeam && !tgt && b.kind !== 'loose' && v > 5) { const cut = this.U[p.team].inp.jock && p === this.U[p.team].ctl ? TUNE.jockey.cut : 1; if (p.tried === b.kick) continue; const shot = b.isShot === b.kick, blk = shot && p.blk === b.kick; if (d > (blk ? CFG.duel.brave.reach : Math.min(.8, .62 * cut))) continue; p.tried = b.kick; const ch = blk ? CFG.duel.brave.stop : shot ? .5 : cut * clamp(1.15 - v * .034, .3, .95) * (this.hum(p.team) || this.human < 0 ? .85 : [.35, .5, .68, .85][this.cfg.diff]); if (Math.random() > ch) continue; if (shot || v > 19) { this.deflect(p); return; } }
       else if (v > 21 && !tgt) continue;
       if (d < cd) { cd = d; c = p; }
     }
     if (c && this.cfg.hand && this.handball(c, v)) return;
     if (!c) return; if (b.y > 1.35) this.header(c); else if (!this.volley(c, v)) this.gain(c);
   }
-  /* تسديدة طائرة: كرة في الهواء بين الركبة والصدر، وأمر تسديد منتظر أو مهاجم أمام المرمى */
+  /* تسديدة طائرة: كرة في الهواء بين الركبة والصدر. ونصف طائرة: يضربها لحظة ارتدادها من العشب. وأمر تسديد منتظر أو مهاجم أمام المرمى */
   volley(p, v) {
-    const b = this.ball, u = this.U[p.team], hu = this.hum(p.team) && p === u.ctl, q = hu ? u.buf : null, s = this.dir[p.team], d = hyp(PL * s - p.x, p.z); if (b.y < .38 || !p.i || b.flags && b.flags.has(p.id) && b.lastTeam === p.team || d > (hu ? 30 : 17)) return false;
+    const b = this.ball, u = this.U[p.team], hu = this.hum(p.team) && p === u.ctl, q = hu ? u.buf : null, s = this.dir[p.team], d = hyp(PL * s - p.x, p.z), half = b.y >= .16 && b.y < .6 && b.vy > .7 && this.t - (b.bt ?? -9) < .24; if (!p.i || b.flags && b.flags.has(p.id) && b.lastTeam === p.team || d > (hu ? 30 : 17)) return false;
+    if (b.y < .38 && !half) return (hu ? !!q && q.a === 'shoot' : p.sho > .78 && !p.stun) && (b.vy < -1.5 || b.y < .16 && b.vy > .7 && this.t - (b.bt ?? -9) < .1); /* هابطة وقريبة من العشب: ينتظر ارتدادها بدل أن يوقفها */
     if (hu ? !q || q.a !== 'shoot' : p.stun > 0 || Math.random() > .35 + p.sho * .5) return false; if (hu) u.buf = null; if (b.passBy && b.passBy.team === p.team && b.passBy !== p) { this.stats[p.team].ok++; p.assist = b.passBy; } p.side = this.footFor(p, Math.atan2(PL * s - p.x, -p.z)); this.anim(p, AN.kick, p.side); p.mv = 1; p.at = HIT[1]; p.wound = true;
-    const I = u.inp; this.shoot(p, hu ? clamp(q.pow, .25, .9) : rnd(.4, .65), hu ? (I.mag > .25 ? I.z : null) : rnd(.5, .95) * (Math.random() < .5 ? 1 : -1), undefined, 'volley'); p.wound = false; this.on('volley', p); return true;
+    const I = u.inp; this.shoot(p, hu ? clamp(q.pow, .25, .9) : rnd(.4, .65), hu ? (I.mag > .25 ? I.z : null) : rnd(.5, .95) * (Math.random() < .5 ? 1 : -1), undefined, half ? 'half' : 'volley'); p.wound = false; this.on(half ? 'half volley' : 'volley', p); return true;
   }
   /* لمسة اليد (قاعدة اختيارية): كرة سريعة تصيب الذراع بعيداً عن الجسم. القرار من مكان الكرة لحظة اللمس */
   handball(p, v) {

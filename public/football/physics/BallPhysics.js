@@ -12,7 +12,7 @@ const smooth01 = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 *
 const AN = { run: 0, kick: 1, slide: 2, dive: 3, head: 4, party: 5, throwin: 6, hold: 7, poke: 8, fall: 9, spin: 10, sad: 11, cut: 12, hop: 13, bump: 14, knee: 15, punch: 16, card: 17 };
 const ANLEN = [0, .5, .95, 1.25, .7, 99, 99, 99, .4, 1.1, .5, 99, .36, .52, .46, 99, .7, 2.7];
 /* لحظة ملامسة القدم للكرة وطول الحركة: 0 تمريرة بباطن القدم، 1 تسديدة، 2 كرة مرفوعة */
-const HIT = [.13, .2, .18], KLEN = [.44, .64, .58], SLEN = [.52, .56, .46, .5, .42, .52, .5, .46];
+const HIT = [.13, .2, .18], KLEN = [.44, .64, .58], SLEN = [.52, .56, .46, .5, .42, .52, .5, .46, .46, .44], STUMBLE = .8;
 
 /* ---------- فيزياء الكرة ----------
    سحب الهواء ∝ مربع السرعة، قوة ماغنوس من الدوران (wx, wy, wz)، ارتداد باحتكاك يبادل الدوران والسرعة، انزلاق ثم دحرجة. كرة جوفاء: I = ⅔ m r² */
@@ -57,13 +57,13 @@ function aimBall(b0, x, y, z, v, top, side) {
   }
   return [fx * v - fz * lat, vy, fz * v + fx * lat];
 }
-/* كرة مرفوعة تهبط عند النقطة بارتفاع y بعد زمن t */
-function loftBall(b0, x, y, z, t, top) {
-  const dx = x - b0.x, dz = z - b0.z, d = hyp(dx, dz) || .1, fx = dx / d, fz = dz / d; let v = d / t * 1.1, vy = (y - b0.y + GRAV * t * t / 2) / t;
+/* كرة مرفوعة تهبط عند النقطة بارتفاع y بعد زمن t. side: دوران جانبي يقوّسها، ويُصحَّح الاتجاه حتى تصل إلى النقطة نفسها */
+function loftBall(b0, x, y, z, t, top, side = 0) {
+  const dx = x - b0.x, dz = z - b0.z, d = hyp(dx, dz) || .1, fx = dx / d, fz = dz / d; let v = d / t * 1.1, vy = (y - b0.y + GRAV * t * t / 2) / t, lat = 0;
   for (let i = 0; i < 8; i++) {
-    const b = { x: b0.x, y: b0.y, z: b0.z, vx: fx * v, vy, vz: fz * v, ...spinOf(fx, fz, top, 0) }; let T = 0, B = 0; const H = { bounce() { B = 1; }, sub: () => B };
+    const b = { x: b0.x, y: b0.y, z: b0.z, vx: fx * v - fz * lat, vy, vz: fz * v + fx * lat, ...spinOf(fx, fz, top, side) }; let T = 0, B = 0; const H = { bounce() { B = 1; }, sub: () => B };
     while (T < 5 && !B && (b.vy > 0 || b.y > Math.max(y, BR + .01))) { stepBall(b, 1 / 90, H); T += 1 / 90; }
-    const g = (b.x - b0.x) * fx + (b.z - b0.z) * fz; v *= clamp(d / (g || .1), .6, 1.6); vy += clamp((t - T) * GRAV / 2, -3, 3); if (Math.abs(g - d) < .1 && Math.abs(t - T) < .03) break;
+    const g = (b.x - b0.x) * fx + (b.z - b0.z) * fz; v *= clamp(d / (g || .1), .6, 1.6); vy += clamp((t - T) * GRAV / 2, -3, 3); let el = 0; if (side) { el = (b.z - b0.z) * fx - (b.x - b0.x) * fz; lat -= el / T; } if (Math.abs(g - d) < .1 && Math.abs(t - T) < .03 && Math.abs(el) < .1) break;
   }
-  return [fx * v, vy, fz * v];
+  return [fx * v - fz * lat, vy, fz * v + fx * lat];
 }

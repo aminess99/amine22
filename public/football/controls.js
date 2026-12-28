@@ -4,8 +4,10 @@ const st = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, keys = {}, held = {};
 const BT = ['shoot', 'pass', 'through', 'lob', 'sprint', 'skill', 'dash'];
 /* كل زر: [الاسم، بالإنجليزية، الأمر، السحبات، إضافي؟]. الأمر: ~ شحن قوة ثم تنفيذ عند رفع الإصبع، + يعمل ما دام مضغوطاً، وغير ذلك فوراً.
    السحبات (u أعلى، d أسفل، l r الجانبان، D أسفل بعيداً): كلمة = نوع اللعبة، > أمر آخر عند الرفع، ! أمر فوري، + يعمل أثناء السحب */
-const SH = { l: 'curve', r: 'curve', u: 'chip', d: 'low', D: 'power' }, PS = { u: '>lob', d: 'power', l: 'one', r: 'one' }, HIGH = ['عالية', 'Lofted', 'lob~', , 1], RUN = ['اندفاع', 'Dash', '+sprint', { l: '!skill', r: '!skill', u: '!skill', d: '!skill' }];
-const ATT = { shoot: ['تسديد', 'Shoot', 'shoot~', SH], through: ['بينية', 'Through', 'through~', { u: 'chip', d: 'power' }], pass: ['تمرير', 'Pass', 'pass~', PS], sprint: RUN, lob: HIGH, skill: ['مهارة', 'Skill', 'skill', , 1], dash: ['انطلاقة', 'Burst', 'dash', , 1] };
+const SH = { l: 'curve', r: 'curve', u: 'chip', d: 'low', D: 'power' }, PS = { u: '>lob', d: 'power', l: 'one', r: 'one' }, HIGH = ['عالية', 'Lofted', 'lob~', , 1], AIR = ['عالية', 'Lofted', 'lob~', { d: 'low' }, 1], RUN = ['اندفاع', 'Dash', '+sprint', { l: '!skill', r: '!skill', u: '!skill', d: '!skill' }];
+const ATT = { shoot: ['تسديد', 'Shoot', 'shoot~', SH], through: ['بينية', 'Through', 'through~', { u: 'chip', d: 'power' }], pass: ['تمرير', 'Pass', 'pass~', PS], sprint: RUN, lob: AIR, skill: ['مهارة', 'Skill', 'skill', , 1], dash: ['انطلاقة', 'Burst', 'dash', , 1] };
+/* الكرة معنا في ثلثنا الدفاعي: «تسديد» يصير «إبعاد» */
+const OWN = { ...ATT, shoot: ['إبعاد', 'Clear', 'clear'] }, QUICK = { pass: ['تنفيذ سريع', 'Quick', 'quick'] };
 const DEF = { shoot: ['تدخل', 'Tackle', 'tackle', { d: '!slide', l: '!slide', r: '!slide', u: '!slide' }], through: ['مواجهة', 'Match-up', '+jock'], pass: ['ضغط', 'Pressure', '+press', { u: '+double' }], lob: ['تبديل', 'Switch', 'switch'], sprint: ['اندفاع', 'Dash', '+sprint'], skill: ['انزلاق', 'Slide', 'slide', , 1], dash: ['ثنائي', 'Double', '+double', , 1] };
 /* الكرات الثابتة: لكل نوع أزراره */
 const LONG = n => [...n, 'lob~'], SETS = {
@@ -21,10 +23,13 @@ const WAIT = { through: DEF.through, pass: ['ضغط', 'Pressure', '+press'], lob
 const PEN = { shoot: ['تسديد', 'Shoot', 'shoot~', { u: 'chip', d: 'low', D: 'power' }] }, KEEP = { shoot: ['عالياً', 'High', 'kh'], pass: ['يسار', 'Left', 'kl'], sprint: ['يمين', 'Right', 'kr'] }, NONE = {};
 const FN = { curve: 'مقوسة', chip: 'ساقطة', low: 'أرضية', power: 'قوية', one: 'مرّر وانطلق', '>lob': 'عالية' }, FE = { curve: 'Curl', chip: 'Chip', low: 'Low', power: 'Power', one: 'One-two', '>lob': 'Lofted' };
 let set = null; const attacking = () => { const b = m.ball; if (m.cfg.solo) return true; return b.owner ? b.owner.team === 0 : b.lastTeam === 0; };
+const ownThird = () => { const x = m.ball.x * (m.dir[0] || 1); return !m.cfg.solo && x < (set === OWN ? -21 : -25); };
 const setPad = (type, team) => team !== 0 ? WAIT : type === 'freekick' ? Math.hypot(52.5 * m.dir[0] - m.ball.x, m.ball.z) > 38 ? SETS.far : SETS.freekick : SETS[type] || SETS.far;
 function padFor() {
   if (m.state === 'pen') { const Q = m.pen; return !Q || Q.ph === 'fly' || Q.ph === 'done' ? NONE : Q.human ? PEN : Q.keep ? KEEP : NONE; }
-  if (m.state === 'set' && m.sp) return setPad(m.sp.type, m.sp.team); if (m.state !== 'play' && !m.cfg.solo) return NONE; return attacking() ? ATT : DEF;
+  if (m.state === 'set' && m.sp) return setPad(m.sp.type, m.sp.team); if (m.state === 'dead') return m.dq && m.dq.quick && m.dq.team === 0 && !m.dq.sent ? QUICK : NONE; if (m.state !== 'play' && !m.cfg.solo) return NONE; if (!attacking()) return DEF;
+  /* لا يتبدل معنى الزر وإصبعك عليه */
+  const own = ownThird() ? OWN : ATT; return own !== set && (set === ATT || set === OWN) && Object.keys(held).some(k => k !== 'sprint') ? set : own;
 }
 function pads() { const s = padFor(); if (s !== set) fillPads(s); }
 const shown = q => !!q && (!q[4] || !!opt.more), label = q => q[opt.blang === 'en' ? 1 : 0];
@@ -44,7 +49,7 @@ const live = () => m && mode === 'play' && !paused && !rep && !view && !cine.k;
 const down = k => {
   if (!live() || held[k] !== undefined) return; const a = act(k); if (!a) return; Sound.start(); held[k] = 0; $('b-' + k).classList.add('dn');
   if (a[0] === 'k') { if (a === 'kh') kd.y = kd.y ? 0 : -1; else { const x = a === 'kr' ? 1 : -1; kd.x = kd.x === x ? 0 : x; } for (const q of ['shoot', 'pass', 'sprint']) $('b-' + q).classList.toggle('lock', { kh: kd.y < 0, kl: kd.x < 0, kr: kd.x > 0 }[act(q)] || false); }
-  else if (!/[~+]/.test(a)) m.cmd(a);
+  else if (!/[~+]/.test(a)) { m.cmd(a); if (a === 'quick' && m.dq) { m.dq.sent = true; toast('تنفيذ سريع', 700); } }
   if (k === 'sprint' && a === '+sprint') { const now = performance.now() / 1000; if (now - tapT < TUNE.pad.dbl) { m.cmd('dash'); tapT = -9; } else tapT = now; } /* لمستان على الاندفاع: انطلاقة */
 };
 const up = k => { const b = $('b-' + k); b.dataset.f = ''; if (held[k] === undefined) { delete dg[k]; return; } const t = held[k], a = act(k), w = flick(k); delete held[k]; delete dg[k]; b.classList.remove('dn'); if (!m || paused || rep || cine.k) return; if (a.endsWith('~')) { const v = power(t, k); if (w[0] === '>') m.cmd(w.slice(1), v); else m.cmd(a.slice(0, -1), v, undefined, w); } };
@@ -82,6 +87,6 @@ function input(h) {
   const rx = x, ry = y, I = m.inp, d = m.dir[0] || 1; [x, y] = shape(x, y, h); I.sx = x; I.sy = y; I.mag = Math.min(1, Math.hypot(x, y)); if (tall()) { I.x = -y * d; I.z = x * d; } else { I.x = x; I.z = y; }
   for (const q in held) held[q] += h; const on = n => { for (const q in held) if (act(q) === '+' + n || flick(q) === '+' + n) return true; return false; }; I.sprint = on('sprint'); I.press = on('press'); I.double = on('double'); I.jock = on('jock');
   const c = charging(), P = $('pow'); P.style.opacity = c ? 1 : 0; if (c) { P.firstElementChild.style.width = c.v * 100 + '%'; P.className = c.a === 'shoot' && c.v > .9 ? 'hi' : ''; P.lastElementChild.textContent = (opt.blang === 'en' ? FE : FN)[c.w] || ''; $('b-' + c.k).style.setProperty('--p', c.v.toFixed(3)); }
-  { const p = m.ctl; $('b-dash').classList.toggle('cool', set === ATT && !!p && (p.dashCd > 0 || p.stam < TUNE.dash.min)); $('b-skill').classList.toggle('cool', set === ATT && !!p && p.skillCd > 0); $('b-sprint').classList.toggle('cool', act('sprint') === '+sprint' && !!p && p.stam < TUNE.dash.min); }
+  { const p = m.ctl; $('b-dash').classList.toggle('cool', (set === ATT || set === OWN) && !!p && (p.dashCd > 0 || p.stam < TUNE.dash.min)); $('b-skill').classList.toggle('cool', (set === ATT || set === OWN) && !!p && p.skillCd > 0); $('b-sprint').classList.toggle('cool', act('sprint') === '+sprint' && !!p && p.stam < TUNE.dash.min); }
   const [hx, hy] = stickHome(), px = st.id !== null ? st.ox : hx, py = st.id !== null ? st.oy : hy; SK.style.transform = `translate(${px}px,${py}px) scale(${Math.max(1, padK)})`; SK.firstElementChild.style.transform = `translate(${rx * 46}px,${ry * 46}px)`; SK.style.opacity = st.id !== null ? 1 : .55;
 }

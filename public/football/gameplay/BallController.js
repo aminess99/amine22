@@ -5,15 +5,17 @@ extend(class {
     b.last = p; b.lastTeam = p.team; b.kick++; b.t0 = 0; p.cd = .45; p.holdT = 0; b.shotOn = false;
     if (kind !== 'head') {
       if (this.sp && this.sp.type === 'throw' && this.state === 'set') { this.anim(p, AN.throwin); p.at = 98.6; p.rot = Math.atan2(vx, vz); }
-      else { if (!p.wound) { this.anim(p, AN.kick); p.mv = kind === 'shot' ? 1 : kind === 'lob' ? 2 : 0; p.at = HIT[p.mv]; } if (this.state === 'set') p.rot = Math.atan2(vx, vz); p.face = Math.atan2(vx, vz); p.faceT = .22; }
+      else { if (!p.wound) { this.anim(p, AN.kick); p.mv = kind === 'shot' ? 1 : kind === 'lob' || kind === 'clear' ? 2 : 0; p.at = HIT[p.mv]; } if (this.state === 'set') p.rot = Math.atan2(vx, vz); p.face = Math.atan2(vx, vz); p.faceT = .22; }
     }
     const s = this.dir[p.team], line = this.offLine(p.team), free = this.state === 'set' && this.sp && ['throw', 'corner', 'goalkick'].includes(this.sp.type);
     b.flags = free ? null : new Set(this.act(p.team).filter(q => q !== p && q.x * s > line + .25).map(q => q.id));
     if (kind === 'pass' || kind === 'lob') { this.stats[p.team].pass++; b.passBy = p; } else b.passBy = null;
     if (this.state === 'set') { this.setState('play'); this.on('restart', this.sp.type); this.sp = null; }
     if (target && target.i && this.hum(p.team)) this.take(p.team, target);
-    this.path = this.predict(); this.on('kick', { p, kind, pow: hyp(vx, vz) });
+    p.feet = false; this.path = this.predict(); this.on('kick', { p, kind, pow: hyp(vx, vz) });
   }
+  /* تمريرة مقصودة من زميل بالقدم: لا يحق للحارس أن يمسكها بيديه */
+  backPass(p) { const b = this.ball; return !p.i && b.lastTeam === p.team && !!b.last && b.last !== p && !!b.last.i && (b.kind === 'pass' || b.kind === 'lob'); }
   /* الاستلام: يحدد جزء الجسم من ارتفاع الكرة، والقدم من جهتها، وجودة اللمسة من المهارة والسرعة والضغط، ثم يوجه الكرة إلى الحركة التالية */
   gain(p, by, part) {
     const b = this.ball, prev = b.passBy, how = by || (b.lastTeam !== p.team && b.kind !== 'loose' && b.kind !== '' ? 'intercept' : prev && prev.team === p.team && prev !== p ? 'receive' : 'loose'); if (b.flags && b.flags.has(p.id) && b.lastTeam === p.team) { this.stats[p.team].off++; this.dead('freekick', 1 - p.team, clamp(p.x, -50, 50), clamp(p.z, -32, 32), { offside: true, p }); return; }
@@ -24,7 +26,7 @@ extend(class {
       const rx = b.vx - p.vx, rz = b.vz - p.vz, rv = hyp(rx, rz) + Math.abs(b.vy) * .6, near = this.pressure(p); dir = this.nextWay(p, hu, near);
       /* القدم القوية ما أمكن، والأخرى إن جاءت الكرة بعيدة في جهتها أو ضاق الوقت */
       const rel = angd(Math.atan2(b.x - p.x, b.z - p.z), p.rot), R = Math.abs(rel), foot = k === 'foot' && R > .5 && R < 2.6 && (rel < 0 ? -1 : 1) !== p.foot && (near < 2 || R > 1.15) ? -p.foot : p.foot; p.weak = k === 'foot' && foot !== p.foot; if (k === 'foot') p.tf = foot;
-      const bad = clamp((rv - C.free) * C.rate, 0, C.max) * (1.75 - p.dri) * (p.sp > 6 ? C.running : 1) * (near < 1.8 ? C.pressed + (.78 - p.com) * .8 : 1) * (p.weak ? 1 + (C.weak - 1) * (1.7 - p.wf) / .9 : 1) * ({ chest: C.chest, thigh: C.thigh, head: C.head }[k] || 1) * (hu ? C.human : 1);
+      const bad = clamp((rv - C.free) * C.rate, 0, C.max) * (1.75 - p.dri) * (1 + CFG.player.fatigue.touch * (1 - p.stam)) * (p.sp > 6 ? C.running : 1) * (near < 1.8 ? C.pressed + (.78 - p.com) * .8 : 1) * (p.weak ? 1 + (C.weak - 1) * (1.7 - p.wf) / .9 : 1) * ({ chest: C.chest, thigh: C.thigh, head: C.head }[k] || 1) * (hu ? C.human : 1);
       if (Math.random() < bad) { /* لمسة ثقيلة: تفلت وتبقى قريبة */
         const a = Math.atan2(b.vx * .35 + p.vx + rnd(-1.5, 1.5), b.vz * .35 + p.vz + rnd(-1.5, 1.5)), v = p.sp * .9 + rnd(1.6, 3.4); b.vx = Math.sin(a) * v; b.vz = Math.cos(a) * v; b.vy = Math.max(0, rnd(-1, 1.4)); Object.assign(b, spinOf(b.vx, b.vz, v / BR, 0)); this.free(); b.last = p; b.lastTeam = p.team; b.kind = 'loose'; b.target = p; b.touchBy = p; b.kick++; p.cd = .22; this.path = this.predict(); this.pathAge = 0; p.touch = { k, q: 'heavy', foot, weak: p.weak }; this.on('touch', p); return; }
       const run = p.sp > 4.5 || p.ws > 4.5; away = k === 'foot' ? (run ? C.away : near < 2.2 ? .1 : .28) * (1.25 - p.dri * .4) : .1; p.touch = { k, q: k !== 'foot' ? k : run ? 'running' : near < 2.4 || p.dri > .84 ? 'controlled' : 'normal', foot, weak: p.weak };
@@ -41,7 +43,8 @@ extend(class {
   carry(h) {
     const b = this.ball, p = b.owner, px = b.x, pz = b.z;
     if (p.an === AN.hold) { b.x = p.x + Math.sin(p.rot) * .34; b.z = p.z + Math.cos(p.rot) * .34; b.y = p.mv === 1 ? .3 + .82 * smooth01((p.at - .5) / .75) : p.mv === 2 ? 1.95 - .83 * smooth01(p.at / .6) : 1.12; b.vx = p.vx; b.vz = p.vz; b.vy = 0; return; }
-    if (!p.i && this.inBox(p, p.team)) { this.hold(p); return; }
+    if (!p.i && this.inBox(p, p.team) && !p.feet) { this.hold(p); return; }
+    if (p.nextSkill && p.an === AN.spin && p.at >= COMBO.at * SLEN[p.mv]) { const n = p.nextSkill; p.nextSkill = null; this.skill(p, n.x, n.z, n.mod); if (b.owner !== p) return; }
     const u = ((p.ph / 6.2832 - .42) % 1 + 1) % 1, push = Math.sin(Math.PI * Math.pow(u, .62)), sk = p.an === AN.spin ? p.mv : -1, w = sk < 0 ? 0 : Math.sin(Math.min(1, p.at / SLEN[sk]) * Math.PI), G = CFG.player.control;
     /* القدم التي تلمس الكرة: تتغير مع اتجاه الدوران، وتبعد الكرة عن أقرب خصم */
     if (u < .08 || p.tf === undefined) { const [o, d] = this.near(p.x, p.z, this.act(1 - p.team)), a = o ? angd(Math.atan2(o.x - p.x, o.z - p.z), p.rot) : 0, turn = p.ws > 1 ? angd(Math.atan2(p.wx, p.wz), p.rot) : 0; p.tf = d < 2.6 && Math.abs(a) > .35 && Math.abs(a) < 2.6 ? (a > 0 ? -1 : 1) : Math.abs(turn) > .3 ? (turn > 0 ? -1 : 1) : p.foot; } p.ts = (p.ts || 0) + (p.tf - (p.ts || 0)) * Math.min(1, h * 7);

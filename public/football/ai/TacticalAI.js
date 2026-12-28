@@ -37,7 +37,7 @@ extend(class {
   makeSubs() {
     for (const t of [0, 1]) { for (const { slot, k } of this.queue[t]) {
       const i = t * 11 + slot, out = this.pl[i], on = this.bench[t][k]; if (out.off || out.sent || on.gone) continue;
-      const p = { ...on, id: i, i: slot, base: out.base, ln: out.ln, x: out.x, z: out.z, rot: out.rot, stam: 1, fit: 1 }; on.gone = true; out.gone = true; this.pl[i] = p; this.used[t]++;
+      const p = { ...on, id: i, i: slot, base: out.base, ln: out.ln, x: out.x, z: out.z, rot: out.rot, stam: 1, fit: 1 }; on.gone = true; out.gone = true; this.pl[i] = p; this.used[t]++; this.lost += CFG.rules.lost.sub;
       if (this.U[t].ctl === out) this.U[t].ctl = p; if (this.ball.last === out) this.ball.last = p; if (this.chase) this.chase = this.chase.map(c => c.map(q => q === out ? p : q)); this.last = null;
       const e = { team: t, out, on: p, min: Math.min(this.cap, Math.floor(this.min) + 1) }; this.subLog.push(e); this.on('sub', e);
     } this.queue[t] = []; }

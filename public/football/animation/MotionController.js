@@ -160,6 +160,15 @@ const ACT = {
   rainbow: { keys: [[0, { ...READY }], [.1, { hx: 12, sx: 20, fL: 30, kL: 44, fR: 6, kR: 30, aBL: 40, aBR: 40 }], [.22, { hx: 22, sx: 30, nx: -8, fR: -26, kR: 98, nR: 20, fL: 22, kL: 26, aFL: -24, aFR: -24, aBL: 64, aBR: 64, eL: 30, eR: 30 }], [.34, { hx: 14, sx: 16, nx: -26, fR: 10, kR: 60, fL: 14, kL: 24 }], [.5, { ...STAND, nx: -14 }]] },
   /* تسديدة وهمية: ساق تتأرجح للخلف ثم تتوقف فوق الكرة */
   fake: { keys: [[0, { ...STAND, aBL: 30, aBR: 24 }], [.15, { hx: 4, sx: 8, sy: -18, fR: -26, kR: 74, nR: 24, fL: 14, kL: 26, aBL: 66, aFL: 24, aBR: 34, aFR: -20 }], [.27, { sy: 6, sx: 14, fR: 24, kR: 40, nR: 8, fL: 18, kL: 32 }], [.46, { ...STAND }]] },
+  /* دحرجة الكرة بأسفل القدم اليمنى من اليمين إلى اليسار، والجسم فوقها */
+  sole: { keys: [[0, { hx: 6, sx: 12, nx: 16, fL: 16, kL: 32, nL: 14, bL: 8, fR: 40, bR: 22, tR: 10, kR: 46, nR: 12, aFL: 8, aBL: 50, eL: 38, aFR: 0, aBR: 48, eR: 38 }], [.13, { hz: 5, sz: 7, fR: 44, bR: 10, kR: 48, nR: 16, kL: 38, aBL: 58 }], [.28, { hz: -7, sz: -8, hy: 8, fR: 42, bR: -14, kR: 46, nR: 12, fL: 12, kL: 34, bL: 16, aBR: 58 }], [.46, { ...STAND, hz: 0, sz: 0, hy: 0, fL: 28, kL: 40, fR: 2, kR: 30 }]] },
+  /* بين القدمين: دفعة قصيرة بباطن القدم، ثم التفاف الكتف حول المدافع */
+  nut: { keys: [[0, { hx: 12, sx: 14, nx: 10, fL: 20, kL: 34, nL: 12, fR: 4, kR: 50, tR: 30, aFL: 20, aBL: 44, eL: 44, aFR: -18, aBR: 40, eR: 44 }], [.1, { hy: 8, fL: 14, kL: 28, fR: 36, kR: 22, tR: 48, nR: 8, aFL: -4, aFR: 14 }], [.24, { hx: 16, hy: -14, hz: -9, sx: 14, sy: -18, sz: -8, fR: 46, kR: 44, tR: 14, fL: -12, kL: 40, aFL: -26, aFR: 30, aBL: 38, aBR: 58 }], [.44, { ...STAND, hx: 12, sx: 10, hy: 0, sy: 0, hz: 0, sz: 0, fL: 34, kL: 48, fR: -6, kR: 30 }]] },
+  /* تعثر: دفعة من الجانب، ثم خطوتان واسعتان والجذع يسبق القدمين والذراعان تبحثان عن التوازن */
+  stumble: { keys: [
+    [0, { ...READY }], [.14, { hx: 26, hz: -14, sx: 24, sz: -14, nx: -22, fL: 58, kL: 62, bL: 26, nL: 0, fR: -8, kR: 44, bR: 10, nR: -14, aFL: 58, aBL: 70, eL: 30, aFR: -30, aBR: 78, eR: 24 }],
+    [.34, { hx: 34, hz: 6, sx: 26, sz: 8, nx: -28, fL: 10, kL: 34, bL: 12, nL: -12, fR: 78, kR: 78, bR: 16, nR: 6, aFL: -28, aBL: 72, aFR: 64, aBR: 62 }],
+    [.55, { hx: 22, hz: -4, sx: 18, sz: -3, nx: -16, fL: 60, kL: 64, bL: 14, nL: 6, fR: 4, kR: 36, bR: 10, nR: -8, aFL: 26, aBL: 52, aFR: -12, aBR: 50 }], [.8, { ...STAND, hx: 10, hz: 0, sx: 9, sz: 0 }]] },
   thigh: { keys: [[0, { ...STAND, aBL: 34, aBR: 34 }], [.1, { hx: -4, sx: 2, nx: 20, fR: 74, kR: 84, nR: 18, fL: 8, kL: 14, aBL: 52, aBR: 46, eL: 36, eR: 36 }], [.24, { hx: 2, sx: 10, nx: 20, fR: 46, kR: 62, fL: 12, kL: 20 }], [.44, { ...STAND }]] },
   cushion: { keys: [[0, { ...STAND, nx: -6, aBL: 34, aBR: 34, eL: 46, eR: 46 }], [.08, { hx: -6, sx: -12, nx: -16, kL: 30, kR: 30, fL: 18, fR: 14, aBL: 56, aBR: 56 }], [.22, { sx: 4, nx: 8, kL: 36, kR: 34, fL: 22, fR: 20 }], [.44, { ...STAND, nx: 16 }]] },
   trap: { keys: [[0, { ...STAND, aBL: 28, aBR: 24 }], [.09, { sx: 10, nx: 18, fR: 34, bR: 16, tR: 40, kR: 34, nR: -8, fL: 10, kL: 22, aBL: 46, aBR: 34 }], [.2, { sx: 12, nx: 18, fR: 18, bR: 12, tR: 34, kR: 32, fL: 12, kL: 24 }], [.4, { ...STAND, nx: 12 }]] },
