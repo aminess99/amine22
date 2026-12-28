@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), K = require('./moves.cjs'), { clip, track, smooth, qm, qi, qr, SK, I, ND, ERR } = K, OUT = path.join(__dirname, '../../public/football/a/motion.bin'), FPS = 30;
 /* [ملف، من ثانية، إلى ثانية]. CMU: الانطلاق والتوقف والالتفاف. 100STYLE: المشي والحركة الجانبية وإلى الخلف وتغيير السرعة */
 const L = 'locomotion/', LIST = [
-  ...'run_start run_start_2 jog_start run_stop run_stop_2 jog_stop run_quick_stop run_sudden_stop run_sudden_stop_2 run_stop_run run_stop_run_2 run_127 run_16 run_16_2 run_long jog sprint sprint_2 sprint_3 veer_right run_left run_right turn90_left turn90_left_2 turn90_right turn90_right_2 jog_turn90_left jog_turn90_right run_turn_right tight_right wide_right circles figure8 walk_plain walk_plain_2'.split(' ').map(f => [L + f]),
+  ...'run_start run_start_2 jog_start run_stop run_stop_2 jog_stop run_quick_stop run_sudden_stop run_sudden_stop_2 run_stop_run run_stop_run_2 run_127 run_16 run_16_2 run_long run_fast run_fast_2 run_fast_3 run_fast_4 run_fast_5 jog sprint sprint_2 sprint_3 veer_right run_left run_right turn90_left turn90_left_2 turn90_right turn90_right_2 jog_turn90_left jog_turn90_right run_turn_right run_turn_left jog_turn90_left_2 jog_turn90_right_2 jog_veer_left jog_veer_right veer_left run_circle tight_right wide_right circles figure8 walk_plain walk_plain_2'.split(' ').map(f => [L + f]),
   ['tackling/guard_zigzag'], ['tackling/guard_forward'], ['goalkeeper/guard_stop'], ['goalkeeper/side_left'], ['goalkeeper/side_right'],
   [L + 'walk', 4, 22], [L + 'walk_back', 4, 20], [L + 'walk_side', 4, 24], [L + 'run_side', 3, 27], [L + 'run_back', 3, 25], [L + 'walk_run_changes', 6, 50], [L + 'run', 4, 18], [L + 'hurried_run', 3, 32],
 ];

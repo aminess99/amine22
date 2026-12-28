@@ -3,7 +3,7 @@
  "failed": 0,
  "sections": {
   "licenses": {
-   "checked": 603,
+   "checked": 616,
    "failed": []
   },
   "json": {
@@ -11,7 +11,7 @@
    "failed": []
   },
   "manifest": {
-   "checked": 113,
+   "checked": 126,
    "failed": []
   },
   "audio": {
@@ -19,7 +19,7 @@
    "failed": []
   },
   "animations": {
-   "checked": 115,
+   "checked": 128,
    "failed": []
   },
   "stadiums": {
@@ -27,7 +27,7 @@
    "failed": []
   },
   "web": {
-   "checked": 183,
+   "checked": 196,
    "failed": []
   },
   "players": {
@@ -36,8 +36,8 @@
   }
  },
  "totals": {
-  "kb": 81017,
-  "web_kb": 35324,
+  "kb": 81900,
+  "web_kb": 35657,
   "gpu_mb": 733.3,
   "web_gpu_mb": 183.8
  },
@@ -745,6 +745,19 @@
    "web_error_mm": 0.4
   },
   {
+   "file": "animations/locomotion/jog_turn90_left_2.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 1.32,
+   "kb": 53,
+   "web_kb": 21,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.4
+  },
+  {
    "file": "animations/locomotion/jog_turn90_right.glb",
    "triangles": 0,
    "bones": 0,
@@ -756,6 +769,45 @@
    "gpu_mb": 0,
    "web_gpu_mb": 0,
    "web_error_mm": 0.3
+  },
+  {
+   "file": "animations/locomotion/jog_turn90_right_2.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 1.73,
+   "kb": 65,
+   "web_kb": 24,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.3
+  },
+  {
+   "file": "animations/locomotion/jog_veer_left.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 1.52,
+   "kb": 59,
+   "web_kb": 22,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.4
+  },
+  {
+   "file": "animations/locomotion/jog_veer_right.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 1.6,
+   "kb": 61,
+   "web_kb": 23,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.4
   },
   {
    "file": "animations/locomotion/run.glb",
@@ -821,6 +873,84 @@
    "gpu_mb": 0,
    "web_gpu_mb": 0,
    "web_error_mm": 0.7
+  },
+  {
+   "file": "animations/locomotion/run_circle.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 6.33,
+   "kb": 203,
+   "web_kb": 60,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.7
+  },
+  {
+   "file": "animations/locomotion/run_fast.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 1.15,
+   "kb": 48,
+   "web_kb": 20,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.5
+  },
+  {
+   "file": "animations/locomotion/run_fast_2.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 1.2,
+   "kb": 49,
+   "web_kb": 22,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.8
+  },
+  {
+   "file": "animations/locomotion/run_fast_3.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 0.9,
+   "kb": 40,
+   "web_kb": 17,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.5
+  },
+  {
+   "file": "animations/locomotion/run_fast_4.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 0.8,
+   "kb": 37,
+   "web_kb": 17,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.3
+  },
+  {
+   "file": "animations/locomotion/run_fast_5.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 1.23,
+   "kb": 50,
+   "web_kb": 20,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.8
   },
   {
    "file": "animations/locomotion/run_left.glb",
@@ -992,6 +1122,19 @@
    "web_error_mm": 0.3
   },
   {
+   "file": "animations/locomotion/run_turn_left.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 1.35,
+   "kb": 54,
+   "web_kb": 22,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.4
+  },
+  {
    "file": "animations/locomotion/run_turn_right.glb",
    "triangles": 0,
    "bones": 0,
@@ -1042,6 +1185,19 @@
    "gpu_mb": 0,
    "web_gpu_mb": 0,
    "web_error_mm": 0.5
+  },
+  {
+   "file": "animations/locomotion/sprint_max.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 0.67,
+   "kb": 119,
+   "web_kb": 47,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.3
   },
   {
    "file": "animations/locomotion/tight_right.glb",
@@ -1107,6 +1263,19 @@
    "gpu_mb": 0,
    "web_gpu_mb": 0,
    "web_error_mm": 0.2
+  },
+  {
+   "file": "animations/locomotion/veer_left.glb",
+   "triangles": 0,
+   "bones": 0,
+   "morphs": 0,
+   "textures": 0,
+   "seconds": 1.05,
+   "kb": 45,
+   "web_kb": 18,
+   "gpu_mb": 0,
+   "web_gpu_mb": 0,
+   "web_error_mm": 0.3
   },
   {
    "file": "animations/locomotion/veer_right.glb",

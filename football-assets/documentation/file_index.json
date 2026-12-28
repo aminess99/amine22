@@ -485,6 +485,15 @@
   "in_repo": false,
   "web": "web/animations/locomotion/jog_turn90_left.glb"
  },
+ "animations/locomotion/jog_turn90_left_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 52.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/jog_turn90_left_2.glb"
+ },
  "animations/locomotion/jog_turn90_right.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
@@ -493,6 +502,33 @@
   "kb": 66.9,
   "in_repo": false,
   "web": "web/animations/locomotion/jog_turn90_right.glb"
+ },
+ "animations/locomotion/jog_turn90_right_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 65.4,
+  "in_repo": false,
+  "web": "web/animations/locomotion/jog_turn90_right_2.glb"
+ },
+ "animations/locomotion/jog_veer_left.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 58.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/jog_veer_left.glb"
+ },
+ "animations/locomotion/jog_veer_right.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 61.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/jog_veer_right.glb"
  },
  "animations/locomotion/run.glb": {
   "kind": "animations",
@@ -538,6 +574,60 @@
   "kb": 1938.5,
   "in_repo": false,
   "web": "web/animations/locomotion/run_back.glb"
+ },
+ "animations/locomotion/run_circle.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 203.4,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_circle.glb"
+ },
+ "animations/locomotion/run_fast.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 47.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_fast.glb"
+ },
+ "animations/locomotion/run_fast_2.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 49.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_fast_2.glb"
+ },
+ "animations/locomotion/run_fast_3.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 40.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_fast_3.glb"
+ },
+ "animations/locomotion/run_fast_4.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 37.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_fast_4.glb"
+ },
+ "animations/locomotion/run_fast_5.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 50.3,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_fast_5.glb"
  },
  "animations/locomotion/run_left.glb": {
   "kind": "animations",
@@ -656,6 +746,15 @@
   "in_repo": false,
   "web": "web/animations/locomotion/run_sudden_stop_2.glb"
  },
+ "animations/locomotion/run_turn_left.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 53.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/run_turn_left.glb"
+ },
  "animations/locomotion/run_turn_right.glb": {
   "kind": "animations",
   "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
@@ -691,6 +790,15 @@
   "kb": 48.3,
   "in_repo": false,
   "web": "web/animations/locomotion/sprint_3.glb"
+ },
+ "animations/locomotion/sprint_max.glb": {
+  "kind": "animations",
+  "quality": "عالية: رسمها محرّك، وليست تسجيلاً",
+  "importance": "أساسية",
+  "license": "CC0 1.0",
+  "kb": 118.5,
+  "in_repo": false,
+  "web": "web/animations/locomotion/sprint_max.glb"
  },
  "animations/locomotion/tight_right.glb": {
   "kind": "animations",
@@ -736,6 +844,15 @@
   "kb": 47.3,
   "in_repo": false,
   "web": "web/animations/locomotion/turn90_right_2.glb"
+ },
+ "animations/locomotion/veer_left.glb": {
+  "kind": "animations",
+  "quality": "متوسطة: تسجيل قديم عام، يحتاج تنعيماً",
+  "importance": "أساسية",
+  "license": "CMU terms (free for all uses)",
+  "kb": 44.8,
+  "in_repo": false,
+  "web": "web/animations/locomotion/veer_left.glb"
  },
  "animations/locomotion/veer_right.glb": {
   "kind": "animations",

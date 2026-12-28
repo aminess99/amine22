@@ -2,9 +2,9 @@
  "tools": "gltf-transform 4, meshoptimizer 1, ktx2-encoder 0.6 (Basis Universal)",
  "summary": {
   "animations": {
-   "files": 115,
-   "before_kb": 38850,
-   "after_kb": 12104
+   "files": 128,
+   "before_kb": 39733,
+   "after_kb": 12437
   },
   "players/boots": {
    "files": 6,
@@ -373,9 +373,33 @@
    "textures": 0
   },
   {
+   "file": "animations/locomotion/jog_turn90_left_2.glb",
+   "before_kb": 53,
+   "after_kb": 21,
+   "textures": 0
+  },
+  {
    "file": "animations/locomotion/jog_turn90_right.glb",
    "before_kb": 67,
    "after_kb": 24,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/jog_turn90_right_2.glb",
+   "before_kb": 65,
+   "after_kb": 24,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/jog_veer_left.glb",
+   "before_kb": 59,
+   "after_kb": 22,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/jog_veer_right.glb",
+   "before_kb": 61,
+   "after_kb": 23,
    "textures": 0
   },
   {
@@ -406,6 +430,42 @@
    "file": "animations/locomotion/run_back.glb",
    "before_kb": 1938,
    "after_kb": 727,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_circle.glb",
+   "before_kb": 203,
+   "after_kb": 60,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_fast.glb",
+   "before_kb": 48,
+   "after_kb": 20,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_fast_2.glb",
+   "before_kb": 49,
+   "after_kb": 22,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_fast_3.glb",
+   "before_kb": 40,
+   "after_kb": 17,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_fast_4.glb",
+   "before_kb": 37,
+   "after_kb": 17,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/run_fast_5.glb",
+   "before_kb": 50,
+   "after_kb": 20,
    "textures": 0
   },
   {
@@ -487,6 +547,12 @@
    "textures": 0
   },
   {
+   "file": "animations/locomotion/run_turn_left.glb",
+   "before_kb": 54,
+   "after_kb": 22,
+   "textures": 0
+  },
+  {
    "file": "animations/locomotion/run_turn_right.glb",
    "before_kb": 77,
    "after_kb": 31,
@@ -508,6 +574,12 @@
    "file": "animations/locomotion/sprint_3.glb",
    "before_kb": 48,
    "after_kb": 20,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/sprint_max.glb",
+   "before_kb": 119,
+   "after_kb": 47,
    "textures": 0
   },
   {
@@ -538,6 +610,12 @@
    "file": "animations/locomotion/turn90_right_2.glb",
    "before_kb": 47,
    "after_kb": 19,
+   "textures": 0
+  },
+  {
+   "file": "animations/locomotion/veer_left.glb",
+   "before_kb": 45,
+   "after_kb": 18,
    "textures": 0
   },
   {

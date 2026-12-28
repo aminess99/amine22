@@ -3,11 +3,15 @@
     "cmu": {"repo": "rxr1/cmu-mocap-glb", "rev": "4073cb49739bdee8296f4bc5081f895daaed755c"},
     "100style": {"repo": "codepawl/100style-glb", "rev": "17ebff7d6ae49df7fb4117cdc8bd635c2e7d3dd3"}
   },
+  "library": {
+    "ual": {"zip": "https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip", "sha256": "18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2", "file": "Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb"}
+  },
+  "half_speed": ["139", "141", "143"],
   "clips": {
     "locomotion": {
       "idle": "100style:Neutral_ID", "walk": "100style:Neutral_FW", "run": "100style:Neutral_FR", "walk_back": "100style:Neutral_BW", "run_back": "100style:Neutral_BR",
       "walk_side": "100style:Neutral_SW", "run_side": "100style:Neutral_SR", "walk_run_changes": "100style:Neutral_TR1", "hurried_run": "100style:Rushed_FR",
-      "idle_2": "cmu:140_07", "idle_3": "cmu:111_28", "walk_plain": "cmu:35_01", "walk_plain_2": "cmu:07_01", "run_16": "cmu:16_35", "run_16_2": "cmu:16_55", "run_long": "cmu:143_42", "run_127": "cmu:127_03", "jog": "cmu:104_04", "jog_start": "cmu:104_06", "jog_stop": "cmu:104_09", "run_start": "cmu:104_53", "run_start_2": "cmu:104_54", "run_stop": "cmu:104_56", "run_stop_2": "cmu:104_57",
+      "idle_2": "cmu:140_07", "idle_3": "cmu:111_28", "walk_plain": "cmu:35_01", "walk_plain_2": "cmu:07_01", "run_16": "cmu:16_35", "run_16_2": "cmu:16_55", "run_long": "cmu:143_42", "run_fast": "cmu:127_08", "sprint_max": "ual:Sprint_Loop", "run_turn_left": "cmu:127_15", "jog_turn90_left_2": "cmu:16_41", "jog_turn90_right_2": "cmu:16_43", "jog_veer_left": "cmu:16_37", "jog_veer_right": "cmu:16_40", "veer_left": "cmu:16_48", "run_circle": "cmu:38_03", "run_fast_2": "cmu:127_07", "run_fast_3": "cmu:102_05", "run_fast_4": "cmu:102_10", "run_fast_5": "cmu:104_37", "run_127": "cmu:127_03", "jog": "cmu:104_04", "jog_start": "cmu:104_06", "jog_stop": "cmu:104_09", "run_start": "cmu:104_53", "run_start_2": "cmu:104_54", "run_stop": "cmu:104_56", "run_stop_2": "cmu:104_57",
       "sprint": "cmu:09_01", "sprint_2": "cmu:09_05", "sprint_3": "cmu:09_06", "run_quick_stop": "cmu:127_05", "run_sudden_stop": "cmu:16_57", "run_sudden_stop_2": "cmu:16_08", "run_stop_run": "cmu:127_19", "run_stop_run_2": "cmu:128_07",
       "veer_right": "cmu:16_49", "run_left": "cmu:128_02", "run_right": "cmu:128_03", "turn90_left": "cmu:16_51", "turn90_left_2": "cmu:16_52", "turn90_right": "cmu:16_53", "turn90_right_2": "cmu:16_54", "jog_turn90_left": "cmu:16_42", "jog_turn90_right": "cmu:16_44", "run_turn_right": "cmu:127_16",
       "figure8": "cmu:143_04", "circles": "cmu:139_12", "wide_right": "cmu:102_06", "tight_right": "cmu:102_08"
