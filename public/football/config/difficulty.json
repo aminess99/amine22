@@ -1,0 +1,6 @@
+[
+  { "n": "سهل", "spd": 0.9, "react": 0.42, "tack": 0.45, "think": 1.7, "err": 1.7, "press": 3.2, "loose": 2 },
+  { "n": "عادي", "spd": 0.96, "react": 0.35, "tack": 0.7, "think": 1.3, "err": 1.3, "press": 2.3, "loose": 1.65 },
+  { "n": "صعب", "spd": 1, "react": 0.25, "tack": 1, "think": 1, "err": 1, "press": 1.4, "loose": 1.15 },
+  { "n": "أسطوري", "spd": 1.035, "react": 0.17, "tack": 1.25, "think": 0.75, "err": 0.8, "press": 1, "loose": 1 }
+]

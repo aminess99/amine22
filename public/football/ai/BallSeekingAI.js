@@ -1,0 +1,39 @@
+/* من يذهب إلى الكرة الحرة؟ توقع مسارها، وزمن وصول كل لاعب، واحتمال أن يفوز بها.
+   واحد فقط من كل فريق يطاردها، والثاني يؤمّن خلفه، والبقية في أدوارهم. */
+extend(class {
+  predict() {
+    const b = { ...this.ball, owner: null }, r = []; let t = 0;
+    for (let i = 0; i < 70; i++) { r.push({ x: b.x, y: b.y, z: b.z, t }); stepBall(b, .05); t += .05; if (Math.abs(b.x) > PL + 3 || Math.abs(b.z) > PW + 3) { r.push({ x: b.x, y: b.y, z: b.z, t }); break; } }
+    return r;
+  }
+  /* زمن وصول اللاعب إلى نقطة: سرعته القصوى وتسارعه، واتجاه جريه الآن. من يجري بعكس الاتجاه يحتاج أن يقف ويستدير */
+  eta(p, x, z) {
+    const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < .4) return 0; const v = this.top(p) * .96, a = 7.6 + p.acc * 2.6, r = clamp((p.vx * dx + p.vz * dz) / d, -v, v), w = v - r, run = (v * v - r * r) / (2 * a);
+    return (d > run ? d / v + w * w / (2 * a * v) : (Math.sqrt(Math.max(0, r * r + 2 * a * d)) - r) / a) + (p.stun > 0 ? p.stun : 0);
+  }
+  /* أول نقطة على مسار الكرة يصل إليها اللاعب معها أو قبلها */
+  meet(p) {
+    const v = this.top(p), P = this.path, hi = p.i ? 1.9 : 2.3; let last = P[P.length - 1] || this.ball;
+    for (const q of P) { if (q.y >= hi) continue; const d = hyp(q.x - p.x, q.z - p.z); if (d > v * q.t + .55) continue; if (d < .55 || this.eta(p, q.x, q.z) <= q.t + .5 / v) return q; }
+    return { ...last, t: Math.max(last.t || 0, .2) + this.eta(p, last.x, last.z) };
+  }
+  /* احتمال الفوز بها أمام أسرع خصم: فارق الزمن، وفي الهواء الطول والقوة أيضاً */
+  chance(p, foe) {
+    if (!foe || !foe.mp || !p.mp) return 1; const A = CFG.duel.air, hi = p.mp.y > 1.2, k = hi ? (p.tall - foe.tall) * A.height + (p.str - foe.str) * A.str : (p.str - foe.str) * .25 + (p.agg - foe.agg) * .15;
+    return 1 / (1 + Math.exp(-((foe.mp.t - p.mp.t) + k) / CFG.team.chase.logit));
+  }
+  seek() {
+    const b = this.ball; this.chase = [0, 1].map(t => {
+      let best = null, bt = 1e9, sec = null, s2 = 1e9;
+      for (const p of this.act(t)) {
+        if (p.stun > .5 || !p.i && (b.owner || !this.keeperZone(p, b))) continue; let v;
+        if (b.owner) { const s = this.dir[t], o = b.owner, d = hyp(p.x - b.x, p.z - b.z); v = this.eta(p, o.x + o.vx * .3, o.z + o.vz * .3) + (p.x * s > b.x * s + .5 ? .5 : 0) + (p.ln === 'df' && d > 9 ? .4 : 0) - (p.awr + p.agg - 1.4) * .25 - (this.last && this.last[t] === p ? .25 : 0); }
+        else { p.mp = this.meet(p); v = p.mp.t - (this.last && this.last[t] === p ? .12 : 0); if (b.target === p) v -= 1.5; else if (b.kind === 'pass' && b.lastTeam !== t && this.blind(p)) v += 1.4; }
+        if (v < bt) { s2 = bt; sec = best; bt = v; best = p; } else if (v < s2) { s2 = v; sec = p; }
+      } return [best, sec];
+    }); this.last = [this.chase[0][0], this.chase[1][0]];
+    for (const t of [0, 1]) { const p = this.chase[t][0]; if (p) p.win = b.owner ? 0 : this.chance(p, this.chase[1 - t][0]); }
+  }
+  /* زمن رد الفعل البشري: لا يعرف اللاعب بركلة جديدة إلا بعد لحظة تحددها صفته وصعوبة الخصم */
+  blind(p) { const R = CFG.player.reaction, k = this.hum(p.team) || this.human < 0 ? .85 : this.D.react * 3.4; return (this.ball.t0 || 0) < (R.slow - (R.slow - R.fast) * p.rea) * k; }
+});

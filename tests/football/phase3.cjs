@@ -1,6 +1,6 @@
 // المرحلة 3: اللاعب نفسه في كل مباراة، وتنوع الوجوه، والمشاعر، وبيانات الملامح.   node tests/football/phase3.cjs
 const fs = require('fs'), vm = require('vm'), path = require('path'), D = path.join(__dirname, '../../public/football/'), R = [], ok = (n, v, d = '') => R.push([!!v, n, d]);
-const c = vm.createContext({ console, Math, performance, time: 0 }); vm.runInContext(['data', 'physics', 'roster', 'tune', 'match', 'actions', 'ai', 'keeper', 'rules', 'tactics', 'faces'].map(f => fs.readFileSync(D + f + '.js', 'utf8')).join('\n') + ';globalThis.X={Match,TEAMS,AN,rosterOf,faceOf,_ros,AXES,moodOf,MOOD,MOODW,ovr,HEADS,fixHead}', c); const X = c.X;
+const c = vm.createContext({ console, Math, performance, time: 0 }); vm.runInContext(require('./files.cjs').src(['faces']) + ';globalThis.X={Match,TEAMS,AN,rosterOf,faceOf,_ros,AXES,moodOf,MOOD,MOODW,ovr,HEADS,fixHead}', c); const X = c.X;
 const all = X.TEAMS.flatMap(t => X.rosterOf(t).map(p => ({ ...p, t: t.id }))), a = JSON.stringify(all); for (const k in X._ros) delete X._ros[k]; ok('القائمة ثابتة بين التشغيلات', a === JSON.stringify(X.TEAMS.flatMap(t => X.rosterOf(t).map(p => ({ ...p, t: t.id })))));
 ok('18 لاعباً لكل منتخب بأسماء غير مكررة', X.TEAMS.every(t => { const r = X.rosterOf(t); return r.length === 18 && new Set(r.map(p => p.name)).size === 18; }));
 const sig = new Set(all.map(p => [p.look.tile, p.look.style, p.look.hair, p.look.eye, p.look.id.map(v => v.toFixed(1))].join())); ok('لا لاعبان متطابقان في الشكل والبنية', sig.size === all.length, `${sig.size}/${all.length}`);

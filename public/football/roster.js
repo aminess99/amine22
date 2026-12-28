@@ -10,6 +10,13 @@ function abilities(ln, T, r, less = 0) {
   const v = x => Math.round(clamp(x - less + (r() + r() - 1) * 7, 40, 97));
   return { pace: v(ln === 'fw' ? T.att + 3 : ln === 'mf' ? T.mid : ln === 'gk' ? 62 : T.def - 2), sho: v(ln === 'fw' ? T.att + 2 : ln === 'mf' ? T.att - 5 : ln === 'gk' ? 45 : T.att - 18), pas: v(ln === 'mf' ? T.mid + 3 : ln === 'gk' ? T.mid - 14 : T.mid - 4), dri: v(ln === 'df' ? T.mid - 9 : ln === 'gk' ? 52 : T.att), def: v(ln === 'df' ? T.def + 3 : ln === 'mf' ? T.def - 5 : ln === 'gk' ? 55 : T.def - 20), gk: ln === 'gk' ? v(T.def) : 45, sta: v(ln === 'gk' ? 70 : ln === 'mf' ? 84 : 79) };
 }
+/* صفات أدق تُشتق من البذرة والقدرات والبنية والعمر، فلا تتغير من مباراة إلى أخرى: التسارع والقوة والتوازن والشراسة والتمركز ورد الفعل والهدوء والقدم الضعيفة والوعي الدفاعي والرؤية */
+const TRAITS = { acc: 'التسارع', str: 'القوة', bal: 'التوازن', agg: 'الشراسة', pos: 'التمركز', rea: 'رد الفعل', com: 'الهدوء', wf: 'القدم الضعيفة', awr: 'الوعي الدفاعي', vis: 'الرؤية' };
+function traitsOf(man) {
+  if (man.tr) return man.tr; const a = man.ab, L = man.look, ln = man.ln, r = seeded(hash('t' + man.id)), n = k => (r() + r() - 1) * k, v = x => Math.round(clamp(x, 35, 97)), o = man.ovr || rating(ln, a), age = man.age || 25, main = ln === 'gk' ? a.gk : ln === 'df' ? a.def : ln === 'mf' ? a.pas : a.sho;
+  const T = { acc: v(a.pace - (L.h - 180) * .5 + n(7)), str: v(66 + (L.h - 178) * .9 + L.build * 9 + (ln === 'df' ? 6 : ln === 'mf' ? -2 : 0) + n(9)), bal: v(74 + (a.dri - 75) * .35 - (L.h - 180) * .75 + n(9)), agg: v({ gk: 50, df: 74, mf: 69, fw: 60 }[ln] + n(18)), pos: v(main - 1 + n(8)), rea: v((o + main) / 2 + n(9)), com: v(o + (age - 25) * .8 + n(9)), wf: v(62 + a.dri * .1 + n(24)), awr: v(a.def + n(6)), vis: v(a.pas + n(8)) };
+  Object.defineProperty(man, 'tr', { value: T, configurable: true }); return T; /* غير معدود: لا يُحفظ مع لاعبي النادي */
+}
 const rating = (ln, a) => Math.round(ln === 'gk' ? a.gk * .8 + a.pas * .08 + a.pace * .04 + 7 : ln === 'df' ? a.def * .6 + a.pace * .2 + a.pas * .2 : ln === 'mf' ? a.pas * .45 + a.dri * .2 + a.pace * .15 + a.def * .2 : a.sho * .45 + a.pace * .25 + a.dri * .3);
 /* الشكل: بشرة وعينان وشعر ولحية وملامح وطول وبنية */
 function faceOf(seed, reg, ln) {

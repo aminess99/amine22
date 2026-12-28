@@ -1,0 +1,8 @@
+{
+  "_": "حارس المرمى. see: خطأ تقدير مكان الكرة بالمتر لكل ثانية بقيت على وصولها، ويزيد إن حجبها لاعبون",
+  "react": 0.25, "reactRange": 0.1, "reactSkill": 0.25, "see": 0.95, "screen": 0.5, "skill": 1.7,
+  "dive": { "base": 4.4, "gk": 1.7 }, "reach": { "stand": 0.85, "dive": 1.45 },
+  "save": { "base": 1.2, "speed": 0.0125, "wide": 0.22, "gk": 0.8 },
+  "out": { "k": 0.13, "min": 0.7, "max": 9 }, "sweep": { "margin": 0.3, "far": 17, "bold": 6 },
+  "cross": { "margin": 0.3, "crowd": 2.1 }, "hold": [1.1, 2.2]
+}

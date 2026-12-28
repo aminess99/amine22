@@ -30,7 +30,7 @@ const TUNE = {
     { n: 'يدوي', cone: .3, passErr: 1, shotErr: 1.1, lane: 0, powMix: 1, auto: 0, gap: 0, press: 0, corner: false },
   ],
   dash: { t: .5, v: 1.17, acc: 1.5, cd: 1.35, stam: .035, min: .3, loose: 1.35 },
-  tackle: { t: .16, reach: 1.45, base: .95, miss: .42, cd: .7, far: 3.4, foul: .3 },
+  tackle: { t: .16, reach: 1.45, miss: .42, cd: .7, far: 3.4, foul: .3 },
   jockey: { gap: 2.3, v: .74, near: 10, cut: 1.35 }, /* التراجع: مسافة الاحتواء، والسرعة، ومدى قطع التمريرة */
   shots: { power: { v: 1.13, err: 1.3, wind: .1 }, curve: { v: .9, side: 92, err: .95 }, chip: { v: .62, err: 1 }, low: { v: 1.03, err: .92 } },
   /* ركلة الترجيح: مضاعف السرعة والخطأ لكل نوع */

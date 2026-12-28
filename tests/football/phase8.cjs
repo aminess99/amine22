@@ -1,6 +1,6 @@
 // المرحلة 8: المطر، الحراس، ملفات التعليق.   node tests/football/phase8.cjs
 const fs = require('fs'), path = require('path'), vm = require('vm'), D = path.join(__dirname, '../../public/football/'), R = [], ok = (n, v, d = '') => { R.push(!!v); console.log(v ? '✓' : '✗', n, d); };
-const c = vm.createContext({ console, Math, performance }); vm.runInContext(['data', 'physics', 'roster', 'cards', 'league', 'tune', 'match', 'actions', 'ai', 'keeper', 'rules', 'tactics'].map(f => fs.readFileSync(D + f + '.js', 'utf8')).join('\n') + ';globalThis.X={Match,TEAMS,NAMES,ground,stepBall,rollV,AN,BR}', c); const { Match, TEAMS, NAMES, ground, stepBall, rollV, AN, BR } = c.X;
+const c = vm.createContext({ console, Math, performance }); vm.runInContext(require('./files.cjs').src(['cards', 'league']) + ';globalThis.X={Match,TEAMS,NAMES,ground,stepBall,rollV,AN,BR}', c); const { Match, TEAMS, NAMES, ground, stepBall, rollV, AN, BR } = c.X;
 /* الكرة */
 const roll = wet => { ground(wet); const b = { x: 0, y: BR, z: 0, vx: 14, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0 }; for (let i = 0; i < 900; i++) stepBall(b, 1 / 60, null); return b.x; }, dry = roll(0), wet = roll(1); ok('الكرة تذهب أبعد على العشب المبلل', wet > dry * 1.08 && wet < dry * 1.6, `${dry.toFixed(1)} ← ${wet.toFixed(1)} م`);
 ground(1); { const v = rollV(20, 6), b = { x: 0, y: BR, z: 0, vx: v, vy: 0, vz: 0, wx: 0, wy: 0, wz: -v / BR }; let i = 0; while (b.x < 20 && i++ < 600) stepBall(b, 1 / 60, null); ok('التمريرة تُحسب للعشب المبلل', Math.abs(b.vx - 6) < .8, b.vx.toFixed(1) + ' م/ث عند المستلم'); }

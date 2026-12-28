@@ -154,6 +154,15 @@ const ACT = {
   bump: { keys: [
     [0, { ...READY }], [.12, { hz: -13, sz: -16, hx: 10, sx: 8, nx: 4, fL: 34, kL: 56, bL: 28, nL: 12, fR: 10, kR: 30, bR: 14, aFL: 30, aBL: 74, aFR: 44, aBR: 58, eL: 30, eR: 40 }],
     [.28, { hz: -5, sz: 8, hx: 14, fL: 16, kL: 44, bL: 14, fR: 36, kR: 52, bR: 4, aBL: 48, aBR: 66 }], [.46, { ...STAND, hz: 0, sz: 0 }]] },
+  /* لمستان: تدفع قدم الكرة إلى الأخرى وتنطلق بها. الجسم يميل عكس الجهة ثم معها */
+  double: { keys: [[0, { ...READY, aBL: 46, aBR: 40 }], [.1, { hx: 8, sx: 12, hz: -7, fR: 26, bR: 26, kR: 44, fL: 24, kL: 40, sy: 12, aBL: 58, aBR: 52, eL: 40, eR: 40 }], [.24, { hz: 9, sy: -14, fR: 40, bR: -4, kR: 48, fL: 8, bL: 20, kL: 26, sx: 14 }], [.42, { ...STAND, sx: 10 }]] },
+  /* قوس قزح: الكرة بين القدمين تصعد خلف الظهر وفوق الرأس، والجسم ينحني إلى الأمام */
+  rainbow: { keys: [[0, { ...READY }], [.1, { hx: 12, sx: 20, fL: 30, kL: 44, fR: 6, kR: 30, aBL: 40, aBR: 40 }], [.22, { hx: 22, sx: 30, nx: -8, fR: -26, kR: 98, nR: 20, fL: 22, kL: 26, aFL: -24, aFR: -24, aBL: 64, aBR: 64, eL: 30, eR: 30 }], [.34, { hx: 14, sx: 16, nx: -26, fR: 10, kR: 60, fL: 14, kL: 24 }], [.5, { ...STAND, nx: -14 }]] },
+  /* تسديدة وهمية: ساق تتأرجح للخلف ثم تتوقف فوق الكرة */
+  fake: { keys: [[0, { ...STAND, aBL: 30, aBR: 24 }], [.15, { hx: 4, sx: 8, sy: -18, fR: -26, kR: 74, nR: 24, fL: 14, kL: 26, aBL: 66, aFL: 24, aBR: 34, aFR: -20 }], [.27, { sy: 6, sx: 14, fR: 24, kR: 40, nR: 8, fL: 18, kL: 32 }], [.46, { ...STAND }]] },
+  thigh: { keys: [[0, { ...STAND, aBL: 34, aBR: 34 }], [.1, { hx: -4, sx: 2, nx: 20, fR: 74, kR: 84, nR: 18, fL: 8, kL: 14, aBL: 52, aBR: 46, eL: 36, eR: 36 }], [.24, { hx: 2, sx: 10, nx: 20, fR: 46, kR: 62, fL: 12, kL: 20 }], [.44, { ...STAND }]] },
+  cushion: { keys: [[0, { ...STAND, nx: -6, aBL: 34, aBR: 34, eL: 46, eR: 46 }], [.08, { hx: -6, sx: -12, nx: -16, kL: 30, kR: 30, fL: 18, fR: 14, aBL: 56, aBR: 56 }], [.22, { sx: 4, nx: 8, kL: 36, kR: 34, fL: 22, fR: 20 }], [.44, { ...STAND, nx: 16 }]] },
+  trap: { keys: [[0, { ...STAND, aBL: 28, aBR: 24 }], [.09, { sx: 10, nx: 18, fR: 34, bR: 16, tR: 40, kR: 34, nR: -8, fL: 10, kL: 22, aBL: 46, aBR: 34 }], [.2, { sx: 12, nx: 18, fR: 18, bR: 12, tR: 34, kR: 32, fL: 12, kL: 24 }], [.4, { ...STAND, nx: 12 }]] },
   chest: { keys: [
     [0, { ...STAND, hx: 2, sx: -8, nx: 10, aBL: 40, aBR: 40, eL: 50, eR: 50 }], [.1, { hx: -8, sx: -20, nx: 22, fL: 24, fR: 18, kL: 38, kR: 34, nL: 6, nR: 8, aFL: -14, aFR: -14, aBL: 60, aBR: 60 }],
     [.26, { hx: 6, sx: 14, nx: 18, fL: 20, kL: 28, fR: 28, kR: 40, aFL: 4, aFR: 4, aBL: 40, aBR: 40 }], [.46, { ...STAND }]] },

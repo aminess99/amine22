@@ -1,5 +1,5 @@
 // غرفة مباراة: الخادم وحده يحسبها. الهاتف يرسل اتجاه العصا والأزرار فقط، ولا يستطيع إرسال موقع أو نتيجة.
-const E = require('./engine'), H = 1 / 60, AWAY = 30, LAG_MAX = .2, CMDS = new Set(['pass', 'shoot', 'through', 'lob', 'skill', 'slide', 'switch', 'tackle', 'dash']), MODS = new Set(['power', 'curve', 'chip', 'low', 'one']);
+const E = require('./engine'), H = 1 / 60, AWAY = 30, LAG_MAX = .2, CMDS = new Set(['pass', 'shoot', 'through', 'lob', 'skill', 'slide', 'switch', 'tackle', 'dash']), MODS = new Set(['power', 'curve', 'chip', 'low', 'one', 'f', 'b', 'l', 'r']);
 const elo = (a, b, s) => { const d = Math.round(32 * (s - 1 / (1 + 10 ** ((b - a) / 400)))); return [Math.max(100, a + d), Math.max(100, b - d)]; };
 let nid = 1;
 class Room {
@@ -51,5 +51,5 @@ class Room {
   }
 }
 const zero = () => ({ x: 0, z: 0, sx: 0, sy: 0, mag: 0, sprint: false, press: false, double: false, jock: false });
-const cleanTac = v => ({ style: Object.hasOwn(E.STYLES, v?.style) ? v.style : 'balanced', press: [0, 1, 2].includes(v?.press) ? v.press : 1, line: [0, 1, 2].includes(v?.line) ? v.line : 1 });
+const cleanTac = v => ({ style: Object.hasOwn(E.STYLES, v?.style) ? v.style : 'balanced', press: [0, 1, 2].includes(v?.press) ? v.press : 1, line: [0, 1, 2].includes(v?.line) ? v.line : 1, mark: [0, 1, 2].includes(v?.mark) ? v.mark : 1 });
 module.exports = { Room, cleanTac, elo };

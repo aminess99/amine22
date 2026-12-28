@@ -1,0 +1,19 @@
+{
+  "_": "سلوك الفريق. press: ضاغط واحد + مغطٍّ + مغلق لخط التمرير + حارس مساحة، والبقية في التشكيل. break: كم يتجه اللعب إلى الأمام لحظة استعادة الكرة",
+  "chase": { "second": 1, "logit": 0.3, "giveUp": 0.12 },
+  "press": { "trigger": 0.8, "calm": 1.5, "shadow": 1.1, "counter": 2, "counterZone": 2, "cover": 5.2, "coverBox": 3, "lane": 0.6, "guard": 9 },
+  "line": { "k": 0.55, "back": 17, "min": -45.5, "max": 7, "drop": 3.5, "step": 3 },
+  "mark": { "zone": 0.8, "mix": 1, "man": 1.3 },
+  "runs": { "every": [1.5, 2.8], "max": 2, "decoy": 0.5, "underlap": 0.45, "drop": 0.22 },
+  "rest": { "min": 3 },
+  "situation": { "final": 75, "lead": 0.8, "trail": 1, "counter": 5, "mates": 0.4 },
+  "styles": {
+    "balanced": { "n": "متوازن", "press": 0, "line": 0, "fwd": 0.085, "runs": 1, "width": 1, "long": 0, "hold": 0, "break": 1.35 },
+    "keep": { "n": "استحواذ", "press": 0, "line": 2, "fwd": 0.05, "runs": 1.5, "width": 1, "long": -0.5, "hold": 1, "break": 0.7 },
+    "counter": { "n": "مرتدات سريعة", "press": 0, "line": -3, "fwd": 0.12, "runs": 0.6, "width": 0.95, "long": 0.15, "hold": -0.5, "break": 2.1 },
+    "long": { "n": "مرتدات طويلة", "press": 0, "line": -5, "fwd": 0.135, "runs": 0.7, "width": 0.92, "long": 1, "hold": -0.6, "break": 1.9 },
+    "wings": { "n": "الأطراف", "press": 0, "line": 0, "fwd": 0.085, "runs": 1, "width": 1.1, "long": 0.2, "hold": 0, "break": 1.35 },
+    "high": { "n": "ضغط عالٍ", "press": 0.8, "line": 5, "fwd": 0.095, "runs": 0.9, "width": 1, "long": -0.1, "hold": 0, "break": 1.5 },
+    "deep": { "n": "دفاع متأخر", "press": -0.8, "line": -7, "fwd": 0.1, "runs": 1.1, "width": 0.88, "long": 0.4, "hold": -0.2, "break": 1.7 }
+  }
+}

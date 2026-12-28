@@ -9,6 +9,7 @@ rm -rf build; mkdir -p build/assets/www/a build/three build/cls build/stub build
 W=build/assets/www
 cp ../public/football/*.{js,css,html} fonts/*.woff2 fonts/fonts.css fonts/OFL-*.txt $W/
 cp ../public/football/a/* $W/a/
+for d in ai gameplay physics animation; do cp -r ../public/football/$d $W/$d; done
 (cd build/three && npm pack --silent three@0.159.0 >/dev/null && tar xzf three-*.tgz package/build/three.min.js package/LICENSE)
 cp build/three/package/build/three.min.js $W/; cp build/three/package/LICENSE $W/LICENSE-three.txt
 sed -i -e 's#https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js#three.min.js#' -e 's#https://fonts.googleapis.com/css2[^"]*#fonts.css#' $W/index.html

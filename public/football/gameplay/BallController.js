@@ -1,0 +1,62 @@
+/* الكرة مع اللاعب: الركل والاستلام والحمل */
+extend(class {
+  kick(p, vx, vy, vz, kind, target, top = 0, side = 0) {
+    const b = this.ball; this.free(); b.vx = vx; b.vy = vy; b.vz = vz; Object.assign(b, spinOf(vx, vz, top, side)); b.knuck = 0; b.kind = kind; b.target = target || null;
+    b.last = p; b.lastTeam = p.team; b.kick++; b.t0 = 0; p.cd = .45; p.holdT = 0; b.shotOn = false;
+    if (kind !== 'head') {
+      if (this.sp && this.sp.type === 'throw' && this.state === 'set') { this.anim(p, AN.throwin); p.at = 98.6; p.rot = Math.atan2(vx, vz); }
+      else { if (!p.wound) { this.anim(p, AN.kick); p.mv = kind === 'shot' ? 1 : kind === 'lob' ? 2 : 0; p.at = HIT[p.mv]; } if (this.state === 'set') p.rot = Math.atan2(vx, vz); p.face = Math.atan2(vx, vz); p.faceT = .22; }
+    }
+    const s = this.dir[p.team], line = this.offLine(p.team), free = this.state === 'set' && this.sp && ['throw', 'corner', 'goalkick'].includes(this.sp.type);
+    b.flags = free ? null : new Set(this.act(p.team).filter(q => q !== p && q.x * s > line + .25).map(q => q.id));
+    if (kind === 'pass' || kind === 'lob') { this.stats[p.team].pass++; b.passBy = p; } else b.passBy = null;
+    if (this.state === 'set') { this.setState('play'); this.on('restart', this.sp.type); this.sp = null; }
+    if (target && target.i && this.hum(p.team)) this.take(p.team, target);
+    this.path = this.predict(); this.on('kick', { p, kind, pow: hyp(vx, vz) });
+  }
+  /* الاستلام: يحدد جزء الجسم من ارتفاع الكرة، والقدم من جهتها، وجودة اللمسة من المهارة والسرعة والضغط، ثم يوجه الكرة إلى الحركة التالية */
+  gain(p, by, part) {
+    const b = this.ball, prev = b.passBy, how = by || (b.lastTeam !== p.team && b.kind !== 'loose' && b.kind !== '' ? 'intercept' : prev && prev.team === p.team && prev !== p ? 'receive' : 'loose'); if (b.flags && b.flags.has(p.id) && b.lastTeam === p.team) { this.stats[p.team].off++; this.dead('freekick', 1 - p.team, clamp(p.x, -50, 50), clamp(p.z, -32, 32), { offside: true, p }); return; }
+    if (prev && prev.team === p.team && prev !== p) this.stats[p.team].ok++; b.passBy = null; b.flags = null;
+    if (prev && prev.team === p.team) p.assist = prev; else p.assist = null;
+    const u = this.U[p.team], hu = this.hum(p.team), C = CFG.player.touch, y = b.y, k = part || (y > .95 ? 'chest' : y > .5 ? 'thigh' : 'foot'); let away = 0, dir = p.rot;
+    if (p.i && how !== 'tackle' && b.touchBy !== p && !u.buf) {
+      const rx = b.vx - p.vx, rz = b.vz - p.vz, rv = hyp(rx, rz) + Math.abs(b.vy) * .6, near = this.pressure(p); dir = this.nextWay(p, hu, near);
+      /* القدم القوية ما أمكن، والأخرى إن جاءت الكرة بعيدة في جهتها أو ضاق الوقت */
+      const rel = angd(Math.atan2(b.x - p.x, b.z - p.z), p.rot), R = Math.abs(rel), foot = k === 'foot' && R > .5 && R < 2.6 && (rel < 0 ? -1 : 1) !== p.foot && (near < 2 || R > 1.15) ? -p.foot : p.foot; p.weak = k === 'foot' && foot !== p.foot; if (k === 'foot') p.tf = foot;
+      const bad = clamp((rv - C.free) * C.rate, 0, C.max) * (1.75 - p.dri) * (p.sp > 6 ? C.running : 1) * (near < 1.8 ? C.pressed + (.78 - p.com) * .8 : 1) * (p.weak ? 1 + (C.weak - 1) * (1.7 - p.wf) / .9 : 1) * ({ chest: C.chest, thigh: C.thigh, head: C.head }[k] || 1) * (hu ? C.human : 1);
+      if (Math.random() < bad) { /* لمسة ثقيلة: تفلت وتبقى قريبة */
+        const a = Math.atan2(b.vx * .35 + p.vx + rnd(-1.5, 1.5), b.vz * .35 + p.vz + rnd(-1.5, 1.5)), v = p.sp * .9 + rnd(1.6, 3.4); b.vx = Math.sin(a) * v; b.vz = Math.cos(a) * v; b.vy = Math.max(0, rnd(-1, 1.4)); Object.assign(b, spinOf(b.vx, b.vz, v / BR, 0)); this.free(); b.last = p; b.lastTeam = p.team; b.kind = 'loose'; b.target = p; b.touchBy = p; b.kick++; p.cd = .22; this.path = this.predict(); this.pathAge = 0; p.touch = { k, q: 'heavy', foot, weak: p.weak }; this.on('touch', p); return; }
+      const run = p.sp > 4.5 || p.ws > 4.5; away = k === 'foot' ? (run ? C.away : near < 2.2 ? .1 : .28) * (1.25 - p.dri * .4) : .1; p.touch = { k, q: k !== 'foot' ? k : run ? 'running' : near < 2.4 || p.dri > .84 ? 'controlled' : 'normal', foot, weak: p.weak };
+      p.tch = { t: C.time, a: dir, d: away, k }; if (!p.an && k !== 'foot') { this.anim(p, AN.bump); p.mv = k === 'chest' ? 1 : k === 'thigh' ? 2 : 3; } else if (!p.an && p.sp < 2.4 && rv > 6) { this.anim(p, AN.bump, foot); p.mv = 4; } this.on('touch', p);
+    } b.touchBy = null;
+    this.own(p, how); b.vx = b.vy = b.vz = 0; p.think = rnd(.1, .3) * (hu ? 1 : this.D.think); p.keep = 0; p.hold = 0; p.shield = 0; p.safe = hu ? .7 : .35; if (!hu && p.i) p.dd = dir;
+    if (hu) { this.take(p.team, p); if (u.buf) { const q = u.buf; u.buf = null; this.carry(0); if (q.a === 'shoot') this.on('first', p); this.exec(p, q.a, q.pow, q.mod); } }
+  }
+  /* إلى أين يوجه لمسته الأولى؟ المستخدم: عصاه. الذكاء: إلى الأمام بعيداً عن أقرب خصم */
+  nextWay(p, hu, near) {
+    const I = this.U[p.team].inp; if (hu) return I.mag > .2 ? Math.atan2(I.x, I.z) : p.rot; const s = this.dir[p.team], [o] = this.near(p.x, p.z, this.act(1 - p.team)), g = Math.atan2(s * 18, -p.z * .35); if (near > 5) return g;
+    const f = Math.atan2(p.x - o.x, p.z - o.z), e = angd(f, g); return g + clamp(e, -1.5, 1.5) * clamp((5 - near) / 3.5, 0, 1);
+  }
+  carry(h) {
+    const b = this.ball, p = b.owner, px = b.x, pz = b.z;
+    if (p.an === AN.hold) { b.x = p.x + Math.sin(p.rot) * .34; b.z = p.z + Math.cos(p.rot) * .34; b.y = p.mv === 1 ? .3 + .82 * smooth01((p.at - .5) / .75) : p.mv === 2 ? 1.95 - .83 * smooth01(p.at / .6) : 1.12; b.vx = p.vx; b.vz = p.vz; b.vy = 0; return; }
+    if (!p.i && this.inBox(p, p.team)) { this.hold(p); return; }
+    const u = ((p.ph / 6.2832 - .42) % 1 + 1) % 1, push = Math.sin(Math.PI * Math.pow(u, .62)), sk = p.an === AN.spin ? p.mv : -1, w = sk < 0 ? 0 : Math.sin(Math.min(1, p.at / SLEN[sk]) * Math.PI), G = CFG.player.control;
+    /* القدم التي تلمس الكرة: تتغير مع اتجاه الدوران، وتبعد الكرة عن أقرب خصم */
+    if (u < .08 || p.tf === undefined) { const [o, d] = this.near(p.x, p.z, this.act(1 - p.team)), a = o ? angd(Math.atan2(o.x - p.x, o.z - p.z), p.rot) : 0, turn = p.ws > 1 ? angd(Math.atan2(p.wx, p.wz), p.rot) : 0; p.tf = d < 2.6 && Math.abs(a) > .35 && Math.abs(a) < 2.6 ? (a > 0 ? -1 : 1) : Math.abs(turn) > .3 ? (turn > 0 ? -1 : 1) : p.foot; } p.ts = (p.ts || 0) + (p.tf - (p.ts || 0)) * Math.min(1, h * 7);
+    const T = p.tch; if (T && (T.t -= h) <= 0) p.tch = null; const tq = T && T.t > 0 ? Math.sin(Math.min(1, 1 - T.t / CFG.player.touch.time) * Math.PI) * T.d : 0;
+    const heavy = 1 + (.82 - p.dri) * G.loose + (p.sp > 6.2 ? .12 : 0), [r, sd] = sk >= 0 ? this.skillBall(p, sk, w) : [.4 + (G.push + G.perSpeed * p.sp) * push * heavy + (p.dash > 0 ? .25 * push : 0), -.1 * p.ts], k = Math.min(1, h * (p.sp > 3 ? G.lagRun : G.lag) * (.72 + .36 * p.dri)), S = Math.sin(p.rot), C = Math.cos(p.rot); const qx = tq ? Math.sin(T.a) * tq : 0, qz = tq ? Math.cos(T.a) * tq : 0; b.x += (p.x + S * r + C * sd + qx - b.x) * k; b.z += (p.z + C * r - S * sd + qz - b.z) * k; b.y += (BR - b.y) * Math.min(1, h * (T && T.k !== 'foot' ? 6.5 : 12));
+    if (h) { b.vx = (b.x - px) / h; b.vz = (b.z - pz) / h; b.wz = -b.vx / BR; b.wx = b.vz / BR; } b.vy = 0; b.wy = 0; p.safe -= h;
+    if (this.lines()) return;
+    for (const o of this.act(1 - p.team)) {
+      if (o.stun > 0 || o.cd > 0 || o.an === AN.slide) continue; const d = hyp(o.x - b.x, o.z - b.z); if (d > G.steal) continue;
+      if (!o.i) { if (this.inBox(b, o.team) && Math.random() < h * 5.5 * o.gk) { p.stun = .5; p.cd = .7; this.hold(o); this.stats[o.team].save++; return; } continue; }
+      const DU = CFG.duel, hu = this.hum(o.team), user = hu && o === this.U[o.team].ctl; let rate = user ? (this.U[o.team].inp.press ? DU.ratePress : this.U[o.team].inp.jock ? DU.rateJockey : DU.rateUser) : hu ? 1.3 : DU.rate * this.D.tack * (o.duel > 0 ? 1 : .4);
+      if (this.human < 0) rate = DU.rate; rate *= Math.exp(this.edge(o, p) * 1.7) * (1 + clamp(this.po.gap - .55, -.2, .8) * DU.weights.timing); const face = Math.cos(angd(Math.atan2(o.x - p.x, o.z - p.z), p.rot)); if (face < -.2) rate *= .3; if (p.sp > 6.5) rate *= 1.15; if (p.shield > 0 && face < .3) rate *= clamp(1.35 - p.str, .3, .8); if (p.boost > 0) rate *= .25; if (p.dash > 0) rate *= TUNE.dash.loose; if (p.safe > 0) rate *= .2; if (p.an === AN.hop) continue; if (face < -.4 && p.i && Math.random() < h * .16 * (.4 + o.agg * .8)) { this.foul(o, p); return; }
+      if (Math.random() < rate * h) {
+        this.anim(o, AN.poke); this.steal(o, p, .62); return;
+      }
+    }
+  }
+});

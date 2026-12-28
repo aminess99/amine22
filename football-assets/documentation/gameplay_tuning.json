@@ -1,43 +1,43 @@
 {
  "about": "أرقام ضبط اللعب في «صافرة». أولية وقابلة للتعديل، اختيرت باختباراتنا ولم تُنسخ من أي لعبة. source=code: ثابت مقروء من الكود، وsource=measured: نتيجة قياس بالمحاكاة. أعد توليده: node tools/football/tuning.cjs",
  "units": "متر، ثانية، راديان",
- "engine": "physics.js, match.js, actions.js, keeper.js, tune.js",
+ "engine": "engine.json: ai/ gameplay/ physics/ animation/ tune.js config/",
  "player": {
   "walking_speed": {
    "value": 2.25,
    "unit": "m/s",
    "source": "code",
-   "file": "actions.js drive()",
+   "file": "gameplay/PlayerController.js drive()",
    "note": "أخف دفع للعصا. السرعة = 5.3 × أصغر(1، 0.35 + 0.75 × مقدار الدفع)"
   },
   "jogging_speed": {
    "value": 3.84,
    "unit": "m/s",
    "source": "code",
-   "file": "actions.js drive()",
+   "file": "gameplay/PlayerController.js drive()",
    "note": "العصا في منتصفها"
   },
   "running_speed": {
    "value": 5.3,
    "unit": "m/s",
    "source": "code",
-   "file": "actions.js drive()",
+   "file": "gameplay/PlayerController.js drive()",
    "note": "دفع كامل بلا زر العدو. ×0.94 مع الكرة"
   },
   "sprint_speed": {
    "value": {
-    "base": 6.9,
-    "per_pace": 1.5
+    "base": 6.6,
+    "per_pace": 1.9
    },
    "unit": "m/s",
    "source": "code",
-   "file": "match.js top()",
+   "file": "config/player.json",
    "note": "القصوى = (base + per_pace × سرعة اللاعب) × (0.88 + 0.12 × اللياقة)"
   },
   "sprint_speed_range": {
    "value": [
-    7.94,
-    8.36
+    7.91,
+    8.44
    ],
    "unit": "m/s",
    "source": "measured",
@@ -62,11 +62,11 @@
    },
    "unit": "m/s²",
    "source": "code",
-   "file": "actions.js move()",
+   "file": "config/player.json",
    "note": "تنقص حتى 58% كلما اقترب من سرعته القصوى"
   },
   "time_to_90_percent_sprint": {
-   "value": 0.58,
+   "value": 0.57,
    "unit": "s",
    "source": "measured",
    "note": "من الوقوف"
@@ -78,13 +78,13 @@
    },
    "unit": "m/s²",
    "source": "code",
-   "file": "actions.js move()",
+   "file": "config/player.json",
    "note": ""
   },
   "stop_from_sprint": {
    "value": {
     "seconds": 0.42,
-    "metres": 1.68
+    "metres": 1.69
    },
    "unit": "",
    "source": "measured",
@@ -106,7 +106,7 @@
    },
    "unit": "rad/s",
    "source": "code",
-   "file": "actions.js move()",
+   "file": "config/player.json",
    "note": "سرعة دوران الجسم"
   },
   "turn_90": {
@@ -116,7 +116,7 @@
    "note": "تغيير الاتجاه 90 درجة عند 6.5 م/ث حتى يستعيد 80% من سرعته"
   },
   "turn_180": {
-   "value": 0.53,
+   "value": 0.52,
    "unit": "s",
    "source": "measured",
    "note": "الانعكاس الكامل"
@@ -125,7 +125,7 @@
    "value": 27,
    "unit": "m/s²",
    "source": "code",
-   "file": "actions.js move()",
+   "file": "config/player.json",
    "note": "القطع الحاد"
   },
   "reaction_time": {
@@ -149,7 +149,7 @@
    ],
    "unit": "",
    "source": "code",
-   "file": "physics.js DIFF",
+   "file": "config/difficulty.json",
    "note": "مضاعف زمن قرار لاعبي الذكاء: أكبر يعني أبطأ"
   }
  },
@@ -157,12 +157,11 @@
   "power": {
    "value": {
     "ground_max": 25,
-    "arrive": 9.2,
-    "through_arrive": 4.4
+    "arrive": 9.2
    },
    "unit": "m/s",
    "source": "code",
-   "file": "actions.js passTo()",
+   "file": "ai/PassingAI.js passTo()",
    "note": "سرعة الوصول إلى الزميل، ومنها تُحسب سرعة الإطلاق"
   },
   "launch_speed": {
@@ -178,16 +177,16 @@
   "accuracy": {
    "value": {
     "full_assist": {
-     "18m": 0.21,
-     "30m": 0.32
+     "18m": 0.2,
+     "30m": 0.33
     },
     "medium": {
-     "18m": 0.34,
-     "30m": 0.59
+     "18m": 0.35,
+     "30m": 0.55
     },
     "manual": {
      "18m": 0.42,
-     "30m": 0.69
+     "30m": 0.73
     }
    },
    "unit": "m",
@@ -206,11 +205,10 @@
    "note": "مضاعف الخطأ: كاملة، متوسطة، يدوي"
   },
   "under_pressure": {
-   "value": 1.6,
+   "value": 1.58,
    "unit": "×",
-   "source": "code",
-   "file": "actions.js passTo()",
-   "note": "خصم أقرب من 1.6 م يضاعف الخطأ"
+   "source": "measured",
+   "note": "خصم أقرب من 1.6 م يزيد الخطأ، وأقل عند اللاعب الهادئ (المثال: هدوء 0.78)"
   }
  },
  "shooting": {
@@ -221,22 +219,22 @@
    },
    "unit": "m/s",
    "source": "code",
-   "file": "actions.js shoot()",
-   "note": "السرعة = (16 + 18 × القوة) × (0.86 + 0.16 × مهارة التسديد)"
+   "file": "ai/ShootingAI.js shoot()",
+   "note": "السرعة = (base + per_power × القوة) × (0.86 + 0.16 × مهارة التسديد)"
   },
   "from_18m": {
    "value": {
     "light": {
-     "speed": 19.93,
-     "on_target": 0.96
-    },
-    "medium": {
-     "speed": 25.09,
+     "speed": 19.94,
      "on_target": 0.94
     },
+    "medium": {
+     "speed": 25.08,
+     "on_target": 0.93
+    },
     "full": {
-     "speed": 33.65,
-     "on_target": 0.27
+     "speed": 33.69,
+     "on_target": 0.26
     }
    },
    "unit": "",
@@ -258,6 +256,10 @@
     "chip": {
      "v": 0.62,
      "err": 1
+    },
+    "low": {
+     "v": 1.03,
+     "err": 0.92
     }
    },
    "unit": "",
@@ -271,14 +273,14 @@
    "value": 9.8,
    "unit": "m/s²",
    "source": "code",
-   "file": "physics.js",
+   "file": "physics/BallPhysics.js",
    "note": ""
   },
   "radius": {
    "value": 0.11,
    "unit": "m",
    "source": "code",
-   "file": "physics.js",
+   "file": "physics/BallPhysics.js",
    "note": ""
   },
   "friction": {
@@ -291,14 +293,14 @@
    },
    "unit": "m/s² للدحرجة والانزلاق",
    "source": "code",
-   "file": "physics.js",
+   "file": "physics/BallPhysics.js",
    "note": ""
   },
   "air_drag": {
    "value": 0.0105,
    "unit": "1/m",
    "source": "code",
-   "file": "physics.js",
+   "file": "physics/BallPhysics.js",
    "note": "التباطؤ = drag × v²"
   },
   "spin": {
@@ -311,7 +313,7 @@
    },
    "unit": "rad/s للدوران",
    "source": "code",
-   "file": "physics.js وactions.js",
+   "file": "physics/BallPhysics.js وai/ShootingAI.js",
    "note": ""
   },
   "bounce_from_2m": {
@@ -337,19 +339,28 @@
     "hit_time": 0.16,
     "cooldown": 0.7,
     "miss_stun": 0.42,
-    "base_success": 0.95,
+    "weights": {
+     "def": 1.15,
+     "str": 0.5,
+     "bal": 0.55,
+     "speed": 0.35,
+     "timing": 0.7,
+     "angle": 0.9,
+     "tired": 0.4,
+     "body": 0.5
+    },
     "foul_from_behind": 0.3
    },
    "unit": "",
    "source": "code",
-   "file": "tune.js tackle",
-   "note": "الاحتمال = base × (دفاع المدافع ÷ مراوغة المهاجم)^1.6 × عامل الجهة (أمام 1، جانب 0.82، خلف 0.4) × (0.4 أثناء مهارة)"
+   "file": "tune.js tackle وconfig/duel.json",
+   "note": "دالة لوجستية من فارق الصفات (دفاع، قوة، توازن، سرعة، تعب) وزاوية التدخل وتوقيته. انظر duel() في ai/TacklingAI.js"
   },
   "success": {
    "value": {
-    "front": 0.71,
-    "side": 0.6,
-    "behind": 0.33
+    "front": 0.65,
+    "side": 0.53,
+    "behind": 0.29
    },
    "unit": "نسبة",
    "source": "measured",
@@ -378,7 +389,7 @@
    ],
    "unit": "s",
    "source": "code",
-   "file": "physics.js DIFF",
+   "file": "config/difficulty.json",
    "note": "يضاف عشوائي حتى 0.1 ث، وتنقصه مهارة الحارس حتى 0.05 ث"
   },
   "dive_speed": {
@@ -388,7 +399,7 @@
    },
    "unit": "m/s",
    "source": "code",
-   "file": "keeper.js dive()",
+   "file": "ai/GoalkeeperAI.js dive()",
    "note": ""
   },
   "reach": {
@@ -398,7 +409,7 @@
    },
    "unit": "m",
    "source": "code",
-   "file": "keeper.js save()",
+   "file": "ai/GoalkeeperAI.js save()",
    "note": ""
   }
  },
@@ -439,7 +450,7 @@
   ],
   "unit": "",
   "source": "code",
-  "file": "physics.js DIFF",
+  "file": "config/difficulty.json",
   "note": ""
  }
 }

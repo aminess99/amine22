@@ -12,13 +12,7 @@ const smooth01 = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 *
 const AN = { run: 0, kick: 1, slide: 2, dive: 3, head: 4, party: 5, throwin: 6, hold: 7, poke: 8, fall: 9, spin: 10, sad: 11, cut: 12, hop: 13, bump: 14, knee: 15, punch: 16, card: 17 };
 const ANLEN = [0, .5, .95, 1.25, .7, 99, 99, 99, .4, 1.1, .5, 99, .36, .52, .46, 99, .7, 2.7];
 /* لحظة ملامسة القدم للكرة وطول الحركة: 0 تمريرة بباطن القدم، 1 تسديدة، 2 كرة مرفوعة */
-const HIT = [.13, .2, .18], KLEN = [.44, .64, .58], SLEN = [.52, .56, .46, .5];
-const DIFF = [
-  { n: 'سهل', spd: .9, react: .42, tack: .45, think: 1.7, err: 1.7, press: 3.2, loose: 2 },
-  { n: 'عادي', spd: .96, react: .35, tack: .7, think: 1.3, err: 1.3, press: 2.3, loose: 1.65 },
-  { n: 'صعب', spd: 1, react: .25, tack: 1, think: 1, err: 1, press: 1.4, loose: 1.15 },
-  { n: 'أسطوري', spd: 1.035, react: .17, tack: 1.25, think: .75, err: .8, press: 1, loose: 1 },
-];
+const HIT = [.13, .2, .18], KLEN = [.44, .64, .58], SLEN = [.52, .56, .46, .5, .42, .52, .5, .46];
 
 /* ---------- فيزياء الكرة ----------
    سحب الهواء ∝ مربع السرعة، قوة ماغنوس من الدوران (wx, wy, wz)، ارتداد باحتكاك يبادل الدوران والسرعة، انزلاق ثم دحرجة. كرة جوفاء: I = ⅔ m r² */
