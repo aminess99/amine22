@@ -66,7 +66,7 @@ extend(class {
   slip(p, v) { return Math.random() < clamp((v - 9) * .006 + (.92 - p.gk) * .28 + (this.cfg.wet ? .05 : 0), .008, .22); }
   /* أين يحق له الذهاب إلى الكرة الحرة؟ منطقته، ومساحة أمامها إن كان خط الدفاع متقدماً */
   keeperZone(p, q) { if (this.inBox(q, p.team)) return true; const W = CFG.keeper.sweep, s = this.dir[p.team], far = W.far + Math.max(0, this.tm[p.team].L + 30) * .3 + (p.com - .75) * W.bold; return q === this.ball ? hyp(q.x + PL * s, q.z) < far + 22 && this.ball.lastTeam !== p.team : hyp(q.x + PL * s, q.z) < far + 6; }
-  hold(p) { const b = this.ball; this.own(p, 'hold'); p.feet = false; p.holdT = 0; const fly = p.an === AN.dive; p.dive = null; p.an = AN.hold; p.at = 0; p.mv = b.y < .6 ? 1 : b.y > 1.7 && !fly ? 2 : 0; if (this.hum(p.team)) this.U[p.team].ctl = p; this.on('catch', p); }
+  hold(p) { const b = this.ball; this.own(p, 'hold'); p.feet = false; p.holdT = 0; const fly = p.an === AN.dive; p.dive = null; p.an = AN.hold; p.at = 0; p.mv = b.y < .6 ? 1 : b.y > 1.7 && !fly ? 2 : 0; p.grab = { t: 0, x: b.x - p.x - Math.sin(p.rot) * .34, y: b.y - [1.12, .3, 1.95][p.mv], z: b.z - p.z - Math.cos(p.rot) * .34 }; if (this.hum(p.team)) this.U[p.team].ctl = p; this.on('catch', p); }
   save(p, dx, dz, d, v) {
     const b = this.ball; if (v < 9 || b.isShot !== b.kick) {
       if (d < 1.35 && b.y > 1.55 && b.y < 2.95 && p.an !== AN.dive && b.lastTeam !== p.team && p.tried !== b.kick) { const c = this.near(b.x, b.z, this.act(1 - p.team))[1]; if (c < 2.1 || v > 15) return this.punch(p); }

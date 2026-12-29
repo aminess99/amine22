@@ -4,18 +4,25 @@ extend(class {
   bodies(h) {
     const b = this.ball, L = this.pl;
     for (let i = 0; i < 22; i++) { const p = L[i]; if (p.off) continue; for (let j = i + 1; j < 22; j++) {
-      const q = L[j]; if (q.off) continue; const dx = q.x - p.x, dz = q.z - p.z; if (dx > .74 || dx < -.74 || dz > .74 || dz < -.74) continue; const d = hyp(dx, dz) || .01; if (d > .74) continue;
+      const q = L[j]; if (q.off) continue; const dx = q.x - p.x, dz = q.z - p.z; if (dx > 2.4 || dx < -2.4 || dz > 2.4 || dz < -2.4) continue; const d = hyp(dx, dz) || .01; if (d > .74) { if (d < 2.4) this.avoid(p, q, dx, dz, h); continue; }
       const nx = dx / d, nz = dz / d, dn = p.an === AN.fall || q.an === AN.fall || p.an === AN.slide || q.an === AN.slide, hp = p.an === AN.hold, hq = q.an === AN.hold, pm = hp ? 900 : p.mass, qm = hq ? 900 : q.mass, M = pm + qm, k = (.74 - d) * (dn ? .25 : .55); p.x -= nx * k * qm / M; p.z -= nz * k * qm / M; q.x += nx * k * pm / M; q.z += nz * k * pm / M; if (dn) continue; /* الحارس والكرة في يديه لا يُدفع */
-      const vn = (q.vx - p.vx) * nx + (q.vz - p.vz) * nz; if (vn >= 0) continue; const J = -vn * 1.12 * pm * qm / M; p.vx -= nx * J / pm; p.vz -= nz * J / pm; q.vx += nx * J / qm; q.vz += nz * J / qm;
+      const vn = (q.vx - p.vx) * nx + (q.vz - p.vz) * nz; if (vn >= 0) continue; const J = -vn * CFG.player.contact.push * pm * qm / M; /* الدفعة تتوزع على بضع خطوات: الجسم ليّن، ولا يقف فجأة */ p.vx -= nx * J / pm; p.vz -= nz * J / pm; q.vx += nx * J / qm; q.vz += nz * J / qm;
       if (vn > -3.4 || p.team === q.team) continue; if (vn < -4.6) this.on('bump', -vn);
       for (const [a, o, sg] of [[p, q, 1], [q, p, -1]]) {
-        if (a.an || a.stun > 0 || !a.i || o.tk) continue; /* من يتدخل على الكرة يُحكم على تدخله وحده، لا على دفعته */ const hit = -vn * o.mass / a.mass * (1 + (o.str - a.str) * CFG.duel.shoulder.str + (o.bal - a.bal) * .4) * (b.owner === a ? .85 : 1) * (a.shield > 0 ? .8 : 1) * rnd(.7, 1.2); if (hit < CFG.duel.shoulder.min) continue;
+        if (a.an || a.stun > 0 || !a.i || o.tk) continue; /* من يتدخل على الكرة يُحكم على تدخله وحده، لا على دفعته */ const hit = -vn * o.mass / a.mass * (1 + (o.str - a.str) * CFG.duel.shoulder.str + (o.bal - a.bal) * .4) * (b.owner === a ? .85 : 1) * (a.shield > 0 ? .8 : 1) * rnd(.7, 1.2); if (hit > 2.5) a.jolt = this.t; if (hit < CFG.duel.shoulder.min) continue;
         /* دفعة عادية: يهتز. أقوى من توازنه: يتعثر ويحاول اللحاق بنفسه. أقوى بكثير: يسقط بلا خطأ */
         const U = CFG.duel.stumble, side = Math.sign(Math.cos(a.rot) * nx * sg - Math.sin(a.rot) * nz * sg) || 1, firm = hit - (a.bal - .75) * U.bal + (1 - a.stam) * .8, down = firm > U.fall && a.sp > 1.5;
         if (down) { this.drop(a, o); a.stun = 1; this.knock(a, CFG.rules.injury.fall); this.on('stumble', { p: a, down }); } else { this.anim(a, AN.bump, side); a.stun = .3; if (firm > U.min && a.sp > 2) { a.mv = 5; a.stun = U.stun; this.on('stumble', { p: a, down }); } }
         if (b.owner === a) { const back = Math.cos(angd(Math.atan2(nx * sg, nz * sg), a.rot)) < -.55; if (back && hit > 5.4 && this.state === 'play' && Math.random() < CFG.duel.shoulder.foul * (.4 + o.agg * .8)) { this.foul(o, a); return; } if (Math.random() < CFG.duel.shoulder.lose + (.75 - a.bal)) { this.free(); b.kind = 'loose'; b.passBy = null; b.flags = null; b.kick++; b.target = null; b.vx = a.vx * .8 + rnd(-2, 2); b.vz = a.vz * .8 + rnd(-2, 2); a.cd = .35; this.path = this.predict(); this.pathAge = 0; this.tick = 0; } }
       }
     } }
+  }
+  /* يتفادى الاصطدام قبل وقوعه: ينحرف كل منهما قليلاً إلى جهته. لا يعمل بين المتنافسين على الكرة، ولا على لاعبك أنت */
+  avoid(p, q, dx, dz, h) {
+    const C = CFG.player.contact, vx = q.vx - p.vx, vz = q.vz - p.vz, vv = vx * vx + vz * vz; if (vv < 2.2) return; const t = -(dx * vx + dz * vz) / vv; if (t <= 0 || t > C.ahead) return;
+    let mx = dx + vx * t, mz = dz + vz * t; const miss = hyp(mx, mz); if (miss > C.room) return; const b = this.ball, o = b.owner, F = this.chase, first = a => a === o || F && (F[0][0] === a || F[1][0] === a); if (p.team !== q.team && first(p) && first(q)) return;
+    if (miss < .06) { const v = Math.sqrt(vv); mx = -vz / v; mz = vx / v; } else { mx /= miss; mz /= miss; } const k = C.steer * (1 - miss / C.room * .6) * (1 - t / C.ahead * .5) * h;
+    for (const [a, c, g] of [[p, q, -1], [q, p, 1]]) { if (a.an || a.stun > 0 || a.tk || !a.i || a === o || a === this.U[a.team].ctl && this.hum(a.team) || a.sp < 1) continue; const w = first(a) && !first(c) ? .3 : 1; a.vx += mx * k * g * w; a.vz += mz * k * g * w; }
   }
   setv(p, x, z, s) { const l = hyp(x, z); if (l < .001) { p.ws = 0; return; } p.wx = x / l; p.wz = z / l; p.ws = s; }
   go(p, x, z, s, tol = .4) { const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < tol) p.ws = 0; else this.setv(p, dx, dz, Math.min(s, d * 2.2 + .6)); }

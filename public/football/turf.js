@@ -19,7 +19,8 @@ vec3 turf(vec2 P,float band,float g1,float g2,float dry,vec2 V){
   vec2 q=abs(P)-vec2(49.6,0.);float w=exp(-dot(q*vec2(.42,.24),q*vec2(.42,.24)))*(.35+.65*g4);q=abs(P)-vec2(41.5,0.);w+=exp(-dot(q,q)*.5)*.5*g4;w+=exp(-dot(P,P)*.16)*.3*g4;w+=exp(-pow((abs(P.y)-35.1)*2.2,2.))*step(abs(P.x),53.)*.32*g3;gc=mix(gc,vec3(.105,.098,.034)*(.6+.7*g1),min(w,1.)*.42);
   if(abs(P.x)>54.5||abs(P.y)>36.)gc*=.82;return gc;}
 /* ما يقع على الأرض من ضوء الملعب: ظل السقف نهاراً، وبقع الكشافات ليلاً، وقرب اللوحات ظل تلامس وانعكاس ضوئها */
-vec3 fall(vec3 gc,vec2 P){vec4 pl=texture2D(plight,vec2(P.x/120.+.5,P.y/82.+.5));float e=max(ledge(P),0.);gc*=mix(1.,.5+.5*pl.r,shade)*(.72+.28*pl.g);gc*=1.-.42*exp(-e*2.6);
+float gSun;/* ضوء الشمس هنا، يُقرأ مرة واحدة */
+vec3 fall(vec3 gc,vec2 P){vec4 pl=texture2D(plight,vec2(P.x/120.+.5,P.y/82.+.5));gSun=pl.r;float e=max(ledge(P),0.);gc*=mix(1.,.5+.5*pl.r,shade)*(.72+.28*pl.g);gc*=1.-.42*exp(-e*2.6);
   if(night>.5){vec2 k=(abs(P)-vec2(27.,17.))*vec2(.036,.05);gc*=.90+.24*exp(-dot(k,k));gc+=led*exp(-e*.85)*(.35+gc*4.);}return gc;}
 `;
 Object.assign(World.prototype, {
@@ -30,7 +31,7 @@ Object.assign(World.prototype, {
     const u = this.turfU = { gt: { value: tex }, tn: { value: nor }, gl2: { value: low } }; for (const k of ['wet', 'shade', 'shine', 'pat', 'plight', 'night', 'led']) u[k] = this.u[k];
     const mat = new THREE.MeshLambertMaterial({ color: '#ffffff' }); mat.defines = { ...D, TG: g }; mat.onBeforeCompile = s => {
       Object.assign(s.uniforms, u); s.vertexShader = 'varying vec2 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=vec2(position.x,-position.y);');
-      s.fragmentShader = `varying vec2 vP;uniform sampler2D gt,tn;float gG;float bnd(float q){float a=fwidth(q)*1.2+.02,f=fract(q),b=mod(floor(q),2.);b=mix(b,1.-b,smoothstep(1.-a,1.+a,f)*.5);return f<a?mix(.5,b,smoothstep(0.,a,f)):b;}\n` + TURF + s.fragmentShader.replace('#include <map_fragment>', `
+      s.fragmentShader = `varying vec2 vP;uniform sampler2D gt,tn;float gG;vec3 gN;float bnd(float q){float a=fwidth(q)*1.2+.02,f=fract(q),b=mod(floor(q),2.);b=mix(b,1.-b,smoothstep(1.-a,1.+a,f)*.5);return f<a?mix(.5,b,smoothstep(0.,a,f)):b;}\n` + TURF + s.fragmentShader.replace('#include <map_fragment>', `
         vec3 gx=texture2D(gt,vP*.72).rgb;float g1=gx.r,g2=texture2D(gt,vP.yx*.115+.37).r;gG=g1;
         float band=bnd((vP.x+52.5)/5.25);if(pat>1.5)band=bnd(length(vP)/5.25);else if(pat>.5){float k=bnd((vP.y+34.)/5.667);band=band+k-2.*band*k;}
         vec3 wV=normalize(cameraPosition-vec3(vP.x,0.,vP.y));vec3 gc=turf(vP,band,g1,g2,gx.g,wV.xz);
@@ -41,16 +42,16 @@ Object.assign(World.prototype, {
         float ln=clamp((.062-ld)/aa+.5,0.,1.)*min(1.,.124/aa);gc=mix(gc,vec3(.74,.78,.72)*(.72+.42*g1),ln*.93);
         gc*=1.-.3*wet;gc=fall(gc,vP);
         #if TG>0
-        gc*=mix(1.,.42+.72*texture2D(tn,vP*.72).b,.75);
+        gN=texture2D(tn,vP*.72).xyz;gc*=mix(1.,.42+.72*gN.b,.75);
         #endif
         diffuseColor.rgb=gc;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         #if TG>0
-        vec3 tb=texture2D(tn,vP*.72).xyz*2.-1.;vec3 gW=normalize(vec3(tb.x*.75,1.,tb.y*.75));normal=normalize((viewMatrix*vec4(gW,0.)).xyz);
+        vec3 tb=gN*2.-1.;vec3 gW=normalize(vec3(tb.x*.75,1.,tb.y*.75));normal=normalize((viewMatrix*vec4(gW,0.)).xyz);
         #endif`).replace('#include <opaque_fragment>', `
         #if TG>0&&NUM_DIR_LIGHTS>0
         { /* لمعة شمعية خفيفة على رؤوس الشفرات، أقوى حين تنظر نحو الضوء */
           vec3 E=normalize(vViewPosition),H2=normalize(directionalLights[0].direction+E);float sp=pow(max(dot(normal,H2),0.),22.)*(.25+gG);float gz=pow(1.-max(dot(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),E),0.),3.);
-          outgoingLight+=directionalLights[0].color*vec3(.75,.92,.6)*(sp*.014+gz*.006*gG)*mix(1.,texture2D(plight,vec2(vP.x/120.+.5,vP.y/82.+.5)).r,shade); }
+          outgoingLight+=directionalLights[0].color*vec3(.75,.92,.6)*(sp*.014+gz*.006*gG)*mix(1.,gSun,shade); }
         #endif
         if(wet>.5){float fr=1.-abs(dot(normalize(vViewPosition),nonPerturbedNormal)),pd=texture2D(gl2,vP*.043+.2).r;outgoingLight+=shine*mix(vec3(1.),vec3(.7,1.,.62),TG>0?1.:0.)*pow(fr,4.)*(TG>0?.11+.12*pd:.2+.1*pd)*(.5+.7*texture2D(gt,vP*.42).r);}
         #include <opaque_fragment>`); };

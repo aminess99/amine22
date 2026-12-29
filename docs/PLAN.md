@@ -70,7 +70,7 @@ public/football/      اللعبة (سكربتات عادية تُحمَّل ب�
 android/              تطبيق أندرويد
 tools/football/       بناء المجسمات والخامات
 server/football/      خادم الأونلاين وقاعدة البيانات (README داخله)
-tests/football/       phase1  phase2  phase3  tactics  rules  phase6  net  phase8  moves  camera  controls  touch  pads  through  stadium  audio  ai  balance
+tests/football/       phase1  phase2  phase3  tactics  rules  phase6  net  phase8  moves  camera  controls  touch  pads  through  stadium  audio  ai  balance  feel  graphics
 football-assets/      مكتبة الأصول: حركات ولاعبون وملاعب، وتوثيقها وتراخيصها
 ```
 
@@ -92,7 +92,7 @@ football-assets/      مكتبة الأصول: حركات ولاعبون ومل�
 
 المراحل من 1 إلى 5 لها أساس يعمل منذ 1.2، والعمل فيها إكمال النواقص والتحقق.
 
-### الحالة الآن (2.18)
+### الحالة الآن (2.19)
 
 | المرحلة | الاختبار الآلي | الهاتف |
 |---|---|---|
@@ -107,6 +107,7 @@ football-assets/      مكتبة الأصول: حركات ولاعبون ومل�
 | 9 | الاختبارات الآلية كلها ناجحة، وAPK يعمل بلا إنترنت | الاختبار المغلق يحتاج حساب Google Play |
 | قوانين ومهارات ولعب 2.9 | `gameplay.cjs` ناجح (33) | لم يُجرَّب |
 | توازن اللعب وسرعة الكرة | `balance.cjs` ناجح (8) | لم يُجرَّب |
+| إحساس الكرة والأجسام | `feel.cjs` ناجح (8) | لم يُجرَّب |
 | الإصابات وتعليمات اللاعب | `squad.cjs` (22) ناجح | لم يُجرَّب |
 | حركة الجسم | `moves.cjs` (16) و`motion.cjs` (22) و`contact.cjs` (5) ناجحة؛ القدم تلمس الكرة، والركض الأقصى من قياسات حقيقية منذ 2.11 | لم يُجرَّب |
 | الكاميرا والتحكم | `camera.cjs` (33) و`controls.cjs` (29) و`touch.cjs` (33) و`pads.cjs` (37) و`through.cjs` (14) ناجحة | لم يُجرَّب |

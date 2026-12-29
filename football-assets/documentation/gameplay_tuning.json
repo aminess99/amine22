@@ -225,12 +225,12 @@
   "from_18m": {
    "value": {
     "light": {
-     "speed": 19.32,
-     "on_target": 0.9
+     "speed": 19.25,
+     "on_target": 0.88
     },
     "medium": {
-     "speed": 24.32,
-     "on_target": 0.89
+     "speed": 24.23,
+     "on_target": 0.86
     },
     "full": {
      "speed": 32.42,

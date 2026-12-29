@@ -7,7 +7,7 @@ extend(class {
     let y = mod === 'low' ? .12 + pow * .22 : mod === 'power' ? .3 + pow * 1.35 : .25 + Math.pow(pow, 1.5) * 2.05;
     /* الجسم المائل عن الهدف والجري والتعب والضغط والقوة الزائدة: كلها تقلل الدقة، والأول يقلل السرعة أيضاً */
     const off = kind === 'head' || this.state === 'set' ? 0 : Math.abs(angd(Math.atan2(gx - b.x, z - b.z), p.rot)) / Math.PI, run = kind === 'head' ? 0 : p.sp / 9;
-    const e = (.65 + d * .085) * (1.5 - p.sho) * (this.pressure(p) < 1.4 ? 1.45 + (.78 - p.com) * .9 : 1) * (.82 + 2.6 * Math.pow(Math.max(0, pow - .45), 1.7)) * (p.weak && kind !== 'head' ? 1 + (TUNE.foot.err - 1) * (1.7 - p.wf) / .9 : 1) * CFG.ball.shot.err * (1 + off * (p.side < 0 === angd(Math.atan2(gx - b.x, z - b.z), p.rot) < 0 ? 1.25 : 1.6) + run * .22 + (1 - p.stam) * .35) * (human ? AST(hp).shotErr : this.human < 0 ? .95 : this.D.err) * (M ? M.err : 1) * (fst ? fst.err : 1);
+    const e = (.65 + d * .085) * (1.5 - p.sho) * (this.pressure(p) < 1.4 ? 1.45 + (.78 - p.com) * .9 : 1) * (.82 + 2.6 * Math.pow(Math.max(0, pow - .45), 1.7)) * (p.weak && kind !== 'head' ? 1 + (TUNE.foot.err - 1) * (1.7 - p.wf) / .9 : 1) * CFG.ball.shot.err * (1 + off * (p.side < 0 === angd(Math.atan2(gx - b.x, z - b.z), p.rot) < 0 ? 1.25 : 1.6) + run * .22 + (1 - p.stam) * .35) * (human ? AST(hp).shotErr : this.human < 0 ? .95 : this.D.err) * (M ? M.err : 1) * (fst ? fst.err : 1) * (1 + this.offBal(p, kind));
     const Q = CFG.ball.shot, v = (kind === 'head' ? Q.head + Q.headPower * pow : (Q.base + Q.power * pow) * (.86 + .16 * p.sho)) * (1 - off * .42) * (M ? M.v : 1) * (fst ? fst.v : 1) * (p.weak && kind !== 'head' ? 1 - (1 - TUNE.foot.v) * (1.7 - p.wf) / .9 : 1);
     /* قوة متوسطة: لف جانبي حول الحارس. قوة عالية: دوران أمامي يهبط بالكرة، أو كرة بلا دوران */
     const placed = kind !== 'head' && (mod === 'curve' || !mod && pow < .72 && d > 9), hard = kind !== 'head' && (mod === 'power' || !mod && pow > .72), knuck = hard && d > 19 && Math.random() < .3;
@@ -20,6 +20,8 @@ extend(class {
     const on = this.path.find(q => q.x * s >= PL); b.shotOn = !!on && Math.abs(on.z) < GW && on.y < GH; if (b.shotOn) this.stats[p.team].on++; this.shotBy = { p, on: b.shotOn, t: this.t };
     this.sight(gk, p); if (this.state === 'play' && kind !== 'head') this.brave(p, z);
   }
+  /* كم هو غير متوازن لحظة التسديد؟ دوران حاد للتو، أو دفعة خصم، أو كرة بعيدة عن قدمه. صفة التوازن تخفف ذلك */
+  offBal(p, kind) { if (kind === 'head' || this.state !== 'play') return 0; const B = CFG.ball.shot.bal, j = Math.max(0, 1 - (this.t - (p.jolt ?? -9)) / B.time); return (Math.min(1.6, p.sway || 0) * B.sway + j * B.jolt + clamp(this.po.gap - .75, 0, .6) * B.gap) * (1.75 - p.bal); }
   /* احتمال الهدف من هنا الآن: زاوية المرمى المفتوحة، والمسافة، ومن يقف في الطريق، ومكان الحارس، والضغط، والقدم، والمهارة */
   xg(p) {
     const s = this.dir[p.team], dx = PL - p.x * s, z = p.z, d = hyp(dx, z), foes = this.act(1 - p.team), gk = this.gkOf(1 - p.team); if (d > 36 || dx < .3) return 0; const th = Math.atan2(2 * GW * dx, dx * dx + z * z - GW * GW); let q = .62 * Math.pow(th < 0 ? th + Math.PI : th, 2.1), wall = 1;

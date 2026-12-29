@@ -12,7 +12,7 @@ extend(class {
       const px = b.x + dx * u, pz = b.z + dz * u, l = hyp(o.x + o.vx * .25 - px, o.z + o.vz * .25 - pz); if (l > 9) continue; const tb = u * L / (v0 - (v0 - v1) * u * .5), to = Math.max(0, l - (o.i ? .85 : 1.3)) / 7 + (.34 - o.rea * .18), g = to - tb; if (g < worst) worst = g;
     }
     const lane = 1 / (1 + Math.exp(-(worst + .1) / .16)), room = .72 + .28 * Math.min(1, open / 3.2) - Math.max(0, crowd - 1) * .05, face = m && m.sp > 2.5 ? Math.cos(angd(Math.atan2(m.vx, m.vz), Math.atan2(dx, dz))) * .03 : 0;
-    return clamp(lane * room * (1 - Math.max(0, L - 8) * (.0085 + (.85 - p.pas) * .02) - (press < 1.8 ? .1 * (1.6 - p.com) : 0)) * (high ? .9 : 1) + face, .02, .98);
+    return clamp(lane * room * (1 - Math.max(0, L - 8) * (.0085 + (.85 - p.pas) * .02) - (press < 1.8 ? .1 * (1.6 - p.com) : 0)) * (high ? .9 : 1) + face - Math.max(0, Math.abs(angd(Math.atan2(dx, dz), p.rot)) - CFG.ball.pass.turn.free - .6) * CFG.ball.pass.turn.risk * (press < 3 ? 1 : .4), .02, .98);
   }
   /* هدف التمريرة من ضغطة المستخدم: اتجاه العصا أولاً، ثم أفضل زميل في ذلك الاتجاه: نجاح التمريرة، والمساحة، والمسافة التي تناسب القوة، وموقعه من المرمى. لا يختار الأقرب آلياً */
   pickTarget(p, ax, az, ideal, through, cone) {
@@ -57,7 +57,9 @@ extend(class {
       tx = clamp(tx, -PL + 1, PL - 1); tz = clamp(tz, -PW + .8, PW - .8);
     } else { tx = p.x + ax * ideal; tz = p.z + az * ideal; }
     let dx = tx - b.x, dz = tz - b.z, d = hyp(dx, dz) || 1;
-    const e = gauss() * (1.12 - p.pas) * (type === 'lob' ? .22 : .16) * (this.pressure(p) < 1.6 ? 1 + (1.55 - p.com) * .75 : 1) * (1 + CFG.player.fatigue.pass * (1 - p.stam)) * CFG.ball.pass.err * (this.hum(p.team) ? AST(this.U[p.team].help).passErr : 1) * (p.weak ? 1 + (TUNE.foot.pass - 1) * (1.7 - p.wf) / .9 : 1) * (spot ? .7 : 1), c = Math.cos(e), n = Math.sin(e);
+    /* الجسم لا يواجه الهدف: التمريرة أقل دقة وأضعف، كتمريرة الكعب */
+    const B = CFG.ball.pass.turn, tw = this.state === 'play' && p.i ? Math.max(0, Math.abs(angd(Math.atan2(dx, dz), p.rot)) - B.free) : 0, soft = 1 - Math.min(.3, tw * B.soft);
+    const e = gauss() * (1.12 - p.pas) * (type === 'lob' ? .22 : .16) * (this.pressure(p) < 1.6 ? 1 + (1.55 - p.com) * .75 : 1) * (1 + CFG.player.fatigue.pass * (1 - p.stam)) * CFG.ball.pass.err * (this.hum(p.team) ? AST(this.U[p.team].help).passErr : 1) * (p.weak ? 1 + (TUNE.foot.pass - 1) * (1.7 - p.wf) / .9 : 1) * (spot ? .7 : 1) * (1 + tw * B.err), c = Math.cos(e), n = Math.sin(e);
     [dx, dz] = [(dx * c - dz * n) / d, (dx * n + dz * c) / d];
     /* العرضية من الطرف: مقوسة بحسب القدم. اليمنى تلفها إلى يسار الممرر، واليسرى بالعكس. وlow: أرضية سريعة أمام المرمى */
     const X = CFG.ball.cross, lx = b.x * s, wing = type === 'lob' && p.i && !thr && Math.abs(b.z) > X.wide && lx > X.deep && tx * s > 33 && Math.abs(tz) < 16;
@@ -66,6 +68,6 @@ extend(class {
     if (type === 'through' && mod === 'chip') { const t = spot ? clamp(d / 16.5, .95, 2.5) : clamp(d / 17, .95, 2.5), [vx, vy, vz] = loftBall(b, b.x + dx * d, BR, b.z + dz * d, t, -30); this.kick(p, vx, vy, vz, 'lob', m, -30); return; }
     if (type === 'lob') { d = clamp(d, 8, 55); const box = m && (PL - tx * s) < 16 && Math.abs(tz) < 14, [vx, vy, vz] = loftBall(b, b.x + dx * d, box && d > 13 ? 1.75 : BR, b.z + dz * d, clamp(d / (wing ? CFG.ball.cross.air : CFG.ball.pass.air), .85, 2.9), -22, wing ? X.curl * p.side : 0); this.kick(p, vx, vy, vz, 'lob', m, -22, wing ? X.curl * p.side : 0); if (wing) this.ball.cross = this.ball.kick; return; }
     /* شبه مساعدة: القوة التي ضغطتها تسرّع التمريرة أو تبطئها حول القوة المناسبة */
-    const mix = !free && m && ideal && this.hum(p.team) ? AST(this.U[p.team].help).powMix : 0, v = Math.min(CFG.ball.pass.max, rollV(d, spot ? spot.arr : type === 'through' ? CFG.ball.pass.through : free ? 6.5 : CFG.ball.pass.arrive) * (mod === 'power' ? TUNE.passHard : 1) * (mix > 0 && mix < 1 ? 1 + mix * clamp((ideal - d) / d, -.4, .6) * .45 : 1)); this.kick(p, dx * v, 0, dz * v, 'pass', m, v / BR * .75);
+    const mix = !free && m && ideal && this.hum(p.team) ? AST(this.U[p.team].help).powMix : 0, v = Math.min(CFG.ball.pass.max, rollV(d, spot ? spot.arr : type === 'through' ? CFG.ball.pass.through : free ? 6.5 : CFG.ball.pass.arrive) * soft * (mod === 'power' ? TUNE.passHard : 1) * (mix > 0 && mix < 1 ? 1 + mix * clamp((ideal - d) / d, -.4, .6) * .45 : 1)); this.kick(p, dx * v, 0, dz * v, 'pass', m, v / BR * .75);
   }
 });

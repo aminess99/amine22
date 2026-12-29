@@ -65,7 +65,7 @@ extend(class {
   strike(p, mv, ang, fn, dir = ang ?? p.rot) {
     const ft = this.state === 'play' ? this.footFor(p, dir) : p.foot; if (this.state !== 'play') p.weak = false;
     if (this.state !== 'play' || p.an === AN.hold) { p.side = ft; fn(); return; } if (p.wind) return;
-    const d = [.07, .13, .11][mv]; this.anim(p, AN.kick, ft); p.mv = mv; p.at = HIT[mv] - d; p.wind = { t: d, fn }; if (ang !== null) { p.face = ang; p.faceT = d + .2; }
+    /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */ const T = CFG.ball.pass.turn, d = [.07, .13, .11][mv] + (p.i ? clamp((Math.abs(angd(dir, p.rot)) - T.free) * T.wait, 0, T.max) : 0); this.anim(p, AN.kick, ft); p.mv = mv; p.at = HIT[mv] - d; p.wind = { t: d, fn }; if (ang !== null || Math.abs(angd(dir, p.rot)) > T.free) { p.face = dir; p.faceT = d + .2; }
   }
   windUp(p, h) {
     const w = p.wind; if (this.ball.owner !== p || p.stun > 0) { p.wind = null; return; }

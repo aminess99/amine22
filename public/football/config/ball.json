@@ -1,7 +1,7 @@
 {
   "_": "التمرير والتسديد. passErr وshotErr مضاعفان للخطأ: أصغر = أدق",
-  "pass": { "err": 1, "max": 25, "arrive": 10.6, "air": 15.8, "through": 7, "pressed": 1.25 },
-  "shot": { "err": 1, "base": 16, "power": 18, "head": 13, "headPower": 5, "volley": { "v": 1.04, "err": 1.45 }, "half": { "v": 1.09, "err": 1.3 }, "first": { "v": 1.05, "err": 1.14 }, "contact": { "side": 9, "top": 8, "loss": 0.05 } },
+  "pass": { "err": 1, "max": 25, "arrive": 10.6, "air": 15.8, "through": 7, "pressed": 1.25, "turn": { "free": 1, "wait": 0.03, "max": 0.06, "err": 0.7, "soft": 0.13, "risk": 0.03 } },
+  "shot": { "err": 1.12, "bal": { "sway": 0.22, "jolt": 0.7, "time": 0.6, "gap": 0.6 }, "base": 16, "power": 18, "head": 13, "headPower": 5, "volley": { "v": 1.04, "err": 1.45 }, "half": { "v": 1.09, "err": 1.3 }, "first": { "v": 1.05, "err": 1.14 }, "contact": { "side": 9, "top": 8, "loss": 0.05 } },
   "cross": { "air": 17.5, "curl": 46, "wide": 13, "deep": 24, "low": 1.25 },
   "clear": { "min": 30, "max": 46, "t": 2.3 },
   "net": { "depth": 1.95, "give": 0.16 },
