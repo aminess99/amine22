@@ -7,6 +7,7 @@ extern Dict<Num> DI;
 inline constexpr Num ND = 33.;
 extern Arr<Ref<GAITST>> GAITS;
 extern Arr<Arr<Str>> MVG;
+extern Dict<Num> TALL;
 extern Dict<Num> STAND;
 extern Dict<Num> READY;
 extern Dict<Ref<ACTT>> ACT;

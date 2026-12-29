@@ -1,6 +1,7 @@
 /* حالة اللعبة التي تتشاركها الأنظمة: الإعدادات، ووضع الشاشة، والأقمصة. المباراة نفسها في g::m */
 #pragma once
 #include "../systems/game.h"
+#include "../json.h"
 #include <string>
 namespace Game {
 /* ما يختاره اللاعب. القيم الأولى من settings/match.json */
@@ -10,5 +11,5 @@ extern Ref<Opt> opt; extern bool playing, paused; extern float time; extern doub
 struct KitSet { Ref<g::TK> k[2], gk[2]; }; extern KitSet kits;
 /* مشاهد قصيرة: كاميرا ركلة البداية */
 struct Kick { bool on = false; float t = 0; }; extern Kick kick; bool kickNow();
-void loadSettings(); void saveOpt();
+J read(const char *settings); void loadSettings(); void saveOpt();
 }

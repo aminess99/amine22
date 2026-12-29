@@ -2,6 +2,7 @@
 #include "../game.h"
 #include "../assets/pak.h"
 #include "../camera/camera.h"
+#include "../cinema/cinema.h"
 #include "../controls/controls.h"
 #include "../hud/hud.h"
 #include "../render/render.h"
@@ -31,14 +32,14 @@ void gameFrame(double dt, unsigned target) {
   float h = (float)std::min(.05, dt); Game::time += h; g::time = Game::time; bool play = Game::playing && !Game::paused;
   /* شاشة تغطي كل شيء: لا محاكاة ولا رسم خلفها، فترتاح البطارية */
   if (Menu::open() && Kit::solid) { Career::sync(); if (gameDraw) { Ui::begin(pw, ph, dens); Menu::draw(h); Ui::end(target); } return; }
-  if (play) { Ctl::pads(); Ctl::input(h); } if (!Game::paused) sim->run(h, Fun<Bool(Num)>([](Num) { return Bool(!Game::paused); })); Flow::step(h); if (Game::playing) Hud::frame(Game::paused ? 0 : h);
-  Squad::frame(Game::paused ? 0 : h); if (!Lens::hand.on) Hud::marks(); Lens::frame(h, Squad::ball()); R::joy = (float)std::max(Game::joy, m->excite * .22);
+  if (play && !Cinema::on()) { Ctl::pads(); Ctl::input(h); } if (!Game::paused && !Cinema::on()) sim->run(h, Fun<Bool(Num)>([](Num) { return Bool(!Game::paused); })); Flow::step(h); if (Game::playing) Hud::frame(Game::paused ? 0 : h);
+  if (!Game::paused) Cinema::step(h); Squad::frame(Game::paused ? 0 : h); if (!Lens::hand.on) Hud::marks(); Lens::frame(h, Squad::ball()); R::joy = (float)std::max(Game::joy, m->excite * .22);
   if (!gameDraw) return;
   if ((boardT -= h) <= 0) { boardT = .5f; Hud::board(); }
-  R::frame(h, target); Ui::begin(pw, ph, dens); if (Game::playing && !Menu::open() && !Lens::hand.on) Hud::draw(); Menu::draw(h); Ui::end(target);
+  R::frame(h, target); Ui::begin(pw, ph, dens); if (Game::playing && !Menu::open()) { if (!Lens::hand.on) Hud::draw(); Cinema::draw(h); } Menu::draw(h); Ui::end(target);
 }
 void gameTouch(int a, int id, float x, float y) {
   x /= dens; y /= dens; if (id < 0) { if (a != T_DOWN) { Ctl::release(); Kit::cancel(); } return; } if (Menu::open()) { if (Ctl::editTouch(a, id, x, y)) return; if (a == T_DOWN) Kit::down(id, x, y); else if (a == T_MOVE) Kit::move(id, x, y); else if (a == T_UP) Kit::up(id, x, y); else Kit::cancel(); return; }
-  if (a == T_DOWN) { if (Hud::pauseHit(x, y)) Flow::pause(); else Ctl::down(id, x, y); } else if (a == T_MOVE) Ctl::move(id, x, y); else Ctl::up(id, a == T_CANCEL);
+  if (a == T_DOWN && Cinema::tap()) return; if (a == T_DOWN) { if (Hud::pauseHit(x, y)) Flow::pause(); else Ctl::down(id, x, y); } else if (a == T_MOVE) Ctl::move(id, x, y); else Ctl::up(id, a == T_CANCEL);
 }
 bool gameBack() { return Menu::back(); } void gameHide() { if (ready) Flow::hide(); } void gameFree() { Ui::quit(); R::quit(); }

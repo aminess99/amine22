@@ -7,7 +7,7 @@
 #include "store.h"
 using namespace g;
 namespace Game {
-static J read(const char *n) { File f = pakFile(n); if (!f.p) return {}; J j = parseJ((const char *)f.p, f.n); if (!j.ok) pakErr = std::string("إعدادات غير صالحة: ") + n; return j; }
+J read(const char *n) { File f = pakFile(n); if (!f.p) return {}; J j = parseJ((const char *)f.p, f.n); if (!j.ok) pakErr = std::string("إعدادات غير صالحة: ") + n; return j; }
 static void num(const J &j, const char *k, Num &v) { if (const J *q = j.get(k)) if (q->k == J::Num_) v = q->n; } static void list(const J &j, const char *k, Arr<Num> &v) { if (const J *q = j.get(k)) readJ(v, *q); }
 void saveOpt() { clubForm = opt->form; Store::write("opt", opt); }
 void loadSettings() {

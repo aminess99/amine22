@@ -10,6 +10,7 @@ void loadProps() {
 void m4(const Prog &p, const char *n, const M4 &m) { glUniformMatrix4fv(p[n], 1, GL_FALSE, m.m); }
 void drawProp(int k) { glDrawElements(GL_TRIANGLES, pr[k * 2 + 1], GL_UNSIGNED_INT, (void *)(intptr_t)(pr[k * 2] * 4)); tri(pr[k * 2 + 1] / 3); }
 M4 ballM() { M4 m = ID; for (int r = 0; r < 3; r++) for (int c = 0; c < 3; c++) m.m[c * 4 + r] = ballR.m[r * 3 + c]; m.m[12] = ball.x; m.m[13] = ball.y + .015f; m.m[14] = ball.z; return m; }
+const M3 &ballTurn() { return ballR; } void ballTurn(const M3 &m) { ballR = m; }
 void spinBall(V3 ax, float a) { ballR = mul(rotAxis(ax, a), ballR); } /* القماش كنابض مخمّد: c مركز الضغط، u إزاحته، v سرعتها */
 static V3 nC, nU, nV;
 void netHit(int s, float y, float z, float a) { nC = {54.55f * s, y, z}; nV.x += s * a * 5; }

@@ -2123,8 +2123,8 @@ void init_AnimationBlending() {
               .put(2., Arr<Str>({s_slide, s_slideb, s_slides}))
               .put(3., Arr<Str>({s_dive, s_savehi, s_savelo, s_legsave, s_star, s_tip, s_smother, s_gkup, s_tipback}))
               .put(4., Arr<Str>({s_head, s_nod, s_dhead, s_clearh, s_bike, s_duel}))
-              .put(5., Arr<Str>({s_party0, s_party1, s_party2, s_party3, s_party4, s_party5, s_party6, s_party7, s_party8, s_party9, s_party10,
-                                 s_party11, s_party12}))
+              .put(5., Arr<Str>({s_party0,  s_party1,  s_party2, s_party3, s_party4, s_party5, s_party6, s_party7, s_party8, s_party9, s_party10,
+                                 s_party11, s_party12, s_line0,  s_line1,  s_line2,  s_line3,  s_line4,  s_line5,  s_line6,  s_line7}))
               .put(6., Arr<Str>({s_throwin}))
               .put(7., Arr<Str>({s_hold, s_scoop, s_claim, s_cradle, s_groll, s_gthrow, s_punt, s_gather}))
               .put(8., Arr<Str>({s_poke, s_block, s_stretch}))

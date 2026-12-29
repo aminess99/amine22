@@ -40,6 +40,7 @@ function bakeGaits(n = 40, mv, names = MVG) {
   });
 }
 /* وضعيات الأفعال: [زمن بالثواني, {زوايا}] ؛ القيم غير المذكورة تبقى من المفتاح السابق */
+const TALL = { fL: 2, fR: 2, kL: 4, kR: 4, nL: 0, nR: 0, bL: 5, bR: 5, tL: 8, tR: 8, hx: 0, sx: -1, nx: 0, aFL: 1, aFR: 2, aBL: 7, aBR: 7, eL: 12, eR: 12, aTL: 8, aTR: 8, wL: 4, wR: 4 };
 const STAND = { fL: 9, fR: 7, kL: 15, kR: 13, nL: 6, nR: 6, bL: 7, bR: 8, tL: 9, tR: 11, hx: 3, sx: 5, nx: -3, aFL: 6, aFR: 3, aBL: 12, aBR: 13, eL: 24, eR: 28, aTL: 12, aTR: 14, wL: 6, wR: 6 };
 const READY = { fL: 34, fR: 34, kL: 52, kR: 52, nL: 14, nR: 14, bL: 16, bR: 16, tL: 14, tR: 14, hx: 16, sx: 12, nx: -18, aFL: 22, aFR: 22, aBL: 26, aBR: 26, eL: 62, eR: 62, aTL: 10, aTR: 10 };
 const ACT = {
@@ -482,6 +483,15 @@ const ACT = {
   party12: { keys: [
     [0, { ...STAND }], [.45, { hx: 7, sx: 8, sy: 12, nx: 0, fL: 22, kL: 24, fR: -4, kR: 14, nR: -8, aFR: 50, aBR: 8, aTR: 4, eR: 30 }], [.62, { aFR: 58, eR: 20 }], [.76, { aFR: 46, eR: 32 }], [.9, { aFR: 58, eR: 20 }], [1.04, { aFR: 47, eR: 32 }], [1.18, { aFR: 56, eR: 22, aFL: 52, aBL: 26, eL: 40 }], [1.5, { aFL: 62, aBL: 20, eL: 30 }],
     [1.75, { aFL: 50 }], [2.1, { ...STAND, sy: 0 }]] },
+  /* صف التقديم: وقفة مستقيمة (الظهر عمودي والرأس مرفوع)، ولكل لاعب عادته. TALL أساسها */
+  line0: { loop: 1, keys: [[0, { ...TALL }], [1.7, { sx: -2, aFL: 3, aFR: 1, nx: -1 }], [3.1, { sx: -1, ny: 9 }], [4.4, { ny: 9 }], [5.6, { sx: -2, ny: 0 }], [7.2, { sx: -1, ny: 0, aFL: 1, aFR: 2, nx: 0 }]] },
+  line1: { loop: 1, keys: [[0, { ...TALL, sx: -3, aFL: -20, aFR: -20, aBL: 12, aBR: 12, aTL: 62, aTR: 62, eL: 62, eR: 66 }], [1.9, { sx: -5, hz: 1.5, sz: -1.5, kR: 10, fR: 6 }], [3.6, { sx: -3, ny: -12 }], [5.2, { ny: -12, sx: -5 }], [6.8, { ny: 0, hz: 0, sz: 0, kR: 4, fR: 2, sx: -3 }]] },
+  line2: { loop: 1, keys: [[0, { ...TALL, aFR: 44, aBR: 6, aTR: 62, eR: 112 }], [1.8, { sx: -3, nx: -4 }], [3.8, { sx: -1, nx: -2 }], [5.6, { sx: -3, nx: -5 }], [7.4, { sx: -1, nx: 0 }]] },
+  line3: { loop: 1, keys: [[0, { ...TALL }], [1.2, { ny: -14, sx: -2 }], [2.2, { ny: 12 }], [3, { ny: 0 }], [3.6, { aBL: 12, aBR: 12, sx: -4, nx: -7 }], [4.3, { aBL: 7, aBR: 7, sx: -1, nx: 0 }], [6.6, { sx: -2 }], [8.1, { sx: -1 }]] },
+  line4: { loop: 1, keys: [[0, { ...TALL }], [2.4, { sx: -2 }], [3, { aFR: 150, aBR: 22, aTR: 0, eR: 26, sx: -4, nx: -8 }], [3.35, { aBR: 34 }], [3.7, { aBR: 14 }], [4.05, { aBR: 34 }], [4.4, { aBR: 14 }], [5.2, { aFR: 2, aBR: 7, aTR: 8, eR: 12, sx: -1, nx: 0 }], [7.6, { sx: -2 }], [9, { sx: -1 }]] },
+  line5: { loop: 1, keys: [[0, { ...TALL }], [.32, { fL: 13, kL: 24, nL: 12, kR: 3, hz: -1.2, sz: 1.2 }], [.64, { fL: 2, kL: 4, nL: 0, hz: 0, sz: 0 }], [.96, { fR: 13, kR: 24, nR: 12, hz: 1.2, sz: -1.2, kL: 3 }], [1.28, { fR: 2, kR: 4, nR: 0, hz: 0, sz: 0, kL: 4 }], [3.2, { sx: -2 }], [5.4, { sx: -1, ny: 8 }], [7, { ny: 0 }]] },
+  line6: { loop: 1, keys: [[0, { ...TALL }], [1.6, { sx: -2 }], [2.1, { aFL: 58, aFR: 58, aBL: 10, aBR: 10, aTL: 36, aTR: 36, eL: 78, eR: 78 }], ...Array.from({ length: 5 }, (_, k) => [[2.3 + k * .34, { aBL: -8, aBR: -8 }], [2.47 + k * .34, { aBL: 14, aBR: 14 }]]).flat(), [4.5, { aFL: 1, aFR: 2, aBL: 7, aBR: 7, aTL: 8, aTR: 8, eL: 12, eR: 12 }], [6.8, { sx: -1 }]] },
+  line7: { loop: 1, keys: [[0, { ...TALL, aFL: -2, aFR: -2 }], [1.5, { nx: 5 }], [2, { nx: -3 }], [3.8, { sx: -3 }], [5.6, { ny: -9, nx: 0, sx: -1 }], [7.1, { ny: 0 }]] },
   gk: { loop: 1, keys: [[0, { ...READY }], [.5, { kL: 46, kR: 46, fL: 30, fR: 30, aFL: 26, aFR: 26 }], [1, { ...READY }]] },
   idle: { loop: 1, keys: [[0, { ...STAND, hz: 2, sz: -2, kR: 20, fR: 12 }], [1.1, { sx: 7, aFL: 9, aFR: 0 }], [2.3, { hz: -2, sz: 2, kR: 11, fR: 6, kL: 21, fL: 13, sx: 5, ny: 6 }], [3.5, { sx: 7, aFR: 6, aFL: 3 }], [4.6, { hz: 2, sz: -2, kR: 20, fR: 12, kL: 15, fL: 9, sx: 5, ny: 0, aFL: 6, aFR: 3 }]] }
 };

@@ -20,7 +20,7 @@ int heads(); const float *headSkin(int h); void dress(int i, const Look &l); voi
 /* عظام اللاعب: 21 دوراناً (صفوفاً) و21 موضعاً، ثم مكانه على الأرض. mood التعبير، look التفات الرأس */
 void pose(int i, const double (*Rm)[9], const double (*P)[3], const M3 *bR, const V3 *bP, V3 root, int mood, float lookDeg, float dt); extern bool snapCloth;
 /* الكرة */
-inline V3 ball{0, .11f, 0}; void spinBall(V3 axis, float ang); void netHit(int side, float y, float z, float amount);
+inline V3 ball{0, .11f, 0}; void spinBall(V3 axis, float ang); const M3 &ballTurn(); void ballTurn(const M3 &m); void netHit(int side, float y, float z, float amount);
 /* الشبكة تتبع الكرة وهي داخلها: تتمدد حيث تضغط الكرة، ثم تعود متذبذبة */
 void netBall(V3 b, bool in, float dt);
 /* الأقمصة: خمسة صفوف بألوانها */
