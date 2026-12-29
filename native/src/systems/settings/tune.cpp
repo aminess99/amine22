@@ -8,7 +8,7 @@ void init_tune() {
   TUNE = ({
     auto _o1 = mk<TUNET>();
     _o1->sim = ({
-      auto _o2 = mk<Sim>();
+      auto _o2 = mk<Sim2>();
       _o2->step = 1. / 60.;
       _o2->max = 4.;
       _o2;

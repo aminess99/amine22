@@ -89,7 +89,7 @@ class Infer {
       case 'SequenceExpression': { let t; e.expressions.forEach((q, i) => { t = this.ex(q, sc, i < e.expressions.length - 1 ? 'stmt' : ctx); }); return t; }
       case 'ChainExpression': return this.ex(e.expression, sc, ctx);
       case 'AssignmentExpression': {
-        if (e.operator === '=') { const t = this.ex(e.right, sc); if (e.left.type === 'ArrayPattern' || e.left.type === 'ObjectPattern') { this.bindPat(e.left, t, sc); return t; } const l = this.ex(e.left, sc, 'set'); if (e.left.type === 'Identifier' && e.left.v) e.left.v.set++; at(this.w(e)); if (find(t).nul && !Ty.isObj(find(t))) { unify(l, t); return nul(); } return unify(l, t); }
+        if (e.operator === '=') { const t = this.ex(e.right, sc); if (e.left.type === 'ArrayPattern' || e.left.type === 'ObjectPattern') { this.bindPat(e.left, t, sc); return t; } const l = this.ex(e.left, sc, 'set'); if (e.left.type === 'Identifier' && e.left.v) e.left.v.set++; at(this.w(e)); const isN = q => q.type === 'AssignmentExpression' ? isN(q.right) : q.type === 'Literal' && q.value === null || q.type === 'Identifier' && q.name === 'undefined'; if (isN(e.right)) { unify(l, t); return nul(); } return unify(l, t); }
         const l = this.ex(e.left, sc, 'set'), t = this.ex(e.right, sc); if (e.left.type === 'Identifier' && e.left.v) e.left.v.set++; if (/^(\|\||&&|\?\?)=$/.test(e.operator)) return unify(l, t); if (e.operator === '+=') { this.later(f => { const x = find(l), y = find(t); if (x.str || y.str) { unify(l, str()); return true; } if (f > 0 || x.num) { unify(l, num()); return true; } return false; }); return l; } unify(l, num()); return l;
       }
       case 'ArrowFunctionExpression': case 'FunctionExpression': if (!e.t) this.fnNode(e, sc, null, null); this.fnBody(e); return e.t;
@@ -152,7 +152,7 @@ class Infer {
     }
     if (c.type === 'Identifier') {
       const v = sc.get(c.name); if (!v) {
-        if (c.name === 'String') { this.ex(A[0], sc); return str(); } if (c.name === 'Number' || c.name === 'parseInt' || c.name === 'parseFloat') { A.forEach(a => this.ex(a, sc)); return num(); } if (c.name === 'Boolean') { this.ex(A[0], sc, 'cond'); return bool(); } if (c.name === 'isFinite' || c.name === 'isNaN') { this.ex(A[0], sc); return bool(); } this.err(e, 'دالة مجهولة ' + c.name); A.forEach(a => this.ex(a, sc)); return mk();
+        if (c.name === 'copyRec') { const T = A.map(a => this.ex(a, sc)); unify(T[0], T[1]); (this.copies ||= []).push(T[0]); return mk(); } if (c.name === 'String') { this.ex(A[0], sc); return str(); } if (c.name === 'Number' || c.name === 'parseInt' || c.name === 'parseFloat') { A.forEach(a => this.ex(a, sc)); return num(); } if (c.name === 'Boolean') { this.ex(A[0], sc, 'cond'); return bool(); } if (c.name === 'isFinite' || c.name === 'isNaN') { this.ex(A[0], sc); return bool(); } this.err(e, 'دالة مجهولة ' + c.name); A.forEach(a => this.ex(a, sc)); return mk();
       }
       if (v.math) { c.v = v; e.mathk = v.math; A.forEach(a => { a.t = this.ex(a.type === 'SpreadElement' ? a.argument : a, sc); }); return num(); }
       if (v.fnDef && this.opt.poly && this.opt.poly.has(c.name)) { const f = clone(v.fnDef); f.poly = v; this.fnNode(f, v.sc || this.g, null, null); f.nm = c.name; (v.inst ||= []).push(f); const w = this.file; this.file = v.file; e.inst = f; const r = this.inv(e, f.t, A, sc); this.file = v.file; this.fnBody(f); this.file = w; c.v = v; return r; }

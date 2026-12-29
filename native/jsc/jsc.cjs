@@ -5,4 +5,4 @@ for (const f of cfg.files) { let src = fs.readFileSync(f[0] === '@' ? path.join(
 const I = new Infer(cfg); I.program(files);
 if (process.argv[2] !== 'emit') { console.log('أخطاء', I.errs.length, '| تعارض', Ty.LOG.bad.length); console.log(I.errs.slice(0, 40).join('\n')); console.log(Ty.LOG.bad.slice(0, 20)); console.log('خلط', Ty.LOG.mix.length, '\n' + [...new Set(Ty.LOG.mix)].join('\n')); console.log((Ty.LOG.merge || []).slice(0, 30).join('\n')); }
 module.exports = { I, files, cfg };
-if (require.main === module) { require('./emit.cjs').emit(I, files, cfg, process.argv[2]); }
+if (require.main === module && process.argv[2]) { require('./emit.cjs').emit(I, files, cfg, process.argv[2]); }

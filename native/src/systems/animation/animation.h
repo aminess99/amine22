@@ -1,0 +1,67 @@
+/* مولّد بأداة native/jsc من public/football: لا تعدّله هنا */
+#pragma once
+#include "../core/types.h"
+namespace g {
+extern Arr<Str> DOF;
+extern Dict<Num> DI;
+inline constexpr Num ND = 33.;
+extern Arr<Ref<GAITST>> GAITS;
+extern Arr<Arr<Str>> MVG;
+extern Dict<Num> STAND;
+extern Dict<Num> READY;
+extern Dict<Ref<ACTT>> ACT;
+extern Arr<Str> UPPER;
+inline constexpr Num N = 23.;
+inline constexpr Num NB = 21.;
+inline constexpr Num RAD = .017453292519943295;
+extern Arr<Num> _x;
+extern Arr<Num> _y;
+extern Arr<Num> _z;
+extern Arr<Num> _t;
+extern Arr<Num> _l;
+extern Arr<Num> MMT;
+inline constexpr Num MMF = 26.;
+inline constexpr Num MMB = 16.;
+extern Arr<Num> MMW;
+extern Arr<Arr<Num>> MIRP;
+extern Arr<Num> _mq;
+extern Arr<Num> _mr;
+extern NDict<Arr<Str>> CLIPN;
+extern Dict<Fun<Arr<Str>(Ref<MmWish2>, Ref<MmWish>, Bool)>> VARY;
+extern Dict<Num> MIRR;
+extern Arr<Str> SHOTS;
+extern Dict<Num> DIVES;
+extern Dict<Num> KICKS;
+extern Dict<Num> FAST;
+extern Dict<Num> LAND;
+extern Dict<Num> GKLOW;
+extern Dict<Num> GKUP;
+inline constexpr Num RETR = 2.;
+extern Arr<Num> PUSHCAP;
+extern Arr<Num> KICKCAP;
+extern Dict<Num> TRAPS;
+extern Arr<Num> RETZ;
+extern Num GMAX;
+extern Arr<Num> LAYD;
+extern Arr<Num> GRDD;
+extern Ref<MOODT> MOOD;
+extern Arr<Arr<Num>> MOODW;
+extern Ref<Sim> sim;
+Arr<Num> mirrorPose(Arr<Num> p);
+Fun<Num(Num)> loopCurve(Arr<Arr<Num>> pts);
+Arr<Ref<Plant>> bakeGaits(Num n, Dict<Ref<CapAct>> mv, Arr<Arr<Str>> names);
+Dict<Ref<CapAct>> readMoves(Str js, Arr<int16_t> v);
+Ref<CapAct2> capAct(Ref<CapAct> m, Arr<Tup<Num, Dict<Num>>> tail);
+Dict<Ref<CapAct2>> buildActs(Dict<Ref<CapAct>> mv);
+inline Arr<Num> mul3(Arr<Num> o, Arr<Num> a, Arr<Num> b);
+inline Arr<Num> RX(Num a);
+inline Arr<Num> RY(Num a);
+inline Arr<Num> RZ(Num a);
+inline Ref<LoadBody> loadBody(Str js, Str mvj, Arr<int16_t> mv, Str moj, Arr<int16_t> mo);
+Arr<Num> mmWish(Ref<MmWish> S, Ref<MmWish2> s, Ref<Ent> ball, Arr<Num> q);
+Arr<Num> mmTurn(Arr<Num> o, Arr<Num> a, Arr<Num> b);
+void legIK(Ref<Skeleton> sk, Num k, Num dx, Num dy, Num dz);
+inline Str vary(Str name, Num i, Ref<MmWish2> s, Ref<MmWish> S, Bool own);
+Num moodOf(Ref<Match> m, Ref<Ent> p, Num time);
+inline void feel(Ref<Ent> p, Num v, Num s);
+}  // namespace g

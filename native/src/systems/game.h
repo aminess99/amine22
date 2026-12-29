@@ -10,12 +10,14 @@
 #include "passing/passing.h"
 #include "shooting/shooting.h"
 #include "goalkeeper/goalkeeper.h"
+#include "animation/animation.h"
 #include "settings/settings.inl.h"
 #include "ball/ball.inl.h"
 #include "player/player.inl.h"
 #include "match/match.inl.h"
 #include "team/team.inl.h"
 #include "goalkeeper/goalkeeper.inl.h"
+#include "animation/animation.inl.h"
 namespace g {
 void init_data();
 void init_config();
@@ -49,6 +51,13 @@ void init_TacklingAI();
 void init_GoalkeeperAI();
 void init_PlayerSwitchingAI();
 void init__link();
+void init_MotionController();
+void init__human();
+void init_MotionMatching();
+void init_AnimationBlending();
+void init_faces();
+void init__state();
+void init_sim();
 inline void initAll() {
   init_data();
   init_config();
@@ -82,5 +91,12 @@ inline void initAll() {
   init_GoalkeeperAI();
   init_PlayerSwitchingAI();
   init__link();
+  init_MotionController();
+  init__human();
+  init_MotionMatching();
+  init_AnimationBlending();
+  init_faces();
+  init__state();
+  init_sim();
 }
 }  // namespace g

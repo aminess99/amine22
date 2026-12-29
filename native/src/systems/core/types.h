@@ -3,6 +3,9 @@
 #include "strings.h"
 namespace g {
 struct Match;
+struct MotionDB;
+struct Skeleton;
+struct Animator;
 struct Ev;
 struct CFGT;
 struct ANT;
@@ -13,6 +16,8 @@ struct TUNET;
 struct POSST;
 struct TAC0T;
 struct COMBOT;
+struct MOODT;
+struct Sim;
 struct MatchCfg;
 struct Diff;
 struct Adv;
@@ -24,6 +29,7 @@ struct Pend;
 struct ShotBy;
 struct Goal;
 struct Pen;
+struct Lay;
 struct Info;
 struct E_sub;
 struct TK;
@@ -40,7 +46,7 @@ struct StepBall;
 struct TraitsOf;
 struct FaceOf;
 struct FixHead;
-struct Sim;
+struct Sim2;
 struct Cam;
 struct Cine;
 struct Stick;
@@ -56,6 +62,14 @@ struct ASTT;
 struct OrdersFor;
 struct SKILLST;
 struct DIVET;
+struct GAITST;
+struct ACTT;
+struct CapAct;
+struct CapAct2;
+struct LoadBody;
+struct MmWish;
+struct MmWish2;
+struct Ba;
 struct Mine;
 struct Inp;
 struct Buf;
@@ -72,6 +86,7 @@ struct Stat;
 struct Tk;
 struct Wind;
 struct NextSkill;
+struct Emo;
 struct Eye;
 struct Cush;
 struct Roll;
@@ -86,6 +101,8 @@ struct Won;
 struct TeamMind;
 struct Go;
 struct Field;
+struct Clip;
+struct Plant;
 struct Pass;
 struct Shot;
 struct Cross;
@@ -150,6 +167,8 @@ struct Portrait;
 struct Blend;
 struct Shots;
 struct Pen2;
+struct Rig;
+struct TA;
 struct Queue;
 struct Turn2;
 struct Style;
@@ -167,8 +186,11 @@ struct Zoom;
 struct Stadium;
 struct Broadcast;
 struct Vertical;
+struct Lk;
 struct Style2;
 struct Rec;
+struct Rec2;
+struct Rec3;
 struct Match : Obj {
   Ref<MatchCfg> cfg;
   Fun<void(Str, Ref<Ev>)> on;
@@ -421,28 +443,116 @@ struct Match : Obj {
   void switchCtl(Bool manual, Num t);
   Ref<Ent> nextCtl(Num t, Bool manual);
   void autoSwitch(Num t);
-  template <class F>
-  void each(F f) {
-    f("human", human);
-    f("half", half);
-    f("t", t);
-    f("added", added);
-    f("lost", lost);
-    f("has", has);
-    f("hasT", hasT);
-    f("pathAge", pathAge);
-    f("tick", tick);
-    f("st", st);
-    f("first", first);
-    f("excite", excite);
-    f("flip", flip);
-    f("online", online);
-    f("turn", turn);
-    f("revT", revT);
-    f("two", two);
-    f("cut", cut);
-    f("state", state);
+  template <class Fn_>
+  void each(Fn_ f_) {
+    f_("human", human);
+    f_("half", half);
+    f_("t", t);
+    f_("added", added);
+    f_("lost", lost);
+    f_("has", has);
+    f_("hasT", hasT);
+    f_("pathAge", pathAge);
+    f_("tick", tick);
+    f_("st", st);
+    f_("first", first);
+    f_("excite", excite);
+    f_("flip", flip);
+    f_("online", online);
+    f_("turn", turn);
+    f_("revT", revT);
+    f_("two", two);
+    f_("cut", cut);
+    f_("state", state);
   }
+};
+struct MotionDB : Obj {
+  Bool ok;
+  Arr<int16_t> v;
+  Num W = NaN_, n = NaN_, fps = NaN_, nb = NaN_, best = NaN_, cost = NaN_, last = NaN_, seen = NaN_;
+  Arr<Ref<Clip>> clips;
+  Arr<int32_t> end, beg;
+  Arr<uint8_t> can;
+  Arr<float> F, lo, hi;
+  static Ref<MotionDB> make(Str js, Arr<int16_t> v0) {
+    auto o = mk<MotionDB>();
+    o->ctor(js, v0);
+    return o;
+  }
+  void ctor(Str js, Arr<int16_t> v0);
+  Num dist(Num j, Arr<Num> q);
+  Num pick(Arr<Num> q, Num skip, Num max);
+  Arr<Num> pose(Num f, Num mir, Arr<Num> o);
+  Arr<Num> vel(Num f, Num mir, Arr<Num> o);
+  Num con(Num f, Num mir, Num s);
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("ok", ok);
+    f_("v", v);
+    f_("W", W);
+    f_("n", n);
+    f_("fps", fps);
+    f_("nb", nb);
+    f_("best", best);
+    f_("cost", cost);
+    f_("last", last);
+    f_("seen", seen);
+    f_("clips", clips);
+    f_("end", end);
+    f_("beg", beg);
+    f_("can", can);
+    f_("F", F);
+    f_("lo", lo);
+    f_("hi", hi);
+  }
+};
+struct Skeleton : Obj {
+  Arr<Num> par;
+  Arr<Arr<Num>> off, R, P, bR, bP;
+  Arr<Str> names;
+  Dict<Num> ix;
+  Arr<Tup<Num, Arr<Num>, Num>> cp;
+  static Ref<Skeleton> make(Ref<LoadBody> h) {
+    auto o = mk<Skeleton>();
+    o->ctor(h);
+    return o;
+  }
+  void ctor(Ref<LoadBody> h);
+  Num solve(Arr<Num> p, Num yaw, Num scale);
+};
+struct Animator : Obj {
+  Ref<Skeleton> sk;
+  Dict<Ref<CapAct>> mv;
+  Arr<Ref<Plant>> g, bg;
+  Dict<Ref<CapAct2>> act;
+  Num bq = NaN_, own = NaN_, gph = NaN_, scan = NaN_, gy = NaN_;
+  Ref<Lay> lay;
+  Arr<Ref<MmWish>> st;
+  Arr<Num> a, b, q, tv, idf;
+  Ref<Ent> ball;
+  Ref<MotionDB> mm;
+  Bool lock;
+  Arr<uint8_t> hot;
+  Arr<Arr<Arr<Num>>> gf;
+  static Ref<Animator> make(Ref<LoadBody> h) {
+    auto o = mk<Animator>();
+    o->ctor(h);
+    return o;
+  }
+  void ctor(Ref<LoadBody> h);
+  Num gaitCost(Ref<MmWish> S, Arr<Num> q, Num v, Num leg, Num back, Bool own);
+  void match(Num i, Ref<MmWish2> s, Ref<MmWish> S, Num dt, Num sp, Num leg, Num back, Bool own, Num jump);
+  void toeq(Ref<MmWish> S, Arr<Num> q);
+  void feet(Ref<MmWish> S, Ref<MmWish2> s, Num y, Num scale, Num dt, Num jump, Num cL, Num cR);
+  Arr<Ref<Plant>> burst(Dict<Ref<CapAct>> mv, Num n);
+  void plant(Ref<Plant> c, Ref<GAITST> g, Num n);
+  Num gait(Num sp, Num ph, Arr<Num> o);
+  void push(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scale);
+  void reach(Ref<MmWish> S, Arr<Num> o, Num yaw, Str h, Num X, Num Y, Num Z, Num q, Arr<Num> cap);
+  void gloves(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scale, Num dt, Str name);
+  void armTo(Arr<Num> o, Num yaw, Str h, Num X, Num Y, Num Z, Num q);
+  void meet(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scale, Num dt, Str name, Bool own);
+  Num pose(Num i, Ref<MmWish2> s, Num time, Num scale);
 };
 struct Ev : Obj {
   Bool e_soloEnd, down, quick, win, fail;
@@ -483,7 +593,7 @@ struct REFEREET : Obj {
   Arr<Num> beard, id;
 };
 struct TUNET : Obj {
-  Ref<Sim> sim;
+  Ref<Sim2> sim;
   Ref<Cam> cam;
   Ref<Cine> cine;
   Ref<Stick> stick;
@@ -524,6 +634,21 @@ struct TAC0T : Obj {
 };
 struct COMBOT : Obj {
   Num at = NaN_, max = NaN_, fail = NaN_, win = NaN_, stam = NaN_;
+};
+struct MOODT : Obj {
+  Num none = NaN_, joy = NaN_, shout = NaN_, effort = NaN_, sad = NaN_, wow = NaN_, angry = NaN_, tired = NaN_;
+};
+struct Sim : Obj {
+  Arr<Ref<MmWish2>> vw;
+  Num acc = NaN_, k = NaN_, n = NaN_;
+  Ref<Match> m;
+  Arr<Ref<TA>> A;
+  Ref<Ba> ba;
+  Ref<Ent> vb;
+  Ref<Ent> view(Bool raw);
+  Num run(Num h, Fun<Bool(Num)> each);
+  void store();
+  Ref<MmWish2> at(Ref<MmWish2> p);
 };
 struct MatchCfg : Obj {
   Num human = NaN_, diff = NaN_, half = NaN_, assist = NaN_;
@@ -586,10 +711,9 @@ struct Adv : Obj {
   Ref<Ent> p, v;
 };
 struct Ent : Obj {
-  Bool off, wall, sent, look, feet, wound, hands, weak, inNet, shotOn, wset, gone, rest, slid, ref;
-  Num x = NaN_, z = NaN_, i = NaN_, run = NaN_, id = NaN_, vx = NaN_, vz = NaN_, rea = NaN_, team = NaN_, tx = NaN_, tz = NaN_, wl = NaN_, rot = NaN_,
-      an = NaN_, sp = NaN_, at = NaN_, t = NaN_, y = NaN_, mv = NaN_, side = NaN_, jolt = NaN_, jump = NaN_, str = NaN_, bal = NaN_, lean = NaN_,
-      leanT = NaN_, call = NaN_, mark = NaN_, fit = NaN_, stam = NaN_, gd = NaN_, gk = NaN_, vy = NaN_, lastTeam = NaN_, dri = NaN_, pas = NaN_,
+  Num id = NaN_, x = NaN_, z = NaN_, y = NaN_, vx = NaN_, vz = NaN_, vy = NaN_, i = NaN_, run = NaN_, rea = NaN_, team = NaN_, tx = NaN_, tz = NaN_,
+      wl = NaN_, rot = NaN_, an = NaN_, sp = NaN_, at = NaN_, t = NaN_, mv = NaN_, side = NaN_, jolt = NaN_, jump = NaN_, str = NaN_, bal = NaN_,
+      lean = NaN_, leanT = NaN_, call = NaN_, mark = NaN_, fit = NaN_, stam = NaN_, gd = NaN_, gk = NaN_, lastTeam = NaN_, dri = NaN_, pas = NaN_,
       yel = NaN_, pace = NaN_, sho = NaN_, hurt = NaN_, ws = NaN_, wx = NaN_, wz = NaN_, mass = NaN_, agg = NaN_, pull = NaN_, shield = NaN_,
       stun = NaN_, pullN = NaN_, pullF = NaN_, hand = NaN_, spr = NaN_, slow = NaN_, foot = NaN_, cd = NaN_, dash = NaN_, face = NaN_, qx = NaN_,
       qz = NaN_, skillCd = NaN_, boost = NaN_, dashCd = NaN_, tkCd = NaN_, cutCd = NaN_, acc = NaN_, tu = NaN_, ph = NaN_, faceT = NaN_, sta = NaN_,
@@ -598,13 +722,15 @@ struct Ent : Obj {
       knuck = NaN_, knuck2 = NaN_, kick = NaN_, t0 = NaN_, bt = NaN_, isShot = NaN_, duel = NaN_, who = NaN_, num = NaN_, def = NaN_, vis = NaN_,
       win = NaN_, tv = NaN_, setT = NaN_, hurtT = NaN_, util = NaN_, sx = NaN_, sz = NaN_, wait = NaN_, slack = NaN_, roleT = NaN_, cov = NaN_,
       cross = NaN_, combo = NaN_, sa = NaN_, hopT = NaN_, react = NaN_, reactKick = NaN_, reflex = NaN_, rushT = NaN_, fell = NaN_, aim = NaN_;
+  Ref<Ent> owner, passBy, last, target, assist, touchBy, mp, gave;
+  Bool off, wall, sent, ref, look, feet, wound, hands, weak, inNet, shotOn, wset, gone, rest, slid;
   Str ln, role, runK, kind, sty, name, act, last_pass, last_skill, mod, how;
   Arr<Num> base, runTo;
   Ref<Tk> tk;
   Ref<Wind> wind;
   Ref<NextSkill> nextSkill;
+  Ref<Emo> emo;
   Ref<Eye> eye;
-  Ref<Ent> passBy, last, target, assist, owner, touchBy, mp, gave;
   SetK<Num> flags;
   Ref<Cush> cush;
   Ref<Roll> roll;
@@ -619,14 +745,17 @@ struct Ent : Obj {
   Ref<FaceOf> look3;
   Ref<Hit> hit;
   void copy(const Ent& o) {
-    off = o.off;
+    id = o.id;
     x = o.x;
     z = o.z;
-    i = o.i;
-    run = o.run;
-    id = o.id;
+    y = o.y;
+    owner = o.owner;
     vx = o.vx;
     vz = o.vz;
+    vy = o.vy;
+    off = o.off;
+    i = o.i;
+    run = o.run;
     rea = o.rea;
     ln = o.ln;
     base = o.base;
@@ -644,7 +773,6 @@ struct Ent : Obj {
     wind = o.wind;
     nextSkill = o.nextSkill;
     t = o.t;
-    y = o.y;
     mv = o.mv;
     side = o.side;
     jolt = o.jolt;
@@ -661,12 +789,13 @@ struct Ent : Obj {
     stam = o.stam;
     sent = o.sent;
     gd = o.gd;
+    emo = o.emo;
+    ref = o.ref;
     gk = o.gk;
     eye = o.eye;
     kind = o.kind;
     passBy = o.passBy;
     flags = o.flags;
-    vy = o.vy;
     last = o.last;
     lastTeam = o.lastTeam;
     target = o.target;
@@ -745,7 +874,6 @@ struct Ent : Obj {
     wy = o.wy;
     knuck = o.knuck;
     knuck2 = o.knuck2;
-    owner = o.owner;
     kick = o.kick;
     inNet = o.inNet;
     t0 = o.t0;
@@ -794,18 +922,20 @@ struct Ent : Obj {
     rushT = o.rushT;
     fell = o.fell;
     how = o.how;
-    ref = o.ref;
     aim = o.aim;
   }
   void merge(const Ent& o) {
-    if (!isU(o.off)) off = o.off;
+    if (!isU(o.id)) id = o.id;
     if (!isU(o.x)) x = o.x;
     if (!isU(o.z)) z = o.z;
-    if (!isU(o.i)) i = o.i;
-    if (!isU(o.run)) run = o.run;
-    if (!isU(o.id)) id = o.id;
+    if (!isU(o.y)) y = o.y;
+    if (!isU(o.owner)) owner = o.owner;
     if (!isU(o.vx)) vx = o.vx;
     if (!isU(o.vz)) vz = o.vz;
+    if (!isU(o.vy)) vy = o.vy;
+    if (!isU(o.off)) off = o.off;
+    if (!isU(o.i)) i = o.i;
+    if (!isU(o.run)) run = o.run;
     if (!isU(o.rea)) rea = o.rea;
     if (!isU(o.ln)) ln = o.ln;
     if (!isU(o.base)) base = o.base;
@@ -823,7 +953,6 @@ struct Ent : Obj {
     if (!isU(o.wind)) wind = o.wind;
     if (!isU(o.nextSkill)) nextSkill = o.nextSkill;
     if (!isU(o.t)) t = o.t;
-    if (!isU(o.y)) y = o.y;
     if (!isU(o.mv)) mv = o.mv;
     if (!isU(o.side)) side = o.side;
     if (!isU(o.jolt)) jolt = o.jolt;
@@ -840,12 +969,13 @@ struct Ent : Obj {
     if (!isU(o.stam)) stam = o.stam;
     if (!isU(o.sent)) sent = o.sent;
     if (!isU(o.gd)) gd = o.gd;
+    if (!isU(o.emo)) emo = o.emo;
+    if (!isU(o.ref)) ref = o.ref;
     if (!isU(o.gk)) gk = o.gk;
     if (!isU(o.eye)) eye = o.eye;
     if (!isU(o.kind)) kind = o.kind;
     if (!isU(o.passBy)) passBy = o.passBy;
     if (!isU(o.flags)) flags = o.flags;
-    if (!isU(o.vy)) vy = o.vy;
     if (!isU(o.last)) last = o.last;
     if (!isU(o.lastTeam)) lastTeam = o.lastTeam;
     if (!isU(o.target)) target = o.target;
@@ -924,7 +1054,6 @@ struct Ent : Obj {
     if (!isU(o.wy)) wy = o.wy;
     if (!isU(o.knuck)) knuck = o.knuck;
     if (!isU(o.knuck2)) knuck2 = o.knuck2;
-    if (!isU(o.owner)) owner = o.owner;
     if (!isU(o.kick)) kick = o.kick;
     if (!isU(o.inNet)) inNet = o.inNet;
     if (!isU(o.t0)) t0 = o.t0;
@@ -973,161 +1102,160 @@ struct Ent : Obj {
     if (!isU(o.rushT)) rushT = o.rushT;
     if (!isU(o.fell)) fell = o.fell;
     if (!isU(o.how)) how = o.how;
-    if (!isU(o.ref)) ref = o.ref;
     if (!isU(o.aim)) aim = o.aim;
   }
-  template <class F>
-  void each(F f) {
-    f("off", off);
-    f("wall", wall);
-    f("sent", sent);
-    f("look", look);
-    f("feet", feet);
-    f("wound", wound);
-    f("hands", hands);
-    f("weak", weak);
-    f("inNet", inNet);
-    f("shotOn", shotOn);
-    f("wset", wset);
-    f("gone", gone);
-    f("rest", rest);
-    f("slid", slid);
-    f("ref", ref);
-    f("x", x);
-    f("z", z);
-    f("i", i);
-    f("run", run);
-    f("id", id);
-    f("vx", vx);
-    f("vz", vz);
-    f("rea", rea);
-    f("team", team);
-    f("tx", tx);
-    f("tz", tz);
-    f("wl", wl);
-    f("rot", rot);
-    f("an", an);
-    f("sp", sp);
-    f("at", at);
-    f("t", t);
-    f("y", y);
-    f("mv", mv);
-    f("side", side);
-    f("jolt", jolt);
-    f("jump", jump);
-    f("str", str);
-    f("bal", bal);
-    f("lean", lean);
-    f("leanT", leanT);
-    f("call", call);
-    f("mark", mark);
-    f("fit", fit);
-    f("stam", stam);
-    f("gd", gd);
-    f("gk", gk);
-    f("vy", vy);
-    f("lastTeam", lastTeam);
-    f("dri", dri);
-    f("pas", pas);
-    f("yel", yel);
-    f("pace", pace);
-    f("sho", sho);
-    f("hurt", hurt);
-    f("ws", ws);
-    f("wx", wx);
-    f("wz", wz);
-    f("mass", mass);
-    f("agg", agg);
-    f("pull", pull);
-    f("shield", shield);
-    f("stun", stun);
-    f("pullN", pullN);
-    f("pullF", pullF);
-    f("hand", hand);
-    f("spr", spr);
-    f("slow", slow);
-    f("foot", foot);
-    f("cd", cd);
-    f("dash", dash);
-    f("face", face);
-    f("qx", qx);
-    f("qz", qz);
-    f("skillCd", skillCd);
-    f("boost", boost);
-    f("dashCd", dashCd);
-    f("tkCd", tkCd);
-    f("cutCd", cutCd);
-    f("acc", acc);
-    f("tu", tu);
-    f("ph", ph);
-    f("faceT", faceT);
-    f("sta", sta);
-    f("bk", bk);
-    f("dh", dh);
-    f("pos", pos);
-    f("tried", tried);
-    f("tall", tall);
-    f("awr", awr);
-    f("blk", blk);
-    f("nut", nut);
-    f("holdT", holdT);
-    f("tf", tf);
-    f("com", com);
-    f("wf", wf);
-    f("think", think);
-    f("keep", keep);
-    f("hold", hold);
-    f("safe", safe);
-    f("dd", dd);
-    f("tapT", tapT);
-    f("taps", taps);
-    f("ts", ts);
-    f("sway", sway);
-    f("swA", swA);
-    f("wy", wy);
-    f("knuck", knuck);
-    f("knuck2", knuck2);
-    f("kick", kick);
-    f("t0", t0);
-    f("bt", bt);
-    f("isShot", isShot);
-    f("duel", duel);
-    f("who", who);
-    f("num", num);
-    f("def", def);
-    f("vis", vis);
-    f("win", win);
-    f("tv", tv);
-    f("setT", setT);
-    f("hurtT", hurtT);
-    f("util", util);
-    f("sx", sx);
-    f("sz", sz);
-    f("wait", wait);
-    f("slack", slack);
-    f("roleT", roleT);
-    f("cov", cov);
-    f("cross", cross);
-    f("combo", combo);
-    f("sa", sa);
-    f("hopT", hopT);
-    f("react", react);
-    f("reactKick", reactKick);
-    f("reflex", reflex);
-    f("rushT", rushT);
-    f("fell", fell);
-    f("aim", aim);
-    f("ln", ln);
-    f("role", role);
-    f("runK", runK);
-    f("kind", kind);
-    f("sty", sty);
-    f("name", name);
-    f("act", act);
-    f("last_pass", last_pass);
-    f("last_skill", last_skill);
-    f("mod", mod);
-    f("how", how);
+  template <class Fn_>
+  void each(Fn_ f_) {
+    f_("id", id);
+    f_("x", x);
+    f_("z", z);
+    f_("y", y);
+    f_("vx", vx);
+    f_("vz", vz);
+    f_("vy", vy);
+    f_("i", i);
+    f_("run", run);
+    f_("rea", rea);
+    f_("team", team);
+    f_("tx", tx);
+    f_("tz", tz);
+    f_("wl", wl);
+    f_("rot", rot);
+    f_("an", an);
+    f_("sp", sp);
+    f_("at", at);
+    f_("t", t);
+    f_("mv", mv);
+    f_("side", side);
+    f_("jolt", jolt);
+    f_("jump", jump);
+    f_("str", str);
+    f_("bal", bal);
+    f_("lean", lean);
+    f_("leanT", leanT);
+    f_("call", call);
+    f_("mark", mark);
+    f_("fit", fit);
+    f_("stam", stam);
+    f_("gd", gd);
+    f_("gk", gk);
+    f_("lastTeam", lastTeam);
+    f_("dri", dri);
+    f_("pas", pas);
+    f_("yel", yel);
+    f_("pace", pace);
+    f_("sho", sho);
+    f_("hurt", hurt);
+    f_("ws", ws);
+    f_("wx", wx);
+    f_("wz", wz);
+    f_("mass", mass);
+    f_("agg", agg);
+    f_("pull", pull);
+    f_("shield", shield);
+    f_("stun", stun);
+    f_("pullN", pullN);
+    f_("pullF", pullF);
+    f_("hand", hand);
+    f_("spr", spr);
+    f_("slow", slow);
+    f_("foot", foot);
+    f_("cd", cd);
+    f_("dash", dash);
+    f_("face", face);
+    f_("qx", qx);
+    f_("qz", qz);
+    f_("skillCd", skillCd);
+    f_("boost", boost);
+    f_("dashCd", dashCd);
+    f_("tkCd", tkCd);
+    f_("cutCd", cutCd);
+    f_("acc", acc);
+    f_("tu", tu);
+    f_("ph", ph);
+    f_("faceT", faceT);
+    f_("sta", sta);
+    f_("bk", bk);
+    f_("dh", dh);
+    f_("pos", pos);
+    f_("tried", tried);
+    f_("tall", tall);
+    f_("awr", awr);
+    f_("blk", blk);
+    f_("nut", nut);
+    f_("holdT", holdT);
+    f_("tf", tf);
+    f_("com", com);
+    f_("wf", wf);
+    f_("think", think);
+    f_("keep", keep);
+    f_("hold", hold);
+    f_("safe", safe);
+    f_("dd", dd);
+    f_("tapT", tapT);
+    f_("taps", taps);
+    f_("ts", ts);
+    f_("sway", sway);
+    f_("swA", swA);
+    f_("wy", wy);
+    f_("knuck", knuck);
+    f_("knuck2", knuck2);
+    f_("kick", kick);
+    f_("t0", t0);
+    f_("bt", bt);
+    f_("isShot", isShot);
+    f_("duel", duel);
+    f_("who", who);
+    f_("num", num);
+    f_("def", def);
+    f_("vis", vis);
+    f_("win", win);
+    f_("tv", tv);
+    f_("setT", setT);
+    f_("hurtT", hurtT);
+    f_("util", util);
+    f_("sx", sx);
+    f_("sz", sz);
+    f_("wait", wait);
+    f_("slack", slack);
+    f_("roleT", roleT);
+    f_("cov", cov);
+    f_("cross", cross);
+    f_("combo", combo);
+    f_("sa", sa);
+    f_("hopT", hopT);
+    f_("react", react);
+    f_("reactKick", reactKick);
+    f_("reflex", reflex);
+    f_("rushT", rushT);
+    f_("fell", fell);
+    f_("aim", aim);
+    f_("off", off);
+    f_("wall", wall);
+    f_("sent", sent);
+    f_("ref", ref);
+    f_("look", look);
+    f_("feet", feet);
+    f_("wound", wound);
+    f_("hands", hands);
+    f_("weak", weak);
+    f_("inNet", inNet);
+    f_("shotOn", shotOn);
+    f_("wset", wset);
+    f_("gone", gone);
+    f_("rest", rest);
+    f_("slid", slid);
+    f_("ln", ln);
+    f_("role", role);
+    f_("runK", runK);
+    f_("kind", kind);
+    f_("sty", sty);
+    f_("name", name);
+    f_("act", act);
+    f_("last_pass", last_pass);
+    f_("last_skill", last_skill);
+    f_("mod", mod);
+    f_("how", how);
   }
 };
 struct Po : Obj {
@@ -1138,20 +1266,20 @@ struct Po : Obj {
   Bool air, free, ready;
   Arr<Ref<Ent>> near;
   Arr<Num> dist;
-  template <class F>
-  void each(F f) {
-    f("s", s);
-    f("prev", prev);
-    f("how", how);
-    f("since", since);
-    f("team", team);
-    f("t", t);
-    f("at", at);
-    f("seq", seq);
-    f("gap", gap);
-    f("air", air);
-    f("free", free);
-    f("ready", ready);
+  template <class Fn_>
+  void each(Fn_ f_) {
+    f_("s", s);
+    f_("prev", prev);
+    f_("how", how);
+    f_("since", since);
+    f_("team", team);
+    f_("t", t);
+    f_("at", at);
+    f_("seq", seq);
+    f_("gap", gap);
+    f_("air", air);
+    f_("free", free);
+    f_("ready", ready);
   }
 };
 struct SetPiece : Obj {
@@ -1161,13 +1289,13 @@ struct SetPiece : Obj {
   Bool quick;
   Arr<Tup<Ref<Ent>, Num, Num>> re;
   Ref<Go> go;
-  template <class F>
-  void each(F f) {
-    f("type", type);
-    f("aim", aim);
-    f("team", team);
-    f("wait", wait);
-    f("quick", quick);
+  template <class Fn_>
+  void each(Fn_ f_) {
+    f_("type", type);
+    f_("aim", aim);
+    f_("team", team);
+    f_("wait", wait);
+    f_("quick", quick);
   }
 };
 struct Pens : Obj {
@@ -1198,24 +1326,27 @@ struct Pen : Obj {
   Bool so, human, keep, tested;
   Ref<Ent> k, gk;
   Str ph, res, mod;
-  template <class F>
-  void each(F f) {
-    f("team", team);
-    f("s", s);
-    f("t", t);
-    f("az", az);
-    f("ay", ay);
-    f("wait", wait);
-    f("pow", pow);
-    f("dz", dz);
-    f("so", so);
-    f("human", human);
-    f("keep", keep);
-    f("tested", tested);
-    f("ph", ph);
-    f("res", res);
-    f("mod", mod);
+  template <class Fn_>
+  void each(Fn_ f_) {
+    f_("team", team);
+    f_("s", s);
+    f_("t", t);
+    f_("az", az);
+    f_("ay", ay);
+    f_("wait", wait);
+    f_("pow", pow);
+    f_("dz", dz);
+    f_("so", so);
+    f_("human", human);
+    f_("keep", keep);
+    f_("tested", tested);
+    f_("ph", ph);
+    f_("res", res);
+    f_("mod", mod);
   }
+};
+struct Lay : Obj {
+  Arr<Num> brake, start, turnL, turnR, guard, drib;
 };
 struct Info : Obj {
   Bool foul, hand, offside, late, back;
@@ -1358,7 +1489,7 @@ struct FixHead : Obj {
   Str reg;
   Num id = NaN_;
 };
-struct Sim : Obj {
+struct Sim2 : Obj {
   Num step = NaN_, max = NaN_;
 };
 struct Cam : Obj {
@@ -1418,6 +1549,141 @@ struct SKILLST : Obj {
 };
 struct DIVET : Obj {
   Num ext = NaN_, at = NaN_;
+};
+struct GAITST : Obj {
+  Num air = NaN_, len = NaN_, lean = NaN_, v = NaN_, a = NaN_, ab = NaN_, e = NaN_, e2 = NaN_, hy = NaN_, hz = NaN_, sl = NaN_, sy = NaN_, con = NaN_,
+      mid = NaN_, bob = NaN_;
+  Arr<Arr<Num>> f, k, n;
+  void copy(const GAITST& o) {
+    air = o.air;
+    len = o.len;
+    f = o.f;
+    k = o.k;
+    n = o.n;
+    lean = o.lean;
+    v = o.v;
+    a = o.a;
+    ab = o.ab;
+    e = o.e;
+    e2 = o.e2;
+    hy = o.hy;
+    hz = o.hz;
+    sl = o.sl;
+    sy = o.sy;
+    con = o.con;
+    mid = o.mid;
+    bob = o.bob;
+  }
+  void merge(const GAITST& o) {
+    if (!isU(o.air)) air = o.air;
+    if (!isU(o.len)) len = o.len;
+    if (!isU(o.f)) f = o.f;
+    if (!isU(o.k)) k = o.k;
+    if (!isU(o.n)) n = o.n;
+    if (!isU(o.lean)) lean = o.lean;
+    if (!isU(o.v)) v = o.v;
+    if (!isU(o.a)) a = o.a;
+    if (!isU(o.ab)) ab = o.ab;
+    if (!isU(o.e)) e = o.e;
+    if (!isU(o.e2)) e2 = o.e2;
+    if (!isU(o.hy)) hy = o.hy;
+    if (!isU(o.hz)) hz = o.hz;
+    if (!isU(o.sl)) sl = o.sl;
+    if (!isU(o.sy)) sy = o.sy;
+    if (!isU(o.con)) con = o.con;
+    if (!isU(o.mid)) mid = o.mid;
+    if (!isU(o.bob)) bob = o.bob;
+  }
+};
+struct ACTT : Obj {
+  Arr<Tup<Num, Dict<Num>>> keys;
+  Num upper = NaN_, loop = NaN_;
+};
+struct CapAct : Obj {
+  Arr<Arr<Num>> T;
+  Num fps = NaN_, loop = NaN_, lf = NaN_, n = NaN_, off = NaN_, len = NaN_, cg = NaN_;
+  Arr<Arr<Arr<Num>>> con;
+  Arr<Num> mean;
+  void copy(const CapAct& o) {
+    T = o.T;
+    fps = o.fps;
+    loop = o.loop;
+    lf = o.lf;
+    con = o.con;
+    mean = o.mean;
+    n = o.n;
+    off = o.off;
+    len = o.len;
+    cg = o.cg;
+  }
+  void merge(const CapAct& o) {
+    if (!isU(o.T)) T = o.T;
+    if (!isU(o.fps)) fps = o.fps;
+    if (!isU(o.loop)) loop = o.loop;
+    if (!isU(o.lf)) lf = o.lf;
+    if (!isU(o.con)) con = o.con;
+    if (!isU(o.mean)) mean = o.mean;
+    if (!isU(o.n)) n = o.n;
+    if (!isU(o.off)) off = o.off;
+    if (!isU(o.len)) len = o.len;
+    if (!isU(o.cg)) cg = o.cg;
+  }
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("T", T);
+    f_("fps", fps);
+    f_("loop", loop);
+    f_("lf", lf);
+    f_("n", n);
+    f_("off", off);
+    f_("len", len);
+    f_("cg", cg);
+    f_("con", con);
+    f_("mean", mean);
+  }
+};
+struct CapAct2 : Obj {
+  Num len = NaN_, loop = NaN_, cap = NaN_;
+  Arr<Arr<Arr<Num>>> con;
+  SetK<Num> used;
+  Fun<Arr<Num>(Num, Arr<Num>)> smp;
+};
+struct LoadBody : Obj {
+  Ref<Rig> rig;
+  Arr<Arr<Num>> bind;
+  Dict<Ref<CapAct>> moves;
+  Ref<MotionDB> motion;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("rig", rig);
+    f_("bind", bind);
+    f_("moves", moves);
+    f_("motion", motion);
+  }
+};
+struct MmWish : Obj {
+  Num mf = NaN_, mm = NaN_, mt = NaN_, mc = NaN_, t = NaN_, ph = NaN_, sp = NaN_, vx = NaN_, vz = NaN_, ax = NaN_, az = NaN_, yaw = NaN_, y = NaN_,
+      fy = NaN_, look = NaN_, ex = NaN_, exo = NaN_, exv = NaN_, dr = NaN_, ask = NaN_, w = NaN_, yr = NaN_, mir = NaN_, x = NaN_, z = NaN_,
+      gx = NaN_, gy2 = NaN_, gz = NaN_, gh = NaN_, gm = NaN_, gq = NaN_, gc = NaN_, gX = NaN_, gY = NaN_, gZ = NaN_, rc = NaN_, dt = NaN_, pL = NaN_,
+      pR = NaN_, kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, rt = NaN_, rf = NaN_, rx = NaN_, rz = NaN_, ry = NaN_, vl = NaN_, vf = NaN_,
+      want = NaN_, cold = NaN_, me = NaN_, va = NaN_, vc = NaN_, back = NaN_, bk = NaN_, bu = NaN_, jk = NaN_, rd = NaN_, sd = NaN_, ln = NaN_,
+      pul = NaN_, shd = NaN_, gs = NaN_, lm = NaN_, gw = NaN_, glo = NaN_, gup = NaN_, gsd = NaN_, at = NaN_, gd = NaN_, yo = NaN_, yk = NaN_,
+      yl = NaN_;
+  Arr<Num> tf, tv, tl, off, src, sv, ov, cl;
+  Arr<Ref<Lk>> lk;
+  Str key, rh, vb, vn, k2;
+  Arr<float> fc;
+  Bool g2, gT;
+};
+struct MmWish2 : Obj {
+  Num sp = NaN_, ws = NaN_, wx = NaN_, wz = NaN_, x = NaN_, z = NaN_, tf = NaN_, ph = NaN_, id = NaN_, an = NaN_, mv = NaN_, at = NaN_, vx = NaN_,
+      vz = NaN_, i = NaN_, side = NaN_, cd = NaN_, dive = NaN_, stun = NaN_, foot = NaN_, rot = NaN_, lean = NaN_, gd = NaN_, call = NaN_,
+      hurt = NaN_, dy = NaN_, team = NaN_;
+  Ref<Roll> roll;
+  Bool look, off, ref;
+};
+struct Ba : Obj {
+  Num x = NaN_, y = NaN_, z = NaN_;
 };
 struct Mine : Obj {
   Ref<Buf> buf;
@@ -1489,6 +1755,9 @@ struct NextSkill : Obj {
   Num x = NaN_, z = NaN_;
   Str mod;
 };
+struct Emo : Obj {
+  Num v = NaN_, t = NaN_;
+};
 struct Eye : Obj {
   Num z = NaN_, y = NaN_;
 };
@@ -1496,7 +1765,7 @@ struct Cush : Obj {
   Num t = NaN_, vx = NaN_, vz = NaN_;
 };
 struct Roll : Obj {
-  Num t = NaN_, n = NaN_, s = NaN_, f = NaN_;
+  Num n = NaN_, t = NaN_, f = NaN_, s = NaN_;
 };
 struct Dive : Obj {
   Num y = NaN_, ext = NaN_;
@@ -1535,17 +1804,17 @@ struct TeamMind : Obj {
   Bool trig;
   NDict<Num> thr;
   Ref<Ent> out;
-  template <class F>
-  void each(F f) {
-    f("L", L);
-    f("runT", runT);
-    f("lost", lost);
-    f("brain", brain);
-    f("seen", seen);
-    f("bias", bias);
-    f("star", star);
-    f("mode", mode);
-    f("trig", trig);
+  template <class Fn_>
+  void each(Fn_ f_) {
+    f_("L", L);
+    f_("runT", runT);
+    f_("lost", lost);
+    f_("brain", brain);
+    f_("seen", seen);
+    f_("bias", bias);
+    f_("star", star);
+    f_("mode", mode);
+    f_("trig", trig);
   }
 };
 struct Go : Obj {
@@ -1554,6 +1823,19 @@ struct Go : Obj {
 };
 struct Field : Obj {
   Arr<Ref<Ent>> of, list;
+};
+struct Clip : Obj {
+  Num off = NaN_, n = NaN_;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("off", off);
+    f_("n", n);
+  }
+};
+struct Plant : Obj {
+  Arr<Arr<Num>> fr;
+  Arr<Num> y;
+  Num air = NaN_, len = NaN_, con = NaN_;
 };
 struct Pass : Obj {
   Num oneTouch = NaN_, err = NaN_, max = NaN_, arrive = NaN_, air = NaN_, through = NaN_, pressed = NaN_;
@@ -1769,6 +2051,22 @@ struct Shots : Obj {
 struct Pen2 : Obj {
   Num v = NaN_, err = NaN_;
 };
+struct Rig : Obj {
+  Arr<Num> parent;
+  Arr<Arr<Num>> off;
+  Arr<Str> bones;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("parent", parent);
+    f_("off", off);
+    f_("bones", bones);
+  }
+};
+struct TA : Obj {
+  Ref<Ent> p;
+  Num x = NaN_, z = NaN_, rot = NaN_, ph = NaN_, sp = NaN_, an = NaN_, at = NaN_;
+  Bool off;
+};
 struct Queue : Obj {
   Num slot = NaN_, k = NaN_;
 };
@@ -1827,6 +2125,9 @@ struct Vertical : Obj {
   Str n, view;
   Num h = NaN_, d = NaN_, a = NaN_, fov = NaN_, zoom = NaN_, follow = NaN_, smooth = NaN_, box = NaN_, spread = NaN_, pan = NaN_, track = NaN_;
 };
+struct Lk : Obj {
+  Num ox = NaN_, oz = NaN_, on = NaN_, x = NaN_, z = NaN_;
+};
 struct Style2 : Obj {
   Num v = NaN_, err = NaN_, near = NaN_, far = NaN_, try_ = NaN_, sho = NaN_, side = NaN_, dri = NaN_, wf = NaN_, sp = NaN_, room = NaN_, turn = NaN_,
       bal = NaN_, stun = NaN_;
@@ -1834,5 +2135,25 @@ struct Style2 : Obj {
 struct Rec : Obj {
   Ref<Ent> m;
   Str t;
+};
+struct Rec2 : Obj {
+  Num nd = NaN_;
+  Dict<Ref<CapAct>> m;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("nd", nd);
+    f_("m", m);
+  }
+};
+struct Rec3 : Obj {
+  Num nd = NaN_, w = NaN_, fps = NaN_;
+  Arr<Ref<Clip>> c;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("nd", nd);
+    f_("w", w);
+    f_("fps", fps);
+    f_("c", c);
+  }
 };
 }  // namespace g

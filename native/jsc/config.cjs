@@ -1,18 +1,19 @@
 const EN = require('../../public/football/engine.json');
 /* رقع نصية قبل الترجمة: الاسم الواحد الذي يحمل نوعين في JavaScript يأخذ اسمين */
-const all = (a, b) => [a, b, 1];
+const VP = require('./patches.cjs'), all = (a, b) => [a, b, 1];
 /* كل ملف في نظامه: مجلد مستقل تحت native/src/systems */
 const SYS = {
   player: ['gameplay/PlayerController', 'animation/AnimationController', 'animation/RootMotion', 'physics/PlayerCollision', 'physics/InteractionSystem', 'gameplay/InjurySystem', 'ai/PlayerAI', 'ai/DribblingAI', 'ai/TacklingAI', 'ai/PlayerSwitchingAI', 'roster'],
   ball: ['physics/BallPhysics', 'gameplay/BallController', 'gameplay/PossessionManager', 'ai/BallSeekingAI'],
   passing: ['ai/PassingAI', 'ai/ThroughBallAI'], shooting: ['ai/ShootingAI'], goalkeeper: ['ai/GoalkeeperAI'],
   team: ['ai/TeamAI', 'ai/TeamCoordinationAI', 'ai/TacticalAI', 'ai/DecisionSystem', 'ai/OffBallMovementAI', 'ai/DefensiveAI', 'ai/PressingAI'],
-  match: ['gameplay/MatchManager', 'gameplay/MatchRules', '@link'], settings: ['config', 'tune', 'data'],
+  animation: ['animation/MotionController', 'animation/MotionMatching', 'animation/AnimationBlending', '@human', 'faces', 'sim'],
+  match: ['gameplay/MatchManager', 'gameplay/MatchRules', '@link', '@state'], settings: ['config', 'tune', 'data'],
 };
 module.exports = {
   dir: '../src/systems', sys: f => { const k = f.replace(/\.js$/, ''); return Object.keys(SYS).find(s => SYS[s].includes(k)) || 'other'; },
-  files: [...EN, '@link.js'],
-  patch: {
+  files: [...EN, '@link.js', 'animation/MotionController.js', '@human.js', 'animation/MotionMatching.js', 'animation/AnimationBlending.js', 'faces.js', '@state.js', 'sim.js'],
+  patch: { ...VP,
     'roster.js': [["Object.defineProperty(man, 'tr', { value: T, configurable: true });", 'man.tr = T;']],
      
     'gameplay/MatchManager.js': [['p.face = null', 'p.face = 0']],
@@ -23,7 +24,7 @@ module.exports = {
   gpatch: [all('b.safe', 'b.safeG')],
   each: ['Match', 'Ent', 'Po', 'TeamMind', 'Pen', 'SetPiece'],
   drop: { 'gameplay/MatchManager.js': ['const extend ='] },
-  names: { TEAMS: 'Nation',  'Match.ref': 'Ent', 'Match.ball': 'Ent', 'Match.gdP': 'Ent', 'Ev.p': 'Ent', 'Match.path': 'Ent', 'Match.pend': 'Pend', 'Match.pen': 'Pen', 'Match.gl': 'Goal', 'Match.goals': 'Goal', 'Ev.e_goal': 'Goal', 'Ev.e_set': 'SetPiece', 'Ev.e_pen': 'Pen', 'Match.pl': 'Ent', 'Match.cfg': 'MatchCfg', 'Match.sp': 'SetPiece', 'Match.tm': 'TeamMind', 'Match.D': 'Diff', 'Match.U': 'User' }, inline: new Set(['AN', 'POSS']), cpp: {},
+  names: { TEAMS: 'Nation',  'Match.ref': 'Ent', 'Match.ball': 'Ent', 'Match.gdP': 'Ent', 'Ev.p': 'Ent', 'Match.path': 'Ent', 'Match.pend': 'Pend', 'Match.pen': 'Pen', 'Match.gl': 'Goal', 'Match.goals': 'Goal', 'Ev.e_goal': 'Goal', 'Ev.e_set': 'SetPiece', 'Ev.e_pen': 'Pen', 'Match.pl': 'Ent', 'Match.cfg': 'MatchCfg', 'Match.sp': 'SetPiece', 'Match.tm': 'TeamMind', 'Match.D': 'Diff', 'Match.U': 'User' }, inline: new Set(['AN', 'POSS', 'DI']), cpp: {},
   types: {}, ext: {}, poly: new Set(['pk']),
   dyn: e => e.object.type === 'MemberExpression' && e.object.property.name === 'duel',
 };

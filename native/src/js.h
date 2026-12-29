@@ -33,11 +33,11 @@ inline Str toS(Str s) { return s.p ? s : Str("undefined"); } inline Str toS(Num 
 inline Num toN(Num d) { return d; } inline Num toN(Str s) { return strNum(s); } inline Num toN(Bool b) { return b.v == 2 ? NaN_ : (Num)b.v; } inline Num toN(bool b) { return b; }
 template <class... T> Str cat(const T&... a) { std::string r; ((r += toS(a).s()), ...); return Str(r); }
 /* ---------- مراجع ---------- */
-struct Obj { int rc = 0; };
+struct Obj { int refs_ = 0; };
 template <class T> struct Ref {
-  T* p = nullptr; Ref() {} Ref(std::nullptr_t) {} Ref(T* q) : p(q) { if (p) p->rc++; } Ref(const Ref& o) : p(o.p) { if (p) p->rc++; } Ref(Ref&& o) noexcept : p(o.p) { o.p = nullptr; } ~Ref() { drop(p); }
-  static void drop(T* q) { if (q && --q->rc == 0) delete q; }
-  Ref& operator=(const Ref& o) { T* q = p; p = o.p; if (p) p->rc++; drop(q); return *this; } Ref& operator=(Ref&& o) noexcept { if (this != &o) { T* q = p; p = o.p; o.p = nullptr; drop(q); } return *this; }
+  T* p = nullptr; Ref() {} Ref(std::nullptr_t) {} Ref(T* q) : p(q) { if (p) p->refs_++; } Ref(const Ref& o) : p(o.p) { if (p) p->refs_++; } Ref(Ref&& o) noexcept : p(o.p) { o.p = nullptr; } ~Ref() { drop(p); }
+  static void drop(T* q) { if (q && --q->refs_ == 0) delete q; }
+  Ref& operator=(const Ref& o) { T* q = p; p = o.p; if (p) p->refs_++; drop(q); return *this; } Ref& operator=(Ref&& o) noexcept { if (this != &o) { T* q = p; p = o.p; o.p = nullptr; drop(q); } return *this; }
   T* operator->() const { return p; } T& operator*() const { return *p; } explicit operator bool() const { return p; } bool operator==(const Ref& o) const { return p == o.p; } bool operator!=(const Ref& o) const { return p != o.p; }
 };
 /* دالة محفوظة: النسخ تشترك في الحالة نفسها كما في JavaScript */
