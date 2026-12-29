@@ -23,10 +23,10 @@ Ref<Nation> kitPair(Str a, Str b, Str pat) {
     });
     _o5->away = ({
       auto _o7 = mk<TK>();
-      _o7->a = ((lum(a) > 170.) ? s693_ : s7_);
+      _o7->a = ((lum(a) > 170.) ? s695_ : s7_);
       _o7->b = a;
       _o7->pat = s_side;
-      _o7->sh = ((lum(a) > 170.) ? s693_ : s7_);
+      _o7->sh = ((lum(a) > 170.) ? s695_ : s7_);
       _o7->so = a;
       _o7->num = ((lum(a) > 170.) ? s6_ : s51_);
       _o7;
@@ -165,36 +165,36 @@ Bool playRound(Ref<NewLeague> L, Num my, Num opp) {
 void init_league() {
   /* الدوري: 8 فرق، 14 جولة ذهاباً وإياباً، وأربع درجات بصعود وهبوط*/
   CLUBS = Arr<Arr<Str>>(
-      {Arr<Str>({s661_, s662_, s304_, s_stripes, s_ar}), Arr<Str>({s663_, s303_, s664_, s_sash, s_ar}), Arr<Str>({s665_, s15_, s666_, s_hoops, s_eu}),
-       Arr<Str>({s667_, s27_, s668_, s_half, s_eu}), Arr<Str>({s669_, s670_, s303_, s_chest, s_la}), Arr<Str>({s671_, s4_, s6_, s_stripes, s_af}),
-       Arr<Str>({s672_, s673_, s674_, s_side, s_ar}), Arr<Str>({s675_, s676_, s677_, s_chest, s_eu}), Arr<Str>({s678_, s6_, s19_, s_half, s_la}),
-       Arr<Str>({s679_, s680_, s681_, s_sash, s_af}), Arr<Str>({s682_, s664_, s6_, s_side, s_as}), Arr<Str>({s683_, s184_, s304_, s_hoops, s_af}),
-       Arr<Str>({s684_, s685_, s27_, s_stripes, s_ar}), Arr<Str>({s686_, s19_, s303_, s_hoops, s_la}),
-       Arr<Str>({s687_, s50_, s688_, s_chest, s_as})});
+      {Arr<Str>({s663_, s664_, s304_, s_stripes, s_ar}), Arr<Str>({s665_, s303_, s666_, s_sash, s_ar}), Arr<Str>({s667_, s15_, s668_, s_hoops, s_eu}),
+       Arr<Str>({s669_, s27_, s670_, s_half, s_eu}), Arr<Str>({s671_, s672_, s303_, s_chest, s_la}), Arr<Str>({s673_, s4_, s6_, s_stripes, s_af}),
+       Arr<Str>({s674_, s675_, s676_, s_side, s_ar}), Arr<Str>({s677_, s678_, s679_, s_chest, s_eu}), Arr<Str>({s680_, s6_, s19_, s_half, s_la}),
+       Arr<Str>({s681_, s682_, s683_, s_sash, s_af}), Arr<Str>({s684_, s666_, s6_, s_side, s_as}), Arr<Str>({s685_, s184_, s304_, s_hoops, s_af}),
+       Arr<Str>({s686_, s687_, s27_, s_stripes, s_ar}), Arr<Str>({s688_, s19_, s303_, s_hoops, s_la}),
+       Arr<Str>({s689_, s50_, s690_, s_chest, s_as})});
   DIV = Arr<Ref<DIVT>>({und<Ref<DIVT>>(), ({
                           auto _o1 = mk<DIVT>();
-                          _o1->n = s689_;
+                          _o1->n = s691_;
                           _o1->s = 84.;
                           _o1->k = 2.4;
                           _o1;
                         }),
                         ({
                           auto _o2 = mk<DIVT>();
-                          _o2->n = s690_;
+                          _o2->n = s692_;
                           _o2->s = 78.;
                           _o2->k = 1.7;
                           _o2;
                         }),
                         ({
                           auto _o3 = mk<DIVT>();
-                          _o3->n = s691_;
+                          _o3->n = s693_;
                           _o3->s = 71.;
                           _o3->k = 1.25;
                           _o3;
                         }),
                         ({
                           auto _o4 = mk<DIVT>();
-                          _o4->n = s692_;
+                          _o4->n = s694_;
                           _o4->s = 64.;
                           _o4->k = 1.;
                           _o4;

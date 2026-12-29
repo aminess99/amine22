@@ -38,8 +38,8 @@ void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);float s1=ang.z,joy=sel.w,j
 vec3 p=vec3((q.x-.5)*1.12,(q.y-.5)*1.68+.46,0.);p.y+=up*abs(sin(TIME*(5.+s1*3.)+s1*40.))*.22*js;p.x+=sin(TIME*1.1+s1*50.)*.025;p*=ang.y;float c=cos(ang.x),s=sin(ang.x);vec3 w=at+vec3(p.x*c,p.y,-p.x*s);vN=vec3(s,0.,c);vL=vec2(dot(lit.rgb,sel.rgb),lit.a);vT=tint.rgb*tint.rgb;vR=w-cam.xyz;gl_Position=VP*vec4(w,1.);})";
 static const char *S_CF = R"(in vec2 vU,vL;in vec3 vT,vR,vN;uniform sampler2D map;uniform float amb;void main(){vec4 b=texture(map,vU);if(b.a<.45)discard;vec3 al=b.rgb;float mx=max(al.r,max(al.g,al.b)),mn=min(al.r,min(al.g,al.b)),gy=(1.-smoothstep(.05,.16,(mx-mn)/(mx+.001)))*smoothstep(.12,.3,mx);al*=mix(vec3(1.),vT*1.25,gy)*1.15*amb;vec3 N=normalize(vN);vec3 c=al/PI*((sunC.rgb*max(dot(N,sunD.xyz),0.)+filC.rgb*max(dot(N,filD.xyz),0.))*vL.x+hemi(N)*vL.y);O=fin(c,vR+cam.xyz,1.,1.);})";
 /* ---------- القوائم والشباك والأعلام واللوحات والكرة ---------- */
-static const char *S_OV = R"(layout(location=0) in vec3 pos;layout(location=1) in vec3 nor;layout(location=2) in vec2 uv;uniform mat4 M;uniform vec4 uvt;uniform float wav;uniform vec4 nh;out vec3 vN,vR;out vec2 vU;
-void main(){vec3 p=pos;if(wav>0.){float f=(uv.x)*.45;p.z+=sin(f*11.-TIME*6.)*.06*f/.45;p.y+=sin(f*7.-TIME*4.)*.02*f/.45;}if(nh.w!=0.&&p.x*nh.x>0.){vec3 d=p-vec3(p.x,nh.yz);p.x+=nh.x*nh.w*exp(-dot(d,d)*.9)*smoothstep(52.6,53.6,abs(p.x));}vec4 w=M*vec4(p,1.);vN=mat3(M)*nor;vR=w.xyz-cam.xyz;vU=uv*uvt.xy+uvt.zw;
+static const char *S_OV = R"(layout(location=0) in vec3 pos;layout(location=1) in vec3 nor;layout(location=2) in vec2 uv;uniform mat4 M;uniform vec4 uvt;uniform float wav;uniform vec4 nh;uniform vec3 nd;out vec3 vN,vR;out vec2 vU;
+void main(){vec3 p=pos;if(wav>0.){float f=(uv.x)*.45;p.z+=sin(f*11.-TIME*6.)*.06*f/.45;p.y+=sin(f*7.-TIME*4.)*.02*f/.45;}if(nh.w!=0.&&p.x*nh.x>0.){vec3 d=p-nh.xyz;d.x*=.6;float e=dot(d,d);p+=nd*(.72*exp(-e*.38)+.28*exp(-e*5.))*smoothstep(52.55,53.3,abs(p.x));}vec4 w=M*vec4(p,1.);vN=mat3(M)*nor;vR=w.xyz-cam.xyz;vU=uv*uvt.xy+uvt.zw;
 #ifdef DEPTH
 gl_Position=SMat*w;
 #else

@@ -16,6 +16,7 @@ struct TUNET;
 struct POSST;
 struct TAC0T;
 struct COMBOT;
+struct UPRT;
 struct MOODT;
 struct Sim;
 struct Club;
@@ -154,6 +155,7 @@ struct RunUp;
 struct Adv2;
 struct Lost;
 struct Red;
+struct Throw;
 struct Quick;
 struct Injury;
 struct Chase;
@@ -307,6 +309,10 @@ struct Match : Obj {
   Bool volley(Ref<Ent> p, Num v);
   Bool handball(Ref<Ent> p, Num v);
   Bool body(Ref<Ent> p);
+  void lungeAt(Ref<Ent> p, Num dx, Num dz, Num mv);
+  Bool brush(Ref<Ent> p, Num d, Num v, Num R);
+  void graze(Ref<Ent> p);
+  void nick(Ref<Ent> p);
   void deflect(Ref<Ent> p);
   void kick(Ref<Ent> p, Num vx, Num vy, Num vz, Str kind, Ref<Ent> target, Num top, Num side);
   Bool backPass(Ref<Ent> p);
@@ -340,13 +346,15 @@ struct Match : Obj {
   void advStep(Num h);
   Num frame();
   void hitPost();
-  Num lines();
+  Num lines(Num k);
   void netOut();
-  Num net();
+  Num net(Num k);
+  Num cloth(Num d, Num v, Num k);
   void goal(Num side);
   void party(Num h);
   void afterGoal();
   void doSet(Num h);
+  Bool throwIn(Ref<SetPiece> S, Ref<Ent> p, Num h);
   void runUp(Num mv, Fun<Num()> fn, Num dir);
   void startShootout();
   void nextPen();
@@ -558,6 +566,7 @@ struct Animator : Obj {
   void push(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scale);
   void reach(Ref<MmWish> S, Arr<Num> o, Num yaw, Str h, Num X, Num Y, Num Z, Num q, Arr<Num> cap);
   void gloves(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scale, Num dt, Str name);
+  void grip(Ref<MmWish2> s, Arr<Num> o, Num yaw, Num py, Num scale);
   void armTo(Arr<Num> o, Num yaw, Str h, Num X, Num Y, Num Z, Num q);
   void meet(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scale, Num dt, Str name, Bool own);
   Num pose(Num i, Ref<MmWish2> s, Num time, Num scale);
@@ -566,8 +575,8 @@ struct Ev : Obj {
   Bool e_soloEnd, down, quick, win, fail;
   Num e_added = NaN_, e_whistle = NaN_, e_half = NaN_, e_bounce = NaN_, e_bump = NaN_, pow = NaN_, team = NaN_, z = NaN_, y = NaN_, sd = NaN_,
       vel = NaN_, lvl = NaN_, slot = NaN_, back = NaN_, n = NaN_;
-  Ref<Ent> p, q, e_bike, e_dive_head, e_half_volley, e_touch, e_first, e_dash, e_quick, v, e_advBack, e_save, e_healed, e_clear, e_tackle, e_release,
-      e_again, e_reflex, e_rush, e_punch, e_spill, e_catch, e_feet;
+  Ref<Ent> p, q, e_bike, e_dive_head, e_half_volley, e_graze, e_touch, e_first, e_dash, e_quick, v, e_advBack, e_save, e_healed, e_clear, e_tackle,
+      e_release, e_again, e_reflex, e_rush, e_punch, e_spill, e_catch, e_feet;
   Str e_restart, kind, type, out, why, k;
   Ref<SetPiece> e_set;
   Ref<Info> info;
@@ -642,6 +651,9 @@ struct TAC0T : Obj {
 };
 struct COMBOT : Obj {
   Num at = NaN_, max = NaN_, fail = NaN_, win = NaN_, stam = NaN_;
+};
+struct UPRT : Obj {
+  Num base = NaN_, acc = NaN_, brake = NaN_, jock = NaN_, ball = NaN_, k = NaN_;
 };
 struct MOODT : Obj {
   Num none = NaN_, joy = NaN_, shout = NaN_, effort = NaN_, sad = NaN_, wow = NaN_, angry = NaN_, tired = NaN_;
@@ -753,15 +765,16 @@ struct Adv : Obj {
 struct Ent : Obj {
   Num id = NaN_, x = NaN_, z = NaN_, y = NaN_, vx = NaN_, vz = NaN_, vy = NaN_, i = NaN_, run = NaN_, rea = NaN_, team = NaN_, tx = NaN_, tz = NaN_,
       wl = NaN_, rot = NaN_, an = NaN_, sp = NaN_, at = NaN_, t = NaN_, mv = NaN_, side = NaN_, jolt = NaN_, jump = NaN_, str = NaN_, bal = NaN_,
-      lean = NaN_, leanT = NaN_, call = NaN_, mark = NaN_, fit = NaN_, stam = NaN_, gd = NaN_, gk = NaN_, lastTeam = NaN_, dri = NaN_, pas = NaN_,
-      yel = NaN_, pace = NaN_, sho = NaN_, hurt = NaN_, ws = NaN_, wx = NaN_, wz = NaN_, mass = NaN_, agg = NaN_, pull = NaN_, shield = NaN_,
-      stun = NaN_, pullN = NaN_, pullF = NaN_, hand = NaN_, spr = NaN_, slow = NaN_, foot = NaN_, cd = NaN_, dash = NaN_, face = NaN_, qx = NaN_,
-      qz = NaN_, skillCd = NaN_, boost = NaN_, dashCd = NaN_, tkCd = NaN_, cutCd = NaN_, acc = NaN_, tu = NaN_, ph = NaN_, faceT = NaN_, sta = NaN_,
-      bk = NaN_, dh = NaN_, pos = NaN_, tried = NaN_, tall = NaN_, awr = NaN_, blk = NaN_, nut = NaN_, holdT = NaN_, tf = NaN_, com = NaN_, wf = NaN_,
-      think = NaN_, keep = NaN_, hold = NaN_, safe = NaN_, dd = NaN_, tapT = NaN_, taps = NaN_, ts = NaN_, sway = NaN_, swA = NaN_, wy = NaN_,
-      knuck = NaN_, knuck2 = NaN_, kick = NaN_, t0 = NaN_, bt = NaN_, isShot = NaN_, duel = NaN_, who = NaN_, num = NaN_, def = NaN_, vis = NaN_,
-      win = NaN_, tv = NaN_, setT = NaN_, hurtT = NaN_, util = NaN_, sx = NaN_, sz = NaN_, wait = NaN_, slack = NaN_, roleT = NaN_, cov = NaN_,
-      cross = NaN_, combo = NaN_, sa = NaN_, hopT = NaN_, react = NaN_, reactKick = NaN_, reflex = NaN_, rushT = NaN_, fell = NaN_, aim = NaN_;
+      lean = NaN_, leanT = NaN_, call = NaN_, mark = NaN_, fit = NaN_, stam = NaN_, rushT = NaN_, roleT = NaN_, pullN = NaN_, pull = NaN_,
+      tapT = NaN_, gd = NaN_, gk = NaN_, lastTeam = NaN_, dri = NaN_, pas = NaN_, yel = NaN_, pace = NaN_, sho = NaN_, hurt = NaN_, ws = NaN_,
+      wx = NaN_, wz = NaN_, mass = NaN_, agg = NaN_, shield = NaN_, stun = NaN_, pullF = NaN_, hand = NaN_, spr = NaN_, slow = NaN_, foot = NaN_,
+      cd = NaN_, dash = NaN_, face = NaN_, qx = NaN_, qz = NaN_, skillCd = NaN_, boost = NaN_, dashCd = NaN_, tkCd = NaN_, cutCd = NaN_, acc = NaN_,
+      tu = NaN_, ph = NaN_, faceT = NaN_, sta = NaN_, bk = NaN_, dh = NaN_, pos = NaN_, tried = NaN_, tall = NaN_, awr = NaN_, blk = NaN_, nut = NaN_,
+      grz = NaN_, holdT = NaN_, tf = NaN_, com = NaN_, wf = NaN_, think = NaN_, keep = NaN_, hold = NaN_, safe = NaN_, dd = NaN_, taps = NaN_,
+      ts = NaN_, sway = NaN_, swA = NaN_, wy = NaN_, knuck = NaN_, knuck2 = NaN_, kick = NaN_, bt = NaN_, t0 = NaN_, isShot = NaN_, duel = NaN_,
+      who = NaN_, num = NaN_, def = NaN_, vis = NaN_, win = NaN_, tv = NaN_, setT = NaN_, stretch = NaN_, netK = NaN_, hurtT = NaN_, util = NaN_,
+      sx = NaN_, sz = NaN_, wait = NaN_, slack = NaN_, cov = NaN_, cross = NaN_, combo = NaN_, sa = NaN_, hopT = NaN_, react = NaN_, reactKick = NaN_,
+      reflex = NaN_, fell = NaN_, aim = NaN_;
   Ref<Ent> owner, passBy, last, target, assist, touchBy, mp, gave;
   Bool off, wall, sent, ref, look, feet, wound, hands, weak, inNet, shotOn, wset, gone, rest, slid;
   Str ln, role, runK, kind, sty, name, act, last_pass, last_skill, mod, how;
@@ -827,6 +840,11 @@ struct Ent : Obj {
     mark = o.mark;
     fit = o.fit;
     stam = o.stam;
+    rushT = o.rushT;
+    roleT = o.roleT;
+    pullN = o.pullN;
+    pull = o.pull;
+    tapT = o.tapT;
     sent = o.sent;
     gd = o.gd;
     emo = o.emo;
@@ -850,10 +868,8 @@ struct Ent : Obj {
     wz = o.wz;
     mass = o.mass;
     agg = o.agg;
-    pull = o.pull;
     shield = o.shield;
     stun = o.stun;
-    pullN = o.pullN;
     pullF = o.pullF;
     cush = o.cush;
     roll = o.roll;
@@ -891,6 +907,7 @@ struct Ent : Obj {
     assist = o.assist;
     wound = o.wound;
     nut = o.nut;
+    grz = o.grz;
     hands = o.hands;
     holdT = o.holdT;
     sty = o.sty;
@@ -905,7 +922,6 @@ struct Ent : Obj {
     hold = o.hold;
     safe = o.safe;
     dd = o.dd;
-    tapT = o.tapT;
     taps = o.taps;
     grab = o.grab;
     ts = o.ts;
@@ -916,8 +932,8 @@ struct Ent : Obj {
     knuck2 = o.knuck2;
     kick = o.kick;
     inNet = o.inNet;
-    t0 = o.t0;
     bt = o.bt;
+    t0 = o.t0;
     isShot = o.isShot;
     safeG = o.safeG;
     shotOn = o.shotOn;
@@ -934,6 +950,8 @@ struct Ent : Obj {
     tv = o.tv;
     setT = o.setT;
     wset = o.wset;
+    stretch = o.stretch;
+    netK = o.netK;
     hurtT = o.hurtT;
     gone = o.gone;
     mp = o.mp;
@@ -945,7 +963,6 @@ struct Ent : Obj {
     wait = o.wait;
     slack = o.slack;
     rest = o.rest;
-    roleT = o.roleT;
     cov = o.cov;
     cross = o.cross;
     last_pass = o.last_pass;
@@ -959,7 +976,6 @@ struct Ent : Obj {
     react = o.react;
     reactKick = o.reactKick;
     reflex = o.reflex;
-    rushT = o.rushT;
     fell = o.fell;
     how = o.how;
     aim = o.aim;
@@ -1007,6 +1023,11 @@ struct Ent : Obj {
     if (!isU(o.mark)) mark = o.mark;
     if (!isU(o.fit)) fit = o.fit;
     if (!isU(o.stam)) stam = o.stam;
+    if (!isU(o.rushT)) rushT = o.rushT;
+    if (!isU(o.roleT)) roleT = o.roleT;
+    if (!isU(o.pullN)) pullN = o.pullN;
+    if (!isU(o.pull)) pull = o.pull;
+    if (!isU(o.tapT)) tapT = o.tapT;
     if (!isU(o.sent)) sent = o.sent;
     if (!isU(o.gd)) gd = o.gd;
     if (!isU(o.emo)) emo = o.emo;
@@ -1030,10 +1051,8 @@ struct Ent : Obj {
     if (!isU(o.wz)) wz = o.wz;
     if (!isU(o.mass)) mass = o.mass;
     if (!isU(o.agg)) agg = o.agg;
-    if (!isU(o.pull)) pull = o.pull;
     if (!isU(o.shield)) shield = o.shield;
     if (!isU(o.stun)) stun = o.stun;
-    if (!isU(o.pullN)) pullN = o.pullN;
     if (!isU(o.pullF)) pullF = o.pullF;
     if (!isU(o.cush)) cush = o.cush;
     if (!isU(o.roll)) roll = o.roll;
@@ -1071,6 +1090,7 @@ struct Ent : Obj {
     if (!isU(o.assist)) assist = o.assist;
     if (!isU(o.wound)) wound = o.wound;
     if (!isU(o.nut)) nut = o.nut;
+    if (!isU(o.grz)) grz = o.grz;
     if (!isU(o.hands)) hands = o.hands;
     if (!isU(o.holdT)) holdT = o.holdT;
     if (!isU(o.sty)) sty = o.sty;
@@ -1085,7 +1105,6 @@ struct Ent : Obj {
     if (!isU(o.hold)) hold = o.hold;
     if (!isU(o.safe)) safe = o.safe;
     if (!isU(o.dd)) dd = o.dd;
-    if (!isU(o.tapT)) tapT = o.tapT;
     if (!isU(o.taps)) taps = o.taps;
     if (!isU(o.grab)) grab = o.grab;
     if (!isU(o.ts)) ts = o.ts;
@@ -1096,8 +1115,8 @@ struct Ent : Obj {
     if (!isU(o.knuck2)) knuck2 = o.knuck2;
     if (!isU(o.kick)) kick = o.kick;
     if (!isU(o.inNet)) inNet = o.inNet;
-    if (!isU(o.t0)) t0 = o.t0;
     if (!isU(o.bt)) bt = o.bt;
+    if (!isU(o.t0)) t0 = o.t0;
     if (!isU(o.isShot)) isShot = o.isShot;
     if (!isU(o.safeG)) safeG = o.safeG;
     if (!isU(o.shotOn)) shotOn = o.shotOn;
@@ -1114,6 +1133,8 @@ struct Ent : Obj {
     if (!isU(o.tv)) tv = o.tv;
     if (!isU(o.setT)) setT = o.setT;
     if (!isU(o.wset)) wset = o.wset;
+    if (!isU(o.stretch)) stretch = o.stretch;
+    if (!isU(o.netK)) netK = o.netK;
     if (!isU(o.hurtT)) hurtT = o.hurtT;
     if (!isU(o.gone)) gone = o.gone;
     if (!isU(o.mp)) mp = o.mp;
@@ -1125,7 +1146,6 @@ struct Ent : Obj {
     if (!isU(o.wait)) wait = o.wait;
     if (!isU(o.slack)) slack = o.slack;
     if (!isU(o.rest)) rest = o.rest;
-    if (!isU(o.roleT)) roleT = o.roleT;
     if (!isU(o.cov)) cov = o.cov;
     if (!isU(o.cross)) cross = o.cross;
     if (!isU(o.last_pass)) last_pass = o.last_pass;
@@ -1139,7 +1159,6 @@ struct Ent : Obj {
     if (!isU(o.react)) react = o.react;
     if (!isU(o.reactKick)) reactKick = o.reactKick;
     if (!isU(o.reflex)) reflex = o.reflex;
-    if (!isU(o.rushT)) rushT = o.rushT;
     if (!isU(o.fell)) fell = o.fell;
     if (!isU(o.how)) how = o.how;
     if (!isU(o.aim)) aim = o.aim;
@@ -1177,6 +1196,11 @@ struct Ent : Obj {
     f_("mark", mark);
     f_("fit", fit);
     f_("stam", stam);
+    f_("rushT", rushT);
+    f_("roleT", roleT);
+    f_("pullN", pullN);
+    f_("pull", pull);
+    f_("tapT", tapT);
     f_("gd", gd);
     f_("gk", gk);
     f_("lastTeam", lastTeam);
@@ -1191,10 +1215,8 @@ struct Ent : Obj {
     f_("wz", wz);
     f_("mass", mass);
     f_("agg", agg);
-    f_("pull", pull);
     f_("shield", shield);
     f_("stun", stun);
-    f_("pullN", pullN);
     f_("pullF", pullF);
     f_("hand", hand);
     f_("spr", spr);
@@ -1223,6 +1245,7 @@ struct Ent : Obj {
     f_("awr", awr);
     f_("blk", blk);
     f_("nut", nut);
+    f_("grz", grz);
     f_("holdT", holdT);
     f_("tf", tf);
     f_("com", com);
@@ -1232,7 +1255,6 @@ struct Ent : Obj {
     f_("hold", hold);
     f_("safe", safe);
     f_("dd", dd);
-    f_("tapT", tapT);
     f_("taps", taps);
     f_("ts", ts);
     f_("sway", sway);
@@ -1241,8 +1263,8 @@ struct Ent : Obj {
     f_("knuck", knuck);
     f_("knuck2", knuck2);
     f_("kick", kick);
-    f_("t0", t0);
     f_("bt", bt);
+    f_("t0", t0);
     f_("isShot", isShot);
     f_("duel", duel);
     f_("who", who);
@@ -1252,13 +1274,14 @@ struct Ent : Obj {
     f_("win", win);
     f_("tv", tv);
     f_("setT", setT);
+    f_("stretch", stretch);
+    f_("netK", netK);
     f_("hurtT", hurtT);
     f_("util", util);
     f_("sx", sx);
     f_("sz", sz);
     f_("wait", wait);
     f_("slack", slack);
-    f_("roleT", roleT);
     f_("cov", cov);
     f_("cross", cross);
     f_("combo", combo);
@@ -1267,7 +1290,6 @@ struct Ent : Obj {
     f_("react", react);
     f_("reactKick", reactKick);
     f_("reflex", reflex);
-    f_("rushT", rushT);
     f_("fell", fell);
     f_("aim", aim);
     f_("off", off);
@@ -1325,7 +1347,7 @@ struct Po : Obj {
 struct SetPiece : Obj {
   Str type;
   Ref<Ent> taker;
-  Num aim = NaN_, team = NaN_, wait = NaN_;
+  Num aim = NaN_, team = NaN_, wait = NaN_, x0 = NaN_;
   Bool quick;
   Arr<Tup<Ref<Ent>, Num, Num>> re;
   Ref<Go> go;
@@ -1335,6 +1357,7 @@ struct SetPiece : Obj {
     f_("aim", aim);
     f_("team", team);
     f_("wait", wait);
+    f_("x0", x0);
     f_("quick", quick);
   }
 };
@@ -1511,6 +1534,7 @@ struct Rules : Obj {
   Ref<Lost> lost;
   Ref<Red> red;
   Num throwIn = NaN_, ownGoal = NaN_, kickoff = NaN_;
+  Ref<Throw> throw_;
   Ref<Quick> quick;
   Ref<Injury> injury;
 };
@@ -1757,7 +1781,7 @@ struct MmWish : Obj {
       pR = NaN_, kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, rt = NaN_, rf = NaN_, rx = NaN_, rz = NaN_, ry = NaN_, vl = NaN_, vf = NaN_,
       want = NaN_, cold = NaN_, me = NaN_, va = NaN_, vc = NaN_, back = NaN_, bk = NaN_, bu = NaN_, jk = NaN_, rd = NaN_, sd = NaN_, ln = NaN_,
       pul = NaN_, shd = NaN_, gs = NaN_, lm = NaN_, gw = NaN_, glo = NaN_, gup = NaN_, gsd = NaN_, at = NaN_, gd = NaN_, yo = NaN_, yk = NaN_,
-      yl = NaN_;
+      yl = NaN_, tw = NaN_;
   Arr<Num> tf, tv, tl, off, src, sv, ov, cl;
   Arr<Ref<Lk>> lk;
   Str key, rh, vb, vn, k2;
@@ -2050,7 +2074,7 @@ struct Clear : Obj {
   Num min = NaN_, max = NaN_, t = NaN_, near = NaN_;
 };
 struct Net : Obj {
-  Num depth = NaN_, give = NaN_;
+  Num depth = NaN_, give = NaN_, stiff = NaN_, damp = NaN_, back = NaN_, slow = NaN_, rub = NaN_, max = NaN_;
 };
 struct Decide : Obj {
   Num shot = NaN_, far = NaN_, farCost = NaN_, pass = NaN_, risk = NaN_, swap = NaN_, giveGo = NaN_, noise = NaN_, min = NaN_;
@@ -2151,8 +2175,9 @@ struct Reaction : Obj {
   Num turn = NaN_, near = NaN_, step = NaN_, slow = NaN_, fast = NaN_;
 };
 struct Control : Obj {
-  Num reach = NaN_, steal = NaN_, front = NaN_, meet = NaN_, closing = NaN_, body = NaN_, bodyTop = NaN_, head = NaN_, plant = NaN_, heel = NaN_,
-      cushion = NaN_, absorb = NaN_, step = NaN_, push = NaN_, perSpeed = NaN_, loose = NaN_, lag = NaN_, lagRun = NaN_;
+  Num reach = NaN_, stretch = NaN_, toe = NaN_, graze = NaN_, ready = NaN_, steal = NaN_, front = NaN_, meet = NaN_, closing = NaN_, body = NaN_,
+      bodyTop = NaN_, head = NaN_, plant = NaN_, heel = NaN_, cushion = NaN_, absorb = NaN_, step = NaN_, push = NaN_, perSpeed = NaN_, loose = NaN_,
+      lag = NaN_, lagRun = NaN_;
 };
 struct Dribble : Obj {
   Num from = NaN_, drag = NaN_, turn = NaN_, over = NaN_, under = NaN_, reach = NaN_, lose = NaN_, time = NaN_, perSpeed = NaN_, chase = NaN_,
@@ -2179,6 +2204,9 @@ struct Lost : Obj {
 };
 struct Red : Obj {
   Num last = NaN_, lastFrom = NaN_, slide = NaN_;
+};
+struct Throw : Obj {
+  Num back = NaN_, run = NaN_, whip = NaN_;
 };
 struct Quick : Obj {
   Num near = NaN_, at = NaN_, min = NaN_, wait = NaN_, far = NaN_, ai = NaN_, counter = NaN_, mind = NaN_;

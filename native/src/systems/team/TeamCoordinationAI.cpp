@@ -144,7 +144,7 @@ Dict<Num> Match::roles(Num t) {
       if (tr(p->i)) {
         Str k = ((this->ball->owner == p) ? s_ball : ({
           Str _13 = p->role;
-          tr(_13) ? _13 : s414_;
+          tr(_13) ? _13 : s415_;
         }));
         r.w(k) = ({
                    Num _14 = r[k];

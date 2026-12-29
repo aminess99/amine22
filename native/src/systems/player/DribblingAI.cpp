@@ -300,7 +300,7 @@ void init_DribblingAI() {
   SKILLS = Arr<Ref<SKILLST>>({({
                                 auto _o1 = mk<SKILLST>();
                                 _o1->k = s_marseille;
-                                _o1->n = s457_;
+                                _o1->n = s458_;
                                 _o1->win = Arr<Num>({1.1, 2.1});
                                 _o1->req = .74;
                                 _o1->base = .15;
@@ -309,7 +309,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o2 = mk<SKILLST>();
                                 _o2->k = s_stepover;
-                                _o2->n = s459_;
+                                _o2->n = s460_;
                                 _o2->win = Arr<Num>({1.6, 3.});
                                 _o2->req = .62;
                                 _o2->base = -.1;
@@ -318,7 +318,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o3 = mk<SKILLST>();
                                 _o3->k = s_bodyfeint;
-                                _o3->n = s461_;
+                                _o3->n = s462_;
                                 _o3->win = Arr<Num>({1.5, 2.8});
                                 _o3->req = .55;
                                 _o3->base = -.05;
@@ -327,7 +327,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o4 = mk<SKILLST>();
                                 _o4->k = s_dragback;
-                                _o4->n = s463_;
+                                _o4->n = s464_;
                                 _o4->win = Arr<Num>({.9, 2.2});
                                 _o4->req = .6;
                                 _o4->base = .1;
@@ -336,7 +336,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o5 = mk<SKILLST>();
                                 _o5->k = s_doubletouch;
-                                _o5->n = s465_;
+                                _o5->n = s466_;
                                 _o5->win = Arr<Num>({1., 1.9});
                                 _o5->req = .72;
                                 _o5->base = .2;
@@ -345,7 +345,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o6 = mk<SKILLST>();
                                 _o6->k = s_roulette;
-                                _o6->n = s467_;
+                                _o6->n = s468_;
                                 _o6->win = Arr<Num>({1., 2.2});
                                 _o6->req = .78;
                                 _o6->base = .15;
@@ -354,7 +354,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o7 = mk<SKILLST>();
                                 _o7->k = s_rainbow;
-                                _o7->n = s469_;
+                                _o7->n = s470_;
                                 _o7->win = Arr<Num>({1.5, 3.});
                                 _o7->req = .86;
                                 _o7->base = .35;
@@ -363,7 +363,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o8 = mk<SKILLST>();
                                 _o8->k = s_feint;
-                                _o8->n = s470_;
+                                _o8->n = s471_;
                                 _o8->win = Arr<Num>({1.4, 3.6});
                                 _o8->req = .6;
                                 _o8->base = .05;
@@ -372,7 +372,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o9 = mk<SKILLST>();
                                 _o9->k = s_ballroll;
-                                _o9->n = s472_;
+                                _o9->n = s473_;
                                 _o9->win = Arr<Num>({1., 2.3});
                                 _o9->req = .58;
                                 _o9->base = 0.;
@@ -381,7 +381,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o10 = mk<SKILLST>();
                                 _o10->k = s_nutmeg;
-                                _o10->n = s474_;
+                                _o10->n = s475_;
                                 _o10->win = Arr<Num>({.85, 1.9});
                                 _o10->req = .76;
                                 _o10->base = -.15;
@@ -390,7 +390,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o11 = mk<SKILLST>();
                                 _o11->k = s_elastico;
-                                _o11->n = s476_;
+                                _o11->n = s477_;
                                 _o11->win = Arr<Num>({1., 2.3});
                                 _o11->req = .84;
                                 _o11->base = .28;
@@ -399,7 +399,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o12 = mk<SKILLST>();
                                 _o12->k = s_cruyff;
-                                _o12->n = s477_;
+                                _o12->n = s478_;
                                 _o12->win = Arr<Num>({.9, 2.4});
                                 _o12->req = .72;
                                 _o12->base = .2;
@@ -408,7 +408,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o13 = mk<SKILLST>();
                                 _o13->k = s_sombrero;
-                                _o13->n = s479_;
+                                _o13->n = s480_;
                                 _o13->win = Arr<Num>({.9, 2.});
                                 _o13->req = .86;
                                 _o13->base = .2;
@@ -417,7 +417,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o14 = mk<SKILLST>();
                                 _o14->k = s_doublestep;
-                                _o14->n = s481_;
+                                _o14->n = s482_;
                                 _o14->win = Arr<Num>({1.7, 3.2});
                                 _o14->req = .74;
                                 _o14->base = .05;
@@ -426,7 +426,7 @@ void init_DribblingAI() {
                               ({
                                 auto _o15 = mk<SKILLST>();
                                 _o15->k = s_stopgo;
-                                _o15->n = s482_;
+                                _o15->n = s483_;
                                 _o15->win = Arr<Num>({1.2, 3.});
                                 _o15->req = .66;
                                 _o15->base = .05;

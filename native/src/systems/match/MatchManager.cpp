@@ -522,7 +522,7 @@ void Match::step(Num h) {
     stepBall(this->ball, h, ({
                auto _o35 = mk<StepBall>();
                _o35->bounce = [=, this]() mutable -> void {};
-               _o35->sub = [=, this](Num) mutable -> Num { return this->net(); };
+               _o35->sub = [=, this](Num k) mutable -> Num { return this->net(k); };
                _o35;
              }));
     if (tr(this->pend->re) && tr(this->pend->re.len())) {
@@ -564,7 +564,7 @@ void Match::step(Num h) {
     stepBall(this->ball, h, ({
                auto _o39 = mk<StepBall>();
                _o39->bounce = [=, this]() mutable -> void {};
-               _o39->sub = [=, this](Num) mutable -> Num { return this->net(); };
+               _o39->sub = [=, this](Num k) mutable -> Num { return this->net(k); };
                _o39;
              }));
     this->userMove(this->get_ctl(), h);
@@ -576,7 +576,7 @@ void Match::step(Num h) {
     stepBall(this->ball, h, ({
                auto _o40 = mk<StepBall>();
                _o40->bounce = [=, this]() mutable -> void {};
-               _o40->sub = [=, this](Num) mutable -> Num { return this->net(); };
+               _o40->sub = [=, this](Num k) mutable -> Num { return this->net(k); };
                _o40;
              }));
     this->idle(h, und<Ref<Ent>>());
@@ -616,13 +616,24 @@ void Match::secondHalf() { /* يبدأ الشوط التالي أياً كان �
   this->added = 0.;
   this->lost = 0.;
   this->adv = und<Ref<Adv>>();
-  Num s = (tr(fmod(this->half, 2.)) ? 1. : -1.);
-  this->dir = Arr<Num>({s, -s});
-  if (this->half == 3.) { this->first = ((rand_() < .5) ? 0. : 1.); }
+  this->ball->bt = -9.;
+  this->ball->safe = und<Num>();
+  this->shotBy =
+      und<Ref<ShotBy>>(); /* الساعة تعود إلى الصفر: كل وقت محفوظ من الشوط السابق يُمحى، وإلا بقي من دُفع في الشوط الأول مختل التوازن فتطير تسديداته */
   {
     auto _46 = this->pl;
     for (size_t _47 = 0; _47 < _46.n(); _47++) {
       Ref<Ent> p = _46.v()[_47];
+      p->jolt = (p->tapT = (p->leanT = (p->pull = (p->pullN = (p->roleT = (p->rushT = -9.))))));
+    }
+  }
+  Num s = (tr(fmod(this->half, 2.)) ? 1. : -1.);
+  this->dir = Arr<Num>({s, -s});
+  if (this->half == 3.) { this->first = ((rand_() < .5) ? 0. : 1.); }
+  {
+    auto _48 = this->pl;
+    for (size_t _49 = 0; _49 < _48.n(); _49++) {
+      Ref<Ent> p = _48.v()[_49];
       p->fit = min_(1., p->fit + ((this->half == 2.) ? .06 : .02));
       p->stam = min_(p->fit, p->stam + ((this->half == 2.) ? .3 : .12));
     }
@@ -631,9 +642,9 @@ void Match::secondHalf() { /* يبدأ الشوط التالي أياً كان �
 }
 void Match::idle(Num h, Ref<Ent> but) {
   {
-    auto _48 = this->pl;
-    for (size_t _49 = 0; _49 < _48.n(); _49++) {
-      Ref<Ent> p = _48.v()[_49];
+    auto _50 = this->pl;
+    for (size_t _51 = 0; _51 < _50.n(); _51++) {
+      Ref<Ent> p = _50.v()[_51];
       if (!tr(p->off)) {
         if (p != but) { p->ws = 0.; }
         this->move(p, h);
@@ -644,48 +655,48 @@ void Match::idle(Num h, Ref<Ent> but) {
 void Match::play(Num h) {
   Ref<Ent> b = this->ball;
   b->t0 = ({
-            Num _50 = b->t0;
-            tr(_50) ? _50 : 0.;
+            Num _52 = b->t0;
+            tr(_52) ? _52 : 0.;
           }) +
           h;
   {
-    auto _51 = this->U;
-    for (size_t _52 = 0; _52 < _51.n(); _52++) {
-      Ref<Mine> u = _51.v()[_52];
+    auto _53 = this->U;
+    for (size_t _54 = 0; _54 < _53.n(); _54++) {
+      Ref<Mine> u = _53.v()[_54];
       if (tr(u->buf) && ((u->buf->t -= h) <= 0.)) { u->buf = und<Ref<Buf>>(); }
     }
   }
   {
-    auto _53 = this->pl;
-    for (size_t _54 = 0; _54 < _53.n(); _54++) {
-      Ref<Ent> p = _53.v()[_54];
+    auto _55 = this->pl;
+    for (size_t _56 = 0; _56 < _55.n(); _56++) {
+      Ref<Ent> p = _55.v()[_56];
       if (tr(p->off)) { continue; }
       p->cd -= h;
       p->stun -= h;
       p->run -= h;
       p->skillCd = ({
-                     Num _55 = p->skillCd;
-                     tr(_55) ? _55 : 0.;
+                     Num _57 = p->skillCd;
+                     tr(_57) ? _57 : 0.;
                    }) -
                    h;
       p->boost = ({
-                   Num _56 = p->boost;
-                   tr(_56) ? _56 : 0.;
+                   Num _58 = p->boost;
+                   tr(_58) ? _58 : 0.;
                  }) -
                  h;
       p->dash = ({
-                  Num _57 = p->dash;
-                  tr(_57) ? _57 : 0.;
+                  Num _59 = p->dash;
+                  tr(_59) ? _59 : 0.;
                 }) -
                 h;
       p->dashCd = ({
-                    Num _58 = p->dashCd;
-                    tr(_58) ? _58 : 0.;
+                    Num _60 = p->dashCd;
+                    tr(_60) ? _60 : 0.;
                   }) -
                   h;
       p->tkCd = ({
-                  Num _59 = p->tkCd;
-                  tr(_59) ? _59 : 0.;
+                  Num _61 = p->tkCd;
+                  tr(_61) ? _61 : 0.;
                 }) -
                 h;
       p->call -= h;
@@ -716,24 +727,24 @@ void Match::play(Num h) {
     this->carry(h);
   } else {
     stepBall(b, h, ({
-               auto _o60 = mk<StepBall>();
-               _o60->bounce = [=, this]() mutable -> void {
+               auto _o62 = mk<StepBall>();
+               _o62->bounce = [=, this]() mutable -> void {
                  b->bt = this->t;
                  if (fabs(b->vy) > 1.5) {
                    this->on(s_bounce, ({
-                              auto _61 = mk<Ev>();
-                              _61->e_bounce = fabs(b->vy);
-                              _61;
+                              auto _63 = mk<Ev>();
+                              _63->e_bounce = fabs(b->vy);
+                              _63;
                             }));
                  }
                };
-               _o60->sub = [=, this](Num) mutable -> Num {
+               _o62->sub = [=, this](Num k) mutable -> Num {
                  return ({
-                   Num _62 = this->frame();
-                   tr(_62) ? _62 : this->lines();
+                   Num _64 = this->frame();
+                   tr(_64) ? _64 : this->lines(k);
                  });
                };
-               _o60;
+               _o62;
              }));
     if (this->state == s_play) {
       this->leap(h);

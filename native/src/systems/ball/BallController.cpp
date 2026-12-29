@@ -24,7 +24,7 @@ void Match::kick(Ref<Ent> p, Num vx, Num vy, Num vz, Str kind, Ref<Ent> target, 
     });
     Num v = hypot_(vx, vz);
     Num n = v * CFG->rules->throwIn;
-    b->z = s * PW;
+    b->z = s * min_(PW, fabs(b->z));
     if (vz * (-s) < n) {
       vz = -s * n;
       vx = ({
@@ -58,7 +58,7 @@ void Match::kick(Ref<Ent> p, Num vx, Num vy, Num vz, Str kind, Ref<Ent> target, 
   if (kind != s_head) {
     if ((tr(this->sp) && (this->sp->type == s_throw)) && (this->state == s_set)) {
       this->anim(p, 6., und<Num>());
-      p->at = 98.6;
+      p->at = 98. + CFG->rules->throw_->whip;
       p->rot = atan2_(vx, vz);
     } else {
       if (!tr(p->wound)) {
@@ -579,7 +579,7 @@ void Match::carry(Num h) {
   b->vy = 0.;
   b->wy = 0.;
   p->safe -= h;
-  if (tr(this->lines())) { return; }
+  if (tr(this->lines(und<Num>()))) { return; }
   {
     auto _37 = this->act(1. - p->team);
     for (size_t _38 = 0; _38 < _37.n(); _38++) {

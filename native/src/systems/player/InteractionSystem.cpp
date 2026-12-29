@@ -259,8 +259,9 @@ void Match::contact() {
     for (size_t _30 = 0; _30 < _29.n(); _30++) {
       Ref<Ent> p = _29.v()[_30];
       if (tr(p->off) || ((hands >= 0.) && (p->team != hands))) { continue; }
-      if (((p->cd > 0.) || ((p->stun > 0.) && (p->an != 3.))) || (p->an == 2.)) {
-        if (tr(this->body(p))) { return; }
+      if (((p->cd > ((b->last == p) ? 0. : CFG->player->control->ready)) || ((p->stun > 0.) && (p->an != 3.))) ||
+          (p->an == 2.)) { /* ركلها غيره بعدي: لا أنتظر */
+        if (tr(this->body(p)) || tr(this->brush(p, hypot_(b->x - p->x, b->z - p->z), v, .62))) { return; }
         continue;
       }
       Num dx = b->x - p->x;
@@ -286,7 +287,8 @@ void Match::contact() {
         continue;
       }
       Bool tgt = Bool(b->target == p);
-      Num reach = (tr(tgt) ? 1.05 : .8);
+      Bool leg = Bool((((!tr(tgt) && (p->team != b->lastTeam)) && (b->kind != s_loose)) && (v > 5.)) && (b->y < .9));
+      Num reach = (tr(tgt) ? 1.05 : (tr(leg) ? CFG->player->control->stretch : .8));
       if ((d > reach) || (b->y > 2.45)) { continue; }
       if (((d > CFG->player->control->meet) && (b->y < 1.35)) && ((b->vx - p->vx) * dx + (b->vz - p->vz) * dz < -CFG->player->control->closing * d)) {
         continue;
@@ -308,14 +310,16 @@ void Match::contact() {
       if ((((p->team != b->lastTeam) && !tr(tgt)) && (b->kind != s_loose)) && (v > 5.)) {
         Num cut = ((tr(this->U[p->team]->inp->jock) && (p == this->U[p->team]->ctl)) ? TUNE->jockey->cut : 1.);
         if (p->tried == b->kick) {
-          if (tr(this->body(p))) { return; }
+          if (tr(this->body(p)) || (tr(leg) && tr(this->brush(p, d, v, CFG->player->control->graze)))) { return; }
           continue;
         }
         Bool shot = Bool(b->isShot == b->kick);
         Bool blk = Bool(tr(shot) && (p->blk == b->kick));
-        if (d > (tr(blk) ? CFG->duel->brave->reach : min_(.8, .62 * cut))) { continue; }
+        Bool far = Bool(d > (tr(blk) ? CFG->duel->brave->reach : min_(.8, .62 * cut)));
+        if (tr(far) && ((!tr(leg) || (tr(shot) && !tr(blk))) || (tr(p->an) && (p->an != 12.)))) { continue; }
         p->tried = b->kick;
         Num ch =
+            (tr(far) ? CFG->player->control->toe : 1.) *
             (tr(blk)
                  ? CFG->duel->brave->stop
                  : (tr(shot) ? .5
@@ -325,10 +329,22 @@ void Match::contact() {
                                         : ((tr(this->hum(p->team)) || (this->human < 0.)) ? .85 : Arr<Num>({.35, .5, .68, .85})[this->cfg->diff]))));
         if (rand_() > ch) {
           if (tr(this->body(p))) { return; }
+          if (!tr(shot) && tr(leg)) {
+            if (d < CFG->player->control->graze) {
+              this->graze(p);
+              return;
+            }
+            this->lungeAt(p, dx, dz, 2.);
+          }
           continue;
         }
         if (tr(shot) || (v > 19.)) {
           this->deflect(p);
+          return;
+        }
+        if (tr(far)) {
+          this->lungeAt(p, dx, dz, 2.);
+          this->nick(p);
           return;
         }
       } else if ((v > 21.) && !tr(tgt)) {
@@ -499,11 +515,84 @@ Bool Match::body(Ref<Ent> p) {
   }
   return Bool(true);
 }
+/* يمد ساقه إلى كرة تمر بجانبه*/
+void Match::lungeAt(Ref<Ent> p, Num dx, Num dz, Num mv) {
+  if ((tr(p->an) && (p->an != 12.)) || (p->sp > 7.5)) { return; }
+  this->anim(p, 8., ((dx * cos_(p->rot) - dz * sin_(p->rot) > 0.) ? -1. : 1.));
+  p->mv = mv;
+}
+/* كرة تمر ملاصقة لساق لاعب مشغول (ركل للتو، أو مدّ ساقه): تلمسه ولا تعبره كأنه هواء. نفحص عند أقرب نقطة، ومرة واحدة لكل ركلة*/
+Bool Match::brush(Ref<Ent> p, Num d, Num v, Num R) {
+  Ref<Ent> b = this->ball;
+  if ((((((((((d > R) || (v < 5.)) || (b->y > .6)) || tr(b->owner)) || (b->last == p)) || (b->isShot == b->kick)) || (p->grz == b->kick)) ||
+        (p->nut == b->kick)) ||
+       (((p->an == 9.) || (p->an == 2.)) || (p->an == 3.))) ||
+      ((b->vx - p->vx) * (b->x - p->x) + (b->vz - p->vz) * (b->z - p->z) < -.35 * v * d)) {
+    return Bool(false);
+  }
+  this->graze(p);
+  return Bool(true);
+}
+/* لمسها ولم يمسكها: تبطئ وينحرف مسارها قليلاً، وتبقى لمن كانت له*/
+void Match::graze(Ref<Ent> p) {
+  Ref<Ent> b = this->ball;
+  p->grz = b->kick;
+  Num side = ((b->vx * (b->z - p->z) - b->vz * (b->x - p->x) > 0.) ? -1. : 1.);
+  Num a = side * rnd(.04, .16);
+  Num k = rnd(.8, .95);
+  Num c = cos_(a) * k;
+  Num n = sin_(a) * k;
+  Num vx = b->vx;
+  b->vx = vx * c + b->vz * n;
+  b->vz = b->vz * c - vx * n;
+  b->vy = max_(b->vy, 0.) + rnd(0., 1.1);
+  b->wx *= .5;
+  b->wz *= .5;
+  b->wy += side * rnd(5., 25.);
+  this->lungeAt(p, b->x - p->x, b->z - p->z, 1.);
+  this->path = this->predict();
+  this->pathAge = 0.;
+  this->tick = 0.;
+  this->on(s_graze, ({
+             auto _37 = mk<Ev>();
+             _37->e_graze = p;
+             _37;
+           }));
+}
+/* وصلها برأس قدمه: يقطعها فتصبح حرة وبطيئة أمامه*/
+void Match::nick(Ref<Ent> p) {
+  Ref<Ent> b = this->ball;
+  Num s = this->dir[p->team];
+  Num a = atan2_(s, 0.) + rnd(-1., 1.);
+  Num v = hypot_(b->vx, b->vz);
+  Num w = rnd(2.5, 5.5);
+  b->vx = b->vx * .22 + sin_(a) * w;
+  b->vz = b->vz * .22 + cos_(a) * w;
+  b->vy = rnd(0., .04) * v;
+  ({
+    auto _38 = b;
+    if (auto _m = spinOf(b->vx, b->vz, w / BR * .5, 0.)) _38->merge(*_m);
+    _38;
+  });
+  b->knuck = 0.;
+  b->last = p;
+  b->lastTeam = p->team;
+  b->kind = s_loose;
+  b->kick++;
+  b->target = und<Ref<Ent>>();
+  b->flags = und<SetK<Num>>();
+  b->passBy = und<Ref<Ent>>();
+  p->cd = .12;
+  this->path = this->predict();
+  this->pathAge = 0.;
+  this->tick = 0.;
+  this->on(s_block, nullptr);
+}
 void Match::deflect(Ref<Ent> p) { /* انعكاس عن الجسم: يعتمد على موضع الاصطدام وسرعة اللاعب */
   Ref<Ent> b = this->ball;
   Num l = ({
-    Num _37 = hypot_(b->x - p->x, b->z - p->z);
-    tr(_37) ? _37 : 1.;
+    Num _40 = hypot_(b->x - p->x, b->z - p->z);
+    tr(_40) ? _40 : 1.;
   });
   Num a = atan2_(b->x - p->x, b->z - p->z) + rnd(-.35, .35);
   Num nx = sin_(a);

@@ -47,7 +47,9 @@ static void playShot(float h, const Ref<Ent> &b, bool snap) {
 static bool snap_ = true, has_ = false; static bool party = false; static Sp partyS;
 static struct { std::string key; float t = 1, dur = 0, fov = 32; V3 tp, tl, vp; Q4 q; struct { V3 p, v, c; Q4 q; float fov = 32, d = 30, a0 = 0, R0 = 0, turn = 0; } F; } rig; static V3 cp, cL;
 void snap() { snap_ = true; } float focusDist() { return dist(cp, cL); }
+Manual hand;
 static Shot shotOf(float h, const Ref<Ent> &b) {
+  if (hand.on) return {"hand", hand.P, hand.L, hand.fov, 0};
   if (!Game::playing) { float a = Game::time * .05f + 1; V3 P{std::sin(a) * 36, 9 + std::sin(Game::time * .07f) * 3, std::cos(a) * 25}, L{(float)b->x * .55f, 1, (float)b->z * .5f}, f = norm(L - P); L = L + norm({-f.z, 0, f.x}) * -9.f; return {"demo", P, L, 40, 1.2f}; }
   const Str st = m->state; if (st == Str("pen") || (m->pens && st != Str("end"))) if (auto Q = m->pen) { float s = Q->s, u = 41.5f * s; return {"pen", tr(Q->keep) ? V3{u - 7.5f * s, 2.6f, 0} : V3{u - 6.6f * s, 2.3f, -.5f * s}, {52.5f * s, 1.35f, 0}, 36, 8}; }
   if ((st == Str("goal") && m->st > .9) || (st == Str("goaldone") && !rig.key.compare(0, 4, "goal"))) { /* أمام وجه المسجل، ثم تبتعد لترى الفريق والمدرج */

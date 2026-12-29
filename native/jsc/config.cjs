@@ -18,10 +18,10 @@ module.exports = {
     'roster.js': [["Object.defineProperty(man, 'tr', { value: T, configurable: true });", 'man.tr = T;']],
      
     'gameplay/MatchManager.js': [['p.face = null', 'p.face = 0']],
-    'gameplay/MatchRules.js': [['y: b.y, s, v: Math', 'y: b.y, sd: s, vel: Math'], ['y: b.y, s, v }', 'y: b.y, sd: s, vel: v }']], 'ai/TacklingAI.js': [['if (this.past && d', 'if (false && d'], ['const g = this.past(p.team); if (g && g.o === o && g.y < .7) d = Math.min(d, at(g.x, g.z));', '']], 'gameplay/InjurySystem.js': [['slot: p.i, k }', 'slot: p.i, back: k }']],
+    'gameplay/MatchRules.js': [all('y: b.y, s, v: Math', 'y: b.y, sd: s, vel: Math'), all('y: b.y, s, v }', 'y: b.y, sd: s, vel: v }')], 'ai/TacklingAI.js': [['if (this.past && d', 'if (false && d'], ['const g = this.past(p.team); if (g && g.o === o && g.y < .7) d = Math.min(d, at(g.x, g.z));', '']], 'gameplay/InjurySystem.js': [['slot: p.i, k }', 'slot: p.i, back: k }']],
   },
   /* دوال تبقى مرجعاً لأنها لا تعيش بعد نطاقها، ودوال نسختها صحيحة لأن المتغير لا يتغير بعد إنشائها */
-  byref: new Set(['physics/BallPhysics.js:60', 'physics/BallPhysics.js:70', 'gameplay/MatchRules.js:233']), okcopy: new Set(['ai/GoalkeeperAI.js:11', 'roster.js:2', 'gameplay/PlayerController.js:28', 'gameplay/PlayerController.js:34', 'gameplay/PlayerController.js:36']),
+  byref: new Set(['physics/BallPhysics.js:60', 'physics/BallPhysics.js:70', 'gameplay/MatchRules.js:251']), okcopy: new Set(['ai/GoalkeeperAI.js:11', 'roster.js:2', 'gameplay/PlayerController.js:28', 'gameplay/PlayerController.js:34', 'gameplay/PlayerController.js:36']),
   gpatch: [all('b.safe', 'b.safeG')],
   each: ['Match', 'Ent', 'Po', 'TeamMind', 'Pen', 'SetPiece'],
   drop: { 'gameplay/MatchManager.js': ['const extend ='] },

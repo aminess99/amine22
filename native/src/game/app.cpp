@@ -32,10 +32,10 @@ void gameFrame(double dt, unsigned target) {
   /* شاشة تغطي كل شيء: لا محاكاة ولا رسم خلفها، فترتاح البطارية */
   if (Menu::open() && Kit::solid) { Career::sync(); if (gameDraw) { Ui::begin(pw, ph, dens); Menu::draw(h); Ui::end(target); } return; }
   if (play) { Ctl::pads(); Ctl::input(h); } if (!Game::paused) sim->run(h, Fun<Bool(Num)>([](Num) { return Bool(!Game::paused); })); Flow::step(h); if (Game::playing) Hud::frame(Game::paused ? 0 : h);
-  Squad::frame(Game::paused ? 0 : h); Hud::marks(); Lens::frame(h, Squad::ball()); R::joy = (float)std::max(Game::joy, m->excite * .22);
+  Squad::frame(Game::paused ? 0 : h); if (!Lens::hand.on) Hud::marks(); Lens::frame(h, Squad::ball()); R::joy = (float)std::max(Game::joy, m->excite * .22);
   if (!gameDraw) return;
   if ((boardT -= h) <= 0) { boardT = .5f; Hud::board(); }
-  R::frame(h, target); Ui::begin(pw, ph, dens); if (Game::playing && !Menu::open()) Hud::draw(); Menu::draw(h); Ui::end(target);
+  R::frame(h, target); Ui::begin(pw, ph, dens); if (Game::playing && !Menu::open() && !Lens::hand.on) Hud::draw(); Menu::draw(h); Ui::end(target);
 }
 void gameTouch(int a, int id, float x, float y) {
   x /= dens; y /= dens; if (id < 0) { if (a != T_DOWN) { Ctl::release(); Kit::cancel(); } return; } if (Menu::open()) { if (Ctl::editTouch(a, id, x, y)) return; if (a == T_DOWN) Kit::down(id, x, y); else if (a == T_MOVE) Kit::move(id, x, y); else if (a == T_UP) Kit::up(id, x, y); else Kit::cancel(); return; }
