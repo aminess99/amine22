@@ -9,7 +9,7 @@ namespace Ctl {
 static struct Place { float r = 0, b = 0, s = 0, f = 0; } pl[KEYS]; static float areaR = 10, areaB = 8; static const char *KN[KEYS] = {"shoot", "pass", "through", "lob", "sprint", "skill", "dash"};
 void layout(const J &j, const J *ar) { auto n = [](const J *o, const char *k, float &v) { if (o) if (auto q = o->get(k)) v = (float)q->n; }; for (int k = 0; k < KEYS; k++) { auto o = j.get(KN[k]); n(o, "right", pl[k].r); n(o, "bottom", pl[k].b); n(o, "size", pl[k].s); n(o, "font", pl[k].f); } n(ar, "right", areaR); n(ar, "bottom", areaB); }
 float padScale() { return clampf(Ui::H / 400, .84f, 1.55f); }
-static void centre(int k, float &x, float &y, float &r) { float s = padScale(); const Place &p = pl[k]; x = Ui::W - areaR - (p.r + p.s / 2) * s; y = Ui::H - areaB - (p.b + p.s / 2) * s; r = p.s / 2 * s; }
+static void centre(int k, float &x, float &y, float &r) { float s = padScale(); const Place &p = pl[k]; x = Ui::W - Ui::SR - areaR - (p.r + p.s / 2) * s; y = Ui::H - areaB - (p.b + p.s / 2) * s; r = p.s / 2 * s; }
 /* t: منذ متى مضغوط (سالب: مرفوع). x y ox oy: الإصبع ومكان لمسه. f: السحبة الفورية نُفذت */
 struct Hold { float t = -1, x = 0, y = 0, ox = 0, oy = 0; bool drag = false, used = false; char show = 0; }; static Hold hd[KEYS]; static std::map<int, int> pid; const Set *set = &NONE; static struct { int x = 0, y = 0; } kd; static float tapT = -9;
 static struct { int id = -1; float ox = 0, oy = 0, x = 0, y = 0; } st; static float sfx = 0, sfy = 0, rawX = 0, rawY = 0;
@@ -42,7 +42,7 @@ static void dragged(int k) { Hold &q = hd[k]; if (q.t < 0 || !q.drag) return; co
 void swipe(int k, char d) { Hold &q = hd[k]; q.drag = true; float n = d == 'D' ? 90 : 40; q.x = q.ox + (d == 'l' ? -n : d == 'r' ? n : 0); q.y = q.oy + (d == 'u' ? -n : d == 'd' || d == 'D' ? n : 0); dragged(k); }
 Charge charging() { for (int k : {SHOOT, PASS, LOB, THROUGH}) { std::string a = act(k); if (hd[k].t < 0 || a.empty() || a.back() != '~') continue; std::string w = flick(k); return {k, power(k), w[0] == '>' ? w.substr(1) : a.substr(0, a.size() - 1), w}; } return {}; }
 bool where(int k, float &x, float &y) { float r; centre(k, x, y, r); return shown(k); }
-static void home(float &x, float &y) { float k = std::max(1.f, padScale()); x = 104 * k; y = Ui::H - 98 * k; }
+static void home(float &x, float &y) { float k = std::max(1.f, padScale()); x = Ui::SL + 104 * k; y = Ui::H - 98 * k; }
 bool down(int id, float x, float y) {
   int best = -1; float bd = 1.12f; for (int k = 0; k < KEYS; k++) if (shown(k)) { float cx, cy, r; centre(k, cx, cy, r); float d = std::hypot(x - cx, y - cy) / r; if (d < bd) { bd = d; best = k; } }
   if (best >= 0) { if (hd[best].t >= 0) return true; pid[id] = best; hd[best] = {-1, x, y, x, y, true, false, 0}; press(best); return true; }

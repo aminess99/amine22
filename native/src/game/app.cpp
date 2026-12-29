@@ -24,7 +24,7 @@ bool gameInit(const uint8_t *p, size_t n, std::string &err) {
     initAll(); Game::loadSettings(); if (!pakErr.empty() || !Squad::init(err)) { if (err.empty()) err = pakErr; return false; } ready = true; Flow::demo(); } else Squad::dress(true);
   boardT = 0; Lens::snap(); return true;
 }
-void gameSize(int w, int h, float d) { pw = w; ph = h; dens = d; R::size(w, h); Lens::aspect = (float)w / h; Ui::W = w / d; Ui::H = h / d; }
+void gameSize(int w, int h, float d, int l, int r) { Ui::SL = l / d; Ui::SR = r / d; pw = w; ph = h; dens = d; R::size(w, h); Lens::aspect = (float)w / h; Ui::W = w / d; Ui::H = h / d; }
 void gameFrame(double dt, unsigned target) {
   float h = (float)std::min(.05, dt); Game::time += h; g::time = Game::time; bool play = Game::playing && !Game::paused;
   if (play) { Ctl::pads(); Ctl::input(h); } if (!Game::paused) sim->run(h, Fun<Bool(Num)>([](Num) { return Bool(!Game::paused); })); Flow::step(h); if (Game::playing) Hud::frame(Game::paused ? 0 : h);

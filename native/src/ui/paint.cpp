@@ -2,7 +2,7 @@
 #include "text.h"
 #include "../render/gl.h"
 namespace Ui {
-float W = 800, H = 360; static float dp = 1; static int PW = 1, PH = 1; static bool lin_ = false;
+float SL = 0, SR = 0, W = 800, H = 360; static float dp = 1; static int PW = 1, PH = 1; static bool lin_ = false;
 struct V { float p[2], t[2], c[4], b[4], k; }; static std::vector<V> v; static GLuint va = 0, vb = 0, pr = 0; static GLint uS, uT, uF;
 static const char *VS = R"(#version 300 es
 layout(location=0) in vec2 p;layout(location=1) in vec2 t;layout(location=2) in vec4 c;layout(location=3) in vec4 b;layout(location=4) in float k;uniform vec2 scr;uniform float fl;out vec2 vT;out vec4 vC;out vec4 vB;flat out float vK;void main(){vT=t;vC=c;vB=b;vK=k;gl_Position=vec4(p/scr*2.-1.,0.,1.);gl_Position.y*=fl;})";

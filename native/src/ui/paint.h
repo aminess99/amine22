@@ -10,7 +10,7 @@ enum Font { LALEZAR, READEX, READEX_B, FONTS }; enum Al { LEFT, CENTER, RIGHT };
 bool init(std::string &err); void quit();
 /* الشاشة بالنقاط، وكم نقطة في كل وحدة. board: رسم على لوحة الملعب بألوان خطية */
 void begin(int pw, int ph, float dpr, bool board = false); void end(unsigned target);
-extern float W, H;
+extern float SL, SR, W, H;
 void rect(float x, float y, float w, float h, Col c, float radius = 0); void grad(float x, float y, float w, float h, Col top, Col bottom, float radius = 0);
 void line(float x, float y, float w, float h, float radius, float thick, Col c); void shadow(float x, float y, float w, float h, float radius, float blur, Col c);
 inline void disc(float x, float y, float r, Col c) { rect(x - r, y - r, r * 2, r * 2, c, r); } inline void circle(float x, float y, float r, float thick, Col c) { line(x - r, y - r, r * 2, r * 2, r, thick, c); }

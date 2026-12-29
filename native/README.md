@@ -1,16 +1,21 @@
-# تجربة «صافرة» بلغة C++
+# صافرة C++
 
-نسخة صغيرة منفصلة للمقارنة على الهاتف مع اللعبة الحالية (JavaScript). لا تمسّ `public/football` بشيء.
+محرك خاص بلا Unreal ولا Unity: ‏C++20 وOpenGL ES 3. اللعبة الأصلية بجافاسكربت في `public/football` باقية كما هي.
 
-- `src/game.cpp` الرسم واللعب، `src/shaders.h` برامج البطاقة، `src/main_android.cpp` مدخل الهاتف، `src/main_desktop.cpp` تشغيل بلا شاشة للفحص.
-- المباراة المعروضة **مسجّلة من محرك اللعبة نفسه** (`tools/match.cjs`)، وليست ذكاءً اصطناعياً مكتوباً بـ C++. زر «العب بيدك» وحده تفاعلي: لاعب وكرة وحارس.
-- النماذج والملعب والصور من ملفات اللعبة (`tools/bake.cjs`، `paint.cjs`، `tex.py`).
+| المجلد | النظام |
+|---|---|
+| `src/systems/player` | اللاعبون: التحكم، المراوغة، الالتحام، الإصابات، التبديل بينهم |
+| `src/systems/ball` · `passing` · `shooting` | فيزياء الكرة · التمرير · التسديد |
+| `src/systems/goalkeeper` · `team` | ذكاء الحارس · ذكاء الفريق والتكتيك |
+| `src/systems/match` | مدير المباراة وقوانينها |
+| `src/systems/animation` | الحركات ومطابقتها |
+| `src/systems/multiplayer` | مكان اللعب الجماعي (غير مبني في نسخة C++) |
+| `src/controls` · `src/camera` · `src/hud` | الأزرار والعصا · الكاميرا · شاشة المباراة |
+| `src/render` · `src/ui` | الرسم · الكتابة والقوائم |
+| `src/game` | سير المباراة وربط الأنظمة |
+| `settings/*.json` | أرقام الكاميرات والتحكم والمباراة: تُعدَّل بلا لمس الكود |
 
-```bash
-./build_assets.sh                       # يصنع build/assets/game.pak
-./run.sh out 1280 592 0,1,1,1,0,20,3    # صورة: كاميرا,نسخ,ضوء,جودة,لعب,ثانية,لقطات
-ASAN=1 ./run.sh out 320 148 fuzz 400    # لمس عشوائي مع فحص الذاكرة
-./run.sh out 1280 592 hand 1            # يلعب وحده ويعد الأهداف
-./run.sh out 1280 592 bench             # زمن حساب اللاعبين
-ANDROID_NDK=... ./build.sh              # build/safara-cpp.apk
-```
+- أول بناء: `./build_assets.sh` ثم `ANDROID_NDK=... ./build.sh` ← `build/safara-cpp.apk`
+- بعد تغيير `settings/`: ‏`python3 tools/data.py && python3 -I tools/tex.py` ثم `./build.sh`
+- الفحص على الحاسوب: `./run.sh out/ 1600 720 act:play act:start bot:20 shot:a` (الأوامر في `src/main_desktop.cpp`)
+- المطابقة مع نسخة جافاسكربت: `test/build.sh && test/all.sh`
