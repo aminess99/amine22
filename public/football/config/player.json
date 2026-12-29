@@ -3,7 +3,7 @@
   "speed": { "base": 6.6, "pace": 1.9, "tired": 0.12 },
   "accel": { "user": 17, "ai": 14.5, "fade": 0.58, "skill": 0.35, "cut": 27, "root": 22, "turnFrom": 0.12, "turnUser": 27, "turnAi": 18 },
   "fatigue": { "acc": 0.2, "react": 0.45, "pass": 0.4, "touch": 0.3 },
-  "air": { "from": 0.08, "to": 0.52, "acc": 2.2, "land": 0.55, "end": 0.7, "nod": 1.86, "dive": { "goal": 13, "low": 0.6, "high": 1.5, "near": 0.85, "far": 1.7, "body": 0.7, "reach": 1.15, "try": 0.6, "top": 8 } },
+  "air": { "from": 0.08, "to": 0.52, "acc": 2.2, "land": 0.55, "end": 0.7, "nod": 1.86, "bike": { "goal": 16, "low": 1.4, "high": 2.1, "near": 0.65, "back": -0.2, "room": 1.1, "try": 0.6 }, "dive": { "goal": 13, "low": 0.6, "high": 1.5, "near": 0.85, "far": 1.7, "body": 0.7, "reach": 1.15, "try": 0.6, "top": 8 } },
   "brake": { "user": 19, "ai": 16.5 },
   "turn": { "normal": 10, "fast": 15, "gain": 13 },
   "reaction": { "turn": 0.3, "near": 0.45, "step": 2.6, "slow": 0.36, "fast": 0.1 },

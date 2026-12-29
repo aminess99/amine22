@@ -14,7 +14,7 @@ extend(class {
     const B = CFG.duel.brave, b = this.ball, s = this.dir[p.team], dx = PL * s - b.x, dz = z - b.z, L = hyp(dx, dz) || 1, fx = dx / L, fz = dz / L;
     for (const o of this.field(1 - p.team)) {
       if (o.an || o.stun > 0 || o.tk) continue; const u = (o.x - b.x) * fx + (o.z - b.z) * fz; if (u < .9 || u > B.far) continue; const w = (o.x - b.x) * -fz + (o.z - b.z) * fx, k = Math.abs(w); if (k > B.side || Math.random() > B.base + (o.awr - .6) * B.awr + (o.agg - .7) * .3 - (1 - o.stam) * .15) continue;
-      this.anim(o, AN.poke, w > 0 === Math.cos(o.rot) * -fz - Math.sin(o.rot) * fx > 0 ? -1 : 1); o.blk = b.kick; const v = Math.min(3.4, k * 5) * Math.sign(w || 1); o.vx = o.vx * .4 + fz * v; o.vz = o.vz * .4 - fx * v; return;
+      this.anim(o, AN.poke, w > 0 === Math.cos(o.rot) * -fz - Math.sin(o.rot) * fx > 0 ? -1 : 1); o.mv = k < .55 ? 1 : 2; o.blk = b.kick; const v = Math.min(3.4, k * 5) * Math.sign(w || 1); o.vx = o.vx * .4 + fz * v; o.vz = o.vz * .4 - fx * v; return;
     }
   }
   /* تراجع واحتواء: يبقى بين حامل الكرة والمرمى ووجهه للكرة. وإن كان بعيداً عنه وقف في خط التمرير إلى أخطر خصم */

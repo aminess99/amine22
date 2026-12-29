@@ -10,8 +10,9 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.15;
 const angd = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 const smooth01 = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
-const AN = { run: 0, kick: 1, slide: 2, dive: 3, head: 4, party: 5, throwin: 6, hold: 7, poke: 8, fall: 9, spin: 10, sad: 11, cut: 12, hop: 13, bump: 14, knee: 15, punch: 16, card: 17 };
-const ANLEN = [0, .5, .95, 1.25, .7, 99, 99, 99, .4, 1.1, .5, 99, .36, .52, .46, 99, .7, 2.7];
+const AN = { run: 0, kick: 1, slide: 2, dive: 3, head: 4, party: 5, throwin: 6, hold: 7, poke: 8, fall: 9, spin: 10, sad: 11, cut: 12, hop: 13, bump: 14, knee: 15, punch: 16, card: 17, sig: 18 };
+const ANLEN = [0, .5, .95, 1.25, .7, 99, 99, 99, .4, 1.1, .5, 99, .36, .52, .46, 99, .7, 2.7, 99];
+/* مدة حركات توقف اللعب: يداه على رأسه، احتجاج، تصفيق، يداه على خصره، يلتقط أنفاسه، يوجّه، يعتذر، يشد جوربه، الحائط */ const SADLEN = [99, 1.9, 1.9, 1.9, 3.4, 3.6, 1.8, 1.5, 2.4, 99], SIGLEN = [2.1, 2.4, 1.5, 2.2, 1.7, 2.8];
 /* لحظة ملامسة القدم للكرة وطول الحركة: 0 تمريرة بباطن القدم، 1 تسديدة، 2 كرة مرفوعة */
 /* 6 طائرة، و7 إلى 9 من يدي الحارس: دحرجة ورمية من فوق الكتف وركلة من اليد */ const HIT = [.13, .2, .18, .13, .12, .15, .16, .36, .4, .5], KLEN = [.44, .64, .58, .46, .42, .52, .62, .85, .9, 1.05], SLEN = [.52, .56, .46, .5, .42, .52, .5, .46, .46, .44], STUMBLE = .8;
 

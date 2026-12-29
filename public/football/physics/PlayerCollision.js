@@ -36,11 +36,11 @@ extend(class {
   go(p, x, z, s, tol = .4) { const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < tol) p.ws = 0; else this.setv(p, dx, dz, Math.min(s, d * 2.2 + .6)); }
   move(p, h) {
     if (p.lean && this.t - p.leanT > .08) { p.lean *= Math.exp(-7 * h); if (Math.abs(p.lean) < .02) p.lean = 0; }
-    if (p.an) { p.at += p.an === AN.dive && p.slow ? h * p.slow : h; const L = p.an === AN.kick ? KLEN[p.mv] : p.an === AN.spin ? SLEN[p.mv] : p.an === AN.bump && p.mv === 5 ? STUMBLE : p.an === AN.sad && p.mv ? 1.9 : p.an === AN.head && p.mv === 2 ? 1.65 : ANLEN[p.an]; if (p.at > L) { p.an = 0; p.at = 0; if (p.dive) p.dive = null; } }
+    if (p.an) { p.at += p.an === AN.dive && p.slow ? h * p.slow : h; const L = p.an === AN.kick ? KLEN[p.mv] : p.an === AN.spin ? SLEN[p.mv] : p.an === AN.bump && p.mv === 5 ? STUMBLE : p.an === AN.sad ? SADLEN[p.mv] : p.an === AN.head && p.mv === 2 ? 1.65 : p.an === AN.head && p.mv === 4 ? 1.5 : p.an === AN.poke && p.mv ? .52 : p.an === AN.hop && p.mv ? .72 : ANLEN[p.an]; if (p.at > L) { p.an = 0; p.at = 0; if (p.dive) p.dive = null; } }
     p.cutCd = (p.cutCd || 0) - h; let tx = p.wx * p.ws, tz = p.wz * p.ws, acc = 16; const v0 = hyp(p.vx, p.vz), top = 8.6, user = p === this.U[p.team].ctl;
     /* الكرة تدحرجت أبعد من قدمه: يصل إليها أولاً ثم يغيّر اتجاهه أو يبطئ */
     if (p.roll && this.ball.owner === p) { const D = CFG.player.dribble, b = this.ball, rx = b.x - p.x, rz = b.z - p.z, g = hyp(rx, rz), q = clamp((g - D.chase) / .3, 0, 1); if (q > 0) { const v = Math.max(p.ws, Math.min(top, hyp(b.vx, b.vz) + 1.2)), al = p.ws > .5 ? Math.max(0, (rx * p.wx + rz * p.wz) / g) : 0, k = q * (al > .94 && p.ws > hyp(b.vx, b.vz) - .5 ? 0 : 1) * D.fetch; tx += (rx / g * v - tx) * k; tz += (rz / g * v - tz) * k; } }
-    if (p.an === AN.head && p.mv === 2 && p.at > .42 && !(p.stun > 0)) p.stun = 1.6 - p.at; /* ارتمى برأسه: يحتاج أن ينهض */
+    if (p.an === AN.head && (p.mv === 2 || p.mv === 4) && p.at > .42 && !(p.stun > 0)) p.stun = (p.mv === 2 ? 1.6 : 1.45) - p.at; /* ارتمى برأسه: يحتاج أن ينهض */
     const owned = p.an && this.rootCarry(p, h), aim = p.an && !owned && p.stun <= 0 && this.rootAim(p, tx, tz);
     if (owned) { tx = p.vx; tz = p.vz; }
     else if (p.an === AN.knee) { tx = tz = 0; acc = 4.2; }
@@ -56,7 +56,7 @@ extend(class {
     const dx = tx - p.vx, dz = tz - p.vz, d = hyp(dx, dz), k = Math.min(1, acc * h / (d || 1)); p.vx += dx * k; p.vz += dz * k;
     p.x += p.vx * h; p.z += p.vz * h; p.x = clamp(p.x, -PL - 3, PL + 3); p.z = clamp(p.z, -PW - 3, PW + 3);
     p.sp = hyp(p.vx, p.vz); p.ph += p.sp * h * 6.2832 / STRIDE(p.sp) / clamp((p.sp - .25) / .9, .55, 1);
-    if (p.an !== AN.slide && p.an !== AN.dive && p.an !== AN.fall && p.an !== AN.knee && !(p.an === AN.head && p.mv === 2)) {
+    if (p.an !== AN.slide && p.an !== AN.dive && p.an !== AN.fall && p.an !== AN.knee && !(p.an === AN.head && (p.mv === 2 || p.mv === 4))) {
       const b = this.ball, tb = Math.atan2(b.x - p.x, b.z - p.z); p.faceT = (p.faceT || 0) - h;
       const a = p.faceT > 0 ? p.face : p.look && p.sp < 5 && p.ws < 5.2 ? tb : p.sp > .7 ? p.an === AN.cut && p.ws ? Math.atan2(tx, tz) : Math.atan2(p.vx, p.vz) : tb;
       if (p.faceT > 0 || !(p.sp <= .7 && b.owner === p)) { const e = angd(a, p.rot), T = CFG.player.turn, m = (p.an === AN.cut || p.faceT > 0 ? T.fast : T.normal) * h; p.rot += clamp(e * Math.min(1, T.gain * h), -m, m); }

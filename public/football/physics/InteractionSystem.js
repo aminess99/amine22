@@ -23,6 +23,11 @@ extend(class {
       for (const o of this.path) {
         const t = o.t - this.pathAge; if (t < .1) continue; if (t > .3) break; const dx = o.x - q.x, dz = o.z - q.z, d = hyp(dx, dz), e = hyp(dx - q.vx * t, dz - q.vz * t);
         if (e < .7 && o.y > .55 && o.y < 1.35 && t < .17 && q.vol?.k !== b.kick && this.wantsVolley(q, b)) { q.vol = { k: b.kick, go: true }; q.jump = b.kick; q.side = this.footFor(q, Math.atan2(PL * s - q.x, -q.z)); this.anim(q, AN.kick, q.side); q.mv = 6; q.at = Math.max(0, HIT[6] - t); break; }
+        /* المقصية: كرة عالية وظهره إلى المرمى ولا أحد ملتصق به */
+        const K = CFG.player.air.bike; if (t > .2 && dg < K.goal && o.y > K.low && o.y < K.high && e < K.near && q.bk !== b.kick && Math.cos(q.rot - Math.atan2(PL * s - q.x, -q.z)) < K.back) {
+          q.bk = b.kick; if (Math.random() > K.try * (.3 + q.sho) || this.near(q.x, q.z, this.act(1 - t0))[1] < K.room) continue;
+          q.jump = b.kick; q.side = q.foot || 1; this.anim(q, AN.head, q.side); q.mv = 4; q.at = .3 - t; q.vx = dx / t * .8; q.vz = dz / t * .8; q.rot = Math.atan2(PL * s - q.x, -q.z) + Math.PI; this.on('bike', q); break;
+        }
         if (t > .22 && dg < D.goal && o.y > D.low && o.y < D.high && e > D.near && d - D.body < D.far && dx * s > -.2 && (hu || q.dh !== b.kick)) { q.dh = b.kick; if (!hu && Math.random() > D.try * (.5 + q.pos)) break; if (this.near(o.x, o.z, this.act(t0))[0] !== q) break;
           q.jump = b.kick; this.anim(q, AN.head); q.mv = 2; q.at = .3 - t; const v = Math.min(D.top, Math.max(2.5, (d - D.body) / t)); q.vx = dx / d * v; q.vz = dz / d * v; q.sp = v; q.rot = Math.atan2(dx, dz); this.on('dive head', q); break; }
       }
@@ -37,6 +42,7 @@ extend(class {
       if (!p.i && this.inBox(p, p.team) && b.lastTeam !== p.team || !p.i && b.target === p) { if (this.save(p, dx, dz, d, v) || this.body(p)) return; continue; }
       if (!p.i && p.an === AN.dive) continue;
       if (p.an === AN.head && p.mv === 2) { if (p.at < .42 && d < CFG.player.air.dive.reach && b.y > .45 && b.y < 1.75) { this.header(p); return; } continue; }
+      if (p.an === AN.head && p.mv === 4) { if (p.at > .25 && p.at < .42 && d < 1.05 && b.y > 1 && b.y < 2.35) { this.overhead(p); return; } continue; }
       const tgt = b.target === p, reach = tgt ? 1.05 : .8; if (d > reach || b.y > 2.45) continue; if (d > CFG.player.control.meet && b.y < 1.35 && (b.vx - p.vx) * dx + (b.vz - p.vz) * dz < -CFG.player.control.closing * d) continue; /* ما زالت تقترب: يلمسها بقدمه لا من بعيد. أما الواقفة بقربه فيأخذها فوراً */
       if (b.y > 1.35) { if (p.tried === b.kick || v > 24 || !this.wantsHead(p)) { if (this.body(p)) return; continue; } const X = CFG.duel.air, w = d + rnd(0, .5) - (p.tall * X.height + p.str * X.str) - (p.an === AN.head && Math.abs(p.at - .3) < .14 ? X.timing : 0) - (p.ln === 'df' && p.x * this.dir[p.team] < 0 ? p.awr : p.pos) * X.pos; if (w < cd) { cd = w; c = p; } continue; }
       if (p.team !== b.lastTeam && !tgt && b.kind !== 'loose' && v > 5) { const cut = this.U[p.team].inp.jock && p === this.U[p.team].ctl ? TUNE.jockey.cut : 1; if (p.tried === b.kick) { if (this.body(p)) return; continue; } const shot = b.isShot === b.kick, blk = shot && p.blk === b.kick; if (d > (blk ? CFG.duel.brave.reach : Math.min(.8, .62 * cut))) continue; p.tried = b.kick; const ch = blk ? CFG.duel.brave.stop : shot ? .5 : cut * clamp(1.15 - v * .034, .3, .95) * (this.hum(p.team) && p === this.U[p.team].ctl ? CFG.duel.readUser : this.hum(p.team) || this.human < 0 ? .85 : [.35, .5, .68, .85][this.cfg.diff]); if (Math.random() > ch) { if (this.body(p)) return; continue; } if (shot || v > 19) { this.deflect(p); return; } }
@@ -45,7 +51,11 @@ extend(class {
     }
     if (c && this.cfg.hand && this.handball(c, v)) return;
     if (!c) return; if (b.y > 1.35 && b.vy < 2 && hyp(b.x - c.x, b.z - c.z) > CFG.player.control.head && (b.vx - c.vx) * (b.x - c.x) + (b.vz - c.vz) * (b.z - c.z) < 0) return; /* الرأس ينتظر الكرة حتى تصل إليه */
-    if (b.y > 1.35) this.header(c); else if (!this.volley(c, v)) this.gain(c);
+    if (b.y > 1.35) this.header(c); else if (!this.volley(c, v)) { const far = c.i && c.team !== b.lastTeam && b.kind !== 'loose' && v > 7 && b.y < .5 && cd > .55 && !c.an && !this.hum(c.team), sd = (b.x - c.x) * Math.cos(c.rot) - (b.z - c.z) * Math.sin(c.rot); this.gain(c); if (far && b.owner === c) { this.anim(c, AN.poke, sd > 0 ? -1 : 1); c.mv = 2; } /* قطعها وساقه ممدودة */ }
+  }
+  overhead(p) {
+    const b = this.ball, u = this.U[p.team], hu = this.hum(p.team) && p === u.ctl, q = hu ? u.buf : null, s = this.dir[p.team], at = p.at, r = p.rot; if (b.passBy && b.passBy.team === p.team && b.passBy !== p) { this.stats[p.team].ok++; p.assist = b.passBy; }
+    p.wound = true; p.rot = Math.atan2(PL * s - p.x, -p.z); this.shoot(p, q ? clamp(q.pow, .3, .85) : rnd(.45, .65), hu ? u.inp.mag > .25 ? u.inp.z : null : rnd(.5, .95) * (Math.random() < .5 ? 1 : -1), undefined, 'volley'); p.wound = false; if (hu) u.buf = null; p.rot = r; p.faceT = 0; p.an = AN.head; p.mv = 4; p.at = at;
   }
   /* تسديدة طائرة: كرة في الهواء بين الركبة والصدر. ونصف طائرة: يضربها لحظة ارتدادها من العشب. وأمر تسديد منتظر أو مهاجم أمام المرمى */
   volley(p, v) {
@@ -61,9 +71,9 @@ extend(class {
   }
   /* الجسم صلب: كرة مسارها يمر من لاعب واقف ترتد عنه، ولو فاتته محاولة قطعها. نفحص المسار كله لا نقطة واحدة، فالكرة السريعة تقطع 40 سم في الخطوة */
   body(p) {
-    const C = CFG.player.control, b = this.ball; if (b.owner || b.last === p || p.nut === b.kick || b.y > C.bodyTop || (p.an === AN.fall || p.an === AN.dive) && (p.at < .3 || b.y > .5) /* المرميّ على العشب يسدّ الكرة الأرضية فقط */ || p.an === AN.slide || p.an === AN.hop || p.an === AN.hold) return false;
+    const C = CFG.player.control, b = this.ball, up = p.an === AN.hop && p.mv && p.at > .15 && p.at < .53 ? .36 * Math.sin((p.at - .15) / .38 * Math.PI) : 0; if (b.owner || b.last === p || p.nut === b.kick || b.y > C.bodyTop + up || b.y < up * .8 || (p.an === AN.fall || p.an === AN.dive) && (p.at < .3 || b.y > .5) /* المرميّ على العشب يسدّ الكرة الأرضية فقط */ || p.an === AN.slide || p.an === AN.hop && !p.mv || p.an === AN.hold) return false;
     const rx = b.vx - p.vx, rz = b.vz - p.vz, r = hyp(rx, rz); if (r < 2) return false; const ux = rx / r, uz = rz / r, dx = b.x - p.x, dz = b.z - p.z, along = dx * ux + dz * uz, side = dx * -uz + dz * ux; if (Math.abs(side) > C.body || along < -C.body || along > r / 60) return false;
-    const back = Math.sqrt(C.body * C.body - side * side); b.x = p.x - uz * side - ux * back; b.z = p.z + ux * side - uz * back; const flags = p.team === b.lastTeam ? b.flags : null; this.deflect(p); b.flags = flags; if (!p.an && p.stun <= 0 && b.y < .7) this.anim(p, AN.poke, side > 0 ? -1 : 1); return true;
+    const back = Math.sqrt(C.body * C.body - side * side); b.x = p.x - uz * side - ux * back; b.z = p.z + ux * side - uz * back; const flags = p.team === b.lastTeam ? b.flags : null; this.deflect(p); b.flags = flags; if (!p.an && p.stun <= 0 && b.y < .7) { this.anim(p, AN.poke, side > 0 ? -1 : 1); p.mv = 1; } return true;
   }
   deflect(p) { /* انعكاس عن الجسم: يعتمد على موضع الاصطدام وسرعة اللاعب */
     const b = this.ball, l = hyp(b.x - p.x, b.z - p.z) || 1, a = Math.atan2(b.x - p.x, b.z - p.z) + rnd(-.35, .35), nx = Math.sin(a), nz = Math.cos(a), shot = b.isShot === b.kick, fx = b.vx, fz = b.vz, rx = b.vx - p.vx, rz = b.vz - p.vz, vn = rx * nx + rz * nz, e = rnd(.35, .55);
