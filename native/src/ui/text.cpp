@@ -11,7 +11,7 @@
 #pragma clang diagnostic pop
 namespace Text {
 /* لكل خط ملفان: العربي واللاتيني. رقم الملف = الخط×2 + (لاتيني) */
-static const char *FN[] = {"lalezar_ar.ttf", "lalezar_la.ttf", "readex_ar.ttf", "readex_la.ttf", "readexb_ar.ttf", "readexb_la.ttf"}; constexpr int NF = 6;
+static const char *FN[] = {"title_ar.ttf", "title_la.ttf", "body_ar.ttf", "body_la.ttf", "bold_ar.ttf", "bold_la.ttf"}; constexpr int NF = 6;
 static struct Face { stbtt_fontinfo i; hb_font_t *h = nullptr; float em; } fa[NF]; static GLuint at = 0; static int px_ = 1, py_ = 1, rowH = 0; static std::unordered_map<uint64_t, G> gl; static std::unordered_map<std::string, Line> ln[NF / 2];
 bool init(std::string &err) {
   for (int k = 0; k < NF; k++) { File f = pakFile(FN[k]); if (!f.p || !stbtt_InitFont(&fa[k].i, f.p, 0)) { err = std::string("خط: ") + FN[k]; return false; } if (!fa[k].h) { hb_blob_t *b = hb_blob_create((const char *)f.p, f.n, HB_MEMORY_MODE_READONLY, nullptr, nullptr); hb_face_t *c = hb_face_create(b, 0); fa[k].h = hb_font_create(c); hb_font_set_scale(fa[k].h, 1000, 1000); hb_face_destroy(c); hb_blob_destroy(b); } fa[k].em = stbtt_ScaleForMappingEmToPixels(&fa[k].i, 1); }

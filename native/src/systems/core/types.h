@@ -773,8 +773,8 @@ struct Ent : Obj {
       grz = NaN_, holdT = NaN_, tf = NaN_, com = NaN_, wf = NaN_, think = NaN_, keep = NaN_, hold = NaN_, safe = NaN_, dd = NaN_, taps = NaN_,
       ts = NaN_, sway = NaN_, swA = NaN_, wy = NaN_, knuck = NaN_, knuck2 = NaN_, kick = NaN_, bt = NaN_, t0 = NaN_, isShot = NaN_, duel = NaN_,
       who = NaN_, num = NaN_, def = NaN_, vis = NaN_, win = NaN_, tv = NaN_, setT = NaN_, stretch = NaN_, netK = NaN_, hurtT = NaN_, util = NaN_,
-      sx = NaN_, sz = NaN_, wait = NaN_, slack = NaN_, cov = NaN_, cross = NaN_, combo = NaN_, sa = NaN_, hopT = NaN_, react = NaN_, reactKick = NaN_,
-      reflex = NaN_, fell = NaN_, aim = NaN_;
+      sx = NaN_, sz = NaN_, wait = NaN_, shAt = NaN_, sh0 = NaN_, slack = NaN_, cov = NaN_, cross = NaN_, combo = NaN_, sa = NaN_, hopT = NaN_,
+      react = NaN_, reactKick = NaN_, reflex = NaN_, fell = NaN_, aim = NaN_;
   Ref<Ent> owner, passBy, last, target, assist, touchBy, mp, gave;
   Bool off, wall, sent, ref, look, feet, wound, hands, weak, inNet, shotOn, wset, gone, rest, slid;
   Str ln, role, runK, kind, sty, name, act, last_pass, last_skill, mod, how;
@@ -961,6 +961,8 @@ struct Ent : Obj {
     sx = o.sx;
     sz = o.sz;
     wait = o.wait;
+    shAt = o.shAt;
+    sh0 = o.sh0;
     slack = o.slack;
     rest = o.rest;
     cov = o.cov;
@@ -1144,6 +1146,8 @@ struct Ent : Obj {
     if (!isU(o.sx)) sx = o.sx;
     if (!isU(o.sz)) sz = o.sz;
     if (!isU(o.wait)) wait = o.wait;
+    if (!isU(o.shAt)) shAt = o.shAt;
+    if (!isU(o.sh0)) sh0 = o.sh0;
     if (!isU(o.slack)) slack = o.slack;
     if (!isU(o.rest)) rest = o.rest;
     if (!isU(o.cov)) cov = o.cov;
@@ -1281,6 +1285,8 @@ struct Ent : Obj {
     f_("sx", sx);
     f_("sz", sz);
     f_("wait", wait);
+    f_("shAt", shAt);
+    f_("sh0", sh0);
     f_("slack", slack);
     f_("cov", cov);
     f_("cross", cross);
