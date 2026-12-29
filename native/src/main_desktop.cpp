@@ -1,0 +1,24 @@
+/* تشغيل على الحاسوب بلا شاشة: صور للفحص وقياس زمن المعالج.   ./demo game.pak out [عرض ارتفاع] مشهد... ؛ مشهد = كاميرا,نسخ,ضوء,جودة,لعب,ثانية */
+#include "game.h"
+#include <EGL/egl.h>
+#include <EGL/eglext.h>
+#include <GLES3/gl3.h>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <vector>
+int main(int c, char **v) {
+  EGLDisplay d = eglGetPlatformDisplay(EGL_PLATFORM_SURFACELESS_MESA, EGL_DEFAULT_DISPLAY, nullptr); eglInitialize(d, nullptr, nullptr); eglBindAPI(EGL_OPENGL_ES_API); EGLint a[] = {EGL_SURFACE_TYPE, EGL_PBUFFER_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL_NONE}, ca[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE}; EGLConfig cf; EGLint n; eglChooseConfig(d, a, &cf, 1, &n); EGLContext x = eglCreateContext(d, cf, nullptr, ca); if (!eglMakeCurrent(d, nullptr, nullptr, x)) return 1;
+  FILE *f = fopen(v[1], "rb"); fseek(f, 0, SEEK_END); std::vector<uint8_t> pk(ftell(f)); rewind(f); if (fread(pk.data(), 1, pk.size(), f) != pk.size()) return 1; fclose(f); std::string e; auto t0 = std::chrono::steady_clock::now(); if (!gameInit(pk.data(), pk.size(), e)) { fprintf(stderr, "%s\n", e.c_str()); return 1; } printf("تحميل %.0f ملي ث\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+  int w = atoi(v[3]), h = atoi(v[4]); GLuint t, fb; glGenTextures(1, &t); glBindTexture(GL_TEXTURE_2D, t); glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, w, h); glGenFramebuffers(1, &fb); glBindFramebuffer(GL_FRAMEBUFFER, fb); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t, 0); gameSize(w, h);
+  /* fuzz N: لمس عشوائي على كل الشاشة، يكشف أي انهيار (يُشغّل مع ASAN=1) */
+  if (!strcmp(v[5], "fuzz")) { unsigned r = 7; auto R = [&] { r = r * 1664525 + 1013904223; return (r >> 8 & 65535) / 65535.f; }; bool dn[4] = {}; int N = atoi(v[6]); for (int k = 0; k < N; k++) { for (int f = 0; f < 4; f++) if (R() < .25f) { float X = R() * w, Y = R() * h; if (!dn[f]) { gameTouch(T_DOWN, f, X, Y); dn[f] = true; } else if (R() < .6f) gameTouch(T_MOVE, f, X, Y); else { gameTouch(T_UP, f, X, Y); dn[f] = false; } } if (k % 97 == 0) gameTouch(T_UP, -1, 0, 0); if (k % 61 == 0) gameSize(w + (k % 3) * 8, h); if (k == N / 2) { gameFree(); if (!gameInit(pk.data(), pk.size(), e)) return 1; gameSize(w, h); } gameOpts().draw = k % 8 == 0; gameFrame(R() < .05f ? .4 : R() * .03, fb); if (GLenum g = glGetError()) { printf("GL 0x%x عند %d\n", g, k); return 1; } } puts("اللمس العشوائي سليم"); return 0; }
+  /* bench: زمن حساب الهياكل والقماش والكاميرا وحده، بلا رسم */
+  if (!strcmp(v[5], "bench")) { gameFrame(.016, fb); gameOpts().draw = 0; for (int q : {1, 3, 10}) { gameOpts().copies = q; auto a = std::chrono::steady_clock::now(); for (int k = 0; k < 2000; k++) gameFrame(1 / 60., fb); printf("%d لاعباً: %.3f ملي ث للقطة\n", q * 23, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - a).count() / 2000); } return 0; }
+  /* hand: يلعب وحده: يجري نحو المرمى ويسدد، ويعد الأهداف */
+  if (!strcmp(v[5], "hand")) { gameFrame(.016, fb); gameOpts().play = 1; gameFrame(.016, fb); gameOpts().draw = 0; gameOpts().cam = atoi(v[6]); int g = 0; for (int k = 0; k < 6000; k++) { int c = k % 300; if (c == 0) { gameTouch(T_UP, -1, 0, 0); gameTouch(T_DOWN, 1, w * .2f, h * .7f); gameTouch(T_MOVE, 1, w * .2f + (gameOpts().cam == 2 ? 0 : h * .3f), h * .7f - (gameOpts().cam == 2 ? h * .3f : 0)); } if (c == 60) gameTouch(T_DOWN, 2, w - 170 * h / 720.f, h - 160 * h / 720.f); if (c == 70) gameTouch(T_UP, 2, 0, 0); gameFrame(1 / 60., fb); g = gameGoals(); if (v[2][0] == '-' && c % 20 == 0 && k < 600) gameDbg(); } printf("تسديدات 20، أهداف %d\n", g); return 0; }
+  for (int i = 5; i < c; i++) { Opts &o = gameOpts(); float s = 0; int steps = 12, move = 0; sscanf(v[i], "%d,%d,%d,%d,%d,%f,%d,%d", &o.cam, &o.copies, &o.light, &o.high, &o.play, &s, &steps, &move); gameSeek(s); if (move) { gameTouch(T_DOWN, 1, w * .2f, h * .7f); gameTouch(T_MOVE, 1, w * .2f + h * .2f, h * .7f - (move > 1 ? h * .03f : 0)); } for (int k = 0; k < steps; k++) { if (move > 1 && k == steps - (move > 2 ? move : 60)) gameTouch(T_DOWN, 2, w - 170 * h / 720.f, h - 160 * h / 720.f); if (k == steps - 5 && move > 1) gameTouch(T_UP, 2, 0, 0); gameFrame(1 / 60., fb); } if (move) gameTouch(T_UP, 1, 0, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, fb); std::vector<uint8_t> p(w * h * 4); glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, p.data()); char nm[256]; snprintf(nm, sizeof nm, "%s%d.ppm", v[2], i - 5); FILE *q = fopen(nm, "wb"); fprintf(q, "P6 %d %d 255\n", w, h); for (int y = h - 1; y >= 0; y--) for (int X = 0; X < w; X++) fwrite(&p[(y * w + X) * 4], 1, 3, q); fclose(q); GLenum g = glGetError(); Stat z = gameStat(); printf("%s مثلثات %d رسمات %d لاعبون %d GL 0x%x\n", v[i], z.tris, z.draws, z.players, g); if (g) return 1; }
+  gameFree(); return glGetError() != 0;
+}
