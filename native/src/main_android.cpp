@@ -20,6 +20,17 @@ struct App { android_app *a; EGLDisplay d = EGL_NO_DISPLAY; EGLSurface s = EGL_N
 static void toast(android_app *a, const char *msg) {
   JNIEnv *e; if (a->activity->vm->AttachCurrentThread(&e, nullptr) != JNI_OK) return; jclass L = e->FindClass("android/os/Looper"); jobject cur = e->CallStaticObjectMethod(L, e->GetStaticMethodID(L, "myLooper", "()Landroid/os/Looper;")); if (!cur) e->CallStaticVoidMethod(L, e->GetStaticMethodID(L, "prepare", "()V")); jclass T = e->FindClass("android/widget/Toast"); jobject t = e->CallStaticObjectMethod(T, e->GetStaticMethodID(T, "makeText", "(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;"), a->activity->clazz, e->NewStringUTF(msg), 1); if (t) e->CallVoidMethod(t, e->GetMethodID(T, "show", "()V")); if (e->ExceptionCheck()) e->ExceptionClear();
 }
+/* حافظة الهاتف: النسخة الاحتياطية للنادي نص يُنسخ ويُلصق */
+static android_app *app_ = nullptr;
+static std::string clip(const std::string *put) {
+  std::string out; JNIEnv *e; if (!app_ || app_->activity->vm->AttachCurrentThread(&e, nullptr) != JNI_OK || e->PushLocalFrame(24) < 0) return out;
+  jclass L = e->FindClass("android/os/Looper"); if (!e->CallStaticObjectMethod(L, e->GetStaticMethodID(L, "myLooper", "()Landroid/os/Looper;"))) e->CallStaticVoidMethod(L, e->GetStaticMethodID(L, "prepare", "()V"));
+  auto bad = [&] { if (!e->ExceptionCheck()) return false; e->ExceptionClear(); return true; }; jobject c = app_->activity->clazz, m = bad() ? nullptr : e->CallObjectMethod(c, e->GetMethodID(e->GetObjectClass(c), "getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;"), e->NewStringUTF("clipboard"));
+  if (m && !bad()) { jclass M = e->GetObjectClass(m), D = e->FindClass("android/content/ClipData");
+    if (put) { jobject d = e->CallStaticObjectMethod(D, e->GetStaticMethodID(D, "newPlainText", "(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Landroid/content/ClipData;"), e->NewStringUTF("safara"), e->NewStringUTF(put->c_str())); if (!bad() && d) e->CallVoidMethod(m, e->GetMethodID(M, "setPrimaryClip", "(Landroid/content/ClipData;)V"), d); }
+    else { jobject d = e->CallObjectMethod(m, e->GetMethodID(M, "getPrimaryClip", "()Landroid/content/ClipData;")); if (!bad() && d && e->CallIntMethod(d, e->GetMethodID(D, "getItemCount", "()I")) > 0) { jobject i = e->CallObjectMethod(d, e->GetMethodID(D, "getItemAt", "(I)Landroid/content/ClipData$Item;"), 0), t = i ? e->CallObjectMethod(i, e->GetMethodID(e->GetObjectClass(i), "coerceToText", "(Landroid/content/Context;)Ljava/lang/CharSequence;"), c) : nullptr; if (!bad() && t) { jstring q = (jstring)e->CallObjectMethod(t, e->GetMethodID(e->GetObjectClass(t), "toString", "()Ljava/lang/String;")); if (!bad() && q) if (const char *u = e->GetStringUTFChars(q, nullptr)) { out = u; e->ReleaseStringUTFChars(q, u); } } } }
+  } bad(); e->PopLocalFrame(nullptr); return out;
+}
 /* إخفاء أزرار النظام: هذا النداء يصل على خيط الواجهة، وهو الوحيد المسموح له بلمس النافذة */
 /* فتحة الكاميرا الأمامية (أندرويد 9 وما بعده) */
 static std::atomic<int> cutL{0}, cutR{0};
@@ -50,10 +61,11 @@ static int32_t input(android_app *a, AInputEvent *e) {
   if (k == AMOTION_EVENT_ACTION_DOWN || k == AMOTION_EVENT_ACTION_POINTER_DOWN) go(T_DOWN, i); else if (k == AMOTION_EVENT_ACTION_MOVE) for (size_t q = 0; q < AMotionEvent_getPointerCount(e); q++) go(T_MOVE, q); else if (k == AMOTION_EVENT_ACTION_POINTER_UP) go(T_UP, i); else if (k == AMOTION_EVENT_ACTION_UP) { go(T_UP, i); gameTouch(T_CANCEL, -1, 0, 0); } else if (k == AMOTION_EVENT_ACTION_CANCEL) gameTouch(T_CANCEL, -1, 0, 0); return 1;
 }
 void android_main(android_app *a) {
-  App p; p.a = a; a->userData = &p; a->onAppCmd = cmd; a->onInputEvent = input; focusWas = a->activity->callbacks->onWindowFocusChanged; a->activity->callbacks->onWindowFocusChanged = onFocus; ANativeActivity_setWindowFlags(a->activity, 0x00000480, 0); /* ملء الشاشة + لا تنطفئ */
+  App p; p.a = a; app_ = a; gameDir(a->activity->internalDataPath); gamePaste = [] { return clip(nullptr); }; gameCopy = [](const std::string &t) { clip(&t); }; a->userData = &p; a->onAppCmd = cmd; a->onInputEvent = input; focusWas = a->activity->callbacks->onWindowFocusChanged; a->activity->callbacks->onWindowFocusChanged = onFocus; ANativeActivity_setWindowFlags(a->activity, 0x00000480, 0); /* ملء الشاشة + لا تنطفئ */
   while (true) {
     int ev; android_poll_source *src; while (ALooper_pollOnce(p.ok && p.focus ? 0 : -1, nullptr, &ev, (void **)&src) >= 0) { if (src) src->process(a, src); if (a->destroyRequested) { term(p); if (p.as) AAsset_close(p.as); return; } }
-    if (!p.ok) continue; EGLint w = 0, h = 0; eglQuerySurface(p.d, p.s, EGL_WIDTH, &w); eglQuerySurface(p.d, p.s, EGL_HEIGHT, &h); if (w < 2 || h < 2) continue; /* الجهتان متساويتان: قلب الهاتف لا يُعلن */ int dn = AConfiguration_getDensity(a->config); gameSize(w, h, dn >= 120 && dn < 1200 ? dn / 160.f : h / 400.f, std::max(+cutL, +cutR), std::max(+cutL, +cutR)); double t = now(), dt = t - p.last; p.last = t; gameFrame(dt, 0);
+    if (!p.ok) continue; EGLint w = 0, h = 0; eglQuerySurface(p.d, p.s, EGL_WIDTH, &w); eglQuerySurface(p.d, p.s, EGL_HEIGHT, &h); if (w < 2 || h < 2) continue; /* الجهتان متساويتان: قلب الهاتف لا يُعلن */ int dn = AConfiguration_getDensity(a->config); gameSize(w, h, dn >= 120 && dn < 1200 ? dn / 160.f : h / 400.f, std::max(+cutL, +cutR), std::max(+cutL, +cutR)); int cap = gameFps(); if (cap >= 20 && cap < 120) { /* حدّ السرعة الذي اختاره اللاعب: ننام حتى قبيل موعد اللقطة، والعرض يضبط الباقي */ double left = p.last + 1. / cap - .003 - now(); if (left > 0 && left < .1) { timespec z{0, (long)(left * 1e9)}; nanosleep(&z, nullptr); } }
+    double t = now(), dt = t - p.last; p.last = t; gameFrame(dt, 0);
     if (!eglSwapBuffers(p.d, p.s)) { EGLint e = eglGetError(); LOG("عرض 0x%x", e); if (e == EGL_CONTEXT_LOST) { term(p); if (a->window) init(p); } }
   }
 }
