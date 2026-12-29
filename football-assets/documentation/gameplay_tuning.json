@@ -110,13 +110,13 @@
    "note": "سرعة دوران الجسم"
   },
   "turn_90": {
-   "value": 0.33,
+   "value": 0.28,
    "unit": "s",
    "source": "measured",
    "note": "تغيير الاتجاه 90 درجة عند 6.5 م/ث حتى يستعيد 80% من سرعته"
   },
   "turn_180": {
-   "value": 0.52,
+   "value": 0.38,
    "unit": "s",
    "source": "measured",
    "note": "الانعكاس الكامل"
@@ -405,7 +405,7 @@
   "reach": {
    "value": {
     "standing": 0.85,
-    "diving": 1.45
+    "diving": 0.45
    },
    "unit": "m",
    "source": "code",

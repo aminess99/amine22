@@ -197,7 +197,7 @@ extend(class {
       if (Math.abs(k.x - tx) < .35 || P.t > 1.2) this.penKick();
     } else {
       if (P.ph === 'fly') this.penFly(h); else stepBall(b, h, { bounce() { }, sub: () => this.net() });
-      k.ws = 0; if (P.ph === 'done') { if (P.t > (P.so ? 2.2 : 0)) { this.penNext(); return; } }
+      k.ws = 0; if (P.so && P.ph === 'done' && P.t > 2.2) { this.penNext(); return; } /* في المباراة: penOpen أعادت اللعب، حتى لو ارتدت الكرة من القائم */
     }
     if (this.state !== 'pen') return; for (const p of this.pl) if (!p.off) { if (p !== k) p.ws = 0; const r = p.rot; this.move(p, h); if (p === gk && P.ph !== 'done') p.rot = -Math.PI / 2 * s; if (p !== k && p !== gk) p.rot = r; }
     if (P.ph === 'aim' || P.ph === 'run') gk.z = Math.sin(P.t * 2.2) * .22;
