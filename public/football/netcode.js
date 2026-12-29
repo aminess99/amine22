@@ -1,5 +1,5 @@
 /* لغة الشبكة المشتركة بين الهاتف والخادم. نفس الملف يعمل في الجهتين */
-const NET_V = 7, SNAP_HZ = 30, STATES = ['idle', 'play', 'dead', 'set', 'goal', 'goaldone', 'half', 'end', 'pen', 'solo'], PHS = ['aim', 'run', 'fly', 'done'], KINDS = ['', 'pass', 'lob', 'shot', 'head', 'loose', 'through', 'clear'];
+const NET_V = 8, SNAP_HZ = 30, STATES = ['idle', 'play', 'dead', 'set', 'goal', 'goaldone', 'half', 'end', 'pen', 'solo'], PHS = ['aim', 'run', 'fly', 'done'], KINDS = ['', 'pass', 'lob', 'shot', 'head', 'loose', 'through', 'clear'];
 /* ما يلزم الهاتف ليتوقع حركة لاعبه بدقة */
 const PRED = ['x', 'z', 'vx', 'vz', 'rot', 'ph', 'at', 'stun', 'boost', 'faceT', 'face', 'tu', 'cutCd', 'dash', 'hand', 'stam', 'fit', 'wx', 'wz', 'ws', 'spr'], TAU = Math.PI * 2;
 const SNAP_LEN = 55 + 23 * 17 + PRED.length * 4, INP_LEN = 6;

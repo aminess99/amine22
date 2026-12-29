@@ -73,7 +73,7 @@ addEventListener('keydown', e => { if (e.repeat) { if (!view) e.preventDefault()
 addEventListener('keyup', e => { keys[e.code] = false; if (KM[e.code]) up(KM[e.code]); }); addEventListener('blur', release);
 const doPause = () => { if (m.state === 'end' || m.state === 'half') return; paused = !m.online; show('pause'); };
 $('bpause').addEventListener('click', doPause); addEventListener('pagehide', () => running(false)); document.addEventListener('visibilitychange', () => { if (mode === 'play') running(!document.hidden); if (document.hidden) { if (mode === 'play' && !view && !rep) doPause(); Sound.ctx?.suspend(); } else Sound.ctx?.resume(); });
-const skipNow = () => { if (cine.k === 'intro') cineStop(); else if (rep) endReplay(); else return false; return true; }; $('skip').addEventListener('click', skipNow); document.addEventListener('touchmove', e => { if (!e.target.closest('.body,.card,.side,.sheet')) e.preventDefault(); }, { passive: false });
+const skipNow = () => { if (cine.k === 'intro') cineStop(); else if (cine.k === 'sub') cineSubEnd(); else if (rep) endReplay(); else return false; return true; }; $('skip').addEventListener('click', skipNow); document.addEventListener('touchmove', e => { if (!e.target.closest('.body,.card,.side,.sheet')) e.preventDefault(); }, { passive: false });
 const stickHome = () => { const k = Math.max(1, padK); return portrait() ? [92 * k, innerHeight - 100 * k] : [104 * k, innerHeight - 98 * k]; };
 const portrait = () => innerHeight > innerWidth, tall = () => portrait() || camCfg().view === 'goal';
 /* العصا: منطقة ميتة، ومنحنى يجعل المشي سهلاً، وتنعيم قصير للاتجاه لا يؤخر الانعطاف الحاد */

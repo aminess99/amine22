@@ -31,7 +31,7 @@ extend(class {
         this.strike(p, 1, null, () => this.shoot(p, pow, az, undefined, mod, aim), Math.atan2(PL * s - b.x, (aim ?? (az ? Math.sign(az) * 2.6 : 0)) - b.z)); if (mod === 'power' && p.wind) p.wind.t += TUNE.shots.power.wind;
       }
     }
-    else if (a === 'clear') { if (p.an === AN.hold || set) this.strike(p, 2, null, () => this.pass(p, x, z, .9, 'lob'), Math.atan2(x, z)); else { const s = this.dir[p.team]; if (I.mag < .25) { x = s; z = Math.sign(p.z || 1) * .45; } this.strike(p, 2, null, () => this.clear(p, x, z), Math.atan2(x, z)); } }
+    else if (a === 'clear') { if (p.an === AN.hold || set) this.strike(p, 2, null, () => this.pass(p, x, z, .9, 'lob'), Math.atan2(x, z)); else { const s = this.dir[p.team]; if (I.mag < .25) { x = s; z = Math.sign(p.z || 1) * .45; } this.strike(p, this.pressure(p) < CFG.ball.clear.near ? 15 : 2, null, () => this.clear(p, x, z), Math.atan2(x, z)); } }
     else if (a === 'skill') this.skill(p, x, z, mod);
     else if (a === 'pass' || a === 'through' || a === 'lob') this.strike(p, a === 'lob' ? 2 : 0, null, () => this.pass(p, x, z, pow, a, mod), Math.atan2(x, z), a === 'pass' && !mod && !set ? 9 + pow * 24 : 0);
   }
@@ -63,13 +63,19 @@ extend(class {
     this.setv(p, dx / d * k + I.x * (1 - k), dz / d * k + I.z * (1 - k), k > .6 ? Math.max(sp, Math.min(top, d * 3 + 2)) : sp);
   }
   strike(p, mv, ang, fn, dir = ang ?? p.rot, far = 0) {
-    let ft = this.state === 'play' ? this.footFor(p, dir) : p.foot; const sty = p.sty = mv === 0 && far ? this.passStyle(p, dir, far, ft) : ''; if (sty === 'out') { ft = p.foot; p.weak = false; } mv = { heel: 3, out: 4, drive: 5, dink: 2 }[sty] ?? mv; if (this.state !== 'play') p.weak = false;
-    if (this.state !== 'play' || p.an === AN.hold) { p.side = ft; if (this.state === 'set' && this.sp.taker === p) this.runUp(mv, fn, dir); else if (p.an === AN.hold) this.release(p, mv === 2 ? 9 : 7, dir, fn); else fn(); return; } if (p.wind) return;
-    /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */ const T = CFG.ball.pass.turn; let d = [.07, .13, .11, .08, .06, .09][mv] + (p.i && sty !== 'heel' ? clamp((Math.abs(angd(dir, p.rot)) - T.free) * T.wait, 0, T.max) : 0); this.anim(p, AN.kick, ft); p.mv = mv; if (p.roll && this.ball.owner === p) d += clamp((hyp(this.ball.x - p.x, this.ball.z - p.z) - T.near) * T.step, 0, T.stepMax) * (mv === 2 ? 1.5 : 1); /* الكرة أمامه بخطوة: يصل إليها ثم يضرب */ p.at = HIT[mv] - d; p.wind = { t: d, fn }; if (sty !== 'heel' && sty !== 'out' && (ang !== null || Math.abs(angd(dir, p.rot)) > T.free)) { p.face = dir; p.faceT = d + .2; }
+    let ft = this.state === 'play' ? this.footFor(p, dir) : p.foot; const sty = p.sty = mv === 0 && far ? this.passStyle(p, dir, far, ft) : ''; if (sty === 'out') { ft = p.foot; p.weak = false; } mv = { heel: 3, out: 4, drive: 5, dink: 2 }[sty] ?? mv; if (this.state !== 'play') p.weak = false; else if (mv === 1 || mv === 2) { mv = this.finish(p, dir, mv); if (mv === 11 || mv === 12) { ft = p.foot; p.weak = false; } } const back = sty === 'heel' || mv === 13;
+    if (this.state !== 'play' || p.an === AN.hold) { p.side = ft; if (this.state === 'set' && this.sp.taker === p) this.runUp(mv, fn, dir); else if (p.an === AN.hold) this.release(p, mv === 2 || mv === 15 ? 9 : 7, dir, fn); else fn(); return; } if (p.wind) return;
+    /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */ const T = CFG.ball.pass.turn; let d = [.07, .13, .11, .08, .06, .09, , , , , .07, .13, .13, .08, .12, .08][mv] + (p.i && !back ? clamp((Math.abs(angd(dir, p.rot)) - T.free) * T.wait, 0, T.max) : 0); this.anim(p, AN.kick, ft); p.mv = mv; if (p.roll && this.ball.owner === p) d += clamp((hyp(this.ball.x - p.x, this.ball.z - p.z) - T.near) * T.step, 0, T.stepMax) * (mv === 2 ? 1.5 : 1); /* الكرة أمامه بخطوة: يصل إليها ثم يضرب */ p.at = HIT[mv] - d; p.wind = { t: d, fn }; if (shotMv(mv)) this.lunge(p, dir); if (!back && sty !== 'out' && (ang !== null || Math.abs(angd(dir, p.rot)) > T.free)) { p.face = dir; p.faceT = d + .2; }
   }
   windUp(p, h) {
     const w = p.wind; if (this.ball.owner !== p || p.stun > 0) { p.wind = null; return; }
-    if ((w.t -= h) <= 0) { p.wind = null; p.wound = true; w.fn(); p.wound = false; p.sty = ''; }
+    if ((w.t -= h) <= 0) { p.wind = null; p.wound = true; w.fn(); p.wound = false; p.sty = ''; if (p.an === AN.kick && p.mv === 14) p.stun = CFG.ball.shot.style.fall.stun; /* سدد وهو يسقط: يحتاج أن ينهض */ }
+  }
+  /* بأي شكل يضرب؟ mv 1 تسديدة، 2 مرفوعة. المرمى خلفه: كعب. مختل التوازن: يسددها وهو يسقط. خصم فوقه أمام المرمى: برأس القدم. والكرة على قدمه الضعيفة: بخارج القوية أو رابونا */
+  finish(p, dir, mv) {
+    const S = CFG.ball.shot.style, rel = Math.abs(angd(dir, p.rot)), s = this.dir[p.team], dg = hyp(PL * s - p.x, p.z), nd = this.pressure(p), r = Math.random(), shot = mv === 1; if (!p.i) return mv;
+    if (shot && rel > S.heel.turn && dg < S.heel.far) return 13; if (shot && this.offBal(p) > S.fall.bal && r < S.fall.try) return 14; if (shot && nd < S.toe.near && dg < S.toe.far && r < S.toe.try) return 10;
+    if (!p.weak || rel > .8) return mv; if (shot && p.sho > S.out.sho && dg > 7 && r < S.out.try) return 11; return p.dri > S.rabona.dri && p.wf < S.rabona.wf && p.sp < S.rabona.sp && nd > S.rabona.room && Math.random() < S.rabona.try ? 12 : mv;
   }
   /* القدم المناسبة: القوية عادةً. وإن كانت الكرة ستذهب بعيداً عن اتجاه جسمه ضربها بالقدم التي تفتح تلك الجهة، وإن أغلق خصم جهة القوية أبعد الكرة عنه */
   footFor(p, dir) {

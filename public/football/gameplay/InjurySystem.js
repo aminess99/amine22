@@ -13,9 +13,10 @@ extend(class {
   }
   injure(p, lvl, why) {
     const I = CFG.rules.injury, t = p.team; p.hurt = lvl; p.hurtT = I.knock; let k = -1;
-    if (lvl === 2) { p.dash = 0; p.stun = Math.max(p.stun, I.down); this.lost += I.lost; k = this.replace(t, p); }
+    if (lvl === 2) { p.dash = 0; p.stun = Math.max(p.stun, I.down); this.anim(p, AN.fall, p.id % 2 ? 1 : -1); p.mv = 5; this.dropBall(p); /* على الأرض يمسك ساقه حتى يخرج أو ينهض */ this.lost += I.lost; k = this.replace(t, p); }
     this.on('injury', { team: t, p, lvl, why, slot: p.i, k });
   }
+  dropBall(p) { const b = this.ball; if (b.owner !== p) return; this.free(); Object.assign(b, { kind: 'loose', passBy: null, flags: null, target: null, vx: p.vx * .7, vz: p.vz * .7, vy: 0, last: p, lastTeam: p.team }); b.kick++; this.path = this.predict(); this.pathAge = 0; this.tick = 0; }
   /* بديل تلقائي من الخط نفسه يدخل عند أول توقف. المدرب أو اللاعب يستطيع تغييره من شاشة التشكيلة */
   replace(t, p) {
     const q = this.queue[t], had = q.find(x => x.slot === p.i); if (had) return had.k; if (this.used[t] + q.length >= SUBS && q.length) q.pop(); if (this.subsLeft(t) < 1) return -1;

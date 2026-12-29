@@ -6,5 +6,5 @@
   "red": { "last": 0.6, "lastFrom": 12, "slide": 0.05 },
   "throwIn": 0.14, "ownGoal": 3, "kickoff": 1.9,
   "quick": { "near": 13, "at": 1, "min": 0.35, "wait": 0.3, "far": 26, "ai": 0.18, "counter": 0.3, "mind": 0.4 },
-  "injury": { "foul": 0.16, "slide": 0.3, "fall": 0.05, "tired": 1, "serious": 0.22, "muscle": 0.9, "sprint": 7, "fit": 0.62, "knock": 14, "down": 2.4, "lost": 0.9, "slow": 0.84, "limp": 0.55 }
+  "injury": { "foul": 0.16, "slide": 0.3, "fall": 0.05, "tired": 1, "serious": 0.22, "muscle": 0.9, "sprint": 7, "fit": 0.62, "knock": 14, "down": 4.4, "lost": 0.9, "slow": 0.84, "limp": 0.55 }
 }

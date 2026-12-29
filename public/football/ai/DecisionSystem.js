@@ -56,7 +56,7 @@ extend(class {
         this.giveGo(p, m, C.giveGo);
       }, undefined, k === 'pass' ? l : 0); return true;
     }
-    if (act === 'clear') { const q = Math.abs(p.z) > 9 ? Math.sign(p.z) * rnd(.1, .8) : rnd(-.7, .7); p.hold = 0; this.strike(p, 2, Math.atan2(s, q), () => this.clear(p, s, q)); return true; }
+    if (act === 'clear') { const q = Math.abs(p.z) > 9 ? Math.sign(p.z) * rnd(.1, .8) : rnd(-.7, .7); p.hold = 0; this.strike(p, nd < CFG.ball.clear.near ? 15 : 2, Math.atan2(s, q), () => this.clear(p, s, q)); return true; }
     if (act === 'shield') { p.shield = rnd(.3, .55); return false; } p.shield = 0;
     /* واحد ضد واحد: المراوغ يستعمل مهارته إن كان المدافع أمامه وعلى مسافة مناسبة */
     if (nd < 3 && nd > 1 && !behind && Math.random() < (.1 + Math.max(0, p.dri - .72) * 1.5) * (lx > -15 ? 1 : .25) * (K.phase === 'chance' || wide ? 1.3 : 1)) this.skill(p, Math.sin(ba), Math.cos(ba)); return false;

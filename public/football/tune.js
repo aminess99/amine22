@@ -19,7 +19,7 @@ const TUNE = {
     swoop: 27, /* أقصى سرعة متوسطة للانتقال بين لقطتين */
     blend: { goalA: 1.4, goalB: 1.3, card: .8, play: .9, kick: 0, end: 0, pen: .8 }, /* مدة الانتقال الناعم إلى كل لقطة */
   },
-  cine: { intro: 8.2, kick: .9, kickRise: 2, goalB: 2.75, end: 4.2, repFrom: 135, repSlow: 58, repSpeed: .95, repSlowSpeed: .45 },
+  cine: { intro: 8.2, kick: .9, kickRise: 2, goalB: 2.75, end: 7.6, shake: 3.4, sub: 2.9, repFrom: 135, repSlow: 58, repSpeed: .95, repSlowSpeed: .45 },
   stick: { R: [66, 52, 40], dead: .1, curve: 1.2, smooth: [.07, .045, .025] }, /* نصف قطر العصا بالبكسل، والمنطقة الميتة، وتنعيم الاتجاه حسب الحساسية */
   pad: { dbl: .35, drag: 26, far: 74, tap: .16, keys: .2 }, /* لمستان للانطلاقة. drag سحب الإصبع عن الزر لاختيار نوع اللعبة، وfar سحبة طويلة. keys: زمن تدرّج عصا لوحة المفاتيح */
   charge: { shoot: [.12, .95], pass: [0, .7] },

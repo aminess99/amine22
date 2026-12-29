@@ -17,7 +17,7 @@ extend(class {
     else if (b.isShot === b.kick) s = POSS.SHOT; else if ((b.kind === 'pass' || b.kind === 'lob') && b.target) s = POSS.PASS; else s = P.air ? POSS.AIR : POSS.LOOSE;
     if (s !== P.s) { P.prev = P.s; P.s = s; P.since = 0; } else P.since += h;
     /* يستعد للتسديد؟ وكم الكرة بعيدة عن قدمه؟ ومن أقرب لاعب من كل فريق؟ */
-    P.ready = !!(o && o.wind && o.mv === 1); P.gap = o ? hyp(b.x - o.x, b.z - o.z) : 0;
+    P.ready = !!(o && o.wind && shotMv(o.mv)); P.gap = o ? hyp(b.x - o.x, b.z - o.z) : 0;
     let d0 = 1e9, d1 = 1e9; for (const p of this.pl) { if (p.off || p === o) continue; const d = (p.x - b.x) * (p.x - b.x) + (p.z - b.z) * (p.z - b.z); if (p.team) { if (d < d1) { d1 = d; P.near[1] = p; } } else if (d < d0) { d0 = d; P.near[0] = p; } } P.dist[0] = Math.sqrt(d0); P.dist[1] = Math.sqrt(d1);
   }
   /* أي فريق في حالة هجوم؟ من معه الكرة، أو من سيصل إليها أولاً إن كانت حرة. كرة مشتركة لا تقلب الفريقين فوراً */

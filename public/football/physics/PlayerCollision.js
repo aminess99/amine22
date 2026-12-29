@@ -12,7 +12,7 @@ extend(class {
         if (a.an || a.stun > 0 || !a.i || o.tk) continue; /* من يتدخل على الكرة يُحكم على تدخله وحده، لا على دفعته */ const hit = -vn * o.mass / a.mass * (1 + (o.str - a.str) * CFG.duel.shoulder.str + (o.bal - a.bal) * .4) * (b.owner === a ? .85 : 1) * (a.shield > 0 ? .8 : 1) * rnd(.7, 1.2); if (hit > 2.5) a.jolt = this.t; if (hit < CFG.duel.shoulder.min) continue;
         /* دفعة عادية: يهتز. أقوى من توازنه: يتعثر ويحاول اللحاق بنفسه. أقوى بكثير: يسقط بلا خطأ */
         const U = CFG.duel.stumble, side = Math.sign(Math.cos(a.rot) * nx * sg - Math.sin(a.rot) * nz * sg) || 1, firm = hit - (a.bal - .75) * U.bal + (1 - a.stam) * .8, down = firm > U.fall && a.sp > 1.5;
-        if (down) { this.drop(a, o); a.stun = 1; this.knock(a, CFG.rules.injury.fall); this.on('stumble', { p: a, down }); } else { this.anim(a, AN.bump, side); a.stun = .3; if (firm > U.min && a.sp > 2) { a.mv = 5; a.stun = U.stun; this.on('stumble', { p: a, down }); } }
+        if (down) { this.drop(a, o); this.downed(a, 1); this.knock(a, CFG.rules.injury.fall); this.on('stumble', { p: a, down }); } else { this.anim(a, AN.bump, side); a.stun = .3; if (firm > U.min && a.sp > 2) { a.mv = 5; a.stun = U.stun; this.on('stumble', { p: a, down }); } }
         if (b.owner === a) { const back = Math.cos(angd(Math.atan2(nx * sg, nz * sg), a.rot)) < -.55; if (back && hit > 5.4 && this.state === 'play' && Math.random() < CFG.duel.shoulder.foul * (.4 + o.agg * .8)) { this.foul(o, a); return; } if (Math.random() < CFG.duel.shoulder.lose + (.75 - a.bal)) { this.free(); b.kind = 'loose'; b.passBy = null; b.flags = null; b.kick++; b.target = null; b.vx = a.vx * .8 + rnd(-2, 2); b.vz = a.vz * .8 + rnd(-2, 2); a.cd = .35; this.path = this.predict(); this.pathAge = 0; this.tick = 0; } }
       }
     } }
@@ -20,10 +20,16 @@ extend(class {
   /* كتف بكتف: اثنان يجريان جنباً إلى جنب على الكرة. الأقوى والأثبت يزيح الآخر قليلاً قليلاً ويبطئه، ويهز توازنه */
   battle(p, q, nx, nz, d, h) {
     const W = CFG.duel.battle, b = this.ball, o = b.owner, F = this.chase, hot = a => a === o || F && F[a.team][0] === a; if (this.state !== 'play' || !p.i || !q.i || !hot(p) || !hot(q)) return; if (p.an && p.an !== AN.cut || q.an && q.an !== AN.cut || p.stun > 0 || q.stun > 0 || p.tk || q.tk || p.sp < W.from || q.sp < W.from) return;
-    const al = (p.vx * q.vx + p.vz * q.vz) / (p.sp * q.sp), side = Math.abs(nx * p.vz - nz * p.vx) / p.sp; if (al < .5 || side < .45 || hyp(b.x - p.x, b.z - p.z) > W.ball) return;
+    const al = (p.vx * q.vx + p.vz * q.vz) / (p.sp * q.sp), side = Math.abs(nx * p.vz - nz * p.vx) / p.sp; if (al > .7 && side < .75 && (p === o || q === o)) this.grab(p === o ? q : p, o, h); if (al < .5 || side < .45 || hyp(b.x - p.x, b.z - p.z) > W.ball) return;
     const pow = a => a.str * W.str + a.bal * W.bal + (a.mass - 75) * W.mass + a.stam * W.stam + (a.shield > 0 ? .1 : 0) + (a === o ? W.owner : 0), e = clamp(pow(p) - pow(q), -.6, .6), k = Math.min(1, (W.reach - d) / .25) * side, f = W.push * k * h; /* e موجب: p أقوى */
     const vp = f * (.35 - e), vq = f * (.35 + e); p.vx -= nx * vp; p.vz -= nz * vp; q.vx += nx * vq; q.vz += nz * vq; const lo = e > 0 ? q : p, sl = 1 - Math.min(.5, Math.abs(e)) * W.slow * k * h; lo.vx *= sl; lo.vz *= sl;
     for (const [a, g] of [[p, 1], [q, -1]]) { const L = Math.sign(Math.cos(a.rot) * nx * g - Math.sin(a.rot) * nz * g) || 1; a.lean = clamp((a.lean || 0) + L * h * 7, -1, 1); a.leanT = this.t; } if (Math.abs(e) > .12 && lo === o && Math.random() < h * W.jolt * Math.abs(e)) lo.jolt = this.t;
+  }
+  /* يلاحقه من الخلف وهو يجري بالكرة: يمد يده ويشد قميصه لحظة، فيبطئ قليلاً. وقد يراه الحكم */
+  grab(c, a, h) {
+    const P = CFG.duel.pull, f = ((c.x - a.x) * a.vx + (c.z - a.z) * a.vz) / a.sp; if (f > -.25 || a.sp < P.from) return;
+    if (!(c.pull > this.t)) { if ((c.pullN || 0) > this.t || Math.random() > h * P.rate * (.4 + c.agg)) return; c.pull = this.t + P.t; c.pullN = this.t + P.rest; c.pullF = Math.random() < P.foul * (.4 + c.agg) ? this.t + P.t * .7 : 0; if (this.plP) this.plP.gd = 0; this.plP = c; c.gd = Math.cos(c.rot) * (a.x - c.x) - Math.sin(c.rot) * (a.z - c.z) > 0 ? 1 : -1; }
+    const k = 1 - P.hold * h; a.vx *= k; a.vz *= k; if (c.pullF && this.t > c.pullF) { c.pullF = 0; this.foul(c, a); }
   }
   /* يتفادى الاصطدام قبل وقوعه: ينحرف كل منهما قليلاً إلى جهته. لا يعمل بين المتنافسين على الكرة، ولا على لاعبك أنت */
   avoid(p, q, dx, dz, h) {
@@ -36,7 +42,7 @@ extend(class {
   go(p, x, z, s, tol = .4) { const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < tol) p.ws = 0; else this.setv(p, dx, dz, Math.min(s, d * 2.2 + .6)); }
   move(p, h) {
     if (p.lean && this.t - p.leanT > .08) { p.lean *= Math.exp(-7 * h); if (Math.abs(p.lean) < .02) p.lean = 0; }
-    if (p.an) { p.at += p.an === AN.dive && p.slow ? h * p.slow : h; const L = p.an === AN.kick ? KLEN[p.mv] : p.an === AN.spin ? SLEN[p.mv] : p.an === AN.bump && p.mv === 5 ? STUMBLE : p.an === AN.sad ? SADLEN[p.mv] : p.an === AN.head && p.mv === 2 ? 1.65 : p.an === AN.head && p.mv === 4 ? 1.5 : p.an === AN.poke && p.mv ? .52 : p.an === AN.hop && p.mv ? .72 : ANLEN[p.an]; if (p.at > L) { p.an = 0; p.at = 0; if (p.dive) p.dive = null; } }
+    if (p.an) { p.at += p.an === AN.dive && p.slow ? h * p.slow : h; const L = p.an === AN.kick ? KLEN[p.mv] : p.an === AN.spin ? SLEN[p.mv] : p.an === AN.bump && p.mv === 5 ? STUMBLE : p.an === AN.sad ? SADLEN[p.mv] : p.an === AN.head && p.mv === 2 ? 1.65 : p.an === AN.head && p.mv === 4 ? 1.5 : p.an === AN.head && p.mv === 5 ? .84 : p.an === AN.fall ? FALLEN[p.mv] : p.an === AN.dive ? DIVLEN[p.mv] : p.an === AN.poke && p.mv ? .52 : p.an === AN.hop && p.mv ? .72 : ANLEN[p.an]; if (p.at > L) { p.an = 0; p.at = 0; if (p.dive) p.dive = null; } }
     p.cutCd = (p.cutCd || 0) - h; let tx = p.wx * p.ws, tz = p.wz * p.ws, acc = 16; const v0 = hyp(p.vx, p.vz), top = 8.6, user = p === this.U[p.team].ctl;
     /* الكرة تدحرجت أبعد من قدمه: يصل إليها أولاً ثم يغيّر اتجاهه أو يبطئ */
     if (p.roll && this.ball.owner === p) { const D = CFG.player.dribble, b = this.ball, rx = b.x - p.x, rz = b.z - p.z, g = hyp(rx, rz), q = clamp((g - D.chase) / .3, 0, 1); if (q > 0) { const v = Math.max(p.ws, Math.min(top, hyp(b.vx, b.vz) + 1.2)), al = p.ws > .5 ? Math.max(0, (rx * p.wx + rz * p.wz) / g) : 0, k = q * (al > .94 && p.ws > hyp(b.vx, b.vz) - .5 ? 0 : 1) * D.fetch; tx += (rx / g * v - tx) * k; tz += (rz / g * v - tz) * k; } }
@@ -45,7 +51,7 @@ extend(class {
     if (owned) { tx = p.vx; tz = p.vz; }
     else if (p.an === AN.knee) { tx = tz = 0; acc = 4.2; }
     else if (p.an === AN.bump && p.mv === 5) { const k = p.at / STUMBLE; tx = p.vx * .8 + tx * .25 * k; tz = p.vz * .8 + tz * .25 * k; acc = 7; } /* خطوات متعثرة: يحمله اندفاعه ولا يقدر على تغيير اتجاهه */
-    else if (p.stun > 0 || p.an === AN.fall) { tx *= .15; tz *= .15; acc = 11; }
+    else if (p.stun > 0 || p.an === AN.fall || p.an === AN.dive) { tx *= .15; tz *= .15; acc = 11; }
     else if (p.an === AN.head && p.mv !== 1 && p.at > CFG.player.air.from && p.at < CFG.player.air.end) { const A = CFG.player.air; if (p.at < A.to) acc = A.acc; else { tx *= A.land; tz *= A.land; acc = 20; } } /* في الهواء لا يغيّر اتجاهه، وعند الهبوط تمتص ركبتاه السرعة */
     else if (aim) { [tx, tz] = aim; acc = CFG.player.accel.root; }
     else {

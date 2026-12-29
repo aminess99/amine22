@@ -90,13 +90,13 @@ extend(class {
       const a = Math.atan2(-z, PL * s - x); this.place(taker, x - Math.cos(a) * 1.4, z - Math.sin(a) * 1.4);
       if (dg < 30) {
         const wall = foes.slice(1).sort((p, q) => q.base[0] - p.base[0]).slice(0, dg < 24 ? 4 : 3), c = Math.cos(a), n = Math.sin(a);
-        wall.forEach((p, k) => { const w = (k - (wall.length - 1) / 2) * .62; this.place(p, x + c * 9.2 - n * w, z + n * 9.2 + c * w); p.wall = true; });
+        foes[0].wset = true; wall.forEach((p, k) => { const w = (k - (wall.length - 1) / 2) * .62; this.place(p, x + c * 9.2 - n * w, z + n * 9.2 + c * w); p.wall = true; });
       }
     }
     const R = type === 'throw' ? 3 : 9.2;
     for (const p of foes) if (!p.wall && type !== 'corner') { const d = hyp(p.x - x, p.z - z) || 1; if (d < R) { p.x = x - s * -R * .9; p.z = clamp(z + (p.z - z) / d * R, -33, 33); } }
     for (const p of this.pl) { p.wl = p.wall ? .3 + Math.random() * .9 : 0; p.wall = false; if (!p.off) p.rot = Math.atan2(x - p.x, z - p.z); }
-    this.beginSet(type, team, taker); for (const p of this.pl) if (p.wl) { this.anim(p, AN.sad); p.mv = 9; } this.sp.re = []; if (type !== 'throw') this.rest(this.sp.re, .1);
+    this.beginSet(type, team, taker); for (const p of this.pl) if (p.wl) { this.anim(p, AN.sad); p.mv = 9; } else if (p.wset) { p.wset = false; this.anim(p, AN.sad); p.mv = 10; } /* الحارس يوجّه الحائط بيديه */ this.sp.re = []; if (type !== 'throw') this.rest(this.sp.re, .1);
     this.sp.aim = Math.atan2(PL * s - x, -z);
   }
   foul(p, v) {
@@ -108,7 +108,7 @@ extend(class {
     if (straight) { card = 'red'; this.stats[p.team].red++; }
     else if (last || Math.random() < (behind ? .6 : .22)) { p.yel++; card = 'yel'; this.stats[p.team].yel++; if (p.yel > 1) { card = 'red'; this.stats[p.team].red++; } }
     const pen = pen0; if (!pen && card !== 'red' && this.advantage(p, v, card)) return;
-    this.dead(pen ? 'pen' : 'freekick', o, clamp(v.x, -51, 51), clamp(v.z, -33, 33), { foul: true, card, p, v });
+    this.dead(pen ? 'pen' : 'freekick', o, clamp(v.x, -51, 51), clamp(v.z, -33, 33), { foul: true, card, p, v }); if (v.an === AN.fall && v.mv !== 5 && v.at < .1 && this.state === 'dead' && Math.random() < CFG.duel.rise.foul) v.mv = 4;
     if (card === 'red' && this.act(p.team).length > 7) p.sent = true;
   }
   /* إتاحة الفرصة: زميل المخطأ عليه سيصل إلى الكرة أولاً والهجوم واعد؟ يستمر اللعب، ويعود الحكم إلى الخطأ إن ضاعت الكرة سريعاً */
@@ -158,15 +158,18 @@ extend(class {
       if (p.team === g.team && p.i) {
         const T = this.st, me = p === g.p, d = me ? 0 : hyp(p.x - g.p.x, p.z - g.p.z);
         if (me) {
-          if (g.style === undefined) g.style = Math.random() * 9 | 0; const run = g.style % 4 === 1 ? 1 : g.style % 3 === 0 ? 6 : 2, end = [0, 1, 4, 3, 0, 7, 8, 9, 3][g.style], slide = g.style === 0 || g.style === 4;
+          if (g.style === undefined) g.style = Math.random() * 11 | 0; const run = g.style % 4 === 1 ? 1 : g.style % 3 === 0 ? 6 : 2, end = [0, 1, 4, 3, 0, 7, 8, 9, 3, 10, 3][g.style], slide = g.style === 0 || g.style === 4 || g.style === 10;
           if (p.an !== AN.knee && !(!slide && g.style > 1 && T > 2.1)) this.go(p, 47 * s, 29, 7, 1.5) /* نحو الزاوية القريبة من الكاميرا: يُرى وجهه لا ظهره */; else p.ws = 0;
           if (T > .45 && p.an !== AN.party && p.an !== AN.knee) { this.anim(p, AN.party); p.mv = run; }
           if (T > 1.9 && !g.fin) { if (slide) { if (p.sp > 4) { g.fin = 1; this.anim(p, AN.knee); p.mv = g.style ? 1 : 0; p.face = p.rot; } } else if (g.style > 1 && T > 2.1) { g.fin = 1; this.anim(p, AN.party); p.mv = end; p.face = Math.atan2(-p.x * .1, 1); p.faceT = 1; } }
         } else if (g.og || d > 45) p.ws = 0;
+        else if (g.style > 8) { /* عناق جماعي حول الهدّاف، أو كومة فوقه وهو على بطنه */
+          const pile = g.style > 9, a = p.i * 2.4 + 1, r = pile ? .28 : .8, on = g.fin && d < (pile ? 1.5 : 1.35); this.go(p, g.p.x + Math.sin(a) * r, g.p.z + Math.cos(a) * r, 6.6, .12); if (on) { p.face = pile ? g.p.rot + (p.i % 2 ? .5 : -.5) * (1 + p.i % 3) : Math.atan2(g.p.x - p.x, g.p.z - p.z); p.faceT = 2; if (pile) p.ws *= .5; }
+          const mv = on ? pile ? p.i % 3 < 2 ? 11 : 5 : 10 : p.i % 2 ? 6 : 2; if (T > .5 + (p.id % 5) * .13 && (p.an !== AN.party || p.mv !== mv && p.mv !== 11)) { this.anim(p, AN.party); p.mv = mv; } }
         else { this.go(p, g.p.x - s * 1.5 + Math.sin(p.id * 1.9) * 1.7, g.p.z + Math.cos(p.id * 1.9) * 1.7, 6.6, .9); if (T > .5 + (p.id % 5) * .13 && (p.an !== AN.party || (p.mv === 2 || p.mv === 6) && d < 3 && p.sp < 1.5)) { this.anim(p, AN.party); p.mv = d > 3 ? p.id % 2 ? 6 : 2 : p.id % 3 ? 0 : p.id % 2 ? 5 : 7; if (d < 3) { p.face = Math.atan2(g.p.x - p.x, g.p.z - p.z); p.faceT = 2; } } }
       }
       else { p.ws = 0; if (p.team !== g.team && this.st > .8 && p.an === 0) { this.anim(p, AN.sad); p.mv = [1, 0, 4, 5, 0, 4][(p.id + this.goals.length) % 6]; } } this.move(p, h); }
-    if (this.st > 4.2) { this.setState('goaldone'); b.inNet = false; this.on('goalDone', g); }
+    if (this.st > (g.style > 8 ? 5.6 : 4.2)) { this.setState('goaldone'); b.inNet = false; this.on('goalDone', g); }
   }
   afterGoal() { this.ball.inNet = false; if (this.t >= this.len + this.extra) this.endHalf(); else this.kickoff(1 - this.gl.team); }
   doSet(h) {

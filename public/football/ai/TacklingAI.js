@@ -14,8 +14,20 @@ extend(class {
     const B = CFG.duel.brave, b = this.ball, s = this.dir[p.team], dx = PL * s - b.x, dz = z - b.z, L = hyp(dx, dz) || 1, fx = dx / L, fz = dz / L;
     for (const o of this.field(1 - p.team)) {
       if (o.an || o.stun > 0 || o.tk) continue; const u = (o.x - b.x) * fx + (o.z - b.z) * fz; if (u < .9 || u > B.far) continue; const w = (o.x - b.x) * -fz + (o.z - b.z) * fx, k = Math.abs(w); if (k > B.side || Math.random() > B.base + (o.awr - .6) * B.awr + (o.agg - .7) * .3 - (1 - o.stam) * .15) continue;
+      /* بعيد عن الخط قليلاً: ينزلق وساقاه تسدّانه */ if (u > B.slide.far && k > .35 && Math.random() < .5) { this.slideIn(o, fx, fz, w); return; }
       this.anim(o, AN.poke, w > 0 === Math.cos(o.rot) * -fz - Math.sin(o.rot) * fx > 0 ? -1 : 1); o.mv = k < .55 ? 1 : 2; o.blk = b.kick; const v = Math.min(3.4, k * 5) * Math.sign(w || 1); o.vx = o.vx * .4 + fz * v; o.vz = o.vz * .4 - fx * v; return;
     }
+  }
+  /* رأى المسدد يرفع ساقه: مدافع إلى جانب الخط ينزلق قبل أن تخرج الكرة */
+  lunge(p, dir) {
+    const G = CFG.duel.brave.slide, b = this.ball, fx = Math.sin(dir), fz = Math.cos(dir); for (const o of this.field(1 - p.team)) {
+      if (o.an || o.stun > 0 || o.tk || o === this.U[o.team].ctl && this.hum(o.team)) continue; const u = (o.x - b.x) * fx + (o.z - b.z) * fz, w = (o.x - b.x) * -fz + (o.z - b.z) * fx, k = Math.abs(w); if (u < 1.2 || u > G.max || k < .5 || k > G.side || Math.random() > G.try * (.3 + o.awr * .6 + o.agg * .3)) continue; this.slideIn(o, fx, fz, w); return; }
+  }
+  slideIn(o, fx, fz, w) { const g = Math.sign(w) || 1, V = Math.min(CFG.duel.brave.slide.v, 1.6 + Math.abs(w) * 3.4); this.anim(o, AN.slide); o.mv = 1; o.blk = this.ball.kick; o.slid = false; o.rot = Math.atan2(fz * g, -fx * g); o.side = g; o.vx = fz * g * V; o.vz = -fx * g * V; this.on('slide'); }
+  /* انزلق أمام التسديدة وساقاه ممدودتان في خطها: هل عبرت الكرة من فوقهما هذه الخطوة؟ */
+  slideBlock(p) {
+    const b = this.ball; if (b.owner || b.last === p || b.y > .75) return; const S = Math.sin(p.rot), C = Math.cos(p.rot), dx = b.x - p.x, dz = b.z - p.z, al = dx * S + dz * C, w = dx * C - dz * S, w0 = w - (b.vx * C - b.vz * S) / 60; if (al < -.35 || al > 1.15 || Math.abs(w) > .34 && w * w0 > 0) return;
+    p.slid = true; this.deflect(p);
   }
   /* تراجع واحتواء: يبقى بين حامل الكرة والمرمى ووجهه للكرة. وإن كان بعيداً عنه وقف في خط التمرير إلى أخطر خصم */
   contain(p, o, I, top) {
@@ -43,14 +55,14 @@ extend(class {
   slide(p) {
     const late = p.tkCd > TUNE.tackle.cd - .35 && p.an !== AN.fall; /* سحبة على «تدخل»: يتحول التدخل الواقف إلى انزلاق */
     if (p.stun > 0 && !late || p.an === AN.slide) return; if (late) { p.stun = 0; p.tk = null; } const b = this.ball; let a = p.rot; if (hyp(b.x - p.x, b.z - p.z) < 5) a = Math.atan2(b.x + b.vx * .15 - p.x, b.z + b.vz * .15 - p.z);
-    this.anim(p, AN.slide); p.rot = a; p.vx = Math.sin(a) * 9.2; p.vz = Math.cos(a) * 9.2; p.slid = false; this.on('slide');
+    const v0 = p.sp > 2.5 ? angd(a, Math.atan2(p.vx, p.vz)) : 0; this.anim(p, AN.slide); p.rot = p.sa = a; if (Math.abs(v0) > .5 && Math.abs(v0) < 2.4) { p.mv = 2; p.side = v0 > 0 ? 1 : -1; p.rot = a - p.side * .5; } /* الكرة إلى جانبه: ساقه تلتف عليها وجسمه منحرف عن طريقه */ p.vx = Math.sin(a) * 9.2; p.vz = Math.cos(a) * 9.2; p.slid = false; this.on('slide');
   }
   slideHit(p) {
-    const b = this.ball; if (p.slid || p.at > .5) return; const o = b.owner, at = (x, z) => hyp(x - p.x - Math.sin(p.rot) * .6, z - p.z - Math.cos(p.rot) * .6); let d = at(b.x, b.z);
+    const b = this.ball; if (p.slid || p.at > .5) return; if (p.mv === 1) { this.slideBlock(p); return; } const o = b.owner, sa = p.sa ?? p.rot, at = (x, z) => hyp(x - p.x - Math.sin(sa) * .6, z - p.z - Math.cos(sa) * .6); let d = at(b.x, b.z);
     if (this.past && d > .85 && d < 2.2) { const g = this.past(p.team); if (g && g.o === o && g.y < .7) d = Math.min(d, at(g.x, g.z)); } /* أونلاين: نحكم بما كان على شاشة المنزلق */
     if (d < .85 && b.y < .7 && (!o || o.team !== p.team && o.an !== AN.hold)) {
-      p.slid = true; if (o && o.i && !o.an && o.hopT !== b.kick && Math.random() < (o.boost > 0 ? .75 : clamp(.36 + (o.dri + o.rea - p.def - p.awr) * .5, .08, .7))) { o.hopT = b.kick; this.anim(o, AN.hop); return; } const clean = o ? Math.random() < clamp(.86 + this.edge(p, o) * .3, .55, .97) * (Math.abs(angd(p.rot, o.rot)) < .8 ? .55 : 1) : true;
-      if (clean) { if (o) { o.stun = .6; o.cd = .8; this.drop(o, p); this.knock(o, CFG.rules.injury.fall); } this.free(); b.last = p; b.lastTeam = p.team; b.kind = 'loose'; b.passBy = null; b.flags = null; b.kick++; b.target = null; const v = rnd(5, 9); b.vx = Math.sin(p.rot) * v; b.vz = Math.cos(p.rot) * v; b.vy = rnd(0, 2); p.cd = .5; this.path = this.predict(); this.on('tackle', p); return; }
+      p.slid = true; if (o && o.i && !o.an && o.hopT !== b.kick && Math.random() < (o.boost > 0 ? .75 : clamp(.36 + (o.dri + o.rea - p.def - p.awr) * .5, .08, .7))) { o.hopT = b.kick; this.anim(o, AN.hop); return; } const clean = o ? Math.random() < clamp(.86 + this.edge(p, o) * .3, .55, .97) * (Math.abs(angd(sa, o.rot)) < .8 ? .55 : 1) : true;
+      if (clean) { if (o) { o.cd = .8; this.drop(o, p); this.downed(o, .6); this.knock(o, CFG.rules.injury.fall); } this.free(); b.last = p; b.lastTeam = p.team; b.kind = 'loose'; b.passBy = null; b.flags = null; b.kick++; b.target = null; const v = rnd(5, 9); b.vx = Math.sin(sa) * v; b.vz = Math.cos(sa) * v; b.vy = rnd(0, 2); p.cd = .5; this.path = this.predict(); this.on('tackle', p); return; }
       this.foul(p, o); return;
     }
     for (const q of this.act(1 - p.team)) if (hyp(q.x - p.x, q.z - p.z) < .62 && q.an !== AN.fall) { p.slid = true; if (Math.random() < .8) this.foul(p, q); return; }

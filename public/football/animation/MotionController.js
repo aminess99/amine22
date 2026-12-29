@@ -365,6 +365,120 @@ const ACT = {
   belly: { keys: [
     [0, { ...READY, hx: 26, sx: 10, aFL: -30, aFR: -30, aBL: 22, aBR: 22, lift: 0 }], [.16, { hx: 56, sx: -6, nx: -30, fL: 10, kL: 40, nL: -20, fR: -16, kR: 40, nR: -30, aFL: 96, aFR: 92, aBL: 40, aBR: 40, eL: 20, eR: 20, lift: .3 }],
     [.36, { hx: 86, sx: -10, nx: -40, fL: -4, kL: 26, bL: 10, fR: -8, kR: 34, bR: 10, nL: -34, nR: -34, aFL: 120, aFR: 118, aBL: 64, aBR: 64, lift: 0 }], [.8, { aFL: 128, aFR: 126, aBL: 78, aBR: 78, eL: 10, eR: 10, kL: 40, kR: 14 }], [1.5, { nx: -46, kL: 14, kR: 44 }], [2.2, { kL: 40, kR: 14 }], [3, { kL: 20, kR: 20 }]] },
+  /* ---- التسديد بأشكاله (2.23): برأس القدم، وبخارجها، ورابونا، وبالكعب، وهو يسقط، وإبعاد تحت الضغط. لحظة الضرب في HIT ---- */
+  toe: { keys: [
+    [0, { ...STAND, hx: 10, hy: -6, sx: 12, sy: 8, nx: 12, fL: 38, kL: 44, nL: 14, fR: -12, kR: 56, nR: 10, bR: 4, tR: 4, aFL: 26, aBL: 42, eL: 48, aFR: -26, aBR: 38, eR: 48 }],
+    [.14, { hx: 6, hy: 10, sx: 16, sy: -6, nx: 12, fL: 24, kL: 40, nL: 16, fR: 44, kR: 12, nR: 14, tR: 2, bR: 2, aFL: -4, aBL: 50, aFR: 10 }],
+    [.24, { hy: 14, sy: -10, fR: 54, kR: 24, nR: 10, fL: 20, kL: 38 }], [.36, { fR: 34, kR: 50, nR: 4, fL: 18, kL: 32 }], [.5, { ...STAND, hy: 0, sy: 0, fR: 18, kR: 28 }]] },
+  trivela: { keys: [
+    [0, { ...STAND, hx: 4, hy: 10, hz: -4, sx: 6, sy: -4, sz: -4, nx: 14, fL: 38, kL: 32, nL: 6, fR: -26, kR: 88, nR: -30, tR: -14, bR: 4, aFL: 26, aBL: 62, eL: 28, aFR: -34, aBR: 36, eR: 38 }],
+    [.18, { hx: -4, hy: -4, hz: -8, sx: 12, sy: 6, sz: -8, nx: 20, fL: 8, kL: 24, nL: 10, fR: 34, kR: 24, nR: -38, tR: -36, bR: -4, aFL: 2, aBL: 72, aFR: 2, aBR: 48 }],
+    [.3, { hx: -8, hy: -20, hz: -8, sx: 18, sy: 14, fL: 2, kL: 12, fR: 74, kR: 18, nR: -32, tR: -30, bR: 26, aFL: -18, aBL: 56, aFR: 34, aBR: 60 }],
+    [.44, { hy: -14, hz: -3, sy: 8, sz: -3, fR: 52, kR: 44, bR: 22, tR: -12, fL: 12, kL: 24, aBL: 36, aBR: 40 }], [.6, { ...STAND, hy: 0, hz: 0, sy: 0, sz: 0, fR: 22, kR: 28 }]] },
+  rabona: { keys: [
+    [0, { ...STAND, hx: 6, hy: 14, hz: 6, sx: 8, sy: -10, nx: 16, fL: 34, kL: 34, nL: 8, bL: -2, fR: -30, kR: 84, nR: -20, bR: 6, tR: 10, aFL: 10, aBL: 74, eL: 22, aFR: -14, aBR: 70, eR: 24 }],
+    [.1, { hx: 8, hy: 24, hz: 10, sz: 8, fL: 30, kL: 46, nL: 16, fR: -26, kR: 76, bR: -16, aBL: 86, aBR: 80 }],
+    [.19, { hx: 10, hy: 30, hz: 12, sx: 14, sy: -26, sz: 12, nx: 22, fL: 34, kL: 52, nL: 20, bL: -2, fR: -2, kR: 40, nR: -26, bR: -34, tR: 16, aFL: 24, aBL: 84, aFR: -30, aBR: 76 }],
+    [.32, { hx: 8, hy: 40, sy: -34, fR: 14, kR: 22, bR: -42, tR: 12, fL: 26, kL: 40, aFL: 36, aFR: -44 }],
+    [.46, { hx: 8, hy: 20, hz: 4, sy: -14, sz: 4, fR: 30, kR: 56, bR: -14, fL: 14, kL: 28, aBL: 50, aBR: 50 }], [.66, { ...STAND, hy: 0, hz: 0, sy: 0, sz: 0, fR: 18, kR: 26 }]] },
+  bheel: { keys: [
+    [0, { ...STAND, hx: 14, sx: 14, nx: 18, fL: 30, kL: 40, nL: 14, fR: 46, kR: 34, nR: 4, tR: 4, aFL: -10, aBL: 48, eL: 34, aFR: 28, aBR: 48, eR: 30 }],
+    [.07, { fR: 40, kR: 14, nR: 10, sy: 8, ny: 12 }], [.13, { hx: 20, sx: 20, sy: 20, ny: 34, fL: 24, kL: 40, fR: 8, kR: 42, nR: 18 }],
+    [.22, { hx: 26, sx: 24, sy: 26, ny: 44, fR: -26, kR: 92, nR: 10, aFL: 26, aFR: -34, aBR: 58 }], [.36, { hx: 14, sy: 12, ny: 20, fR: -4, kR: 60 }], [.5, { ...STAND, sy: 0, ny: 0, fR: 14, kR: 28 }]] },
+  offshot: { keys: [
+    [0, { ...STAND, hx: 0, hy: -16, hz: -12, sx: 4, sy: 18, sz: -10, nx: 14, fL: 38, kL: 36, nL: 6, bL: 14, fR: -20, kR: 84, nR: -28, bR: 14, aFL: 34, aBL: 84, eL: 22, aFR: -32, aBR: 56, eR: 30 }],
+    [.19, { hx: -16, hy: 8, hz: -28, sx: 10, sy: -4, sz: -14, nx: 20, fL: 16, kL: 38, bL: 14, fR: 48, kR: 22, nR: -36, bR: 22, aFL: 0, aBL: 92, eL: 12, aFR: 8, aBR: 70 }],
+    [.34, { hx: -26, hy: 24, hz: -56, sx: 20, sy: -20, sz: -14, nx: 6, fL: 26, kL: 56, fR: 82, kR: 20, bR: 14, aFL: -26, aBL: 72, eL: 20, aFR: 40, aBR: 64, lift: .04 }],
+    [.5, { hx: -22, hy: 20, hz: -76, sx: 26, sz: -4, nx: 10, fL: 44, kL: 78, fR: 62, kR: 44, bR: 8, aFL: 10, aBL: 40, eL: 40, aFR: 46, aBR: 30, lift: 0 }],
+    [.74, { hz: -74, fL: 60, kL: 96, fR: 58, kR: 74, aFR: 60 }], [1, { hx: 40, hy: 0, hz: -16, sx: 26, sy: 0, sz: 0, nx: -18, fL: 92, kL: 116, fR: 60, kR: 98, aFL: 60, aFR: 50, aBL: 22, aBR: 22, eL: 24, eR: 24 }], [1.3, { ...STAND, hz: 0 }]] },
+  clearb: { keys: [
+    [0, { ...STAND, hx: 6, hy: -10, hz: -4, sx: 6, sy: 14, nx: 12, fL: 42, kL: 48, nL: 10, bL: 10, fR: -16, kR: 78, nR: -26, bR: 10, tR: 8, aFL: 34, aBL: 58, eL: 30, aFR: -30, aBR: 40, eR: 40 }],
+    [.15, { hx: -10, hy: 8, hz: -12, sx: 8, sy: -6, sz: -8, nx: 14, fL: 14, kL: 32, nL: 10, fR: 44, kR: 26, nR: -30, bR: 14, aFL: 2, aBL: 78, aFR: 6, aBR: 52 }],
+    [.27, { hx: -20, hy: 22, hz: -10, sx: 14, sy: -22, nx: -8, fL: -2, kL: 10, nL: -22, fR: 104, kR: 8, nR: -30, bR: 4, aFL: -38, aBL: 62, aFR: 52, aBR: 50, lift: .1 }],
+    [.42, { hx: 2, hy: 16, hz: -4, sx: 16, sy: -10, sz: 0, fL: 30, kL: 44, nL: 10, bL: 14, fR: 62, kR: 48, nR: -6, aFL: -14, aBL: 50, aFR: 30, lift: 0 }], [.62, { ...STAND, hy: 2, hz: 0, sy: 0, fR: 24, kR: 32 }]] },
+  /* ---- مهارات جديدة: إلاستيكو، دوران كرويف، سومبريرو، مقص مزدوج، توقف وانطلاق ---- */
+  elast: { keys: [
+    [0, { hx: 8, sx: 14, nx: 14, fL: 20, kL: 36, nL: 14, fR: 24, kR: 40, nR: 0, bR: 4, tR: -4, aFL: 10, aBL: 52, eL: 36, aFR: -4, aBR: 54, eR: 36 }],
+    [.13, { hx: 8, hy: -10, hz: 9, sx: 16, sy: -14, sz: 12, fL: 22, kL: 46, nL: 18, bL: 14, fR: 38, kR: 34, nR: -16, bR: 34, tR: -30, aBL: 72, aBR: 44 }],
+    [.21, { hy: -6, hz: 8, fR: 42, bR: 36, tR: -10, kR: 38 }],
+    [.32, { hy: 14, hz: -12, sy: 18, sz: -12, fL: 14, kL: 38, bL: 20, fR: 42, bR: -14, tR: 44, kR: 42, nR: 8, aFL: -12, aBL: 50, aFR: 22, aBR: 74 }], [.5, { ...STAND, hx: 12, hy: 0, hz: 0, sx: 12, sy: 0, sz: 0, fL: 36, kL: 50, fR: -4, kR: 34 }]] },
+  cruyff: { keys: [
+    [0, { ...STAND, hx: 4, hy: -12, sx: 6, sy: 16, nx: 14, fL: 28, kL: 30, nL: 8, fR: -26, kR: 80, nR: -20, bR: 10, aFL: 26, aBL: 64, eL: 26, aFR: -34, aBR: 34, eR: 34 }],
+    [.16, { hx: 10, hy: 8, sx: 14, sy: -2, nx: 18, fL: 24, kL: 48, nL: 20, fR: 46, kR: 34, nR: 6, bR: 4, tR: 34, aFL: 6, aBL: 60, aFR: 6, aBR: 50 }],
+    [.3, { hx: 16, hy: 26, hz: 6, sx: 18, sy: 24, sz: 6, fL: 30, kL: 60, nL: 26, fR: 6, kR: 60, bR: -22, tR: 46, aFL: -24, aBL: 54, aFR: 36, aBR: 60 }],
+    [.42, { hx: 18, hy: 10, hz: -8, sy: 8, sz: -4, fL: -6, kL: 40, nL: -12, fR: 40, kR: 54, bR: 6, tR: 10, aFL: 24, aFR: -20 }], [.56, { ...STAND, hx: 14, hy: 0, hz: 0, sx: 12, sy: 0, sz: 0, fL: 30, kL: 48, fR: 4, kR: 30 }]] },
+  sombrero: { keys: [
+    [0, { ...STAND, hx: 6, sx: 12, nx: 18, fL: 16, kL: 30, nL: 12, fR: 22, kR: 30, nR: 14, aBL: 48, aBR: 44, eL: 36, eR: 36 }], [.09, { hx: 0, sx: 6, fL: 12, kL: 34, nL: 14, fR: 56, kR: 34, nR: 24, aBL: 62, aBR: 58 }],
+    [.2, { hx: -8, sx: -4, nx: -10, fL: 4, kL: 16, nL: -6, fR: 74, kR: 58, nR: 20, aBL: 70, aBR: 66 }], [.34, { hx: 8, sx: 6, nx: -30, fL: -14, kL: 30, nL: -24, fR: 46, kR: 40, aFL: 34, aFR: -20, aBL: 40, aBR: 40 }], [.54, { ...STAND, hx: 10, nx: -26, fL: 32, kL: 48, fR: -8, kR: 34 }]] },
+  dscis: { keys: [
+    [0, { hx: 8, sx: 14, nx: 14, fL: 22, kL: 38, nL: 14, fR: 26, kR: 44, bR: -6, aFL: 10, aBL: 48, eL: 40, aFR: -6, aBR: 50, eR: 40 }],
+    [.12, { hy: -8, hz: 6, sy: -8, sz: 9, fR: 60, kR: 48, bR: 6, nR: 6, kL: 44, aBL: 62 }], [.24, { hy: 6, hz: 9, sz: 10, fR: 34, kR: 30, bR: 40, nR: 8, fL: 20, kL: 46, nL: 18, aBR: 44 }],
+    [.36, { hy: 6, hz: 0, sy: 6, sz: -2, fR: 16, kR: 42, bR: 18, nR: 18, fL: 40, kL: 52, bL: -6, aBL: 50, aBR: 56 }], [.48, { hy: 8, hz: -7, sy: 8, sz: -9, fL: 60, kL: 46, bL: 8, nL: 6, aBR: 64 }],
+    [.6, { hy: -6, hz: -9, sz: -10, fL: 34, kL: 30, bL: 40, fR: 20, kR: 46, bR: 8 }], [.78, { ...STAND, hx: 12, hy: 0, hz: 0, sx: 12, sy: 0, sz: 0, fL: 2, kL: 34, fR: 34, kR: 46 }]] },
+  stopgo: { keys: [
+    [0, { hx: 2, sx: 12, nx: 14, fL: 34, kL: 44, nL: 12, fR: 34, kR: 50, nR: 10, aFL: 14, aBL: 44, eL: 50, aFR: -10, aBR: 46, eR: 50 }],
+    [.13, { hx: -8, sx: 16, nx: 18, fL: 42, kL: 62, nL: 18, bL: 8, fR: 58, kR: 50, nR: 20, aFL: 24, aFR: 20, aBL: 62, aBR: 62 }], [.27, { hx: -4, fL: 40, kL: 64, fR: 54, kR: 48 }],
+    [.38, { hx: 22, sx: 14, nx: 2, fL: -10, kL: 26, nL: -24, bL: 4, fR: 52, kR: 64, nR: 4, aFL: 40, aFR: -40, aBL: 26, aBR: 26, eL: 84, eR: 84 }], [.54, { hx: 18, sx: 12, fL: 44, kL: 76, nL: 0, fR: -8, kR: 26, nR: -20, aFL: -34, aFR: 40 }]] },
+  /* ---- الانزلاق: ينزلق أمام التسديدة وساقاه تغلقان الأرضية، ومن الجنب بساق تلتف على الكرة ---- */
+  slideb: { keys: [
+    [0, { ...READY }], [.12, { hx: -14, hy: 20, hz: -34, sx: 22, sy: -10, sz: 6, nx: 0, fL: 60, kL: 100, bL: 10, fR: 50, kR: 26, nR: 4, bR: 16, aFL: -10, aBL: 40, eL: 60, aFR: 20, aBR: 64, eR: 30 }],
+    [.24, { hx: -30, hy: 24, hz: -72, sx: 26, sz: 20, nx: 2, fL: 50, kL: 104, nL: -30, bL: 2, fR: 58, kR: 6, nR: 10, bR: 20, aFL: 10, aBL: 22, eL: 92, aFR: 30, aBR: 60, eR: 30 }],
+    [.56, { hz: -74, fR: 62, kR: 10, sx: 30 }], [.8, { hx: 20, hy: 6, hz: -26, sx: 30, sy: 0, sz: 0, nx: -10, fL: 92, kL: 118, nL: 0, bL: 6, fR: 62, kR: 78, nR: 14, bR: 10, aFL: 40, aBL: 26, eL: 24, aFR: 40, aBR: 40 }], [1.05, { ...STAND, hy: 0, hz: 0 }]] },
+  slides: { keys: [
+    [0, { ...READY }], [.12, { hx: -26, hy: 34, hz: -8, sx: 28, sy: -20, nx: 4, fL: 50, kL: 106, nL: -18, bL: 18, tL: 60, fR: 44, kR: 30, bR: 34, nR: 0, aFL: -34, aBL: 46, eL: 30, aFR: 24, aBR: 58, eR: 40 }],
+    [.24, { hx: -60, hy: 34, hz: -6, sx: 42, sy: -24, sz: 6, nx: 14, fL: 30, kL: 112, nL: -34, bL: 26, tL: 92, fR: 30, kR: 8, nR: 2, bR: 36, tR: 14, aFL: -58, aBL: 42, eL: 18, aFR: 34, aBR: 70, eR: 32 }],
+    [.42, { hy: 6, hz: 8, sy: -8, fR: 32, kR: 10, bR: -8, tR: 26, aFR: 20, aBR: 80 }], [.62, { hy: 0, sy: 0, fR: 34, kR: 18 }],
+    [.82, { hx: -14, hy: 0, hz: 4, sx: 34, sy: 0, sz: 0, nx: -8, fL: 88, kL: 116, nL: 4, bL: 12, tL: 14, fR: 74, kR: 86, nR: 16, bR: 8, tR: 8, aFL: 24, aBL: 26, eL: 40, aFR: 40, aBR: 24 }], [1.05, { ...STAND, hz: 0 }]] },
+  /* صراع في الهواء: يقفز وكتفه على خصمه (يمينه) وذراعه تزاحمه، ثم يهبط مختلاً */
+  duel: { keys: [
+    [0, { ...READY, aFL: -30, aFR: -20, aBL: 26, aBR: 40, eL: 44, eR: 70, lift: 0 }],
+    [.14, { hx: -6, hz: 8, sx: -12, sz: 8, nx: -18, fL: 44, fR: 6, kL: 78, kR: 22, nL: -14, nR: -34, bL: 6, bR: 10, aFL: 60, aFR: 34, aBL: 62, aBR: 78, eL: 50, eR: 92, lift: .24 }],
+    [.27, { hx: -8, hz: 12, sx: -20, sz: 14, nx: -24, fL: 24, fR: -10, kL: 88, kR: 62, aBL: 76, aFR: 26, aBR: 86, eR: 100, lift: .47 }],
+    [.38, { hx: 6, hz: 10, sx: 26, sz: 10, nx: 18, fL: 22, fR: 14, kL: 50, kR: 34, aFL: -14, aFR: 10, aBR: 80, lift: .4 }],
+    [.54, { hx: 8, hz: -6, sx: 14, sz: -8, nx: 0, fL: 26, bL: 22, fR: 8, kL: 28, kR: 24, nL: -14, nR: -16, aFL: 20, aFR: 20, aBL: 66, aBR: 56, eL: 30, eR: 40, lift: .06 }],
+    [.64, { hz: -8, fL: 40, fR: 24, kL: 60, kR: 48, nL: 18, nR: 16, bL: 24, lift: 0 }], [.86, { ...STAND, hz: 0, sz: 0 }]] },
+  /* ---- النهوض: يدفع بيديه ويقفز على قدميه، أو ينهض ببطء من ركبة واحدة، ومصاب يمسك ساقه ---- */
+  fallq: { keys: [
+    [0, { ...STAND, hx: 16 }], [.13, { hx: 44, sx: 12, nx: -26, fL: 36, kL: 60, nL: -20, fR: 6, kR: 54, nR: -24, aFL: 84, aFR: 78, aBL: 22, aBR: 24, eL: 30, eR: 34 }],
+    [.27, { hx: 78, sx: 2, nx: -36, fL: 20, kL: 40, fR: 10, kR: 30, nL: -30, nR: -30, aFL: 110, aFR: 106, aBL: 18, aBR: 18, eL: 66, eR: 68, lift: 0 }], [.42, { hx: 66, sx: 6, fL: 74, kL: 88, nL: 0, fR: 20, kR: 34, aFL: 98, aFR: 96, eL: 12, eR: 12 }],
+    [.6, { hx: 40, sx: 14, nx: -16, fL: 70, kL: 76, nL: 14, fR: -16, kR: 36, nR: -30, aFL: 10, aFR: 60, aBL: 26, aBR: 24, eL: 60, eR: 60 }], [.85, { ...STAND, hx: 14, sx: 10, fL: -6, kL: 30, fR: 34, kR: 48, aFL: 24, aFR: -20, eL: 60, eR: 60 }]] },
+  falls: { keys: [
+    [0, { ...STAND, hx: 12 }], [.16, { hx: 38, hz: -10, sx: 14, nx: -24, fL: 40, kL: 66, nL: -20, fR: 10, kR: 58, nR: -24, aFL: 80, aFR: 70, aBL: 30, aBR: 28, eL: 36, eR: 42 }], [.36, { hx: 70, hz: -30, sx: 4, nx: -30, fL: 26, kL: 50, fR: 10, kR: 34, nL: -34, nR: -34, aFL: 130, aFR: 116, eL: 60, eR: 60 }],
+    [.75, { hx: 66, hz: -34, sx: 14, nx: -14, fL: 50, kL: 80, fR: 22, kR: 50, aFL: 104, aFR: 96, eL: 70, eR: 76 }], [1.1, { hx: 58, hz: -8, sx: 20, nx: -10, fL: 96, kL: 114, nL: -4, fR: 60, kR: 104, nR: -20, aFL: 78, aFR: 78, aBL: 16, aBR: 16, eL: 12, eR: 12 }],
+    [1.5, { hx: 22, hz: 0, sx: 30, nx: 6, fL: 92, kL: 96, nL: 8, fR: 4, kR: 86, nR: -30, aFL: 58, aFR: 20, aBL: 6, aBR: 14, eL: 26, eR: 24 }], [1.78, { hx: 24, sx: 26, nx: 0, fL: 58, kL: 56, nL: 10, fR: 20, kR: 44, nR: -10, aFL: 40, aFR: 14 }], [2.1, { ...STAND, sx: 9, nx: 4 }]] },
+  hurt: { keys: [
+    [0, { ...STAND, hx: 10 }], [.18, { hx: 24, hz: -24, sx: 20, sz: -10, nx: 8, fL: 50, kL: 72, fR: 40, kR: 70, aFL: 50, aFR: 40, aBL: 34, aBR: 20, eL: 40, eR: 50 }],
+    [.42, { hx: 0, hz: -78, sx: 34, sz: 0, nx: 22, fL: 58, kL: 84, bL: 0, fR: 96, kR: 108, bR: 8, nR: 10, aFL: 74, aBL: 8, eL: 64, aFR: 78, aBR: 2, eR: 44 }],
+    [.9, { hx: -12, hz: -84, sx: 44, nx: 30, fL: 66, kL: 92, fR: 108, kR: 118, aFL: 84, aFR: 88, eL: 48, eR: 36 }], [1.35, { hx: 6, hz: -70, sx: 34, nx: -6, fL: 52, kL: 70, fR: 100, kR: 112 }], [1.8, { hx: -14, hz: -86, sx: 46, nx: 30, fL: 68, kL: 96, fR: 110, kR: 120 }],
+    [2.3, { hx: 4, hz: -74, sx: 36, nx: 0, fL: 54, kL: 76, fR: 102, kR: 112 }], [2.8, { hx: -10, hz: -84, sx: 44, nx: 26, fL: 64, kL: 92, fR: 106, kR: 118 }], [3.2, { hz: -78, sx: 36, nx: 10 }],
+    [3.6, { hx: 50, hz: -18, sx: 22, nx: -8, fL: 94, kL: 114, nL: -4, fR: 56, kR: 92, nR: -20, aFL: 76, aFR: 70, aBL: 16, aBR: 16, eL: 14, eR: 16 }], [4, { hx: 26, hz: -4, sx: 32, nx: 8, fL: 62, kL: 66, nL: 10, fR: 30, kR: 40, nR: 0, aFL: 40, aFR: 52, eL: 24, eR: 20 }], [4.4, { ...STAND, hz: 0, hx: 14, sx: 20, nx: 10, fR: 24, kR: 30, aFR: 40, aBR: 6, eR: 24 }]] },
+  /* ---- الحارس: يرتمي عند قدمي المهاجم وصدره خلف الكرة، ينهض فوراً للتصدي الثاني، يقفز إلى الوراء، ويوجّه الحائط ---- */
+  smother: { keys: [
+    [0, { ...READY }], [.12, { hx: 40, hz: -10, sx: 20, nx: -26, fL: 58, kL: 84, nL: 10, fR: 26, kR: 60, nR: -14, aFL: 80, aFR: 76, aBL: 34, aBR: 40, eL: 20, eR: 20, lift: 0 }],
+    [.25, { hx: 78, hz: -30, sx: 10, nx: -44, fL: 24, kL: 44, bL: 8, fR: 2, kR: 24, bR: 16, nR: -30, aFL: 124, aFR: 118, aBL: 16, aBR: 30, eL: 14, eR: 16 }], [.5, { hx: 78, hz: -34, fL: 36, kL: 66, fR: 10, kR: 40, aFL: 116, aFR: 110, eL: 30, eR: 34 }],
+    [.85, { hx: 52, hz: -12, sx: 24, nx: -24, fL: 96, kL: 118, bL: 8, nL: 4, fR: 56, kR: 100, aFL: 74, aFR: 72, aBL: 18, aBR: 18, eL: 20, eR: 20 }], [1.2, { ...READY, hz: 0 }]] },
+  gather: { keys: [
+    [0, { ...READY, hx: 76, hz: -26, sx: 14, nx: -36, fL: 32, kL: 60, fR: 8, kR: 38, nR: -24, aFL: 112, aFR: 108, aBL: 8, aBR: 8, eL: 24, eR: 24, lift: 0 }], [.2, { hx: 76, hz: -28, sx: 24, nx: -14, fL: 48, kL: 82, fR: 18, kR: 56, aFL: 92, aFR: 88, aBL: -4, aBR: -4, eL: 70, eR: 72 }],
+    [.6, { hx: 66, hz: -20, sx: 34, nx: 0, fL: 80, kL: 112, fR: 56, kR: 96, aFL: 70, aFR: 68, eL: 98, eR: 100 }], [1.05, { hx: 44, hz: -6, sx: 26, nx: -20, fL: 98, kL: 118, nL: 6, fR: 54, kR: 98, nR: -14, aFL: 48, aFR: 48, eL: 92, eR: 92 }],
+    [1.45, { ...STAND, hz: 0, aFL: 40, aFR: 40, aBL: -4, aBR: -4, aTL: 30, aTR: 30, eL: 78, eR: 78, sx: 6 }]] },
+  gkup: { keys: [
+    [0, { hz: -84, hx: 6, sx: 12, fL: 40, kL: 66, fR: 58, kR: 80, aFL: 110, aFR: 96, aBL: 10, aBR: 10, eL: 40, eR: 40, lift: 0 }], [.16, { hz: -54, hx: 22, sx: 20, sz: 14, nx: -16, fL: 84, kL: 112, fR: 60, kR: 70, bR: 24, nR: 10, aFL: 60, aBL: 50, eL: 6, aFR: 50, aBR: 40 }],
+    [.32, { hz: -16, hx: 34, sx: 24, sz: 4, nx: -30, fL: 84, kL: 106, bL: 14, nL: 14, fR: 66, kR: 84, bR: 26, nR: 18, aFL: 44, aFR: 44, aBL: 44, aBR: 44, eL: 24, eR: 24 }], [.5, { ...READY, hz: 0, sz: 0, aBL: 44, aBR: 44, eL: 40, eR: 40 }]] },
+  tipback: { keys: [
+    [0, { ...READY, hx: 4, nx: -30 }], [.1, { hx: 0, hy: 26, sx: -4, sy: -10, nx: -36, fL: 44, kL: 70, nL: 14, fR: 20, kR: 56, nR: 4, aFR: 90, aFL: 40, aBR: 10, aBL: 40, eR: 46, eL: 50, lift: 0 }],
+    [.28, { hx: -34, hy: 34, hz: -8, sx: -14, sy: -12, nx: -30, fL: 26, kL: 50, nL: -24, fR: 4, kR: 40, nR: -28, aFR: 176, aBR: 4, eR: 4, aFL: 70, aBL: 66, eL: 34, lift: .44 }], [.46, { hx: -58, hy: 24, sx: 4, nx: 0, fL: 56, kL: 64, fR: 44, kR: 60, aFR: 150, aFL: 20, aBL: 70, lift: .22 }],
+    [.64, { hx: -72, hy: 14, hz: -10, sx: 24, sy: 0, nx: 26, fL: 74, kL: 84, fR: 66, kR: 80, aFR: 60, aBR: 50, eR: 30, aFL: -20, aBL: 60, eL: 20, lift: 0 }], [.95, { hx: -20, hy: 0, hz: -20, sx: 34, nx: 0, fL: 96, kL: 116, bL: 10, fR: 78, kR: 100, aFR: 40, aFL: -10, aBL: 40 }], [1.4, { ...READY, hz: 0 }]] },
+  gkwall: { upper: 1, keys: [
+    [0, { sx: 8, nx: -8, aFL: 22, aFR: 22, aBL: 26, aBR: 26, aTL: 10, aTR: 10, eL: 62, eR: 62 }], [.25, { sy: 14, nx: -10, aFL: 86, aBL: 56, aTL: 0, eL: 6 }], [.45, { aFL: 78, aBL: 74, eL: 20 }], [.65, { aFL: 88, aBL: 58, eL: 6 }], [.85, { aFL: 78, aBL: 76, eL: 20 }],
+    [1.15, { sy: 0, sx: 2, nx: -14, aFL: 34, aBL: 20, eL: 96, aFR: 34, aBR: 20, aTR: 0, eR: 96 }], [1.35, { sx: 10, aFL: 62, aFR: 62, aBL: 14, aBR: 14, eL: 40, eR: 40 }], [1.6, { sy: -14, sx: 6, aFL: 22, aBL: 26, eL: 62, aFR: 88, aBR: 60, eR: 6 }], [2, { aFR: 84, aBR: 66 }], [2.5, { sy: 0, sx: 8, nx: -8, aFR: 22, aBR: 26, aTL: 10, aTR: 10, eR: 62 }]] },
+  /* ---- أجواء المباراة: عناق جماعي، كومة فوق الهدّاف، مصافحة ---- */
+  party10: { loop: 1, keys: [[0, { ...STAND, hx: 12, sx: 12, nx: 8, fL: 22, kL: 30, nL: 8, fR: 4, kR: 18, aFL: 78, aBL: 34, aTL: 34, eL: 62, aFR: 66, aBR: 40, aTR: 30, eR: 74 }], [.32, { kL: 42, kR: 32, fL: 30, fR: 14, aFR: 80, eR: 56, sz: 4, lift: 0 }], [.56, { kL: 12, kR: 10, fL: 12, fR: 0, nL: -14, nR: -16, sz: 0, lift: .07 }], [.8, { kL: 34, kR: 24, fL: 24, fR: 8, nL: 8, nR: 6, sz: -4, aFR: 66, eR: 74, lift: 0 }], [1.1, { sz: 0, kL: 30, kR: 18, fL: 22, fR: 4 }]] },
+  party11: { keys: [
+    [0, { ...READY, hx: 24, aFL: 30, aFR: 30, lift: 0 }], [.2, { hx: 58, sx: -4, nx: -20, fL: 24, kL: 44, fR: -8, kR: 40, nL: -24, nR: -30, aFL: 104, aFR: 98, aBL: 50, aBR: 50, eL: 20, eR: 20, lift: .6 }],
+    [.42, { hx: 80, sx: 6, nx: -24, fL: 6, kL: 30, bL: 14, fR: 0, kR: 44, bR: 16, aFL: 96, aFR: 100, aBL: 60, aBR: 56, eL: 60, eR: 50, lift: .34 }], [.9, { hx: 82, kL: 60, kR: 20, nx: -34, lift: .3 }], [1.4, { kL: 20, kR: 64, nx: -20, sz: 5, lift: .32 }], [1.9, { kL: 58, kR: 24, nx: -34, sz: -5, lift: .3 }], [2.4, { kL: 24, kR: 50, sz: 0 }]] },
+  party12: { keys: [
+    [0, { ...STAND }], [.45, { hx: 7, sx: 8, sy: 12, nx: 0, fL: 22, kL: 24, fR: -4, kR: 14, nR: -8, aFR: 50, aBR: 8, aTR: 4, eR: 30 }], [.62, { aFR: 58, eR: 20 }], [.76, { aFR: 46, eR: 32 }], [.9, { aFR: 58, eR: 20 }], [1.04, { aFR: 47, eR: 32 }], [1.18, { aFR: 56, eR: 22, aFL: 52, aBL: 26, eL: 40 }], [1.5, { aFL: 62, aBL: 20, eL: 30 }],
+    [1.75, { aFL: 50 }], [2.1, { ...STAND, sy: 0 }]] },
   gk: { loop: 1, keys: [[0, { ...READY }], [.5, { kL: 46, kR: 46, fL: 30, fR: 30, aFL: 26, aFR: 26 }], [1, { ...READY }]] },
   idle: { loop: 1, keys: [[0, { ...STAND, hz: 2, sz: -2, kR: 20, fR: 12 }], [1.1, { sx: 7, aFL: 9, aFR: 0 }], [2.3, { hz: -2, sz: 2, kR: 11, fR: 6, kL: 21, fL: 13, sx: 5, ny: 6 }], [3.5, { sx: 7, aFR: 6, aFL: 3 }], [4.6, { hz: 2, sz: -2, kR: 20, fR: 12, kL: 15, fL: 9, sx: 5, ny: 0, aFL: 6, aFR: 3 }]] }
 };

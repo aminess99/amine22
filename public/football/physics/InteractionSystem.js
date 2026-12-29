@@ -12,8 +12,13 @@ extend(class {
     this.pathAge += h; const b = this.ball; if (b.y > .3 && this.chase) this.fling(b); if (b.y < 1.1 && b.vy <= 0 || b.isShot === b.kick || !this.chase) return;
     for (const q of [...this.chase[0], ...this.chase[1]]) {
       if (!q || !q.i || q.an || q.stun > 0 || q.cd > 0 || q.jump === b.kick || !this.wantsHead(q)) continue;
-      for (const o of this.path) { const t = o.t - this.pathAge; if (t < .16) continue; if (t > .3) break; if (o.y > 1.4 && o.y < 2.6 && hyp(o.x - q.x - q.vx * t, o.z - q.z - q.vz * t) < .95) { q.jump = b.kick; this.anim(q, AN.head); q.at = Math.max(0, .3 - t); q.mv = o.y < CFG.player.air.nod ? 1 : q.x * this.dir[q.team] < -20 ? 3 : 0; /* في مستوى رأسه: نطحة وقدماه على الأرض. قرب مرماه: يقفز ويرفعها بعيداً */ break; } }
+      for (const o of this.path) { const t = o.t - this.pathAge; if (t < .16) continue; if (t > .3) break; if (o.y > 1.4 && o.y < 2.6 && hyp(o.x - q.x - q.vx * t, o.z - q.z - q.vz * t) < .95) { q.jump = b.kick; this.anim(q, AN.head); q.at = Math.max(0, .3 - t); q.mv = o.y < CFG.player.air.nod ? 1 : q.x * this.dir[q.team] < -20 ? 3 : 0; /* في مستوى رأسه: نطحة وقدماه على الأرض. قرب مرماه: يقفز ويرفعها بعيداً */ if (q.mv !== 1) this.jostle(q); break; } }
     }
+  }
+  /* خصمان يقفزان على الكرة نفسها: كتف بكتف وذراع بذراع، والأقوى يزيح الآخر */
+  jostle(q) {
+    const A = CFG.duel.air; for (const r of this.chase[1 - q.team]) { if (!r || r === q || r.an !== AN.head || r.jump !== this.ball.kick || r.at > .34 || r.mv !== 0 && r.mv !== 3) continue; const dx = r.x - q.x, dz = r.z - q.z, d = hyp(dx, dz) || .01; if (d > A.room) continue;
+      const e = clamp((q.str - r.str) * 1.4 + (q.bal - r.bal) * .8, -.5, .5), nx = dx / d, nz = dz / d; for (const [p, g, w] of [[q, 1, .5 - e], [r, -1, .5 + e]]) { p.mv = 5; p.side = Math.cos(p.rot) * nx * g - Math.sin(p.rot) * nz * g > 0 ? -1 : 1; p.vx -= nx * g * A.push * w; p.vz -= nz * g * A.push * w; if (w > .6) p.jolt = this.t; } this.on('jostle', { p: q, q: r }); return; }
   }
   /* الكرة القادمة في الهواء: المهاجم أمام المرمى يرتمي برأسه إلى كرة لا تصلها قدمه، ومن سيسدد طائرة يرفع ساقه قبل أن تصل */
   fling(b) {
