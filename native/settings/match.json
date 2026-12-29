@@ -1,5 +1,5 @@
 /* إعدادات المباراة أول تشغيل.
-   a وb رقما الفريقين (0 إلى 15)، diff الصعوبة (0 سهل إلى 3 أسطوري)، half مدة الشوط بالثواني، light: 0 نهار 1 غروب 2 ليل
+   a وb رقما الفريقين (0 إلى 15)، diff الصعوبة (0 سهل إلى 3 أسطوري)، half مدة الشوط بالثواني، light: -1 متنوع 0 نهار 1 غروب 2 ليل
    assist مساعدة التمرير (0 كاملة، 1 متوسطة، 2 يدوي)، sens حساسية العصا، more الأزرار الإضافية، high جودة الرسم الكاملة
    cam اسم كاميرا من camera.json، stick: float تتبع الإصبع أو fixed ثابتة، hand احتساب لمسة اليد، injuries الإصابات */
-{ "a": 0, "b": 8, "diff": 1, "half": 120, "light": 1, "assist": 1, "sens": 1, "more": 0, "high": 1, "cam": "wide", "stick": "float", "form": "4-3-3", "asw": "lvl", "style": "balanced", "hand": true, "injuries": true }
+{ "a": 0, "b": 8, "diff": 1, "half": 120, "light": -1, "assist": 1, "sens": 1, "more": 0, "high": 1, "cam": "wide", "stick": "float", "form": "4-3-3", "asw": "lvl", "style": "balanced", "hand": true, "injuries": true }

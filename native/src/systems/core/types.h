@@ -18,6 +18,7 @@ struct TAC0T;
 struct COMBOT;
 struct MOODT;
 struct Sim;
+struct Club;
 struct MatchCfg;
 struct Diff;
 struct Adv;
@@ -34,7 +35,6 @@ struct Info;
 struct E_sub;
 struct TK;
 struct Nation;
-struct Ovr;
 struct Ball;
 struct Duel;
 struct Keeper;
@@ -45,7 +45,6 @@ struct Team;
 struct StepBall;
 struct TraitsOf;
 struct FaceOf;
-struct FixHead;
 struct Sim2;
 struct Cam;
 struct Cine;
@@ -70,6 +69,13 @@ struct LoadBody;
 struct MmWish;
 struct MmWish2;
 struct Ba;
+struct DIVT;
+struct NewLeague;
+struct Points;
+struct Mk;
+struct St;
+struct Settle;
+struct Settle2;
 struct Mine;
 struct Inp;
 struct Buf;
@@ -160,7 +166,6 @@ struct Runs;
 struct Rest;
 struct Orders;
 struct Situation2;
-struct Look;
 struct Presets;
 struct Sliders;
 struct Portrait;
@@ -169,6 +174,9 @@ struct Shots;
 struct Pen2;
 struct Rig;
 struct TA;
+struct Prev;
+struct Hist;
+struct End;
 struct Queue;
 struct Turn2;
 struct Style;
@@ -649,6 +657,38 @@ struct Sim : Obj {
   Num run(Num h, Fun<Bool(Num)> each);
   void store();
   Ref<MmWish2> at(Ref<MmWish2> p);
+};
+struct Club : Obj {
+  Arr<Ref<TraitsOf>> men, lot;
+  Ref<Mk> mk_;
+  Num v = NaN_, coins = NaN_, seed = NaN_, xp = NaN_, scout = NaN_, n = NaN_, day = NaN_;
+  Arr<Num> line;
+  Ref<NewLeague> lg;
+  Ref<St> st;
+  Str name, a, b, pat, reg;
+  Arr<Ref<Hist>> hist;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("men", men);
+    f_("lot", lot);
+    f_("mk", mk_);
+    f_("v", v);
+    f_("coins", coins);
+    f_("seed", seed);
+    f_("xp", xp);
+    f_("scout", scout);
+    f_("n", n);
+    f_("day", day);
+    f_("line", line);
+    f_("lg", lg);
+    f_("st", st);
+    f_("name", name);
+    f_("a", a);
+    f_("b", b);
+    f_("pat", pat);
+    f_("reg", reg);
+    f_("hist", hist);
+  }
 };
 struct MatchCfg : Obj {
   Num human = NaN_, diff = NaN_, half = NaN_, assist = NaN_;
@@ -1385,9 +1425,28 @@ struct Nation : Obj {
   Num att = NaN_, mid = NaN_, def = NaN_;
   Ref<TK> home, away;
   Arr<Ref<TraitsOf>> squad;
-};
-struct Ovr : Obj {
-  Num att = NaN_, mid = NaN_, def = NaN_;
+  void copy(const Nation& o) {
+    id = o.id;
+    n = o.n;
+    att = o.att;
+    mid = o.mid;
+    def = o.def;
+    r = o.r;
+    home = o.home;
+    away = o.away;
+    squad = o.squad;
+  }
+  void merge(const Nation& o) {
+    if (!isU(o.id)) id = o.id;
+    if (!isU(o.n)) n = o.n;
+    if (!isU(o.att)) att = o.att;
+    if (!isU(o.mid)) mid = o.mid;
+    if (!isU(o.def)) def = o.def;
+    if (!isU(o.r)) r = o.r;
+    if (!isU(o.home)) home = o.home;
+    if (!isU(o.away)) away = o.away;
+    if (!isU(o.squad)) squad = o.squad;
+  }
 };
 struct Ball : Obj {
   Ref<Pass> pass;
@@ -1473,21 +1532,51 @@ struct StepBall : Obj {
   Fun<Num(Num)> sub;
 };
 struct TraitsOf : Obj {
+  Num ovr = NaN_, id = NaN_, age = NaN_, pot = NaN_, lv = NaN_, xp = NaN_, app = NaN_, g = NaN_, a = NaN_, num = NaN_;
+  Str ln, reg, name;
   Ref<FaceOf> look;
-  Num id = NaN_, ovr = NaN_, age = NaN_, num = NaN_;
-  Str name, ln, reg;
   Dict<Num> ab, tr_;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("ovr", ovr);
+    f_("id", id);
+    f_("age", age);
+    f_("pot", pot);
+    f_("lv", lv);
+    f_("xp", xp);
+    f_("app", app);
+    f_("g", g);
+    f_("a", a);
+    f_("num", num);
+    f_("ln", ln);
+    f_("reg", reg);
+    f_("name", name);
+    f_("look", look);
+    f_("ab", ab);
+    f_("tr", tr_);
+  }
 };
 struct FaceOf : Obj {
   Bool dark;
   Num head = NaN_, tile = NaN_, eye = NaN_, style = NaN_, tone = NaN_, h = NaN_, build = NaN_;
+  Arr<Num> id, beard;
   Str skin, hair, boot;
-  Arr<Num> beard, id;
-};
-struct FixHead : Obj {
-  Ref<Look> look;
-  Str reg;
-  Num id = NaN_;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("dark", dark);
+    f_("head", head);
+    f_("tile", tile);
+    f_("eye", eye);
+    f_("style", style);
+    f_("tone", tone);
+    f_("h", h);
+    f_("build", build);
+    f_("id", id);
+    f_("beard", beard);
+    f_("skin", skin);
+    f_("hair", hair);
+    f_("boot", boot);
+  }
 };
 struct Sim2 : Obj {
   Num step = NaN_, max = NaN_;
@@ -1684,6 +1773,110 @@ struct MmWish2 : Obj {
 };
 struct Ba : Obj {
   Num x = NaN_, y = NaN_, z = NaN_;
+};
+struct DIVT : Obj {
+  Str n;
+  Num s = NaN_, k = NaN_;
+};
+struct NewLeague : Obj {
+  Arr<Ref<Points>> t;
+  Num round = NaN_, div = NaN_, sea = NaN_;
+  Arr<Num> clubs;
+  Arr<Arr<Num>> last;
+  Ref<Prev> prev;
+  void copy(const NewLeague& o) {
+    t = o.t;
+    round = o.round;
+    clubs = o.clubs;
+    div = o.div;
+    sea = o.sea;
+    last = o.last;
+    prev = o.prev;
+  }
+  void merge(const NewLeague& o) {
+    if (!isU(o.t)) t = o.t;
+    if (!isU(o.round)) round = o.round;
+    if (!isU(o.clubs)) clubs = o.clubs;
+    if (!isU(o.div)) div = o.div;
+    if (!isU(o.sea)) sea = o.sea;
+    if (!isU(o.last)) last = o.last;
+    if (!isU(o.prev)) prev = o.prev;
+  }
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("t", t);
+    f_("round", round);
+    f_("div", div);
+    f_("sea", sea);
+    f_("clubs", clubs);
+    f_("last", last);
+    f_("prev", prev);
+  }
+};
+struct Points : Obj {
+  Num i = NaN_, p = NaN_, f = NaN_, a = NaN_, w = NaN_, d = NaN_, l = NaN_;
+  void copy(const Points& o) {
+    i = o.i;
+    p = o.p;
+    f = o.f;
+    a = o.a;
+    w = o.w;
+    d = o.d;
+    l = o.l;
+  }
+  void merge(const Points& o) {
+    if (!isU(o.i)) i = o.i;
+    if (!isU(o.p)) p = o.p;
+    if (!isU(o.f)) f = o.f;
+    if (!isU(o.a)) a = o.a;
+    if (!isU(o.w)) w = o.w;
+    if (!isU(o.d)) d = o.d;
+    if (!isU(o.l)) l = o.l;
+  }
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("i", i);
+    f_("p", p);
+    f_("f", f);
+    f_("a", a);
+    f_("w", w);
+    f_("d", d);
+    f_("l", l);
+  }
+};
+struct Mk : Obj {
+  Arr<Ref<TraitsOf>> l;
+  Str key;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("l", l);
+    f_("key", key);
+  }
+};
+struct St : Obj {
+  Num p = NaN_, w = NaN_, d = NaN_, l = NaN_, f = NaN_, a = NaN_, cup = NaN_;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("p", p);
+    f_("w", w);
+    f_("d", d);
+    f_("l", l);
+    f_("f", f);
+    f_("a", a);
+    f_("cup", cup);
+  }
+};
+struct Settle : Obj {
+  Num my = NaN_, opp = NaN_, diff = NaN_;
+  Str kind;
+  Arr<Num> men, goals, assists;
+  Bool quit;
+};
+struct Settle2 : Obj {
+  Num coins = NaN_;
+  Arr<Ref<TraitsOf>> up;
+  Ref<End> end;
+  Bool scout;
 };
 struct Mine : Obj {
   Ref<Buf> buf;
@@ -2025,10 +2218,6 @@ struct Orders : Obj {
 struct Situation2 : Obj {
   Num final = NaN_, lead = NaN_, trail = NaN_, counter = NaN_, mates = NaN_;
 };
-struct Look : Obj {
-  Num head = NaN_, tile = NaN_;
-  Bool dark;
-};
 struct Presets : Obj {
   Ref<Wide> wide;
   Ref<Zoom> zoom;
@@ -2066,6 +2255,31 @@ struct TA : Obj {
   Ref<Ent> p;
   Num x = NaN_, z = NaN_, rot = NaN_, ph = NaN_, sp = NaN_, an = NaN_, at = NaN_;
   Bool off;
+};
+struct Prev : Obj {
+  Arr<Ref<Points>> t;
+  Arr<Num> clubs;
+  Num div = NaN_, sea = NaN_;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("t", t);
+    f_("clubs", clubs);
+    f_("div", div);
+    f_("sea", sea);
+  }
+};
+struct Hist : Obj {
+  Num sea = NaN_, div = NaN_, pos = NaN_, p = NaN_;
+  template <class Fn_>
+  void jf(Fn_ f_) {
+    f_("sea", sea);
+    f_("div", div);
+    f_("pos", pos);
+    f_("p", p);
+  }
+};
+struct End : Obj {
+  Num pos = NaN_, prize = NaN_, from = NaN_, to = NaN_;
 };
 struct Queue : Obj {
   Num slot = NaN_, k = NaN_;

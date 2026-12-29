@@ -37,7 +37,7 @@ class Emit {
   }
   conv(x, E, T, e) {
     if (E === T || E === 'null') return x; if (T === 'Num') return E === 'Bool' ? `(Num)(${x})` : E === 'Str' ? (this.warn(e, 'نص إلى عدد'), `toN(${x})`) : /^(Ref|Arr|Dict|NDict|Tup|MapK|SetK|Fun)/.test(E) ? (this.warn(e, `${E} إلى عدد`), `(tr(${x}) ? 1. : 0.)`) : x; if (T === 'Str') return E === 'Num' || E === 'Bool' ? `toS(${x})` : x; if (T === 'Bool') return E === 'Num' ? `Bool(${x})` : `Bool(tr(${x}))`;
-    if ((E === 'Num' || E === 'Bool') && /^(Ref|Arr|Dict|NDict|Tup|MapK|SetK|Fun)/.test(T)) return `((void)(${x}), und<${T}>())`; return x;
+    if ((E === 'Num' || E === 'Bool') && /^(Ref|Arr|Dict|NDict|Tup|MapK|SetK|Fun)/.test(T)) return /^\(*(undefined|nullptr)\)*$/.test(x) ? `und<${T}>()` : `((void)(${x}), und<${T}>())`; return x;
   }
   logic(e, T) {
     const o = e.operator, a = e.left, b = e.right, A = this.et(a); if (T === 'Bool' && o !== '??') return o === '&&' ? `Bool(${this.cond(a)} && ${this.cond(b)})` : A === 'Bool' && !this.isBoolE(a) ? this.orv(e, T) : `Bool(${this.cond(a)} || ${this.cond(b)})`;

@@ -8,12 +8,13 @@ const SYS = {
   passing: ['ai/PassingAI', 'ai/ThroughBallAI'], shooting: ['ai/ShootingAI'], goalkeeper: ['ai/GoalkeeperAI'],
   team: ['ai/TeamAI', 'ai/TeamCoordinationAI', 'ai/TacticalAI', 'ai/DecisionSystem', 'ai/OffBallMovementAI', 'ai/DefensiveAI', 'ai/PressingAI'],
   animation: ['animation/MotionController', 'animation/MotionMatching', 'animation/AnimationBlending', '@human', 'faces', 'sim'],
-  match: ['gameplay/MatchManager', 'gameplay/MatchRules', '@link', '@state'], settings: ['config', 'tune', 'data'],
+  match: ['gameplay/MatchManager', 'gameplay/MatchRules', '@link', '@state'], settings: ['config', 'tune', 'data'], club: ['cards', 'league', 'club', '@club_state', '@club_link'],
 };
 module.exports = {
   dir: '../src/systems', sys: f => { const k = f.replace(/\.js$/, ''); return Object.keys(SYS).find(s => SYS[s].includes(k)) || 'other'; },
-  files: [...EN, '@link.js', 'animation/MotionController.js', '@human.js', 'animation/MotionMatching.js', 'animation/AnimationBlending.js', 'faces.js', '@state.js', 'sim.js'],
+  files: [...EN, '@link.js', 'animation/MotionController.js', '@human.js', 'animation/MotionMatching.js', 'animation/AnimationBlending.js', 'faces.js', '@state.js', 'sim.js', '@club_state.js', 'cards.js', 'league.js', 'club.js', '@club_link.js'],
   patch: { ...VP,
+    'club.js': [['slotsOf(opt.form)', 'slotsOf(clubForm)'], ["const saveClub = () => save('club', club);", 'const saveClub = () => { clubDirty = 1; };'], ["const loadClub = () => { const c = load('club', {}); club = okClub(c) ? headed(c) : null; };", ''], ['Math.floor(Date.now() / 864e5)', 'today'], ["const backup = () => { const s = JSON.stringify({ ...club, mk: null }), b = btoa(unescape(encodeURIComponent(s))); return `SAF1.${hash(b).toString(36)}.${b}`; };", ''], ["function restore(t) { try { const [v, h, b] = String(t).trim().split('.'); if (v !== 'SAF1' || hash(b).toString(36) !== h) return false; const c = JSON.parse(decodeURIComponent(escape(atob(b)))); if (!okClub(c)) return false; club = headed(c); saveClub(); return true; } catch { return false; } }", '']],
     'roster.js': [["Object.defineProperty(man, 'tr', { value: T, configurable: true });", 'man.tr = T;']],
      
     'gameplay/MatchManager.js': [['p.face = null', 'p.face = 0']],

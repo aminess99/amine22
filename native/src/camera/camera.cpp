@@ -7,7 +7,9 @@
 using namespace g; using Game::opt;
 namespace Lens {
 Dict<Ref<Pre>> presets; static Ref<MmWish2> seen(const Ref<Ent> &p) { return sim->vw[p->id]; } float aspect = 2; const float RAD_ = .0174532925f;
-const Pre &cfg() { return *(presets.has(opt->cam) ? presets[opt->cam] : presets[Str("wide")]); } bool behind() { return cfg().view == Str("goal"); }
+/* المخصصة: كاميرا أصلية مع الأرقام التي غيّرها اللاعب */
+static const Pre &custom() { static Pre C; C = *presets[presets.has(opt->camBase) ? opt->camBase : Str("wide")]; auto T = TUNE->cam->sliders; auto v = [&](const char *k, Num &o, auto q) { if (!opt->camc.has(k)) return; Num x = opt->camc[k]; if (x == x) o = std::clamp(x, q->_0, q->_1); }; v("h", C.h, T->h); v("d", C.d, T->d); v("a", C.a, T->a); v("fov", C.fov, T->fov); v("zoom", C.zoom, T->zoom); v("follow", C.follow, T->follow); v("smooth", C.smooth, T->smooth); return C; }
+const Pre &cfg() { if (opt->cam == Str("custom")) return custom(); return *(presets.has(opt->cam) ? presets[opt->cam] : presets[Str("wide")]); } bool behind() { return cfg().view == Str("goal"); }
 static float ease(float x) { x = clampf(x, 0, 1); return x * x * x * (x * (x * 6 - 15) + 10); } static float cl(float v, float a, float b) { return clampf(v, a, b); }
 /* نابض حرج التخميد: يصل بلا اهتزاز ولا تجاوز */
 struct Sp { float x = 0, v = 0; }; static float spring(Sp &s, float to, float T, float h) { float w = 2 / std::max(.02f, T), x = w * h, e = 1 / (1 + x + .48f * x * x + .235f * x * x * x), d = s.x - to, t = (s.v + w * d) * h; s.v = (s.v - w * t) * e; s.x = to + (d + t) * e; return s.x; }

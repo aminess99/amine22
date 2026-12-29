@@ -12,5 +12,7 @@ bool down(int id, float x, float y); void move(int id, float x, float y); void u
 /* للوحة المفاتيح على الحاسوب وللاختبار */
 void stick(float x, float y); void press(int key); void lift(int key); void swipe(int key, char dir);
 struct Charge { int key = -1; float v = 0; std::string cmd, kind; }; Charge charging();
-void draw(); float padScale(); bool where(int key, float &x, float &y); /* مركز زر ظاهر */
+void draw(); float padScale(); bool where(int key, float &x, float &y); /* مركز زر ظاهر */ const char *label(const char *n); /* الاسم باللغة المختارة */
+/* ترتيب الأزرار: كل زر يُسحب إلى مكانه، ويُحفظ كنسبة من الشاشة */
+void edit(bool on); bool editTouch(int act, int id, float x, float y); void editSize(float f);
 }

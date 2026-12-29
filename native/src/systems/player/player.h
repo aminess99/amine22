@@ -21,7 +21,7 @@ Dict<Num> abilities(Str ln, Ref<Nation> T, Fun<Num()> r, Num less);
 Dict<Num> traitsOf(Ref<TraitsOf> man);
 inline Num rating(Str ln, Dict<Num> a);
 Ref<FaceOf> faceOf(Num seed, Str reg, Str ln);
-inline Ref<FixHead> fixHead(Ref<FixHead> p);
+inline Ref<TraitsOf> fixHead(Ref<TraitsOf> p);
 Ref<TraitsOf> makeMan(Num seed, Str name, Str ln, Ref<Nation> T, Num less);
 Arr<Ref<TraitsOf>> rosterOf(Ref<Nation> T);
 inline Num rootAt(Arr<Num> a, Num t);

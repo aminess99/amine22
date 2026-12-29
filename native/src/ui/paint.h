@@ -12,6 +12,8 @@ bool init(std::string &err); void quit();
 void begin(int pw, int ph, float dpr, bool board = false); void end(unsigned target);
 extern float SL, SR, W, H;
 void rect(float x, float y, float w, float h, Col c, float radius = 0); void grad(float x, float y, float w, float h, Col top, Col bottom, float radius = 0);
+/* قص ما يُرسم بعده على مستطيل. وصورة: u0 v0 u1 v1 جزء منها */
+void clip(float x, float y, float w, float h); void unclip(); void image(unsigned tex, float x, float y, float w, float h, float u0, float v0, float u1, float v1, float a = 1);
 void line(float x, float y, float w, float h, float radius, float thick, Col c); void shadow(float x, float y, float w, float h, float radius, float blur, Col c);
 inline void disc(float x, float y, float r, Col c) { rect(x - r, y - r, r * 2, r * 2, c, r); } inline void circle(float x, float y, float r, float thick, Col c) { line(x - r, y - r, r * 2, r * 2, r, thick, c); }
 /* حلقة تمتلئ مع عقارب الساعة من الأعلى */

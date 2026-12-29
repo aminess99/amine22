@@ -26,8 +26,8 @@ inline Num rating(Str ln, Dict<Num> a) {
                                              : ((ln == s_mf) ? a[s_pas] * .45 + a[s_dri] * .2 + a[s_pace] * .15 + a[s_def] * .2
                                                              : a[s_sho] * .45 + a[s_pace] * .25 + a[s_dri] * .3))));
 }
-inline Ref<FixHead> fixHead(Ref<FixHead> p) {
-  Ref<Look> L = p->look;
+inline Ref<TraitsOf> fixHead(Ref<TraitsOf> p) {
+  Ref<FaceOf> L = p->look;
   if (!((tr(({
            Num _8 = L->head;
            _8 == trunc(_8) && !std::isinf(_8);

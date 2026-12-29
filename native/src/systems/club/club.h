@@ -1,0 +1,68 @@
+/* مولّد بأداة native/jsc من public/football: لا تعدّله هنا */
+#pragma once
+#include "../core/types.h"
+namespace g {
+extern Dict<Str> LN;
+extern Num clubDirty;
+extern Num today;
+extern Str clubForm;
+extern Arr<Tup<Num, Str, Str>> RAR;
+extern Dict<Arr<Str>> GROW;
+inline constexpr Num OVR_MAX = 95.;
+extern Arr<Arr<Str>> CLUBS;
+extern Arr<Ref<DIVT>> DIV;
+extern Arr<Num> PRIZE;
+inline constexpr Num ROUNDS = 14.;
+inline constexpr Num CLUB_V = 1.;
+inline constexpr Num SQ_MAX = 30.;
+inline constexpr Num LOT = 8.;
+extern Ref<Club> club;
+inline Tup<Num, Str, Str> rarity(Num o);
+inline Num potOf(Num o, Num age, Num r);
+inline Num price(Ref<TraitsOf> p);
+inline Num sellPrice(Ref<TraitsOf> p);
+inline Num trainCost(Ref<TraitsOf> p);
+inline Num xpNeed(Ref<TraitsOf> p);
+inline Ref<TraitsOf> card(Ref<TraitsOf> p, Num r);
+inline Bool levelUp(Ref<TraitsOf> p);
+inline Num gainXp(Ref<TraitsOf> p, Num n);
+Ref<TraitsOf> rookie(Fun<Num()> r, Str ln, Num want, SetK<Str> used, Str reg);
+Ref<Nation> kitPair(Str a, Str b, Str pat);
+inline Arr<Num> rgbOf(Str h);
+Ref<Nation> clubTeam(Num i, Num div, Num sea);
+Arr<Arr<Arr<Num>>> fixtures();
+Ref<NewLeague> newLeague(Num div, Num sea, Fun<Num()> r);
+inline Num poisson(Num l);
+inline Arr<Num> simScore(Num x, Num y);
+inline Num points(Ref<Points> t);
+Arr<Ref<Points>> table(Ref<NewLeague> L);
+inline Arr<Arr<Num>> leagueFx(Ref<NewLeague> L);
+inline Arr<Num> myFx(Ref<NewLeague> L);
+inline void put(Ref<NewLeague> L, Num i, Num f, Num a);
+Bool playRound(Ref<NewLeague> L, Num my, Num opp);
+inline Arr<Str> slotsOf(Str f);
+inline Num dayOf();
+inline Ref<TraitsOf> byId(Num id);
+Ref<Club> newClub(Str name, Str a, Str b, Str pat, Str reg);
+inline void saveClub();
+Ref<St> okClub(Ref<Club> c);
+inline Ref<Club> headed(Ref<Club> c);
+inline Num fitTo(Ref<TraitsOf> p, Str ln);
+void bestLine(Str f);
+inline void swapLine(Num x, Num y);
+Ref<Nation> myTeam();
+Arr<Ref<TraitsOf>> market();
+inline Str buy(Num id);
+inline Str sell(Num id);
+inline Str train(Num id);
+Arr<Ref<TraitsOf>> scoutLot();
+inline Str takeScout(Num id);
+inline Bool giftReady();
+inline Num gift();
+inline Num fanLv(Num x);
+Ref<Settle2> settle(Ref<Settle> R);
+void linkClub();
+inline Ref<Club> clubIn(Str s);
+inline Str clubOut();
+inline Num abilName(Dict<Num> ab, Str k);
+}  // namespace g

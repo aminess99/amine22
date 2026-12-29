@@ -13,7 +13,7 @@ inline Ref<TK> K(Str a, Str b, Str pat, Str sh, Str so, Str num) {
     _o1;
   });
 }
-inline Num ovr(Ref<Ovr> t) { return rint_((t->att + t->mid + t->def) / 3.); }
+inline Num ovr(Ref<Nation> t) { return rint_((t->att + t->mid + t->def) / 3.); }
 inline Ref<ASTT> AST(Num k) {
   return ({
     Ref<ASTT> _40 = TUNE->assist[k];

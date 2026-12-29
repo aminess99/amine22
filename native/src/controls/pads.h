@@ -24,4 +24,6 @@ inline const Set CORNER{{{"عرضية", "lob~"}, {"قصيرة", "pass~"}, {}, HI
 inline const Set WAIT{{{}, {"ضغط", "+press"}, DEF.b[THROUGH], DEF.b[LOB], DEF.b[SPRINT]}};
 /* ركلات الترجيح: المسدد يصوّب بالعصا ثم يشحن. الحارس يختار جهة القفز وارتفاعه */
 inline const Set PEN{{{"تسديد", "shoot~", {{'u', "chip"}, {'d', "low"}, {'D', "power"}}}}}, KEEP{{{"عالياً", "kh"}, {"يسار", "kl"}, {}, {}, {"يمين", "kr"}}}, NONE{};
+/* أسماء الأزرار بالإنجليزية لمن يختارها */
+inline const std::pair<const char *, const char *> EN[] = {{"تسديد", "Shoot"}, {"تمرير", "Pass"}, {"بينية", "Through"}, {"عالية", "Lofted"}, {"اندفاع", "Dash"}, {"مهارة", "Skill"}, {"انطلاقة", "Burst"}, {"إبعاد", "Clear"}, {"تنفيذ سريع", "Quick"}, {"تدخل", "Tackle"}, {"مواجهة", "Match-up"}, {"ضغط", "Pressure"}, {"تبديل", "Switch"}, {"انزلاق", "Slide"}, {"ثنائي", "Double"}, {"عرضية", "Cross"}, {"قصيرة", "Short"}, {"طويلة", "Long"}, {"رمية بعيدة", "Long throw"}, {"رمية", "Throw"}, {"عالياً", "High"}, {"يسار", "Left"}, {"يمين", "Right"}, {"مقوسة", "Curl"}, {"ساقطة", "Chip"}, {"أرضية", "Low"}, {"قوية", "Power"}, {"مرّر وانطلق", "One-two"}};
 }

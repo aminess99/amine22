@@ -12,6 +12,6 @@ extern Ref<CFGT> CFG;
 extern Arr<Ref<Diff>> DIFF;
 extern Ref<TUNET> TUNE;
 inline Ref<TK> K(Str a, Str b, Str pat, Str sh, Str so, Str num);
-inline Num ovr(Ref<Ovr> t);
+inline Num ovr(Ref<Nation> t);
 inline Ref<ASTT> AST(Num k);
 }  // namespace g

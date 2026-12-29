@@ -1,15 +1,18 @@
 #include "flow.h"
+#include "career.h"
 #include "squad.h"
+#include "store.h"
 #include "../camera/camera.h"
 #include "../controls/controls.h"
 #include "../hud/hud.h"
 #include "../render/render.h"
+#include "../ui/menu.h"
 #include <functional>
 using namespace g;
 namespace Game { Ref<Opt> opt; bool playing = false, paused = false; float time = 0; double joy = 0; KitSet kits; Kick kick; bool kickNow() { return kick.on && kick.t > 0 && kick.t < TUNE->cine->kick; } }
 using namespace Game;
 namespace Flow {
-Screen screen = HOME; static std::vector<std::pair<float, std::function<void()>>> todo; static void after(float s, std::function<void()> f) { todo.push_back({s, f}); }
+std::string view = "home"; bool crashed = false; static Ref<Nation> lastA, lastB; static Extra ex; static void mark(bool on) { Store::put("run", on ? "1" : "0"); } /* علامة: مباراة جارية */ static std::vector<std::pair<float, std::function<void()>>> todo; static void after(float s, std::function<void()> f) { todo.push_back({s, f}); }
 /* ---------- الأقمصة: الضيف يبدل قميصه إن تشابه اللونان ---------- */
 static float cd(Str a, Str b) { V3 d = (R::rgb(a.s()) - R::rgb(b.s())) * 255; return len(d); }
 static void kitsFor(const Ref<Nation> &A, const Ref<Nation> &B, KitSet &K) {
@@ -26,20 +29,25 @@ static void onEvent(Str ev, Ref<Ev> d) {
   if (e == "net") R::netHit(d->sd > 0 ? 1 : -1, d->y, d->z, std::min(1.1, d->vel / 22)); else if (e == "goal") joy = d->e_goal->team == 0 ? 1 : .5; else if (e == "penRes") joy = d->out == Str("goal") ? .7 : .2; else if (e == "sub") Squad::dress(false);
   if (!playing) return;
   if (e == "second") kick = {true, 0}; else if (e == "set") { if (!tr(d->e_set->quick)) Lens::snap(); } else if (e == "pen") Lens::snap();
-  else if (e == "half") after(.9f, [] { if (m->state == Str("half")) { paused = true; screen = HALF; Ctl::release(); } });
-  else if (e == "pensNext") after(2.1f, [] { m->startShootout(); }); else if (e == "end") { joy = m->get_winner() == 0 ? 1 : 0; after(4.5f, [] { paused = true; screen = END; Ctl::release(); }); }
+  else if (e == "half") after(.9f, [] { if (m->state == Str("half")) { paused = true; Menu::show("half"); Ctl::release(); } });
+  else if (e == "pensNext") after(2.1f, [] { m->startShootout(); }); else if (e == "end") { joy = m->get_winner() == 0 ? 1 : 0; after(4.5f, [] { paused = true; Career::done(false); mark(false); Menu::show("end"); Ctl::release(); }); }
 }
-static void build(Num a, Num b, const Ref<MatchCfg> &C) {
-  auto A = TEAMS[a], B = TEAMS[b]; if (m) { /* المباراة السابقة: سجلاتها تشير إلى بعضها، ففكّها يحرر ذاكرتها */ for (auto &p : m->pl.v()) { p->owner = p->passBy = p->last = p->target = p->assist = p->touchBy = p->mp = p->gave = nullptr; } m->on = nullptr; } auto side = [](const Ref<Nation> &t) { auto q = new Nation(*t); q->refs_ = 0; Ref<Nation> n(q); n->squad = rosterOf(t); return n; }; C->teams = Arr<Ref<Nation>>({side(A), side(B)}); C->on = onEvent; C->lazy = true; m = Match::make(C); kitsFor(A, B, kits); Squad::dress(true); todo.clear(); Hud::reset(); Ctl::release(); R::snapCloth = true; joy = 0; R::lightMode = (int)opt->light; R::ql.high = opt->high > 0; Lens::snap();
+static void build(const Ref<Nation> &A, const Ref<Nation> &B, const Ref<MatchCfg> &C) {
+  if (m) { /* المباراة السابقة: سجلاتها تشير إلى بعضها، ففكّها يحرر ذاكرتها */ for (auto &p : m->pl.v()) { p->owner = p->passBy = p->last = p->target = p->assist = p->touchBy = p->mp = p->gave = nullptr; } m->on = nullptr; } auto side = [](const Ref<Nation> &t) { auto q = new Nation(*t); q->refs_ = 0; Ref<Nation> n(q); n->squad = rosterOf(t); return n; }; C->teams = Arr<Ref<Nation>>({side(A), side(B)}); C->on = onEvent; C->lazy = true; m = Match::make(C); kitsFor(A, B, kits); Squad::dress(true); todo.clear(); Hud::reset(); Ctl::release(); R::snapCloth = true; joy = 0; R::lightMode = !playing ? 1 : opt->light >= 0 ? (int)opt->light : (int)(rand_() * 3); R::ql.high = opt->high > 0; Lens::snap();
 }
-void demo() { playing = false; paused = false; Num a = std::floor(rand_() * 16), b; do b = std::floor(rand_() * 16); while (b == a); auto C = mk<MatchCfg>(); C->human = -1; C->half = 300; C->diff = 2; C->forms = Arr<Str>({"4-3-3", "4-4-2"}); build(a, b, C); g::mode = "demo"; m->begin(); }
-void start() {
-  auto ff = FORMS.keys(); auto C = mk<MatchCfg>(); C->human = 0; C->two = false; C->diff = opt->diff; C->half = opt->half; C->forms = Arr<Str>({opt->form, ff[std::floor(rand_() * ff.len())]}); C->assist = opt->assist; C->asw = opt->asw; auto T = mk<TAC0T>(); T->style = opt->style; T->press = T->line = T->mark = 1; T->who = NDict<Str>::make(); C->tac = Arr<Ref<TAC0T>>({T, rival(TEAMS[opt->a], TEAMS[opt->b])}); C->hand = opt->hand; C->injuries = opt->injuries; C->cup = true;
-  playing = true; paused = false; build(opt->a, opt->b, C); g::mode = "play"; m->begin(); screen = NONE; kick = {true, 0}; Hud::toast(m->teams[0]->n.s() + " ضد " + m->teams[1]->n.s(), 2.2f);
+void demo() { playing = false; paused = false; Num a = std::floor(rand_() * 16), b; do b = std::floor(rand_() * 16); while (b == a); auto C = mk<MatchCfg>(); C->human = -1; C->half = 300; C->diff = 2; C->forms = Arr<Str>({"4-3-3", "4-4-2"}); build(TEAMS[a], TEAMS[b], C); g::mode = "demo"; m->begin(); }
+void begin(const Ref<Nation> &A, const Ref<Nation> &B, Extra x) {
+  auto ff = FORMS.keys(); auto C = mk<MatchCfg>(); C->human = 0; C->two = false; C->solo = x.solo; C->shoot = x.shoot; C->cup = x.cup; C->diff = opt->diff; C->half = opt->half; C->forms = Arr<Str>({opt->form, ff[std::floor(rand_() * ff.len())]}); C->assist = opt->assist; C->asw = opt->asw; auto T = mk<TAC0T>(); T->style = opt->style; T->press = opt->press; T->line = opt->line; T->mark = opt->mark; T->who = opt->who; C->tac = Arr<Ref<TAC0T>>({T, rival(A, B)}); C->hand = opt->hand; C->injuries = opt->injuries;
+  lastA = A; lastB = B; ex = x; Career::award = nullptr; playing = true; paused = false; build(A, B, C); g::mode = "play"; m->begin(); Menu::show(""); mark(true); kick = {!x.solo && !x.shoot, 0}; Hud::toast(x.solo ? "تدريب حر: تحرّك وسدّد" : x.shoot ? "ركلات الترجيح" : m->teams[0]->n.s() + " ضد " + m->teams[1]->n.s(), 2.2f);
 }
-void quit() { demo(); screen = HOME; } void pause() { if (!playing || screen != NONE || m->state == Str("end") || m->state == Str("half")) return; paused = true; screen = PAUSE; Ctl::release(); } void resume() { paused = false; screen = NONE; Ctl::release(); }
-void nextHalf() { paused = false; screen = NONE; m->secondHalf(); Lens::snap(); }
+void again() { auto A = lastA, B = lastB; begin(A, B, ex); } void menu() { mark(false); crashed = false; demo(); Menu::show("home"); }
+void quit() { using namespace Career; bool cup = cupGame; std::string k = kind; if (k == "league") done(true); kind = ""; if (cup) cupResult(0, 3); cupGame = false; menu(); if (cup) Menu::show("cup"); else if (!k.empty()) Menu::show("club"); }
+void next() { using namespace Career; bool cup = cupGame; if (cup) { bool w = m->get_winner() == 0, P = !!m->pens; cupResult(m->score[0] + (P && w ? 1 : 0), m->score[1] + (P && !w ? 1 : 0)); } kind = ""; cupGame = false; menu(); Menu::show(cup ? "cup" : "club"); }
+void pause() { if (!playing || !view.empty() || m->state == Str("end") || m->state == Str("half")) return; paused = true; Menu::show("pause"); Ctl::release(); } void resume() { paused = false; mark(true); Menu::show(""); Ctl::release(); }
+void nextHalf() { paused = false; mark(true); Menu::show(""); m->secondHalf(); Lens::snap(); }
+void hide() { Ctl::release(); pause(); mark(false); Career::sync(); } void load() { crashed = Store::get("run") == "1"; if (crashed) { opt->high = 0; mark(false); } Career::load(); demo(); }
 void step(float h) {
+  Career::sync();
   if (!paused) for (size_t i = 0; i < todo.size();) { if ((todo[i].first -= h) <= 0) { auto f = todo[i].second; todo.erase(todo.begin() + i); f(); } else i++; }
   Str s = m->state; if (s == Str("goaldone") && !paused) { m->afterGoal(); Lens::snap(); } if (!playing) { if (s == Str("half")) m->secondHalf(); if (s == Str("end") && m->st > 2) demo(); } joy = std::max(0., joy - h * .16);
 }

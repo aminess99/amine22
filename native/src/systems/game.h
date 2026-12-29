@@ -11,6 +11,7 @@
 #include "shooting/shooting.h"
 #include "goalkeeper/goalkeeper.h"
 #include "animation/animation.h"
+#include "club/club.h"
 #include "settings/settings.inl.h"
 #include "ball/ball.inl.h"
 #include "player/player.inl.h"
@@ -18,6 +19,7 @@
 #include "team/team.inl.h"
 #include "goalkeeper/goalkeeper.inl.h"
 #include "animation/animation.inl.h"
+#include "club/club.inl.h"
 namespace g {
 void init_data();
 void init_config();
@@ -58,6 +60,11 @@ void init_AnimationBlending();
 void init_faces();
 void init__state();
 void init_sim();
+void init__club_state();
+void init_cards();
+void init_league();
+void init_club();
+void init__club_link();
 inline void initAll() {
   init_data();
   init_config();
@@ -98,5 +105,10 @@ inline void initAll() {
   init_faces();
   init__state();
   init_sim();
+  init__club_state();
+  init_cards();
+  init_league();
+  init_club();
+  init__club_link();
 }
 }  // namespace g
