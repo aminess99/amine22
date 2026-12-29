@@ -53,7 +53,7 @@ class Match {
   get min() { return [0, 45, 90, 105][this.half - 1] + this.t / this.len * (this.half > 2 ? 15 : 45); }
   mult(p) { return this.hum(p.team) || this.human < 0 ? 1 : this.D.spd; }
   top(p) { const S = CFG.player.speed; return (S.base + p.pace * S.pace) * (p.hurt ? (p.hurt > 1 ? CFG.rules.injury.limp : CFG.rules.injury.slow) : 1) * this.mult(p) * (1 - S.tired + S.tired * p.stam); }
-  place(p, x, z, rot) { p.x = x; p.z = z; p.y = 0; p.vx = p.vz = p.sp = 0; p.an = 0; p.at = 0; p.stun = 0; p.cd = 0; p.dive = null; p.run = 0; p.runTo = null; p.wind = null; p.tk = null; p.dash = 0; p.hand = 0; p.face = null; p.mark = null; p.role = ''; p.call = 0; p.look = false; p.tx = p.qx = x; p.tz = p.qz = z; if (rot !== undefined) p.rot = rot; }
+  place(p, x, z, rot) { p.x = x; p.z = z; p.y = 0; p.vx = p.vz = p.sp = 0; p.an = 0; p.at = 0; p.stun = 0; p.cd = 0; p.dive = null; p.run = 0; p.runTo = null; p.wind = p.rel = null; p.tk = null; p.dash = 0; p.hand = 0; p.face = null; p.mark = null; p.role = ''; p.call = 0; p.look = false; p.tx = p.qx = x; p.tz = p.qz = z; if (rot !== undefined) p.rot = rot; }
   setState(s) { this.state = s; this.st = 0; }
   resetBall(x, z) { this.free(); Object.assign(this.ball, { x, y: BR, z, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, knuck: 0, kind: '', target: null, flags: null, inNet: false }); this.path = []; }
   step(h) {
@@ -69,7 +69,7 @@ class Match {
     } else if (this.state === 'dead') {
       const L = (this.pend.type === 'throw' ? .9 : this.pend.type === 'freekick' || this.pend.type === 'pen' ? 1.9 : 1.3) + (this.pend.p && (this.pend.card || this.ref.an) ? this.pend.p.sent || this.ref.mv ? 2.7 : 1.7 : 0) + (this.pend.hurt ? 1.2 : 0);
       if (this.pend.card && this.st > .9) this.showCard(); const go = this.pend.want && this.hurry(h); if (this.state !== 'dead') return;
-      stepBall(this.ball, h, { bounce() { }, sub: () => this.net() }); this.idle(h, go ? this.pend.by : null);
+      stepBall(this.ball, h, { bounce() { }, sub: () => this.net() }); if (this.pend.re && this.pend.re.length) this.pend.re = this.pend.re.filter(([q, mv, t]) => { if (this.st < t) return true; if (q !== this.pend.by) this.react(q, mv); return false; }); this.idle(h, go ? this.pend.by : null);
       if (!this.cut && !go && this.st > L - .28) { this.cut = true; this.on('cut'); }
       if (this.st > L + (go ? 1.6 : 0)) { this.pend.want = false; for (const p of this.pl) if (p.sent) { p.off = true; p.sent = false; p.x = 0; p.z = -60; } this.arrange(); }
     } else if (this.state === 'set') this.doSet(h);

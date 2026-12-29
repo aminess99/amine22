@@ -7,8 +7,13 @@ extend(class {
   /* توزيع الكرة: قصيرة لمدافع حر، أو سريعة إلى الجناح في المرتدة، أو طويلة إن ضغط الخصم. ينتظر إن لم يجد أحداً */
   keepThrow(p) {
     const T = p.team, s = this.dir[T], K = this.plan(T), foes = this.act(1 - T); let m = null, bv = -9, kind = 'pass';
-    for (const q of this.act(T)) { if (q === p) continue; const d = hyp(q.x - p.x, q.z - p.z); if (d < 7 || d > 58) continue; const open = Math.min(9, this.near(q.x, q.z, foes)[1]), far = d > 27, g = this.passChance(p, q, q.x + q.vx * d / 15, q.z + q.vz * d / 15, far, foes, 9), v = g * (.35 + this.worth(q.x * s, q.z)) - (1 - g) * (far ? .12 : .75) + open * .012 + (far ? K.long * .12 + (K.counter ? .08 : 0) + (K.press > .4 ? 0 : 0) : K.keep ? .08 : 0) + (far && q.tall > 4 ? .04 : 0) + rnd(0, .06); if (v > bv) { bv = v; m = q; kind = far ? 'lob' : 'pass'; } }
-    p.hands = p.an === AN.hold; p.an = 0; if (!m) m = this.act(T).filter(q => q.ln === 'fw')[0]; this.passTo(p, m, kind, s, 0, 40);
+    for (const q of this.act(T)) { if (q === p) continue; const d = hyp(q.x - p.x, q.z - p.z); if (d < 7 || d > 58) continue; const open = Math.min(9, this.near(q.x, q.z, foes)[1]), hand = p.an === AN.hold && d > 14 && d < CFG.keeper.throw && open > 4 && this.lane(p.x, p.z, q.x, q.z, foes) < 2.2, far = d > 27 || hand, g = hand ? Math.min(.93, .72 + open * .025) : this.passChance(p, q, q.x + q.vx * d / 15, q.z + q.vz * d / 15, far, foes, 9), v = g * (.35 + this.worth(q.x * s, q.z)) - (1 - g) * (far && !hand ? .12 : .75) + open * .012 + (far && !hand ? K.long * .12 + (K.counter ? .08 : 0) + (K.press > .4 ? 0 : 0) : K.keep ? .08 : 0) + (far && q.tall > 4 ? .04 : 0) + rnd(0, .06); if (v > bv) { bv = v; m = q; kind = far ? 'lob' : 'pass'; } }
+    if (!m) m = this.act(T).filter(q => q.ln === 'fw')[0]; const d = m ? hyp(m.x - p.x, m.z - p.z) : 40, a = m ? Math.atan2(m.x - p.x, m.z - p.z) : s * Math.PI / 2; this.release(p, kind === 'pass' ? 7 : d < CFG.keeper.throw ? 8 : 9, a, () => this.passTo(p, m, kind, s, 0, 40));
+  }
+  /* الكرة تخرج من يديه بحركتها: 7 دحرجة على الأرض، 8 رمية من فوق الكتف، 9 ركلة من اليد. حتى تخرج تبقى حالته «ممسك» فلا يُنازَع عليها */
+  release(p, mv, dir, fn) {
+    const go = () => { const held = p.an === AN.hold; p.hands = held; p.an = 0; fn(); if (held && p.an === AN.kick) { p.mv = mv; p.at = HIT[mv]; } }; if (this.state !== 'play' || p.an !== AN.hold) { go(); return; } if (p.rel) return;
+    p.grab = null; p.at = 0; p.mv = mv - 3; p.side = p.foot || 1; p.rel = { t: HIT[mv], dir, fn: go }; if (this.path) this.on('release', p);
   }
   /* لحظة التسديد: زمن رد فعله، وهل حجب أحد رؤيته، وخطأ تقديره الأول. لا يعرف أين ستذهب الكرة، بل يقدّر */
   sight(gk, by) {
@@ -22,8 +27,8 @@ extend(class {
   keeper(p, h) {
     const b = this.ball, s = this.dir[p.team], gx = -PL * s, own = b.owner, top = this.top(p) * .9; p.react = (p.react ?? 0) - h;
     if (own === p && p.feet) { /* الكرة عند قدميه (تمريرة خلفية): يلعبها بقدمه قبل أن يصل الضغط */
-      p.holdT += h; const [o, d] = this.near(p.x, p.z, this.field(1 - p.team)); if (!p.wind) { if (p.holdT > .9 || d < 6) { p.feet = false; if (d < 3.2 || p.com < .6 && d < 5) this.strike(p, 2, Math.atan2(s, p.z * .05), () => this.clear(p, s, Math.sign(p.z || 1) * .5)); else this.keepThrow(p); } else this.setv(p, s, -p.z * .04, 1.6); } return; }
-    if (own === p) { if (p.an !== AN.hold) { p.an = AN.hold; p.at = 0; p.mv = 0; } p.holdT += h; p.ws = 0; p.rot += clamp(angd(s > 0 ? Math.PI / 2 : -Math.PI / 2, p.rot), -5 * h, 5 * h); if (p.holdT > (p.wait ||= rnd(CFG.keeper.hold[0], CFG.keeper.hold[1]) * (this.plan(p.team).final && this.plan(p.team).lead > 0 ? 2 : this.plan(p.team).counter ? .6 : 1))) { p.wait = 0; this.keepThrow(p); }; return; }
+      p.rel = null; p.holdT += h; const [o, d] = this.near(p.x, p.z, this.field(1 - p.team)); if (!p.wind) { if (p.holdT > .9 || d < 6) { p.feet = false; if (d < 3.2 || p.com < .6 && d < 5) this.strike(p, 2, Math.atan2(s, p.z * .05), () => this.clear(p, s, Math.sign(p.z || 1) * .5)); else this.keepThrow(p); } else this.setv(p, s, -p.z * .04, 1.6); } return; }
+    if (own === p) { if (p.rel) { p.ws = 0; return; } if (p.an !== AN.hold) { p.an = AN.hold; p.at = 0; p.mv = 0; } p.holdT += h; p.ws = 0; p.rot += clamp(angd(s > 0 ? Math.PI / 2 : -Math.PI / 2, p.rot), -5 * h, 5 * h); if (p.holdT > (p.wait ||= rnd(CFG.keeper.hold[0], CFG.keeper.hold[1]) * (this.plan(p.team).final && this.plan(p.team).lead > 0 ? 2 : this.plan(p.team).counter ? .6 : 1))) { p.wait = 0; this.keepThrow(p); }; return; }
     if (p.an === AN.dive) return;
     if (!own && b.isShot === b.kick && b.vx * s < -3 && b.lastTeam !== p.team) {
       if (p.react > 0 || p.reactKick !== b.kick) {
@@ -79,7 +84,7 @@ extend(class {
   slip(p, v) { return Math.random() < clamp((v - 9) * .006 + (.92 - p.gk) * .28 + (this.cfg.wet ? .05 : 0), .008, .22); }
   /* أين يحق له الذهاب إلى الكرة الحرة؟ منطقته، ومساحة أمامها إن كان خط الدفاع متقدماً */
   keeperZone(p, q) { if (this.inBox(q, p.team)) return true; const W = CFG.keeper.sweep, s = this.dir[p.team], far = W.far + Math.max(0, this.tm[p.team].L + 30) * .3 + (p.com - .75) * W.bold; return q === this.ball ? hyp(q.x + PL * s, q.z) < far + 22 && this.ball.lastTeam !== p.team : hyp(q.x + PL * s, q.z) < far + 6; }
-  hold(p) { const b = this.ball; this.own(p, 'hold'); p.feet = false; p.holdT = 0; const fly = p.an === AN.dive; p.fell = fly && p.mv === 0 && p.at > .2 && b.y < 1.35 ? 0 : 1; p.dive = null; p.an = AN.hold; p.at = 0; p.mv = fly && p.fell === 0 ? 3 : b.y < .6 ? 1 : b.y > 1.7 && !fly ? 2 : 0; p.fell = 1; if (p.mv === 3) p.wait = rnd(1.6, 2.4); p.how = 'catch'; p.grab = { t: 0, x: b.x - p.x - Math.sin(p.rot) * .34, y: b.y - [1.12, .3, 1.95, .3][p.mv], z: b.z - p.z - Math.cos(p.rot) * .34 }; if (this.hum(p.team)) this.U[p.team].ctl = p; this.on('catch', p); }
+  hold(p) { const b = this.ball; this.own(p, 'hold'); p.feet = false; p.holdT = 0; const fly = p.an === AN.dive; p.fell = fly && p.mv === 0 && p.at > .2 && b.y < 1.35 ? 0 : 1; p.dive = null; p.rel = null; p.an = AN.hold; p.at = 0; p.mv = fly && p.fell === 0 ? 3 : b.y < .6 ? 1 : b.y > 1.7 && !fly ? 2 : 0; p.fell = 1; if (p.mv === 3) p.wait = rnd(1.6, 2.4); p.how = 'catch'; p.grab = { t: 0, x: b.x - p.x - Math.sin(p.rot) * .34, y: b.y - [1.12, .3, 1.95, .3][p.mv], z: b.z - p.z - Math.cos(p.rot) * .34 }; if (this.hum(p.team)) this.U[p.team].ctl = p; this.on('catch', p); }
   save(p, dx, dz, d, v) {
     const b = this.ball; if (v < 9 || b.isShot !== b.kick) {
       if (d < 1.35 && b.y > 1.55 && b.y < 2.95 && p.an !== AN.dive && b.lastTeam !== p.team && p.tried !== b.kick) { const c = this.near(b.x, b.z, this.act(1 - p.team))[1]; if (c < 2.1 || v > 15) return this.punch(p); }

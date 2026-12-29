@@ -1,4 +1,7 @@
 /* الكرة مع اللاعب: الركل والاستلام والحمل */
+/* طريق الكرة وهي تغادر يدي الحارس: [أمامه، الارتفاع، إلى جهة يده] عند كل جزء من الحركة */
+const HANDP = { 4: [[0, .34, 1.12, 0], [.3, .18, .95, .24], [.58, -.34, .62, .3], [.82, .22, .24, .26], [1, .62, .2, .2]], 5: [[0, .34, 1.12, 0], [.28, .16, 1.42, .22], [.6, -.34, 1.72, .36], [.82, .02, 2.02, .32], [1, .44, 2.0, .22]], 6: [[0, .34, 1.12, 0], [.3, .46, 1.02, .06], [.56, .56, .98, .1], [.8, .66, .76, .12], [1, .74, .46, .12]] };
+const handPath = (mv, u) => { const K = HANDP[mv]; let i = 0; while (i < K.length - 2 && K[i + 1][0] <= u) i++; const a = K[i], b = K[i + 1], q = clamp((u - a[0]) / (b[0] - a[0]), 0, 1), w = i === K.length - 2 ? q : q * q * (3 - 2 * q); return [1, 2, 3].map(j => a[j] + (b[j] - a[j]) * w); };
 extend(class {
   kick(p, vx, vy, vz, kind, target, top = 0, side = 0) {
     const b = this.ball; this.free(); b.safe = p.an === AN.hold || p.hands ? { k: b.kick + 1, t: this.t + CFG.keeper.safe, team: p.team } : null; p.hands = false; /* تخرج من يدي الحارس: لا يحق لخصم أن يعترضها فوراً */
@@ -60,6 +63,7 @@ extend(class {
     const b = this.ball, p = b.owner, px = b.x, pz = b.z;
     if (p.an === AN.hold) { const X = PL - CFG.keeper.inside; /* الكرة في يديه لا تعبر خط المرمى، ولو دفعه أحد أو أمسكها واقفاً عليه: يخطو إلى الملعب */
       if (Math.abs(p.x) > X) { const s = Math.sign(p.x); if (p.vx * s > 0) p.vx = 0; p.x -= s * Math.min(Math.abs(p.x) - X, 2.4 * h); }
+      if (p.rel && p.mv > 3) { const R = p.rel, e = angd(R.dir, p.rot); p.rot += clamp(e, -9 * h, 9 * h); const [fw, y, sd] = handPath(p.mv, 1 - Math.max(0, R.t) / HIT[p.mv + 3]), S = Math.sin(p.rot), C = Math.cos(p.rot), k = p.side < 0 ? 1 : -1; b.x = clamp(p.x + S * fw + C * sd * k, .2 - PL, PL - .2); b.z = p.z + C * fw - S * sd * k; b.y = y; b.vx = p.vx; b.vz = p.vz; b.vy = 0; if ((R.t -= h) <= 0) { p.rel = null; R.fn(); } return; }
       const f = p.grab ? Math.min(1, (p.grab.t += h) / CFG.keeper.gather) : 1, g = f * f * (3 - 2 * f); /* يسحبها من حيث أمسكها إلى صدره، ولا تقفز */ const ly = p.mv === 3 ? 1 - smooth01((p.at - .7) / .6) : 0, sd = -.52 * ly * (p.side > 0 ? -1 : 1), fw = .34 + .02 * ly; b.x = p.x + Math.sin(p.rot) * fw + Math.cos(p.rot) * sd; b.z = p.z + Math.cos(p.rot) * fw - Math.sin(p.rot) * sd; b.y = p.mv === 3 ? .3 + .82 * smooth01((p.at - .7) / .6) : p.mv === 1 ? .3 + .82 * smooth01((p.at - .5) / .75) : p.mv === 2 ? 1.95 - .83 * smooth01(p.at / .6) : 1.12; if (f < 1) { b.x += p.grab.x * (1 - g); b.y += p.grab.y * (1 - g); b.z += p.grab.z * (1 - g); } else p.grab = null; b.x = clamp(b.x, .2 - PL, PL - .2); b.vx = p.vx; b.vz = p.vz; b.vy = 0; return; }
     if (!p.i && this.inBox(p, p.team) && !p.feet) { this.hold(p); return; }
     if (p.nextSkill && p.an === AN.spin && p.at >= COMBO.at * SLEN[p.mv]) { const n = p.nextSkill; p.nextSkill = null; this.skill(p, n.x, n.z, n.mod); if (b.owner !== p) return; }

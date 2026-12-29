@@ -18,7 +18,7 @@ extend(class {
     if (['pass', 'through', 'lob', 'shoot'].includes(a)) u.buf = { a, pow, mod, t: .9 };
   }
   exec(p, a, pow, mod = '') {
-    if (p.wind) return; const I = this.U[p.team].inp;
+    if (p.wind || p.rel && p.an === AN.hold) return; const I = this.U[p.team].inp;
     let { x, z, mag } = I; if (mag < .25) { x = Math.sin(this.state === 'set' ? this.sp.aim : p.rot); z = Math.cos(this.state === 'set' ? this.sp.aim : p.rot); }
     const l = hyp(x, z) || 1; x /= l; z /= l;
     const set = this.state === 'set' ? this.sp.type : '';
@@ -46,7 +46,7 @@ extend(class {
   }
   drive(p, h) {
     const b = this.ball, I = this.U[p.team].inp, mine = b.owner === p, top = this.top(p), R = TUNE.sprint; p.spr = clamp((p.spr || 0) + (I.sprint && I.mag > .15 ? h / R.up : -h / R.down), 0, 1); let sp = (R.jog + (top - R.jog) * p.spr * (2 - p.spr)) * (mine ? .94 : 1) * Math.min(1, .35 + I.mag * .75); if (p.dash > 0) sp = top * TUNE.dash.v; const auto = AST(this.U[p.team].help).press;
-    if (p.an === AN.hold) { p.holdT += h; p.ws = 0; if (I.mag > .25) p.rot += clamp(angd(Math.atan2(I.x, I.z), p.rot), -6 * h, 6 * h); if (p.holdT > 5) this.keepThrow(p); return; }
+    if (p.an === AN.hold) { if (p.rel) { p.ws = 0; return; } p.holdT += h; p.ws = 0; if (I.mag > .25) p.rot += clamp(angd(Math.atan2(I.x, I.z), p.rot), -6 * h, 6 * h); if (p.holdT > 5) this.keepThrow(p); return; }
     if (mine) {
       p.keep = 0; if (p.boost > 0) sp = Math.max(sp, top * 1.12); if (I.mag > .15) this.setv(p, I.x, I.z, sp); else if (p.boost > 0 || p.dash > 0) this.setv(p, Math.sin(p.rot), Math.cos(p.rot), sp); else { p.ws = 0; const [o, d] = this.near(p.x, p.z, this.act(1 - p.team)); p.shield = 0; if (o && d < 2.3 && !p.an && !p.wind) { p.shield = .1; this.shield(p, o, d); } } return; /* ترك العصا وخصم قريب: يحمي الكرة بجسمه */
     }
@@ -64,7 +64,7 @@ extend(class {
   }
   strike(p, mv, ang, fn, dir = ang ?? p.rot, far = 0) {
     let ft = this.state === 'play' ? this.footFor(p, dir) : p.foot; const sty = p.sty = mv === 0 && far ? this.passStyle(p, dir, far, ft) : ''; if (sty === 'out') { ft = p.foot; p.weak = false; } mv = { heel: 3, out: 4, drive: 5, dink: 2 }[sty] ?? mv; if (this.state !== 'play') p.weak = false;
-    if (this.state !== 'play' || p.an === AN.hold) { p.side = ft; if (this.state === 'set' && this.sp.taker === p) this.runUp(mv, fn, dir); else fn(); return; } if (p.wind) return;
+    if (this.state !== 'play' || p.an === AN.hold) { p.side = ft; if (this.state === 'set' && this.sp.taker === p) this.runUp(mv, fn, dir); else if (p.an === AN.hold) this.release(p, mv === 2 ? 9 : 7, dir, fn); else fn(); return; } if (p.wind) return;
     /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */ const T = CFG.ball.pass.turn; let d = [.07, .13, .11, .08, .06, .09][mv] + (p.i && sty !== 'heel' ? clamp((Math.abs(angd(dir, p.rot)) - T.free) * T.wait, 0, T.max) : 0); this.anim(p, AN.kick, ft); p.mv = mv; if (p.roll && this.ball.owner === p) d += clamp((hyp(this.ball.x - p.x, this.ball.z - p.z) - T.near) * T.step, 0, T.stepMax) * (mv === 2 ? 1.5 : 1); /* الكرة أمامه بخطوة: يصل إليها ثم يضرب */ p.at = HIT[mv] - d; p.wind = { t: d, fn }; if (sty !== 'heel' && sty !== 'out' && (ang !== null || Math.abs(angd(dir, p.rot)) > T.free)) { p.face = dir; p.faceT = d + .2; }
   }
   windUp(p, h) {

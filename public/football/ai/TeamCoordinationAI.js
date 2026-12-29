@@ -23,7 +23,7 @@ extend(class {
   space(p, pts, c, foes, plan, s, line, near) {
     let bx = p.tx * s, bz = p.tz, bv = -99; const n = pts.length + (p.role === near ? 1 : 0);
     for (let i = 0; i < n; i++) {
-      const cur = i === pts.length, qx = cur ? p.tx * s : pts[i][0], qz = cur ? p.tz : pts[i][1], lx = Math.min(qx, line - .6), z = clamp(qz, -PW + 1.5, PW - 1.5), x = lx * s, d = hyp(x - c.x, z - c.z); let v = Math.min(7, this.near(x, z, foes)[1]) * .5 + clamp(this.lane(c.x, c.z, x, z, foes), -1, 2.6) * .9 - (cur ? 0 : pts[i][2] || 0) - hyp(x - p.x, z - p.z) * .07 + lx * .012;
+      const cur = i === pts.length, qx = cur ? p.tx * s : pts[i][0], qz = cur ? p.tz : pts[i][1], lx = Math.min(qx, line - .6), z = clamp(qz, -PW + 1.5, PW - 1.5), x = lx * s, d = hyp(x - c.x, z - c.z); const S = CFG.team.support, tight = near === 'sup' || near === 'back', open = this.near(x, z, foes)[1], ln = this.lane(c.x, c.z, x, z, foes); let v = tight ? Math.min(S.free, open) * S.open + Math.min(4, Math.max(0, open - S.free)) * .2 + clamp(ln, -1, S.clear) * S.lane : Math.min(7, open) * .5 + clamp(ln, -1, 2.6) * .9; if (tight && p.ln === 'fw' && Math.abs(p.base[1]) > .55) v -= Math.max(0, S.wide - Math.abs(z)) * .07; /* الجناح يساند من جهته ولا يترك الخط */ v += lx * .012 - (cur ? 0 : pts[i][2] || 0) - hyp(x - p.x, z - p.z) * (tight ? .1 : .07);
       for (const m of plan) { const e = hyp(m.tx - x, m.tz - z); if (e < 10) v -= (10 - e) * .42; } if (d < 6) v -= (6 - d) * .6; if (cur) v += .75; if (v > bv) { bv = v; bx = lx; bz = z; }
     } return [bx, bz];
   }

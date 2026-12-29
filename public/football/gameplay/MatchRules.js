@@ -26,15 +26,20 @@ extend(class {
     /* بطاقة تأجلت لأن اللعب استمر: تُرفع عند أول توقف */
     this.adv = null; const L = this.late && !(info && info.card) && this.late.shift(); if (L) info = { ...info, card: L.card, p: L.p, late: true }; const D = CFG.rules.lost; this.lost += (info && info.card ? D.card : 0) + (type === 'pen' ? D.pen : info && info.foul ? D.foul : 0);
     const dg = hyp(PL * this.dir[team] - x, z), hurt = this.pl.some(p => p.hurt === 2 && !p.off && this.queue[p.team].some(q => q.slot === p.i)), quick = !hurt && !(info && info.card) && this.near(x, z, type === 'goalkick' ? [this.gkOf(team)] : this.field(team))[1] < CFG.rules.quick.near && (type === 'throw' || type === 'goalkick' || type === 'freekick' && dg > CFG.rules.quick.far);
-    this.pend = { type, team, x, z, card: info && info.card, p: info && info.p, quick, hurt, want: false }; this.setState('dead'); this.free(); this.ball.target = null; this.cut = false;
+    this.pend = { type, team, x, z, card: info && info.card, p: info && info.p, quick, hurt, want: false }; this.setState('dead'); this.free(); this.ball.target = null; this.cut = false; this.feelings(type, team, info);
     if (quick && !this.hum(team)) { const Q = CFG.rules.quick, K = this.plan(team); this.pend.want = Math.random() < Q.ai + (K.counter ? Q.counter : 0) + K.mind * Q.mind; }
     this.on('dead', { type, team, info, quick });
+  }
+  /* من ضيّع الفرصة يضع يديه على رأسه ويصفق له أقرب زميل، ومن احتُسب عليه خطأ أو تسلل يحتج أحياناً */
+  feelings(type, team, info) {
+    const L = this.pend.re = [], S = this.shotBy; if (info && (info.foul || info.offside) && !info.card) { const q = info.p || this.ball.last; if (q && Math.random() < .55) L.push([q, 2, .35]); }
+    else if (S && this.t - S.t < 3 && (type === 'goalkick' || type === 'corner')) { L.push([S.p, 1, .12]); const m = this.near(S.p.x, S.p.z, this.field(S.p.team), S.p)[0]; if (m) L.push([m, 3, .45]); if (S.saved || S.on) { const g = this.near(PL * -this.dir[1 - S.p.team], 0, this.field(1 - S.p.team))[0]; if (g) L.push([g, 3, .5]); } }
   }
   /* التنفيذ السريع: أقرب لاعب يجري إلى مكان الكرة ويلعبها فوراً، والبقية يكملون من أماكنهم بلا ترتيب ولا حائط */
   hurry(h) {
     const P = this.pend, Q = CFG.rules.quick, L = P.type === 'goalkick' ? [this.gkOf(P.team)] : this.field(P.team); if (!P.want || this.st < Q.min) return false; let [p, d] = P.by ? [P.by, hyp(P.by.x - P.x, P.by.z - P.z)] : this.near(P.x, P.z, L); if (!p || p.off || d > Q.near || p.stun > .4) { P.want = false; return false; }
     P.by = p; if (d > Q.at) { this.go(p, P.x, P.z, this.top(p), .3); return true; }
-    const s = this.dir[P.team], thr = P.type === 'throw'; this.resetBall(P.x, P.z); this.ball.lastTeam = P.team; this.ref.an = 0; for (const q of this.pl) { q.tk = null; q.wind = null; q.nextSkill = null; if (q.an === AN.slide || q.an === AN.kick || q.an === AN.spin) q.an = 0; }
+    const s = this.dir[P.team], thr = P.type === 'throw'; this.resetBall(P.x, P.z); this.ball.lastTeam = P.team; this.ref.an = 0; for (const q of this.pl) { q.tk = null; q.wind = null; q.nextSkill = null; if (q.an === AN.slide || q.an === AN.kick || q.an === AN.spin || q.an === AN.sad) q.an = 0; }
     this.place(p, thr ? P.x : P.x - s * .9, thr ? Math.sign(P.z) * 34.25 : P.z); this.beginSet(P.type, P.team, p); this.sp.quick = true; this.sp.wait = Q.wait; this.on('quick', p); return true;
   }
   /* البطاقة: الحكم أمام المخالف يرفعها */
@@ -150,7 +155,7 @@ extend(class {
         } else if (g.og || d > 45) p.ws = 0;
         else { this.go(p, g.p.x - s * 1.5 + Math.sin(p.id * 1.9) * 1.7, g.p.z + Math.cos(p.id * 1.9) * 1.7, 6.6, .9); if (T > .5 + (p.id % 5) * .13 && (p.an !== AN.party || p.mv === 2 && d < 3 && p.sp < 1.5)) { this.anim(p, AN.party); p.mv = d > 3 ? 2 : p.id % 3 ? 0 : 5; if (d < 3) { p.face = Math.atan2(g.p.x - p.x, g.p.z - p.z); p.faceT = 2; } } }
       }
-      else { p.ws = 0; if (p.team !== g.team && this.st > .8 && p.an === 0) this.anim(p, AN.sad); } this.move(p, h); }
+      else { p.ws = 0; if (p.team !== g.team && this.st > .8 && p.an === 0) { this.anim(p, AN.sad); if (this.st < 1.4 && p.id % 3 === 0) p.mv = 1; } } this.move(p, h); }
     if (this.st > 4.2) { this.setState('goaldone'); b.inNet = false; this.on('goalDone', g); }
   }
   afterGoal() { this.ball.inNet = false; if (this.t >= this.len + this.extra) this.endHalf(); else this.kickoff(1 - this.gl.team); }
@@ -218,7 +223,7 @@ extend(class {
     } });
     if (!out && P.t > 2.2) out = 'miss'; if (!out) { if (!P.so && P.t > .3 && b.vx * s < 0) { P.ph = 'done'; this.penOpen(); } return; }
     P.res = out; P.ph = 'done'; P.t = 0; if (out === 'save') { this.stats[gk.team].save++; this.on('save', gk); }
-    if (P.so) { if (out === 'goal') { b.inNet = true; } this.pens.r[P.team].push(out === 'goal' ? 1 : 0); this.pens.n[P.team]++; this.on('penRes', { out, team: P.team }); this.anim(P.k, out === 'goal' ? AN.party : AN.sad); }
+    if (P.so) { if (out === 'goal') { b.inNet = true; } this.pens.r[P.team].push(out === 'goal' ? 1 : 0); this.pens.n[P.team]++; this.on('penRes', { out, team: P.team }); this.anim(P.k, out === 'goal' ? AN.party : AN.sad); if (out !== 'goal') P.k.mv = 1; }
     else if (out === 'goal') { b.last = P.k; this.state = 'play'; this.goal(s); } else { b.kind = 'loose'; this.penOpen(); if (out === 'miss') this.lines(); }
   }
   penOpen() { this.ball.kind = 'loose'; this.ball.flags = null; this.ball.passBy = null; this.setState('play'); this.pen.k.cd = .4; this.path = this.predict(); this.tick = 0; }

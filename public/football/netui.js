@@ -1,5 +1,5 @@
 /* شاشات اللعب أونلاين */
-let nState = 'idle', nMsg = '', nTop = null, nCode = '', nOver = null, online = false; const NERR = { version: 'حدّث اللعبة لتلعب أونلاين', code: 'لا توجد غرفة بهذا الرمز', name: 'اختر اسماً من حرفين إلى 16 حرفاً', elsewhere: 'فُتح حسابك على جهاز آخر', banned: 'هذا الحساب موقوف', server: 'حدث خطأ في الخادم. حاول بعد قليل', login: 'تعذر الدخول إلى حسابك القديم. افتح الأونلاين مرة أخرى لإنشاء حساب جديد', key: 'تعذر الدخول. أعد تشغيل اللعبة' };
+let nRe = '', nState = 'idle', nMsg = '', nTop = null, nCode = '', nOver = null, online = false; const NERR = { version: 'حدّث اللعبة لتلعب أونلاين', code: 'لا توجد غرفة بهذا الرمز', name: 'اختر اسماً من حرفين إلى 16 حرفاً', elsewhere: 'فُتح حسابك على جهاز آخر', banned: 'هذا الحساب موقوف', server: 'حدث خطأ في الخادم. حاول بعد قليل', login: 'تعذر الدخول إلى حسابك القديم. افتح الأونلاين مرة أخرى لإنشاء حساب جديد', key: 'تعذر الدخول. أعد تشغيل اللعبة' };
 PANELS.push('online', 'ranks');
 const net = new Net((t, d) => {
   const draw = () => { if (view === 'online' || view === 'ranks') refresh(); };
@@ -7,13 +7,15 @@ const net = new Net((t, d) => {
   else if (t === 'club') { if (!club && okClub(d.club)) { club = d.club; saveClub(); } }
   else if (t === 'wait') { nState = 'wait'; draw(); } else if (t === 'code') { nState = 'code'; nCode = d.code; draw(); } else if (t === 'top') { nTop = d; draw(); }
   else if (t === 'err') { nMsg = NERR[d.e] || 'خطأ'; if (nState === 'wait') nState = 'ready'; draw(); }
+  else if (t === 'ping') { const q = d + (net.g ? net.g.jit * 2 : 0), e = $('lag'); e.hidden = !online || !m?.online; e.dataset.q = q < 130 ? 3 : q < 230 ? 2 : 1; e.lastChild.textContent = d; }
+  else if (t === 'weak') toast('الاتصال ضعيف…', 1500, 'yel'); else if (t === 're') { nRe = d.s; if (view === 'end') show('end'); if (d.s === 'ask') toast('الخصم يريد مباراة أخرى', 2600); }
   else if (t === 'retry') { if (net.g) toast('انقطع الاتصال. جارٍ العودة…', 4000, 'yel'); else { nState = 'conn'; draw(); } }
   else if (t === 'lost') { nState = 'lost'; if (online) { online = false; net.g = null; menu(); show('online'); } else draw(); }
   else if (t === 'start') startOnline(d); else if (t === 'opp') { toast(d.away ? `انقطع الخصم. ننتظره ${d.secs} ثانية` : 'عاد الخصم', 2600); }
-  else if (t === 'over') { nOver = d; m.score = d.score; m.stats = d.stats; const w = d.win; Object.defineProperty(m, 'winner', { get: () => w, configurable: true }); m.state = 'end'; if (rep) endReplay(); if (club && d.reason !== 'void') { club.coins += w === 0 ? 300 : w < 0 ? 170 : 90; saveClub(); } score(); onEvent('end'); }
+  else if (t === 'over') { nOver = d; nRe = ''; $('lag').hidden = true; m.score = d.score; m.stats = d.stats; const w = d.win; Object.defineProperty(m, 'winner', { get: () => w, configurable: true }); m.state = 'end'; if (rep) endReplay(); if (club && d.reason !== 'void') { club.coins += w === 0 ? 300 : w < 0 ? 170 : 90; saveClub(); } score(); onEvent('end'); }
 });
 function startOnline(d) {
-  const back = online && m?.online; nState = 'ready'; online = true; nOver = null; career = ''; cupGame = false; const go = () => {
+  const back = online && m?.online && !nOver; nState = 'ready'; online = true; nOver = null; career = ''; cupGame = false; const go = () => {
     const ta = TEAMS[d.me.team], tb = { ...TEAMS[d.opp.team] }; begin({ ...ta }, tb, { half: d.half, forms: [d.me.form, d.opp.form], tac: [d.me.tac], coach: false, two: false, env: d.env }, () => {
       net.bind(m); for (const g of d.goals) { const q = openEv(g, m, d.side); m.goals.push(q); m.gl = q; } for (const s of d.subs) net.doSub(m, d.side ? 1 - s.team : s.team, s.slot, s.k); if (d.subs.length) squad.dress(m, true); toast(back ? 'عدت إلى المباراة' : `ضد ${d.opp.name} (${d.opp.elo})`, 2600); $('nb').textContent = d.opp.name; }); }; go();
 }
@@ -27,6 +29,7 @@ const nName = () => { const n = $('nname')?.value.trim(); if (n && net.me && n !
 Object.assign(A, {
   online: () => { nMsg = ''; if (nState === 'lost' || nState === 'off') nState = 'idle'; show('online'); net.open(); }, nRetry: () => { nState = 'idle'; net.tries = 0; net.close(); net.open(); refresh(); }, nHome: () => { if (nState === 'wait' || nState === 'code') net.send({ t: 'cancel' }); nState = 'idle'; net.close(); show('home'); },
   nFind: () => { nName(); nMsg = ''; net.send({ t: 'find', want: wantOf() }); }, nRoom: () => { nName(); nMsg = ''; net.send({ t: 'room', want: wantOf() }); }, nJoin: () => { nName(); const c = $('ncode').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); if (!/^\d{5}$/.test(c)) { nMsg = 'الرمز خمسة أرقام'; refresh(); return; } nMsg = ''; net.send({ t: 'join', code: c, want: wantOf() }); },
-  nCancel: () => { net.send({ t: 'cancel' }); nState = 'ready'; refresh(); }, nTop: () => { nTop = null; show('ranks'); net.send({ t: 'top' }); }, nNext: () => { online = false; net.g = null; menu(); show('online'); }, nQuit: () => { net.send({ t: 'quit' }); show(''); },
+  nCancel: () => { net.send({ t: 'cancel' }); nState = 'ready'; refresh(); }, nTop: () => { nTop = null; show('ranks'); net.send({ t: 'top' }); }, nRe: () => { net.send({ t: 're' }); }, nNext: () => { net.send({ t: 'cancel' }); online = false; net.g = null; menu(); show('online'); }, nQuit: () => { net.send({ t: 'quit' }); show(''); },
 });
 const overV = () => { const o = nOver; if (!online || !o) return ''; const d = o.elo[1] - o.elo[0]; return `<div class="aw"><p>${o.reason === 'left' || o.reason === 'quit' ? (o.win === 0 ? 'انسحب الخصم. ' : 'خسارة بالانسحاب. ') : ''}${o.ranked ? `نقاط الترتيب: ${o.elo[1]} <bdi dir="ltr">(${d >= 0 ? '+' : ''}${d})</bdi>` : 'مباراة ودية: لا تغيّر نقاط الترتيب'}</p></div>`; };
+const reV = () => !nOver || nOver.reason === 'left' || nOver.reason === 'void' || nRe === 'gone' ? (nRe === 'gone' ? '<p>غادر الخصم</p>' : '') : nRe === 'wait' ? '<p>ننتظر موافقة الخصم…</p>' : `<button class="cta alt" data-a="nRe">${nRe === 'ask' ? 'الخصم ينتظرك: وافق' : 'مباراة أخرى معه'}</button>`;

@@ -6,5 +6,5 @@
   "out": { "k": 0.13, "min": 0.7, "max": 9, "shot": 38, "near": 0.9, "slope": 0.035 },
   "back": { "over": 2.1, "line": 0.35, "v": 0.85 }, "sweep": { "margin": 0.3, "far": 17, "bold": 6 },
   "reflex": { "far": 14, "t": 0.36, "base": 0.3, "rea": 1.4, "gk": 1.1, "wide": 1.75 },
-  "cross": { "margin": 0.3 }, "hold": [1.1, 2.2], "grip": { "v": 13, "k": 0.055, "fly": 0.7 }, "parry": { "p": 0.85, "v": 15, "keep": 0.36, "up": 9 }, "inside": 0.55, "gather": 0.16, "safe": 0.45
+  "cross": { "margin": 0.3 }, "throw": 34, "hold": [1.1, 2.2], "grip": { "v": 13, "k": 0.055, "fly": 0.7 }, "parry": { "p": 0.85, "v": 15, "keep": 0.36, "up": 9 }, "inside": 0.55, "gather": 0.16, "safe": 0.45
 }
