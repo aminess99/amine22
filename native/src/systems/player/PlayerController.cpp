@@ -1,0 +1,450 @@
+/* مولّد من gameplay/PlayerController.js بأداة native/jsc: لا تعدّله هنا */
+#include "../game.h"
+namespace g {
+/* أوامر المستخدم وحركة لاعبه*/
+void Match::cmd(Str a, Num pow, Num t, Str mod) {
+  if (isU(pow)) pow = .4;
+  if (isU(t)) t = this->human;
+  if (isU(mod)) mod = sE;
+  ground(this->cfg->wet);
+  if ((t < 0.) || !tr(this->hum(t))) { return; }
+  Ref<Mine> u = this->U[t];
+  if (this->state == s_pen) {
+    this->penCmd(a, pow, t, mod);
+    return;
+  }
+  Ref<Ent> p = u->ctl;
+  Ref<Ent> b = this->ball;
+  if (!tr(p)) { return; }
+  Bool mine = Bool(((b->owner == p) && (this->state == s_play)) || ((this->state == s_set) && (this->sp->taker == p)));
+  if (a == s_quick) {
+    if (((this->state == s_dead) && tr(this->pend->quick)) && (this->pend->team == t)) { this->pend->want = Bool(true); }
+    return;
+  }
+  if (a == s_dash) {
+    if (this->state == s_play) { this->dash(p); }
+    return;
+  }
+  if (tr(mine)) {
+    this->exec(p, a, pow, mod);
+    return;
+  }
+  if (this->state != s_play) { return; }
+  if (a == s_switch) {
+    this->switchCtl(Bool(true), t);
+    return;
+  }
+  if (((a == s_slide) && !tr(({
+         auto _1 = b->owner;
+         isU(_1) ? und<Num>() : _1->i;
+       }))) &&
+      tr(b->owner)) {
+    return;
+  }
+  if (a == s_slide) {
+    if ((b->lastTeam != t) || (tr(b->owner) && (b->owner->team != t))) { this->slide(p); }
+    return;
+  } /* كرة حرة أو عالية قرب مرمانا: «تدخل» يبعدها من أول لمسة */
+  if ((a == s_clear) || ((((a == s_tackle) && !tr(b->owner)) && (b->x * this->dir[t] < -22.)) && (hypot_(b->x - p->x, b->z - p->z) < 8.))) {
+    if (!tr(b->owner)) {
+      u->buf = ({
+        auto _o2 = mk<Buf>();
+        _o2->a = s_clear;
+        _o2->pow = pow;
+        _o2->mod = mod;
+        _o2->t = .9;
+        _o2;
+      });
+    }
+    return;
+  }
+  if (a == s_tackle) {
+    if ((b->lastTeam != t) || (tr(b->owner) && (b->owner->team != t))) { this->tackle(p); }
+    return;
+  }
+  if (tr(Arr<Str>({s_pass, s_through, s_lob, s_shoot}).includes(a))) {
+    u->buf = ({
+      auto _o3 = mk<Buf>();
+      _o3->a = a;
+      _o3->pow = pow;
+      _o3->mod = mod;
+      _o3->t = .9;
+      _o3;
+    });
+  }
+}
+void Match::exec(Ref<Ent> p, Str a, Num pow, Str mod) {
+  if (isU(mod)) mod = sE;
+  if (tr(p->wind) || (tr(p->rel) && (p->an == 7.))) { return; }
+  Ref<Inp> I_ = this->U[p->team]->inp;
+  Num x = I_->x;
+  Num z = I_->z;
+  Num mag = I_->mag;
+  if (mag < .25) {
+    x = sin_(((this->state == s_set) ? this->sp->aim : p->rot));
+    z = cos_(((this->state == s_set) ? this->sp->aim : p->rot));
+  }
+  Num l = ({
+    Num _4 = hypot_(x, z);
+    tr(_4) ? _4 : 1.;
+  });
+  x /= l;
+  z /= l;
+  Str set = ((this->state == s_set) ? this->sp->type : sE);
+  if (a == s_shoot) {
+    Num far = hypot_(PL * this->dir[p->team] - this->ball->x, this->ball->z);
+    if ((set == s_throw) || (set == s_kickoff)) {
+      this->pass(p, x, z, pow, s_pass, und<Str>());
+    } else if (((set == s_goalkick) || (p->an == 7.)) || (far > 42.)) {
+      this->strike(
+          p, 2., atan2_(x, z),
+          [=, this]() mutable -> Num {
+            this->pass(p, x, z, .9, s_lob, und<Str>());
+            return und<Num>();
+          },
+          atan2_(x, z), und<Num>());
+    } else {
+      Ref<Ent> b = this->ball;
+      Num s = this->dir[p->team];
+      Num az = ((I_->mag > .25) ? z : und<Num>());
+      Bool man = Bool(((this->U[p->team]->help == 2.) && !isU(az)) && (x * s > .12));
+      Num aim =
+          (tr(man) ? clamp(b->z + z / (x * s) * (PL - b->x * s), -11., 11.) : und<Num>()); /* يدوي: الكرة تذهب حيث تشير العصا، ولو خارج المرمى */
+      this->strike(
+          p, 1., und<Num>(),
+          [=, this]() mutable -> Num {
+            this->shoot(p, pow, az, und<Str>(), mod, aim);
+            return und<Num>();
+          },
+          atan2_(PL * s - b->x, ({
+                                  Num _5 = aim;
+                                  isU(_5) ? (tr(az) ? sign_(az) * 2.6 : 0.) : _5;
+                                }) - b->z),
+          und<Num>());
+      if ((mod == s_power) && tr(p->wind)) { p->wind->t += TUNE->shots[s_power]->wind; }
+    }
+  } else if (a == s_clear) {
+    if ((p->an == 7.) || tr(set)) {
+      this->strike(
+          p, 2., und<Num>(),
+          [=, this]() mutable -> Num {
+            this->pass(p, x, z, .9, s_lob, und<Str>());
+            return und<Num>();
+          },
+          atan2_(x, z), und<Num>());
+    } else {
+      Num s = this->dir[p->team];
+      if (I_->mag < .25) {
+        x = s;
+        z = sign_(({
+              Num _6 = p->z;
+              tr(_6) ? _6 : 1.;
+            })) *
+            .45;
+      }
+      this->strike(
+          p, ((this->pressure(p) < CFG->ball->clear->near) ? 15. : 2.), und<Num>(),
+          [=, this]() mutable -> Num {
+            this->clear(p, x, z, und<Bool>());
+            return und<Num>();
+          },
+          atan2_(x, z), und<Num>());
+    }
+  } else if (a == s_skill) {
+    this->skill(p, x, z, mod);
+  } else if (((a == s_pass) || (a == s_through)) || (a == s_lob)) {
+    this->strike(
+        p, ((a == s_lob) ? 2. : 0.), und<Num>(),
+        [=, this]() mutable -> Num {
+          this->pass(p, x, z, pow, a, mod);
+          return und<Num>();
+        },
+        atan2_(x, z), ((((a == s_pass) && !tr(mod)) && !tr(set)) ? 9. + pow * 24. : 0.));
+  }
+}
+/* اندفاع: قفزة سرعة قصيرة. بالكرة تبتعد عن القدم فيسهل قطعها، وتكلف من اللياقة*/
+Bool Match::dash(Ref<Ent> p) {
+  Ref<Dash> D = TUNE->dash;
+  if ((((((((p->hurt == 2.) || (p->dashCd > 0.)) || (p->stun > 0.)) || (p->stam < D->min)) || (p->an == 2.)) || (p->an == 9.)) || (p->an == 7.)) ||
+      tr(p->wind)) {
+    return Bool(false);
+  }
+  p->dash = D->t;
+  p->dashCd = D->cd;
+  p->stam = max_(.25, p->stam - D->stam);
+  p->fit = max_(.35, p->fit - D->stam * .12);
+  Ref<Inp> I_ = this->U[p->team]->inp;
+  Num a = ((I_->mag > .25) ? atan2_(I_->x, I_->z) : p->rot);
+  Num v = max_(p->sp, 3.);
+  if (fabs(angd(a, p->rot)) < 1.2) {
+    p->vx = sin_(a) * v;
+    p->vz = cos_(a) * v;
+  }
+  this->on(s_dash, ({
+             auto _7 = mk<Ev>();
+             _7->e_dash = p;
+             _7;
+           }));
+  return Bool(true);
+}
+void Match::userMove(Ref<Ent> p, Num h) {
+  Num x = p->wx * p->ws;
+  Num z = p->wz * p->ws;
+  p->look = Bool(false);
+  this->drive(p, h);
+  if (p->hand > 0.) {
+    Num k = 1. - p->hand / TUNE->hand;
+    Num X = x + (p->wx * p->ws - x) * k;
+    Num Z = z + (p->wz * p->ws - z) * k;
+    p->hand -= h;
+    if (this->ball->owner != p) { this->setv(p, X, Z, hypot_(X, Z)); }
+  }
+}
+void Match::drive(Ref<Ent> p, Num h) {
+  Ref<Ent> b = this->ball;
+  Ref<Inp> I_ = this->U[p->team]->inp;
+  Bool mine = Bool(b->owner == p);
+  Num top = this->top(p);
+  Ref<Sprint> R = TUNE->sprint;
+  p->spr = clamp(({
+                   Num _8 = p->spr;
+                   tr(_8) ? _8 : 0.;
+                 }) + ((tr(I_->sprint) && (I_->mag > .15)) ? h / R->up : -h / R->down),
+                 0., 1.);
+  Num sp = (R->jog + (top - R->jog) * p->spr * (2. - p->spr)) * (tr(mine) ? .94 : 1.) * min_(1., .35 + I_->mag * .75);
+  if (p->dash > 0.) { sp = top * TUNE->dash->v; }
+  Num auto_ = AST(this->U[p->team]->help)->press;
+  if (p->an == 7.) {
+    if (tr(p->rel)) {
+      p->ws = 0.;
+      return;
+    }
+    p->holdT += h;
+    p->ws = 0.;
+    if (I_->mag > .25) { p->rot += clamp(angd(atan2_(I_->x, I_->z), p->rot), -6. * h, 6. * h); }
+    if (p->holdT > 5.) { this->keepThrow(p); }
+    return;
+  }
+  if (tr(mine)) {
+    p->keep = 0.;
+    if (p->boost > 0.) { sp = max_(sp, top * 1.12); }
+    if (I_->mag > .15) {
+      this->setv(p, I_->x, I_->z, sp);
+    } else if ((p->boost > 0.) || (p->dash > 0.)) {
+      this->setv(p, sin_(p->rot), cos_(p->rot), sp);
+    } else {
+      p->ws = 0.;
+      auto _9 = this->near(p->x, p->z, this->act(1. - p->team), und<Ref<Ent>>());
+      Ref<Ent> o = _9->_0;
+      Num d = _9->_1;
+      p->shield = 0.;
+      if (((tr(o) && (d < 2.3)) && !tr(p->an)) && !tr(p->wind)) {
+        p->shield = .1;
+        this->shield(p, o, d);
+      }
+    }
+    return;
+  } /* ترك العصا وخصم قريب: يحمي الكرة بجسمه */
+  if (tr(b->owner) && (b->owner->team != p->team)) {
+    Ref<Ent> o = b->owner;
+    Num od = hypot_(o->x - p->x, o->z - p->z);
+    Bool idle = Bool(((I_->mag < .15) && !tr(I_->press)) && (o->an != 7.));
+    if (((o->an == 7.) && !tr(I_->jock)) && (I_->mag < .15)) {
+      p->ws = 0.;
+      return;
+    }
+    if (tr(p->tk)) {
+      this->setv(p, o->x - p->x, o->z - p->z, top * .8);
+      return;
+    }
+    if (tr(I_->jock) || ((tr(idle) && (auto_ == 1.)) && (od < 9.))) {
+      this->contain(p, o, I_, top);
+      return;
+    }
+    if (tr(I_->press) || ((tr(idle) && (auto_ == 2.)) && (od < 14.))) {
+      Num s = this->dir[p->team];
+      Num gx = -PL * s;
+      Num d = ({
+        Num _10 = hypot_(gx - o->x, o->z);
+        tr(_10) ? _10 : 1.;
+      });
+      Num dd = hypot_(o->x - p->x, o->z - p->z);
+      Num k = ((dd > 3.) ? 1.6 : 0.);
+      this->setv(p, o->x + o->vx * .3 + (gx - o->x) / d * k + I_->x * .6 - p->x, o->z + o->vz * .3 - o->z / d * k + I_->z * .6 - p->z,
+                 top * ((tr(I_->sprint) || (dd > 4.)) ? 1. : .9));
+    } else if (I_->mag > .15) {
+      this->setv(p, I_->x, I_->z, sp);
+    } else if (p->dash > 0.) {
+      this->setv(p, sin_(p->rot), cos_(p->rot), sp);
+    } else {
+      p->ws = 0.;
+    }
+    return;
+  }
+  Ref<Ent> q = this->meet(p);
+  Num dx = q->x - p->x;
+  Num dz = q->z - p->z;
+  Num d = ({
+    Num _11 = hypot_(dx, dz);
+    tr(_11) ? _11 : 1.;
+  });
+  Bool tgt = Bool(b->target == p);
+  if (((b->lastTeam == p->team) && !tr(tgt)) && tr(b->target)) {
+    if (I_->mag > .15) {
+      this->setv(p, I_->x, I_->z, sp);
+    } else {
+      p->ws = 0.;
+    }
+    return;
+  }
+  if (I_->mag < .15) {
+    if (d > .2) {
+      this->go(p, q->x, q->z, top, .15);
+    } else {
+      p->ws = 0.;
+    }
+    return;
+  }
+  Num dot = (I_->x * dx + I_->z * dz) / d / ({
+              Num _12 = hypot_(I_->x, I_->z);
+              tr(_12) ? _12 : 1.;
+            });
+  Num k = (tr(tgt) ? ((dot > -.5) ? .8 : .3) : ((dot > .3) ? .7 : 0.));
+  this->setv(p, dx / d * k + I_->x * (1. - k), dz / d * k + I_->z * (1. - k), ((k > .6) ? max_(sp, min_(top, d * 3. + 2.)) : sp));
+}
+void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far) {
+  if (isU(dir))
+    dir = ({
+      Num _13 = ang;
+      isU(_13) ? p->rot : _13;
+    });
+  if (isU(far)) far = 0.;
+  Num ft = ((this->state == s_play) ? this->footFor(p, dir) : p->foot);
+  Str sty = (p->sty = (((mv == 0.) && tr(far)) ? this->passStyle(p, dir, far, ft) : sE));
+  if (sty == s_out) {
+    ft = p->foot;
+    p->weak = Bool(false);
+  }
+  mv = ({
+    Num _14 = Dict<Num>::make().put(s_heel, 3.).put(s_out, 4.).put(s_drive, 5.).put(s_dink, 2.)[sty];
+    isU(_14) ? mv : _14;
+  });
+  if (this->state != s_play) {
+    p->weak = Bool(false);
+  } else if ((mv == 1.) || (mv == 2.)) {
+    mv = this->finish(p, dir, mv);
+    if ((mv == 11.) || (mv == 12.)) {
+      ft = p->foot;
+      p->weak = Bool(false);
+    }
+  }
+  Bool back = Bool((sty == s_heel) || (mv == 13.));
+  if ((this->state != s_play) || (p->an == 7.)) {
+    p->side = ft;
+    if ((this->state == s_set) && (this->sp->taker == p)) {
+      this->runUp(mv, fn, dir);
+    } else if (p->an == 7.) {
+      this->release(p, (((mv == 2.) || (mv == 15.)) ? 9. : 7.), dir, fn);
+    } else {
+      fn();
+    }
+    return;
+  }
+  if (tr(p->wind)) { return; } /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */
+  Ref<Turn2> T = CFG->ball->pass->turn;
+  Num d = ({
+            Arr<Num> _15({});
+            _15.push(.07);
+            _15.push(.13);
+            _15.push(.11);
+            _15.push(.08);
+            _15.push(.06);
+            _15.push(.09);
+            _15.push(und<Num>());
+            _15.push(und<Num>());
+            _15.push(und<Num>());
+            _15.push(und<Num>());
+            _15.push(.07);
+            _15.push(.13);
+            _15.push(.13);
+            _15.push(.08);
+            _15.push(.12);
+            _15.push(.08);
+            _15;
+          })[mv] +
+          ((tr(p->i) && !tr(back)) ? clamp((fabs(angd(dir, p->rot)) - T->free) * T->wait, 0., T->max) : 0.);
+  this->anim(p, 1., ft);
+  p->mv = mv;
+  if (tr(p->roll) && (this->ball->owner == p)) {
+    d += clamp((hypot_(this->ball->x - p->x, this->ball->z - p->z) - T->near) * T->step, 0., T->stepMax) * ((mv == 2.) ? 1.5 : 1.);
+  } /* الكرة أمامه بخطوة: يصل إليها ثم يضرب */
+  p->at = HIT[mv] - d;
+  p->wind = ({
+    auto _o16 = mk<Wind>();
+    _o16->t = d;
+    _o16->fn = fn;
+    _o16;
+  });
+  if (tr(shotMv(mv))) { this->lunge(p, dir); }
+  if ((!tr(back) && (sty != s_out)) && (!isU(ang) || (fabs(angd(dir, p->rot)) > T->free))) {
+    p->face = dir;
+    p->faceT = d + .2;
+  }
+}
+void Match::windUp(Ref<Ent> p, Num h) {
+  Ref<Wind> w = p->wind;
+  if ((this->ball->owner != p) || (p->stun > 0.)) {
+    p->wind = und<Ref<Wind>>();
+    return;
+  }
+  if ((w->t -= h) <= 0.) {
+    p->wind = und<Ref<Wind>>();
+    p->wound = Bool(true);
+    w->fn();
+    p->wound = Bool(false);
+    p->sty = sE;
+    if ((p->an == 1.) && (p->mv == 14.)) { p->stun = CFG->ball->shot->style[s_fall]->stun; }
+  }
+}
+/* بأي شكل يضرب؟ mv 1 تسديدة، 2 مرفوعة. المرمى خلفه: كعب. مختل التوازن: يسددها وهو يسقط. خصم فوقه أمام المرمى: برأس القدم. والكرة على قدمه الضعيفة:
+ * بخارج القوية أو رابونا*/
+Num Match::finish(Ref<Ent> p, Num dir, Num mv) {
+  Dict<Ref<Style2>> S = CFG->ball->shot->style;
+  Num rel = fabs(angd(dir, p->rot));
+  Num s = this->dir[p->team];
+  Num dg = hypot_(PL * s - p->x, p->z);
+  Num nd = this->pressure(p);
+  Num r = rand_();
+  Bool shot = Bool(mv == 1.);
+  if (!tr(p->i)) { return mv; }
+  if ((tr(shot) && (rel > S[s_heel]->turn)) && (dg < S[s_heel]->far)) { return 13.; }
+  if ((tr(shot) && (this->offBal(p, und<Str>()) > S[s_fall]->bal)) && (r < S[s_fall]->try_)) { return 14.; }
+  if (((tr(shot) && (nd < S[s_toe]->near)) && (dg < S[s_toe]->far)) && (r < S[s_toe]->try_)) { return 10.; }
+  if (!tr(p->weak) || (rel > .8)) { return mv; }
+  if (((tr(shot) && (p->sho > S[s_out]->sho)) && (dg > 7.)) && (r < S[s_out]->try_)) { return 11.; }
+  return ((((((p->dri > S[s_rabona]->dri) && (p->wf < S[s_rabona]->wf)) && (p->sp < S[s_rabona]->sp)) && (nd > S[s_rabona]->room)) &&
+           (rand_() < S[s_rabona]->try_))
+              ? 12.
+              : mv);
+}
+/* القدم المناسبة: القوية عادةً. وإن كانت الكرة ستذهب بعيداً عن اتجاه جسمه ضربها بالقدم التي تفتح تلك الجهة، وإن أغلق خصم جهة القوية أبعد الكرة عنه*/
+Num Match::footFor(Ref<Ent> p, Num dir) {
+  Ref<Foot> F = TUNE->foot;
+  Num rel = angd(dir, p->rot);
+  Num f = p->foot;
+  if ((fabs(rel) > F->turn) && (fabs(rel) < 2.2)) {
+    f = ((rel < 0.) ? -1. : 1.);
+  } else {
+    auto _17 = this->near(p->x, p->z, this->act(1. - p->team), und<Ref<Ent>>());
+    Ref<Ent> o = _17->_0;
+    Num d = _17->_1;
+    if (tr(o) && (d < F->near)) {
+      Num a = angd(atan2_(o->x - p->x, o->z - p->z), p->rot);
+      if (((fabs(a) > .5) && (fabs(a) < 2.4)) && (((a < 0.) ? 1. : -1.) == f)) { f = -f; }
+    }
+  }
+  p->weak = Bool(f != p->foot);
+  return f;
+}
+void init_PlayerController() {}
+}  // namespace g

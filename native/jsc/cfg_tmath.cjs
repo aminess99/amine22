@@ -1,0 +1,1 @@
+module.exports = { base: '../test/', files: ['tmath.js'], patch: {}, gpatch: [], drop: {}, names: {}, inline: new Set(), cpp: {}, types: {}, ext: {}, poly: new Set(), byref: new Set(), okcopy: new Set(), ns: 'tmx', inc: '../../src/js.h', dir: '../test/gen' };

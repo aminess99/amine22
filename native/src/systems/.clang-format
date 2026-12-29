@@ -1,0 +1,1 @@
+{BasedOnStyle: Google, ColumnLimit: 150, AllowShortBlocksOnASingleLine: Always, AllowShortIfStatementsOnASingleLine: AllIfsAndElse, AllowShortLoopsOnASingleLine: true, AllowShortLambdasOnASingleLine: All, SortIncludes: Never}

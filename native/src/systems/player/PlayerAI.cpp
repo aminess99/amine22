@@ -1,0 +1,150 @@
+/* مولّد من ai/PlayerAI.js بأداة native/jsc: لا تعدّله هنا */
+#include "../game.h"
+namespace g {
+/* سلوك لاعب لا يملك الكرة: ينفذ دوره بحركة طبيعية*/
+void Match::aiOff(Ref<Ent> p, Num h) {
+  Ref<Ent> b = this->ball;
+  Num T = p->team;
+  Num s = this->dir[T];
+  Arr<Ref<Ent>> ch = (tr(this->chase) ? this->chase[T] : Arr<Ref<Ent>>({}));
+  Ref<Ent> own = b->owner;
+  Num top = this->top(p);
+  Bool attacking = (tr(own) ? Bool(own->team == T) : Bool((b->lastTeam == T) && (b->kind != s_loose)));
+  if (!tr(own)) {
+    Bool late = Bool(((b->kind == s_pass) && (b->lastTeam != T)) && tr(this->blind(p)));
+    if (!tr(late) &&
+        (((b->target == p) || ((ch[0] == p) && !((tr(attacking) && tr(b->target)) && (b->target->team == T)))) || ((ch[0] == p) && (b->t0 > 1.6)))) {
+      /* لا أمل في السباق ولا أحد يغطي: يقف بين الكرة والمرمى بدل أن يركض خلفها */ /* يفهم الكرة قبل وصولها: إن كانت ستصل إلى قدمه بدأ خطوته في اتجاه
+                                                                                      لعبه التالي، بدل أن يركض نحوها ثم يستدير */
+      Ref<Reaction> R = CFG->player->reaction;
+      if (((b->target == p) && (b->y < 1.)) && !tr(p->an)) {
+        Num dx = b->x - p->x;
+        Num dz = b->z - p->z;
+        Num v2 = b->vx * b->vx + b->vz * b->vz;
+        Num t = -(dx * b->vx + dz * b->vz) / ({
+          Num _1 = v2;
+          tr(_1) ? _1 : 1.;
+        });
+        if ((((v2 > 9.) && (t > 0.)) && (t < R->turn)) && (hypot_(dx + b->vx * t, dz + b->vz * t) < R->near)) {
+          Num near = this->pressure(p);
+          Num a = this->nextWay(p, Bool(false), near);
+          this->setv(p, sin_(a), cos_(a), R->step * ((near < 2.5) ? 1.3 : 1.));
+          return;
+        }
+      }
+      Ref<Ent> q = ({
+        Ref<Ent> _2 = p->mp;
+        tr(_2) ? _2 : b;
+      });
+      Ref<Ent> o = this->chase[1. - T][0];
+      p->look = Bool(false);
+      if ((((((b->target != p) && (p->win < CFG->team->chase->giveUp)) && tr(o)) && tr(o->mp)) && (b->isShot != b->kick)) && (q->x * s < 30.)) {
+        Num g = -PL * s;
+        Num l = ({
+          Num _3 = hypot_(g - o->mp->x, o->mp->z);
+          tr(_3) ? _3 : 1.;
+        });
+        p->look = Bool(true);
+        this->go(p, o->mp->x + (g - o->mp->x) / l * 2.6, o->mp->z - o->mp->z / l * 2.6, top, .2);
+        return;
+      }
+      this->go(p, q->x, q->z, top, .12);
+      return;
+    }
+  } else if (own->team != T) {
+    Bool userT = this->hum(T);
+    Ref<Ent> ctl = this->U[T]->ctl;
+    Bool press = Bool((ch[0] == p) || ((ch[1] == p) && (ch[0] == ctl)));
+    if (tr(press) && !(own->an == 7.)) {
+      if ((((p == ch[0]) && !isU(p->sx)) && !tr(userT)) && (hypot_(own->x - p->x, own->z - p->z) > 7.)) {
+        p->look = Bool(false);
+        this->go(p, p->sx + own->vx * .4, p->sz + own->vz * .4, top, .2);
+        return;
+      } /* من بعيد: يقترب من زاوية الظل */
+      Ref<Plan> KP = this->plan(T);
+      Bool delay = Bool((this->tm[T]->mode == s_delay) && !tr(this->inBox(own, T)));
+      Num gx = -PL * s;
+      Num d = ({
+        Num _4 = hypot_(gx - own->x, own->z);
+        tr(_4) ? _4 : 1.;
+      });
+      Num dd = hypot_(own->x - p->x, own->z - p->z);
+      Bool far =
+          Bool(tr(userT) && ((((this->U[T]->help == 0.) || !tr(ctl)) || (hypot_(ctl->x - b->x, ctl->z - b->z) > 9.)) || tr(this->inBox(own, T))));
+      Bool cv = Bool(tr(ch[1]) && (hypot_(ch[1]->x - own->x, ch[1]->z - own->z) < 7.));
+      Bool tr_ = this->tm[T]->trig;
+      Num K = (tr(userT) ? 1. : this->D->think) * clamp(1. - KP->press * .45, .5, 1.7) * (1.35 - p->agg * .5);
+      Num hold = ((((KP->press < -.6) && (b->x * s > 6.)) && !tr(this->inBox(own, T))) ? 5. : 0.);
+      p->duel = ({
+                  Num _5 = p->duel;
+                  tr(_5) ? _5 : 0.;
+                }) -
+                h;
+      if (p->duel < -(tr(tr_) ? .3 : (tr(cv) ? .8 : 1.5)) * K - ({ Num _6 = p->wait; tr(_6) ? _6 : 0.; })) {
+        p->duel = (tr(tr_) ? rnd(.8, 1.3) : rnd(.5, .9));
+        p->wait = rnd(0., .4) * K;
+      }
+      Num jock = min_(2.4, this->D->press);
+      Num gap = (tr(userT) ? (tr(this->U[T]->inp->double_) ? 0. : (tr(far) ? ((p->duel > 0.) ? 0. : 1.7) : 4.2))
+                           : ((dd > jock + 1.4) ? jock : ((p->duel > 0.) ? 0. : max_(1.1, jock * .75))) + (tr(delay) ? 1.6 : 0.) +
+                                 ((tr(userT) && tr(this->get_inp()->double_)) ? 0. : hold));
+      p->look = Bool(dd < 7.);
+      if ((((((!tr(userT) && (dd < 2.4)) && (dd > 1.2)) && (own->sp > 5.)) && !tr(delay)) && (rand_() < h * .3 * p->agg * this->D->tack)) &&
+          !tr(this->inBox(own, T))) {
+        this->slide(p);
+      } /* حامل مسرع نحو مرمانا: يبدأ التراجع معه قبل أن يصل، بحسب قراءته للعب. من يندفع إليه يفوته */
+      Ref<Contain> N = CFG->duel->contain;
+      Bool on = Bool((((own->sp > N->sprint) && (dd > 1.)) && (((gx - own->x) * own->vx - own->z * own->vz) / d > N->sprint * .7)) &&
+                     (p->x * s < own->x * s));
+      Num lead = (tr(on) ? clamp(dd / N->per * ((tr(userT) || (this->human < 0.)) ? 1. : this->D->read), N->min, N->max) : N->min);
+      if (tr(on) && !tr(userT)) { gap = max_(gap, ((p->duel > 0.) ? N->gap * .5 : N->gap)); }
+      this->go(p, own->x + own->vx * lead + (gx - own->x) / d * gap, own->z + own->vz * lead - own->z / d * gap, top, .1);
+      return;
+    }
+  } else {
+    p->look = Bool(false);
+  }
+  Bool run = Bool((((p->role == s_run) || (p->role == s_decoy)) || (p->role == s_drop)) && (p->run > 0.));
+  Bool stick = Bool(((p->role == s_mark) && !isU(p->mark)) && (this->order(p) == s_man));
+  Num q =
+      min_(1., h * ((tr(run) || tr(stick))
+                        ? 20.
+                        : (((((((p->role == s_mark) || (p->role == s_cover)) || (p->role == s_box)) || (p->role == s_lane)) || (p->role == s_sup)) ||
+                            (p->role == s_back))
+                               ? 7.
+                               : ((p->ln == s_df) ? 5. : 3.))));
+  p->qx = (isU(p->qx) ? p->tx : p->qx + (p->tx - p->qx) * q);
+  p->qz = (isU(p->qz) ? p->tz : p->qz + (p->tz - p->qz) * q);
+  Num x = p->qx;
+  Num z = p->qz;
+  if (((tr(run) && tr(own)) && (own->team == T)) && !tr(own->wind)) {
+    Num lim = this->offLine(T) - .35 + ({
+                Num _7 = p->slack;
+                tr(_7) ? _7 : 0.;
+              }); /* توقيت الجري بشري: قد يسبق الخط قليلاً */
+    if (x * s > lim) { x = lim * s; }
+  }
+  if (tr(stick)) {
+    Ref<Ent> o = this->pl[p->mark];
+    x += o->vx * .3;
+    z += o->vz * .3;
+  } /* رقابة لصيقة: يتحرك معه لا خلفه */
+  p->look = ({
+    Bool _8 = Bool(tr(own) && (own->team != T));
+    tr(_8) ? _8 : Bool(!tr(own) && !tr(attacking));
+  });
+  Num d = hypot_(x - p->x, z - p->z);
+  if (tr(p->rest) ? (d < 1.7) : (d < .7)) {
+    p->rest = Bool(true);
+    p->ws = 0.;
+    return;
+  }
+  p->rest = Bool(false);
+  this->setv(p, x - p->x, z - p->z,
+             min_(top * ((tr(run) || tr(stick)) ? 1. : p->tv),
+                  1. + d * ((tr(run) || tr(stick))
+                                ? 3.
+                                : ((p->tv > .9) ? 1.5 : ((p->ln == s_df) ? 1.9 : (((p->role == s_sup) || (p->role == s_back)) ? 1.4 : .85))))));
+}
+void init_PlayerAI() {}
+}  // namespace g
