@@ -1,0 +1,20 @@
+/* الأزرار والعصا.
+   stick: R نصف قطر العصا حسب الحساسية (هادئة، عادية، سريعة)، dead المنطقة الميتة، curve منحنى المشي، smooth تنعيم الاتجاه
+   pad: dbl زمن اللمستين للانطلاقة، drag كم تسحب إصبعك لتختار نوع اللعبة، far السحبة الطويلة
+   charge: قوة الشحن [القوة عند لمسة قصيرة، الثواني حتى الامتلاء] */
+{
+  "stick": {"R": [66, 52, 40], "dead": 0.1, "curve": 1.2, "smooth": [0.07, 0.045, 0.025]},
+  "pad": {"dbl": 0.35, "drag": 26, "far": 74, "tap": 0.16, "keys": 0.2},
+  "charge": {"shoot": [0.12, 0.95], "pass": [0, 0.7]},
+  /* مكان كل زر: من يمين الشاشة ومن أسفلها، ثم قطره وحجم خطه. more: زر إضافي يظهر من الإعدادات */
+  "buttons": {
+    "shoot": { "right": 17, "bottom": 136, "size": 82, "font": 18 },
+    "pass": { "right": 137, "bottom": 16, "size": 82, "font": 18 },
+    "through": { "right": 113, "bottom": 112, "size": 82, "font": 18 },
+    "lob": { "right": 218, "bottom": 82, "size": 64, "font": 15 },
+    "sprint": { "right": 16, "bottom": 16, "size": 98, "font": 21 },
+    "skill": { "right": 80, "bottom": 206, "size": 56, "font": 13 },
+    "dash": { "right": 160, "bottom": 202, "size": 56, "font": 13 }
+  },
+  "area": { "right": 10, "bottom": 8 }
+}

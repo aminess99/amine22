@@ -1,0 +1,30 @@
+/* نظام الرسم: واجهته. يعطيه التطبيق اللاعبين والكرة والكاميرا والعلامات، فيرسم اللقطة */
+#pragma once
+#include "../mathx.h"
+#include <string>
+#include <vector>
+namespace R {
+constexpr int NP = 23;
+struct Stat { float gpu = 0; int tris = 0, draws = 0, players = 0; }; inline Stat st;
+struct Quality { int high = 1, lod = 130; }; inline Quality ql;
+bool init(std::string &err); void size(int w, int h); void frame(float dt, unsigned target); void quit();
+/* الكاميرا: موضع ومحاور (يمين، أعلى، خلف) وزاوية بالدرجات */
+struct View { V3 p{0, 15, 36}, x{1, 0, 0}, y{0, 1, 0}, z{0, 0, 1}; float fov = 31; }; inline View cam;
+/* نقطة من الملعب إلى الشاشة (0..1)؛ وتعيد هل هي أمام العدسة */
+bool project(V3 w, float &x, float &y); inline V3 focusAt{0, 0, 0}; inline float shadowX = 34, shadowY = 27; inline bool faces = false;
+/* الضوء: 0 نهار، 1 غروب، 2 ليل. joy: فرحة المدرج */
+inline int lightMode = 1; inline float joy = 0;
+/* اللاعبون: أوصاف اللاعب (الرأس والرقم والألوان)، ثم وضعيته كل لقطة */
+struct Look { int head = 0, kit = 0, num = 0; bool gk = false; float skin[3], id[3], tone = 1, boot[3], shirt[3], build = 0, scale = 1; };
+int heads(); const float *headSkin(int h); void dress(int i, const Look &l); void hide(int i);
+/* عظام اللاعب: 21 دوراناً (صفوفاً) و21 موضعاً، ثم مكانه على الأرض. mood التعبير، look التفات الرأس */
+void pose(int i, const double (*Rm)[9], const double (*P)[3], const M3 *bR, const V3 *bP, V3 root, int mood, float lookDeg, float dt); extern bool snapCloth;
+/* الكرة */
+inline V3 ball{0, .11f, 0}; void spinBall(V3 axis, float ang); void netHit(int side, float y, float z, float amount);
+/* الأقمصة: خمسة صفوف بألوانها */
+struct Kit { std::string a, b, pat, sh, so, num; }; void paintKits(const Kit k[5]); V3 rgb(const std::string &hex); V3 lin(const std::string &hex);
+/* العلامات فوق العشب وفوق اللاعبين: مثلثات بألوان. top: لا يحجبها شيء */
+struct Mark { float p[3], c[4]; }; void markTri(bool top, V3 a, V3 b, V3 c, V3 col, float al); void markRing(bool top, V3 at, V3 u, V3 v, float r0, float r1, V3 col, float al, int seg = 40);
+/* لوحة النتيجة في الملعب: صورة يرسمها نظام الواجهة */
+unsigned screenFbo(); constexpr int SCRW = 512, SCRH = 224;
+}

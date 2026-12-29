@@ -1,0 +1,24 @@
+/* ما فوق العشب: ظلال التلامس وهالات الكشافات، وعلامات اللعب (الحلقة والسهم وخط التمرير) */
+#include "state.h"
+#include "shaders.h"
+#include "shaders_stadium.h"
+namespace R {
+struct Bl { float p[4], c[4]; }; static std::vector<Bl> bl; static int nb = 0; static std::vector<Mark> mk[2];
+static const char *S_MV = R"(layout(location=0) in vec3 pos;layout(location=1) in vec4 col;out vec4 vC;void main(){vC=col;gl_Position=VP*vec4(pos,1.);})", *S_MF = R"(#version 300 es
+precision mediump float;in vec4 vC;out vec4 O;void main(){O=vC;})";
+void loadMarks() {
+  vBlob = vao(); bBlob = buffer(GL_ARRAY_BUFFER, 64, nullptr, GL_STREAM_DRAW); for (int i = 0; i < 2; i++) { glEnableVertexAttribArray(i); glVertexAttribDivisor(i, 1); } vMark = vao(); bMark = buffer(GL_ARRAY_BUFFER, 64, nullptr, GL_STREAM_DRAW); glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Mark), nullptr); glEnableVertexAttribArray(1); glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, sizeof(Mark), (void *)12);
+  pBlob = prog(std::string(S_HEAD) + S_BV, std::string(S_HEAD) + S_FRAG + S_BF, "blob"); units(pBlob); pMark = prog(std::string(S_HEAD) + S_MV, S_MF, "mark"); units(pMark);
+}
+void markTri(bool top, V3 a, V3 b, V3 c, V3 k, float al) { for (V3 v : {a, b, c}) mk[top].push_back({{v.x, v.y, v.z}, {k.x, k.y, k.z, al}}); }
+void markRing(bool top, V3 o, V3 u, V3 v, float r0, float r1, V3 k, float al, int n) { for (int i = 0; i < n; i++) { float a = i * 6.2831853f / n, b = (i + 1) * 6.2831853f / n; V3 A = u * std::cos(a) + v * std::sin(a), B = u * std::cos(b) + v * std::sin(b); markTri(top, o + A * r1, o + B * r1, o + B * r0, k, al); if (r0 > 0) markTri(top, o + A * r1, o + B * r0, o + A * r0, k, al); } }
+void clearMarks() { mk[0].clear(); mk[1].clear(); }
+void drawMarks(bool top) { auto &q = mk[top]; if (q.empty()) return; glUseProgram(pMark.id); glBindVertexArray(vMark); glBindBuffer(GL_ARRAY_BUFFER, bMark); glBufferData(GL_ARRAY_BUFFER, q.size() * sizeof(Mark), q.data(), GL_STREAM_DRAW); if (top) glDisable(GL_DEPTH_TEST); else { glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(-3, -3); } glDrawArrays(GL_TRIANGLES, 0, (int)q.size()); tri((int)q.size() / 3); glEnable(GL_DEPTH_TEST); glDisable(GL_POLYGON_OFFSET_FILL); }
+static void at0(int i) { glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 32, (void *)(intptr_t)(i * 32)); glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 32, (void *)(intptr_t)(i * 32 + 16)); }
+void drawBlobs(const float *ro) {
+  bl.clear(); for (int i = 0; i < NP; i++) if (shown[i]) bl.push_back({{at[i].x, .022f, at[i].z, .65f}, {0, .063f, 0, .75f}}); bl.push_back({{ball.x, .02f, ball.z, .15f + ball.y * .22f}, {.012f, .05f, .022f, std::exp(-ball.y * 3.2f + .35f)}}); nb = (int)bl.size();
+  if (LAMP[lightMode] > 0) for (const Lamp &l : lamps) { int s = std::fabs(l.z) - 41 > std::fabs(l.x) - 60 ? (l.z < 0 ? 1 : 3) : l.x > 0 ? 2 : 4; if (l.k < 15 && ro[s] >= roofH[s - 1] - 1.5f) continue; bl.push_back({{l.x, l.y, l.z, -l.k}, {1, .97f, .9f, LAMP[lightMode]}}); }
+  glBindVertexArray(vBlob); glBindBuffer(GL_ARRAY_BUFFER, bBlob); glBufferData(GL_ARRAY_BUFFER, bl.size() * sizeof(Bl), bl.data(), GL_STREAM_DRAW); glUseProgram(pBlob.id); glUniform3f(pBlob["rx"], cam.x.x, cam.x.y, cam.x.z); glUniform3f(pBlob["ry"], cam.y.x, cam.y.y, cam.y.z); glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(-2, -2); at0(0); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, nb); tri(nb * 2); glDisable(GL_POLYGON_OFFSET_FILL);
+}
+void drawHalos() { int n = (int)bl.size() - nb; if (!n) return; glUseProgram(pBlob.id); glBindVertexArray(vBlob); glBindBuffer(GL_ARRAY_BUFFER, bBlob); at0(nb); glBlendFunc(GL_ONE, GL_ONE); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, n); tri(n * 2); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
+}
