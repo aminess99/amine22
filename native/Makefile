@@ -1,8 +1,8 @@
 # make            نسخة الحاسوب للفحص   |  make asan   مع الفحص الدقيق للذاكرة
 # make android    مكتبتا arm64 و arm   (ANDROID_NDK)
-SRC := $(wildcard src/*.cpp src/*/*.cpp src/systems/*/*.cpp)
+SRC := $(wildcard src/*.cpp src/*/*.cpp src/ui/screens/*.cpp)
 HB  := third_party/harfbuzz/harfbuzz.cc
-CPP := $(filter-out src/main_%.cpp src/systems/%, $(SRC)) $(wildcard src/systems/*/*.cpp)
+CPP := $(filter-out src/main_%.cpp src/systems/%,$(SRC)) $(wildcard src/systems/*/*.cpp)
 T   ?= desk
 ifeq ($(T),desk)
 CXX := clang++
