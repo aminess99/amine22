@@ -4,7 +4,7 @@ extend(class {
   bodies(h) {
     const b = this.ball, L = this.pl;
     for (let i = 0; i < 22; i++) { const p = L[i]; if (p.off) continue; for (let j = i + 1; j < 22; j++) {
-      const q = L[j]; if (q.off) continue; const dx = q.x - p.x, dz = q.z - p.z; if (dx > 2.4 || dx < -2.4 || dz > 2.4 || dz < -2.4) continue; const d = hyp(dx, dz) || .01; if (d > .74) { if (d < 2.4) this.avoid(p, q, dx, dz, h); continue; }
+      const q = L[j]; if (q.off) continue; const dx = q.x - p.x, dz = q.z - p.z; if (dx > 2.4 || dx < -2.4 || dz > 2.4 || dz < -2.4) continue; const d = hyp(dx, dz) || .01; if (d < CFG.duel.battle.reach && p.team !== q.team) this.battle(p, q, dx / d, dz / d, d, h); if (d > .74) { if (d < 2.4) this.avoid(p, q, dx, dz, h); continue; }
       const nx = dx / d, nz = dz / d, dn = p.an === AN.fall || q.an === AN.fall || p.an === AN.slide || q.an === AN.slide, hp = p.an === AN.hold, hq = q.an === AN.hold, pm = hp ? 900 : p.mass, qm = hq ? 900 : q.mass, M = pm + qm, k = (.74 - d) * (dn ? .25 : .55); p.x -= nx * k * qm / M; p.z -= nz * k * qm / M; q.x += nx * k * pm / M; q.z += nz * k * pm / M; if (dn) continue; /* الحارس والكرة في يديه لا يُدفع */
       const vn = (q.vx - p.vx) * nx + (q.vz - p.vz) * nz; if (vn >= 0) continue; const J = -vn * CFG.player.contact.push * pm * qm / M; /* الدفعة تتوزع على بضع خطوات: الجسم ليّن، ولا يقف فجأة */ p.vx -= nx * J / pm; p.vz -= nz * J / pm; q.vx += nx * J / qm; q.vz += nz * J / qm;
       if (vn > -3.4 || p.team === q.team) continue; if (vn < -4.6) this.on('bump', -vn);
@@ -17,6 +17,14 @@ extend(class {
       }
     } }
   }
+  /* كتف بكتف: اثنان يجريان جنباً إلى جنب على الكرة. الأقوى والأثبت يزيح الآخر قليلاً قليلاً ويبطئه، ويهز توازنه */
+  battle(p, q, nx, nz, d, h) {
+    const W = CFG.duel.battle, b = this.ball, o = b.owner, F = this.chase, hot = a => a === o || F && F[a.team][0] === a; if (this.state !== 'play' || !p.i || !q.i || !hot(p) || !hot(q)) return; if (p.an && p.an !== AN.cut || q.an && q.an !== AN.cut || p.stun > 0 || q.stun > 0 || p.tk || q.tk || p.sp < W.from || q.sp < W.from) return;
+    const al = (p.vx * q.vx + p.vz * q.vz) / (p.sp * q.sp), side = Math.abs(nx * p.vz - nz * p.vx) / p.sp; if (al < .5 || side < .45 || hyp(b.x - p.x, b.z - p.z) > W.ball) return;
+    const pow = a => a.str * W.str + a.bal * W.bal + (a.mass - 75) * W.mass + a.stam * W.stam + (a.shield > 0 ? .1 : 0) + (a === o ? W.owner : 0), e = clamp(pow(p) - pow(q), -.6, .6), k = Math.min(1, (W.reach - d) / .25) * side, f = W.push * k * h; /* e موجب: p أقوى */
+    const vp = f * (.35 - e), vq = f * (.35 + e); p.vx -= nx * vp; p.vz -= nz * vp; q.vx += nx * vq; q.vz += nz * vq; const lo = e > 0 ? q : p, sl = 1 - Math.min(.5, Math.abs(e)) * W.slow * k * h; lo.vx *= sl; lo.vz *= sl;
+    for (const [a, g] of [[p, 1], [q, -1]]) { const L = Math.sign(Math.cos(a.rot) * nx * g - Math.sin(a.rot) * nz * g) || 1; a.lean = clamp((a.lean || 0) + L * h * 7, -1, 1); a.leanT = this.t; } if (Math.abs(e) > .12 && lo === o && Math.random() < h * W.jolt * Math.abs(e)) lo.jolt = this.t;
+  }
   /* يتفادى الاصطدام قبل وقوعه: ينحرف كل منهما قليلاً إلى جهته. لا يعمل بين المتنافسين على الكرة، ولا على لاعبك أنت */
   avoid(p, q, dx, dz, h) {
     const C = CFG.player.contact, vx = q.vx - p.vx, vz = q.vz - p.vz, vv = vx * vx + vz * vz; if (vv < 2.2) return; const t = -(dx * vx + dz * vz) / vv; if (t <= 0 || t > C.ahead) return;
@@ -27,8 +35,11 @@ extend(class {
   setv(p, x, z, s) { const l = hyp(x, z); if (l < .001) { p.ws = 0; return; } p.wx = x / l; p.wz = z / l; p.ws = s; }
   go(p, x, z, s, tol = .4) { const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < tol) p.ws = 0; else this.setv(p, dx, dz, Math.min(s, d * 2.2 + .6)); }
   move(p, h) {
-    if (p.an) { p.at += h; const L = p.an === AN.kick ? KLEN[p.mv] : p.an === AN.spin ? SLEN[p.mv] : p.an === AN.bump && p.mv === 5 ? STUMBLE : ANLEN[p.an]; if (p.at > L) { p.an = 0; p.at = 0; if (p.dive) p.dive = null; } }
+    if (p.lean && this.t - p.leanT > .08) { p.lean *= Math.exp(-7 * h); if (Math.abs(p.lean) < .02) p.lean = 0; }
+    if (p.an) { p.at += p.an === AN.dive && p.slow ? h * p.slow : h; const L = p.an === AN.kick ? KLEN[p.mv] : p.an === AN.spin ? SLEN[p.mv] : p.an === AN.bump && p.mv === 5 ? STUMBLE : ANLEN[p.an]; if (p.at > L) { p.an = 0; p.at = 0; if (p.dive) p.dive = null; } }
     p.cutCd = (p.cutCd || 0) - h; let tx = p.wx * p.ws, tz = p.wz * p.ws, acc = 16; const v0 = hyp(p.vx, p.vz), top = 8.6, user = p === this.U[p.team].ctl;
+    /* الكرة تدحرجت أبعد من قدمه: يصل إليها أولاً ثم يغيّر اتجاهه أو يبطئ */
+    if (p.roll && this.ball.owner === p) { const D = CFG.player.dribble, b = this.ball, rx = b.x - p.x, rz = b.z - p.z, g = hyp(rx, rz), q = clamp((g - D.chase) / .3, 0, 1); if (q > 0) { const v = Math.max(p.ws, Math.min(top, hyp(b.vx, b.vz) + 1.2)), al = p.ws > .5 ? Math.max(0, (rx * p.wx + rz * p.wz) / g) : 0, k = q * (al > .94 && p.ws > hyp(b.vx, b.vz) - .5 ? 0 : 1) * D.fetch; tx += (rx / g * v - tx) * k; tz += (rz / g * v - tz) * k; } }
     const owned = p.an && this.rootCarry(p, h), aim = p.an && !owned && p.stun <= 0 && this.rootAim(p, tx, tz);
     if (owned) { tx = p.vx; tz = p.vz; }
     else if (p.an === AN.knee) { tx = tz = 0; acc = 4.2; }
@@ -38,7 +49,7 @@ extend(class {
     else if (aim) { [tx, tz] = aim; acc = CFG.player.accel.root; }
     else {
       const dot = tx * p.vx + tz * p.vz, turn = v0 > .5 && p.ws > .5 ? Math.abs(angd(Math.atan2(tx, tz), Math.atan2(p.vx, p.vz))) : 0;
-      const A = CFG.player.accel; if (p.an === AN.cut) acc = A.cut; else if (dot > 0 && p.ws > v0) acc = (user ? A.user : A.ai) * (1 - A.fade * Math.min(1, v0 / top)) * (1 + (p.acc - .77) * A.skill) * (1 - CFG.player.fatigue.acc * (1 - p.stam)); else { acc = user ? CFG.player.brake.user : CFG.player.brake.ai; if (p.ws < .3) acc *= CFG.root.stop.base - CFG.root.stop.fade * v0 / top; } if (p.dash > 0) acc *= TUNE.dash.acc;
+      const A = CFG.player.accel; if (p.an === AN.cut) acc = A.cut * (user ? 1.15 : 1); else if (dot > 0 && p.ws > v0) acc = (user ? A.user : A.ai) * (1 - A.fade * Math.min(1, v0 / top)) * (1 + (p.acc - .77) * A.skill) * (1 - CFG.player.fatigue.acc * (1 - p.stam)); else { acc = user ? CFG.player.brake.user : CFG.player.brake.ai; if (p.ws < .3) acc *= CFG.root.stop.base - CFG.root.stop.fade * v0 / top; } if (p.dash > 0) acc *= TUNE.dash.acc; if (turn > A.turnFrom) acc = Math.max(acc, (user ? A.turnUser : A.turnAi) * (.55 + .45 * Math.min(1, turn)) * (1 + (p.acc - .77) * A.skill + (p.bal - .75) * .3) * (1 - CFG.player.fatigue.acc * (1 - p.stam)));
       p.tu = turn > 1.45 ? (p.tu || 0) + h : 0; if (p.tu > (user ? .02 : .09) && v0 > (user ? 4.1 : 4.7) && p.ws > 2.8 && !p.an && p.cutCd <= 0) { this.anim(p, AN.cut, Math.sign(angd(Math.atan2(tx, tz), Math.atan2(p.vx, p.vz)))); p.cutCd = user ? .7 : 1.5; }
     }
     const dx = tx - p.vx, dz = tz - p.vz, d = hyp(dx, dz), k = Math.min(1, acc * h / (d || 1)); p.vx += dx * k; p.vz += dz * k;

@@ -1,13 +1,14 @@
 {
   "_": "حركة اللاعب: متر وثانية وراديان. كل صفة من 0 إلى 1",
   "speed": { "base": 6.6, "pace": 1.9, "tired": 0.12 },
-  "accel": { "user": 17, "ai": 14.5, "fade": 0.58, "skill": 0.35, "cut": 27, "root": 22 },
+  "accel": { "user": 17, "ai": 14.5, "fade": 0.58, "skill": 0.35, "cut": 27, "root": 22, "turnFrom": 0.12, "turnUser": 27, "turnAi": 18 },
   "fatigue": { "acc": 0.2, "react": 0.45, "pass": 0.4, "touch": 0.3 },
   "air": { "from": 0.08, "to": 0.52, "acc": 2.2, "land": 0.55, "end": 0.7 },
   "brake": { "user": 19, "ai": 16.5 },
   "turn": { "normal": 10, "fast": 15, "gain": 13 },
   "reaction": { "turn": 0.3, "near": 0.45, "step": 2.6, "slow": 0.36, "fast": 0.1 },
   "control": { "reach": 1.05, "steal": 1.1, "front": 0.035, "meet": 0.66, "closing": 1.2, "body": 0.32, "bodyTop": 1.6, "head": 0.42, "plant": 0.56, "cushion": 0.26, "absorb": 12, "step": 22, "push": 0.05, "perSpeed": 0.085, "loose": 0.55, "lag": 12, "lagRun": 19 },
+  "dribble": { "from": 1.8, "drag": 5, "turn": 0.32, "over": 2.4, "under": 0.34, "reach": 1, "lose": 1.9, "time": 0.3, "perSpeed": 0.068, "chase": 0.8, "fetch": 0.85, "press": 2.6, "tight": 0.62, "acc": 14, "ahead": 0.42, "reachPer": 0.015, "err": 0.16, "max": 13 },
   "contact": { "push": 0.7, "ahead": 0.7, "room": 0.95, "steer": 20 },
   "touch": { "free": 10.3, "rate": 0.035, "max": 0.5, "running": 1.35, "pressed": 1.3, "weak": 1.35, "chest": 1.15, "thigh": 1.1, "head": 1.3, "human": 0.55, "time": 0.34, "away": 0.55 }
 }

@@ -79,7 +79,7 @@ const portrait = () => innerHeight > innerWidth, tall = () => portrait() || camC
 /* العصا: منطقة ميتة، ومنحنى يجعل المشي سهلاً، وتنعيم قصير للاتجاه لا يؤخر الانعطاف الحاد */
 const sf = { x: 0, y: 0 };
 function shape(x, y, h) {
-  const S = TUNE.stick, l = Math.hypot(x, y), g = l < S.dead ? 0 : Math.pow(Math.min(1, (l - S.dead) / (1 - S.dead)), S.curve) / l, X = x * g, Y = y * g, back = X * sf.x + Y * sf.y < 0 || !g; const k = back ? 1 : 1 - Math.exp(-h / S.smooth[opt.sens]);
+  const S = TUNE.stick, l = Math.hypot(x, y), g = l < S.dead ? 0 : Math.pow(Math.min(1, (l - S.dead) / (1 - S.dead)), S.curve) / l, X = x * g, Y = y * g, back = X * sf.x + Y * sf.y < 0 || !g; const k = back ? 1 : 1 - Math.exp(-h / S.smooth[opt.sens] * (1 + 1.6 * Math.min(1, Math.hypot(X - sf.x, Y - sf.y)))) /* تغيير كبير في الاتجاه يصل أسرع، والاهتزاز الصغير يبقى منعماً */;
   sf.x += (X - sf.x) * k; sf.y += (Y - sf.y) * k; return [sf.x, sf.y];
 }
 function input(h) {

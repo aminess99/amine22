@@ -5,8 +5,9 @@
   "rate": 2.3, "readUser": 1, "rateUser": 0.9, "ratePress": 2.5, "rateJockey": 1.2,
   "contain": { "per": 8, "min": 0.16, "max": 0.75, "gap": 1.35, "sprint": 5 },
   "front": { "sprint": 5.2, "k": 0.55, "max": 2.6, "turn": 0.75 },
-  "foul": { "back": 0.55, "side": 0.16, "near": 0.6, "reach": 0.85 },
-  "shoulder": { "min": 5, "str": 0.55, "lose": 0.45, "foul": 0.75 },
+  "foul": { "back": 0.75, "side": 0.22, "near": 1.05, "reach": 0.85 },
+  "shoulder": { "min": 5, "str": 0.55, "lose": 0.45, "foul": 0.95 },
+  "battle": { "reach": 1.02, "from": 2.6, "ball": 2.2, "push": 15, "str": 0.9, "bal": 0.5, "mass": 0.012, "stam": 0.3, "owner": 0.06, "slow": 1.6, "jolt": 6 },
   "stumble": { "min": 11.3, "fall": 14, "bal": 2.4, "stun": 0.55 },
   "brave": { "far": 6.5, "side": 1.7, "base": 0.22, "awr": 0.55, "reach": 0.95, "stop": 0.6, "glance": 0.6 },
   "air": { "height": 0.035, "str": 0.4, "timing": 0.5, "pos": 0.35 }

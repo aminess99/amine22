@@ -24,9 +24,10 @@ class Skeleton {
   }
 }
 /* ---------- الحركة: سرعة + فعل + قصور ذاتي بين الحركات ---------- */
-const CLIPN = { [AN.kick]: ['pass', 'shot', 'loft'], [AN.slide]: 'slide', [AN.dive]: ['dive', 'savehi', 'savelo'], [AN.head]: 'head', [AN.party]: ['party0', 'party1', 'party2', 'party3', 'party4', 'party5'], [AN.throwin]: 'throwin', [AN.hold]: ['hold', 'scoop', 'claim'], [AN.poke]: 'poke', [AN.fall]: ['fall', 'roll', 'slip'], [AN.spin]: ['spin', 'step', 'feint', 'drag', 'double', 'spin', 'rainbow', 'fake', 'sole', 'nut'], [AN.sad]: 'sad', [AN.cut]: 'cut', [AN.hop]: 'hop', [AN.bump]: ['bump', 'chest', 'thigh', 'cushion', 'trap', 'stumble'], [AN.knee]: 'knee', [AN.punch]: 'punch', [AN.card]: ['card', 'card2'] };
+const CLIPN = { [AN.kick]: ['pass', 'shot', 'loft'], [AN.slide]: 'slide', [AN.dive]: ['dive', 'savehi', 'savelo', 'legsave', 'star', 'tip'], [AN.head]: 'head', [AN.party]: ['party0', 'party1', 'party2', 'party3', 'party4', 'party5'], [AN.throwin]: 'throwin', [AN.hold]: ['hold', 'scoop', 'claim', 'cradle'], [AN.poke]: 'poke', [AN.fall]: ['fall', 'roll', 'slip'], [AN.spin]: ['spin', 'step', 'feint', 'drag', 'double', 'spin', 'rainbow', 'fake', 'sole', 'nut'], [AN.sad]: 'sad', [AN.cut]: 'cut', [AN.hop]: 'hop', [AN.bump]: ['bump', 'chest', 'thigh', 'cushion', 'trap', 'stumble'], [AN.knee]: 'knee', [AN.punch]: 'punch', [AN.card]: ['card', 'card2'] };
 /* حركات تُعكس حسب الجهة، وركلات، وسرعة التلاشي، وحركات تنتهي بخطوة على القدم الضاربة */
-const MIRR = { sole: 1, nut: 1, stumble: 1, double: 1, rainbow: 1, fake: 1, thigh: 1, trap: 1, roll: 1, spin: 1, step: 1, feint: 1, drag: 1, cut: 1, bump: 1 }, SHOTS = ['shot', 'shotb', 'shotc', 'shotd', 'shote', 'shotf'], DIVES = { dive: 1, savehi: 1, savelo: 1 }, KICKS = { pass: 1, shot: 1, shotb: 1, shotc: 1, shotd: 1, shote: 1, shotf: 1, loft: 1 }, FAST = { pass: 34, shot: 27, shotb: 27, shotc: 27, shotd: 27, shote: 27, shotf: 27, loft: 28, savehi: 22, savelo: 24, pokeb: 28, poke: 28, cut: 24, feint: 22, head: 20, dive: 26 }, LAND = { pass: 1, shot: 1, shotb: 1, shotc: 1, shotd: 1, shote: 1, shotf: 1, loft: 1, poke: 1, pokeb: 1, cut: 1, step: 1, feint: 1, hop: 1 };
+const MIRR = { sole: 1, nut: 1, stumble: 1, double: 1, rainbow: 1, fake: 1, thigh: 1, trap: 1, roll: 1, spin: 1, step: 1, feint: 1, drag: 1, cut: 1, bump: 1 }, SHOTS = ['shot', 'shotb', 'shotc', 'shotd', 'shote', 'shotf'], DIVES = { dive: 1, savehi: 1, savelo: 1, legsave: 1, star: 1, tip: 1, cradle: 1 }, KICKS = { pass: 1, shot: 1, shotb: 1, shotc: 1, shotd: 1, shote: 1, shotf: 1, loft: 1 }, FAST = { pass: 34, shot: 27, shotb: 27, shotc: 27, shotd: 27, shote: 27, shotf: 27, loft: 28, savehi: 22, savelo: 24, legsave: 30, star: 30, tip: 26, cradle: 20, pokeb: 28, poke: 28, cut: 24, feint: 22, head: 20, dive: 26 }, LAND = { pass: 1, shot: 1, shotb: 1, shotc: 1, shotd: 1, shote: 1, shotf: 1, loft: 1, poke: 1, pokeb: 1, cut: 1, step: 1, feint: 1, hop: 1 };
+const GKLOW = { fL: 86, kL: 112, nL: 24, bL: 16, fR: 60, kR: 118, nR: 34, bR: 22, hx: 30, sx: 34, nx: -34, aFL: 52, aFR: 52, aBL: 6, aBR: 6, eL: 12, eR: 12 }, GKUP = { fL: 5, kL: 6, nL: -26, fR: 5, kR: 8, nR: -26, hx: -2, sx: -6, nx: -26, aFL: 168, aFR: 168, aBL: 8, aBR: 8, eL: 12, eR: 12 };
 const RETR = 2, PUSHCAP = [32, 45, 16], KICKCAP = [50, 58, 30], TRAPS = { trap: 1, bump: 1 }, RETZ = [0, .92, 1.6], GMAX = GAITS.length - 2, LAYD = ['sx', 'sy', 'sz', 'nx', 'ny', 'aFL', 'aFR', 'aBL', 'aBR', 'aTL', 'aTR', 'eL', 'eR'].map(k => DI[k]), GRDD = ['sx', 'nx', 'aFL', 'aFR', 'eL', 'eR'].map(k => DI[k]);
 class Animator {
   constructor(h) {
@@ -114,6 +115,28 @@ class Animator {
     }
     D.forEach((d, i) => { o[d] = p0[i] + (o[d] - p0[i]) * q; }); o[D[1]] = Math.max(2, o[D[1]]); o[A] = a0 + (o[DI.hx] - o[D[0]] + o[D[1]] - pt) * .8; K.solve(o, yaw);
   }
+  /* يدا الحارس تلاقيان الكرة: يبدأ قبل وصولها، وتصل اليد لحظة التصدي. كرة أمامه باليدين معاً، وبعيدة باليد الأقرب. وحين يمسكها تبقى يداه عليها */
+  gloves(S, s, o, yaw, scale, dt, name) {
+    const b = this.ball, held = b && b.owner && b.owner.id === s.id && s.an === AN.hold; let q = 0, two = true, X = 0, Y = 0, Z = 0; if (!b) return; const dx = b.x - s.x, dz = b.z - s.z;
+    if (held) { q = 1; X = dx; Y = b.y; Z = dz; }
+    else if (!b.owner && s.an !== AN.punch && (s.an === AN.dive || !name)) {
+      const vx = b.vx - s.vx, vz = b.vz - s.vz, v2 = vx * vx + vz * vz, ap = -(dx * vx + dz * vz), sn = Math.sin(yaw), cs = Math.cos(yaw), vf = vx * sn + vz * cs; let t = vf < -4 ? Math.max(0, (dx * sn + dz * cs - .34) / -vf) : -1; /* تلاقيها اليدان أمام الجسم بشبر */
+      if (t >= 0 && t < .3 && v2 > 40 && ap > 0) { X = dx + vx * t; Z = dz + vz * t; Y = Math.max(.12, b.y + b.vy * t - 4.9 * t * t); const l = Math.abs(X * cs - Z * sn); if (l < 1.7 && Y < 2.75) { q = 1 - t / .3; q = q * q * (3 - 2 * q); two = l < .8 || s.an === AN.dive && l < 1.1 && !(s.mv > 2); S.gx = X; S.gy2 = Y; S.gz = Z; S.g2 = two; S.gh = .09; S.gm = 1; } }
+      else if (S.gm && (S.gh -= dt) > 0) { X = S.gx; Y = S.gy2; Z = S.gz; two = S.g2; q = S.gh / .09; } else S.gm = 0;
+    }
+    S.gq = (S.gq || 0) + (q - (S.gq || 0)) * (1 - Math.exp(-dt * (q > (S.gq || 0) ? held ? 12 : 60 : 14))); if (S.gq < .02) { S.gc = 0; return; } if (q) { S.gX = X; S.gY = Y; S.gZ = Z; S.gT = two; }
+    const cs = Math.cos(yaw), sn = Math.sin(yaw), K = this.sk, l = (S.gX * cs - S.gZ * sn) / scale, f = Math.max(.12, (S.gX * sn + S.gZ * cs) / scale), y = S.gY / scale - S.y;
+    const one = l > 0 ? 'L' : 'R'; for (const h of S.gT ? ['L', 'R'] : [one]) { const g = h === 'L' ? 1 : -1, a = l + (S.gT ? g * .115 : 0), F = f - .05; this.armTo(o, yaw, h, a * cs + F * sn, y - (S.gY > 1.5 ? .07 : S.gY < .5 ? -.05 : .02), -a * sn + F * cs, S.gq); }
+  }
+  /* تصل اليد h إلى النقطة (X, Y, Z) حول الحوض بمقدار q */
+  armTo(o, yaw, h, X, Y, Z, q) {
+    const K = this.sk, D = [DI['aF' + h], DI['aB' + h], DI['e' + h]], lo = [-45, -25, 3], hi = [185, 135, 140], w = K.ix['hand' + h], p0 = D.map(d => o[d]), err = () => { K.solve(o, yaw); const P = K.P[w]; return [P[0] - X, P[1] - Y, P[2] - Z]; }; let best = 9, bp = p0;
+    for (let it = 0; it < 7; it++) {
+      const r = err(), e = Math.hypot(...r); if (e < best) { best = e; bp = D.map(d => o[d]); } if (e < .02) break; const J = D.map(d => { o[d] += 1; const t = err(); o[d] -= 1; return t.map((v, i) => v - r[i]); }), M = J.map((a, i) => [...J.map((c, j) => a[0] * c[0] + a[1] * c[1] + a[2] * c[2] + (i === j ? 6e-6 : 0)), -(a[0] * r[0] + a[1] * r[1] + a[2] * r[2])]);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (j !== i) { const f = M[j][i] / M[i][i]; for (let k = i; k < 4; k++) M[j][k] -= f * M[i][k]; } D.forEach((d, i) => { o[d] = Math.max(lo[i], Math.min(hi[i], o[d] + Math.max(-40, Math.min(40, M[i][3] / M[i][i])))); });
+    }
+    const r = err(); if (Math.hypot(...r) < best) bp = D.map(d => o[d]); D.forEach((d, i) => { o[d] = p0[i] + (bp[i] - p0[i]) * q; }); K.solve(o, yaw);
+  }
   /* الركلة والاستلام: القدم تلاقي الكرة نفسها. في الركلة لحظة خروجها، وفي الاستلام عند نقطة اللقاء المتوقعة قبل وصولها */
   meet(S, s, o, yaw, scale, dt, name, own) {
     const b = this.ball, K = this.sk; S.rh = ''; if (!b) return; const k = r => 1 - Math.exp(-dt * r), dx = b.x - s.x, dz = b.z - s.z, d = Math.hypot(dx, dz);
@@ -156,6 +179,8 @@ class Animator {
     o[DI.kL] += 14 * br + 13 * j; o[DI.kR] += 14 * br + 13 * j; o[DI.fL] += 9 * br + 11 * j; o[DI.fR] += 9 * br + 11 * j; o[DI.hx] += 6 * j; o[DI.sx] += 5 * j; o[DI.aBL] += 16 * j + 14 * br; o[DI.aBR] += 16 * j + 14 * br; if (Y && j > .01) for (const d of GRDD) o[d] += Y.guard[d] * .5 * j;
     /* المراوغة: ينحني قليلاً فوق الكرة، ذراعاه للتوازن، واليمنى تدفعها عند كل خطوة */
     S.dr += ((own && !name ? 1 : 0) - S.dr) * k(7); if (S.dr > .01) { const q = S.dr * (rec ? .6 : mg), u = (((S.ph - .3) % 1) + 1) % 1, t = Y ? 0 : u < .24 ? Math.sin(u / .24 * Math.PI) : 0; if (Y && Y.drib) { for (const d of LAYD) o[d] += Y.drib[d] * q * .8; } else { o[DI.sx] += 6 * q; o[DI.hx] += 3 * q; o[DI.nx] += 9 * q; o[DI.aBL] += 13 * q; o[DI.aBR] += 13 * q; } o[DI.fR] += 9 * t * q; o[DI.kR] -= 10 * t * q; o[DI.nR] -= 14 * t * q; o[DI.tR] -= 8 * t * q; if (!Y) o[DI.kL] += 5 * q; }
+    /* كتف بكتف: الجذع يميل نحو الخصم والذراع القريبة مرفوعة تزاحمه */
+    S.ln = (S.ln || 0) + ((name ? 0 : s.lean || 0) - (S.ln || 0)) * k(9); if (Math.abs(S.ln) > .02) { const q = Math.abs(S.ln), h = S.ln > 0 ? 'L' : 'R', g = S.ln > 0 ? 1 : -1; o[DI.hz] += g * 6 * q; o[DI.sz] += g * 7 * q; o[DI.sx] += 5 * q; for (const [d, v] of [['aB' + h, 48], ['aF' + h, 14], ['e' + h, 72]]) o[DI[d]] += (v - o[DI[d]]) * q * .8; }
     /* العرج: وقفة قصيرة على الساق المصابة والجذع يميل عنها، وفي الوقوف ينحني ويده على فخذه */
     S.lm = (S.lm || 0) + (((s.hurt && !name ? s.hurt > 1 ? 1 : .45 : 0)) - (S.lm || 0)) * k(4); if (S.lm > .01) {
       const L = i % 2, h = L ? 'L' : 'R', g = L ? 1 : -1, q = S.lm, mv = u01(sp / 1.2), c = .5 + .5 * Math.cos((S.ph - (L ? .16 : .66)) * 6.2832), z = q * mv, r = q * (1 - mv) * (s.hurt > 1 ? 1 : 0);
@@ -166,10 +191,14 @@ class Animator {
     S.ask += ((s.call > 0 && !name ? 1 : 0) - S.ask) * k(8); if (S.ask > .01) { const q = S.ask, R = i % 2 ? 'R' : 'L', wv = Math.sin(time * 9 + i) * 9; for (const [d, v] of [['aF' + R, 122 + wv], ['aB' + R, 26], ['e' + R, 16], ['aT' + R, 0]]) o[DI[d]] += (v - o[DI[d]]) * q; }
     let mir = 0, ty = 0;
     if (name) {
-      const A = this.act[name], tt = name === 'throwin' ? time : name === 'throwgo' ? at - 98.6 : A.cap && an === AN.party && !A.loop ? at * (.88 + i * 7 % 5 * .05) : A.loop ? at + i * .13 : at; A.at(tt, this.b); let q = this.b; mir = MIRR[name] ? s.side < 0 : DIVES[name] ? s.side > 0 : KICKS[name] ? s.side < 0 : name === 'slide' ? i % 3 === 1 : 0; if (mir) q = mirrorPose(q); if (name === 'dive') q[DI.lift] *= Math.max(.12, Math.min(1.5, (s.dy || 1) / 1.15)); S.mir = mir;
+      const A = this.act[name], tt = name === 'throwin' ? time : name === 'throwgo' ? at - 98.6 : A.cap && an === AN.party && !A.loop ? at * (.88 + i * 7 % 5 * .05) : A.loop ? at + i * .13 : at; A.at(tt, this.b); let q = this.b; mir = MIRR[name] ? s.side < 0 : DIVES[name] ? s.side > 0 : KICKS[name] ? s.side < 0 : name === 'slide' ? i % 3 === 1 : 0; if (mir) q = mirrorPose(q); if (name === 'dive') { const y = s.dy || 1; q[DI.lift] *= Math.max(.12, Math.min(1.35, y / 1.15)); /* كرة عالية: الجسم مائل إلى أعلى، ثم يستلقي عند الهبوط */ const up = Math.max(0, Math.min(1, (y - 1) / 1.05)) * Math.max(0, Math.min(1, (.72 - at) / .24)); if (up) { q[DI.hz] *= 1 - .5 * up; q[DI.sz] *= 1 - up; q[DI.aBL] += (6 - q[DI.aBL]) * up; q[DI.aBR] += (6 - q[DI.aBR]) * up; } } S.mir = mir;
       if (A.used) { for (const d of A.used) o[d] = q[d]; } else for (let d = 0; d < ND; d++) o[d] = q[d];
       const turn = name === 'spin' ? [0, .5] : name === 'party4' ? [.28, .56] : null; if (turn) { const u = Math.max(0, Math.min(1, (at - turn[0]) / turn[1])); extra = (name === 'spin' ? s.side : i % 2 ? 1 : -1) * u * u * (3 - 2 * u) * 6.2832; } if (DIVES[name] || name === 'slide' || name === 'fall' || name === 'knee') S.fy *= .8;
     }
+    /* حارس واقف والتسديدة قادمة إليه: ينزل للأرضية، ويمتد للعالية، ويميل إلى جهتها */
+    if (s.i === 0) { const b = this.ball; let lo = 0, up = 0, sd = 0; if (b && !name && !b.owner && use) { const sn = Math.sin(S.yaw), cs = Math.cos(S.yaw), dx = b.x - s.x, dz = b.z - s.z, vf = b.vx * sn + b.vz * cs, t = vf < -5 ? (dx * sn + dz * cs - .3) / -vf : 9; if (t > -.03 && t < .34) { const Y = Math.max(.1, b.y + b.vy * t - 4.9 * t * t), l = (dx + b.vx * t) * cs - (dz + b.vz * t) * sn, q = Math.min(1, (.34 - Math.max(0, t)) / .2); if (Math.abs(l) < 1.2) { lo = q * Math.max(0, Math.min(1, (1 - Y) / .75)); up = q * Math.max(0, Math.min(1, (Y - 1.75) / .35)); sd = q * Math.max(-1, Math.min(1, l / .7)); S.gw = .16; } } } if ((S.gw = (S.gw || 0) - dt) > 0 && !lo && !up && !sd) { lo = S.glo; up = S.gup; sd = S.gsd; }
+      const r = k(30); S.glo = (S.glo || 0) + (lo - (S.glo || 0)) * (lo ? r : k(8)); S.gup = (S.gup || 0) + (up - (S.gup || 0)) * (up ? r : k(8)); S.gsd = (S.gsd || 0) + (sd - (S.gsd || 0)) * (sd ? r : k(8));
+      if (S.glo > .01) for (const d in GKLOW) o[DI[d]] += (GKLOW[d] - o[DI[d]]) * S.glo; if (S.gup > .01) for (const d in GKUP) o[DI[d]] += (GKUP[d] - o[DI[d]]) * S.gup; if (Math.abs(S.gsd) > .01) { o[DI.hz] += S.gsd * 14; o[DI.sz] += S.gsd * 10; o[DI[S.gsd > 0 ? 'bL' : 'bR']] += Math.abs(S.gsd) * 16; } }
     /* النظر إلى الكرة */
     const free = !name || name === 'hold' || an === AN.sad; if (this.ball && free) { let a = Math.atan2(this.ball.x - s.x, this.ball.z - s.z) - S.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); ty = Math.abs(a) > 2.3 ? 0 : cl(a / RAD, 62); } S.look += (ty - S.look) * k(6); o[DI.ny] += S.look * .72; o[DI.sy] += S.look * .28;
     /* انتقال ناعم: عند تغيّر الحركة نحفظ فرق الوضعية وفرق السرعة معاً، ثم يتلاشيان كنابض مخمّد؛ فلا قفزة ولا انكسار حتى لو تتابعت الحركات */
@@ -186,6 +215,7 @@ class Animator {
     /* ينهض من العشب وساقاه ما زالتا مثنيتين: ارتفاعه من قدميه، لا من ارتفاع الجري */
     if (full && !jump && y < .7) S.gd = 1; else { S.gd = (S.gd || 0) * Math.exp(-5 * dt); if (jump) S.gd = 0; if (S.gd > .01) y -= Math.max(0, y + lo) * Math.min(1, S.gd * 2); } const yk = S.mc; if (jump) S.yo = 0; else if (yk !== S.yk) S.yo = (S.yo || 0) + S.yl - y; S.yk = yk; S.yl = y; S.yo = (S.yo || 0) * Math.exp(-11 * dt); y += S.yo; S.y += (y - S.y) * (jump ? 1 : k(38)); if (S.y < y - .03) S.y = y - .03;
     if (!jump && use) this.meet(S, s, o, S.yaw + extra, scale, dt, name, own); else S.rh = '';
+    if (!jump && use && s.i === 0) this.gloves(S, s, o, S.yaw + extra, scale, dt, name);
     if (own && !name && !back && !jump && sp > 1.2) this.push(S, s, o, S.yaw + extra, scale);
     if (use) { let cL = 0, cR = 0; if (rec) { cL = this.mm.con(S.mf, S.mm, 0); cR = this.mm.con(S.mf, S.mm, 1); } else if (name) { const c = this.act[name].con; if (c) { const [a, b] = mir ? [c[1], c[0]] : c, on = L => L && L.some(x => at >= x[0] && at < x[1]); cL = on(a); cR = on(b); } } else if (w > .6 && gs < .25) cL = cR = 1; else if (sp > .5) { let g = 0; while (g < GMAX && GAITS[g + 1].v < gs) g++; const u = Math.max(0, Math.min(1, (gs - GAITS[g].v) / (GAITS[g + 1].v - GAITS[g].v))), con = (this.g[g].con ?? GAITS[g].con) * (1 - u) + (this.g[g + 1].con ?? GAITS[g + 1].con) * u, p = ((S.ph % 1) + 1) % 1, r = (p + .5) % 1; cL = p > .03 && p < con - .02; cR = r > .03 && r < con - .02; } if (S.rh === 'L') cL = 0; if (S.rh === 'R') cR = 0; this.feet(S, s, S.y, scale, dt, jump || S.cold, cL, cR); S.cold = 0; }
     else if (S.lk[0].ox || S.lk[0].oz || S.lk[0].on || S.lk[1].ox || S.lk[1].oz || S.lk[1].on) this.feet(S, s, S.y, scale, dt, jump, 0, 0); /* خرج من اللقطات المسجلة: القدم المثبتة تُفلت بنعومة */

@@ -202,13 +202,13 @@ extend(class {
     const v = (15 + 13 * P.pow) * (M ? M.v : 1), d = hyp(11, z); this.anim(k, AN.kick); [b.vx, b.vy, b.vz] = P.mod === 'chip' ? loftBall(b, PL * s, y, z, 1.05, 6) : aimBall(b, PL * s, y, z, v, 6, 0); Object.assign(b, spinOf(b.vx, b.vz, 6, 0)); b.knuck = 0; b.last = k; b.lastTeam = k.team; b.kick++; b.kind = 'shot'; P.ph = 'fly'; P.t = 0; k.assist = null;
     this.stats[k.team].shots++; this.shotBy = { p: k, on: Math.abs(z) < GW && y < GH, t: this.t }; if (this.shotBy.on) this.stats[k.team].on++; this.on('kick', { p: k, kind: 'shot', pow: v });
     let dz, dy; if (P.keep) { const I = this.U[gk.team].inp, ix = I.sx; dz = Math.abs(ix) < .3 ? 0 : Math.sign(ix) * -s * 2.3 * -1; dy = I.sy < -.35 ? 1.8 : .6; } else { const lv = [.14, .24, .33, .4][this.cfg.diff], ok = Math.random() < lv; dz = ok ? clamp(z, -2.7, 2.7) : [-2.3, 0, 2.3][Math.random() * 3 | 0]; dy = ok ? y : 1; }
-    P.dz = dz; if (Math.abs(dz) > .4) { this.dive(gk, dz, dy, .42); gk.vz = clamp(dz, -2.5, 2.5) / .62; }
+    P.dz = dz; if (Math.abs(dz) > .4) { this.dive(gk, dz, dy, .42); }
   }
   penFly(h) {
     const P = this.pen, b = this.ball, gk = P.gk, s = P.s; let out = null;
     stepBall(b, h, { bounce() { }, sub: () => {
       this.frame(); const dx = b.x - gk.x, sp = hyp(b.vx, b.vz);
-      if (!P.tested && Math.abs(dx) < .4) { P.tested = true; const dz = Math.abs(b.z - gk.z), R = gk.an === AN.dive ? 1.3 : .8, hi = gk.an === AN.dive && Math.abs(b.y - gk.dive.y) > 1.25; if (dz < R && !hi && b.y < 2.4 && Math.random() < clamp(1.1 - (sp - 15) * .03, .35, .95) * (1 - .42 * dz / R)) { out = 'save'; b.vx = -s * rnd(3, 6); b.vz = Math.sign(b.z - gk.z || 1) * rnd(3, 7); b.vy = rnd(1, 3); b.last = gk; b.lastTeam = gk.team; return true; } }
+      if (!P.tested && Math.abs(dx) < .4) { P.tested = true; const dz = gk.an === AN.dive ? this.gap(gk, b.z - gk.z, b.y) + .15 : Math.abs(b.z - gk.z), R = .8, hi = gk.an === AN.dive && Math.abs(b.y - gk.dive.y) > 1.25; if (dz < R && !hi && b.y < 2.4 && Math.random() < clamp(1.1 - (sp - 15) * .03, .35, .95) * (1 - .42 * dz / R)) { out = 'save'; b.vx = -s * rnd(3, 6); b.vz = Math.sign(b.z - gk.z || 1) * rnd(3, 7); b.vy = rnd(1, 3); b.last = gk; b.lastTeam = gk.team; return true; } }
       if (b.x * s > PL + BR) { out = Math.abs(b.z) < GW && b.y < GH ? 'goal' : 'miss'; return true; } return false;
     } });
     if (!out && P.t > 2.2) out = 'miss'; if (!out) { if (!P.so && P.t > .3 && b.vx * s < 0) { P.ph = 'done'; this.penOpen(); } return; }

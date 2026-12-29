@@ -1,4 +1,8 @@
 /* حارس المرمى */
+/* مدى كل تصدٍّ بالمتر من وسط الجسم إلى اليد (أو القدم)، ولحظة اكتماله. مقيسة من الحركات نفسها */
+const DIVE = [{ ext: .97, at: .36 }, { ext: .5, at: .33 }, { ext: .8, at: .33 }, { ext: .85, at: .22 }, { ext: .55, at: .2 }, { ext: .35, at: .28 }];
+/* الارتماء الكامل: على الأرضية يكتمل متأخراً حين يصل الجسم إلى العشب، وللعالية يمتد أقل لأن الجسم مائل إلى أعلى */
+const diveOf = (mv, y) => mv ? DIVE[mv] : { ext: .97 - .2 * clamp((y - 1.2) / .9, 0, 1), at: .36 + .14 * clamp((.8 - y) / .5, 0, 1) };
 extend(class {
   /* توزيع الكرة: قصيرة لمدافع حر، أو سريعة إلى الجناح في المرتدة، أو طويلة إن ضغط الخصم. ينتظر إن لم يجد أحداً */
   keepThrow(p) {
@@ -23,14 +27,14 @@ extend(class {
     if (p.an === AN.dive) return;
     if (!own && b.isShot === b.kick && b.vx * s < -3 && b.lastTeam !== p.team) {
       if (p.react > 0 || p.reactKick !== b.kick) {
-        p.ws = 0; const F = CFG.keeper.reflex, t = (p.x - b.x) / b.vx; if (p.reflex === b.kick && t > .02 && t < F.t) { const q = this.path.find(o => (o.x - p.x) * s <= 0) || b, dz = q.z - p.z; if (Math.abs(dz) > .35 && Math.abs(dz) < F.wide && q.y < 2.3) { p.reflex = -1; this.dive(p, dz, q.y, Math.max(.1, t)); if (Math.abs(dz) < 1.45) p.mv = q.y > 1.3 ? 1 : 2; this.on('reflex', p); } } return;
+        p.ws = 0; const F = CFG.keeper.reflex, t = (p.x - b.x) / b.vx; if (p.reflex === b.kick && t > .02 && t < F.t) { const q = this.path.find(o => (o.x - p.x) * s <= 0) || b, dz = q.z - p.z; if (Math.abs(dz) > .35 && Math.abs(dz) < F.wide && q.y < 2.3) { p.reflex = -1; this.dive(p, dz, q.y, Math.max(.1, t)); this.on('reflex', p); } } return;
       }
       const t = (p.x - b.x) / b.vx, B = CFG.keeper.back;
       /* كرة ستمر فوق رأسه نحو المرمى: يتراجع إلى خطه وعينه عليها، ثم يقفز أو يرتمي هناك */
       if (t > -.05) { const at = this.path.find(o => (o.x - p.x) * s <= 0), end = this.path.find(o => o.x * s <= -PL + B.line); if (at && end && at.y > B.over && end.y < GH + .5 && Math.abs(end.z) < GW + 1 && (p.x - gx) * s > B.line + .25) { const left = end.t - this.pathAge, g = this.guess(p, end, left), dz = g.z - p.z; if (left < .3 && Math.abs(dz) > .75) { this.dive(p, dz, g.y, Math.max(.12, left)); return; } p.look = true; this.go(p, gx + s * B.line, clamp(g.z, -GW, GW), top * B.v, .05); return; } }
       if (t > 0 && t < 1.1) {
         const q = this.path.find(o => (o.x - p.x) * s <= 0) || b, g = this.guess(p, q, t), dz = g.z - p.z; if (Math.abs(g.z) > 5.2) { p.ws = 0; return; }
-        if (Math.abs(dz) > .75 && t < .72) { this.dive(p, dz, g.y, Math.max(.12, t)); return; }
+        if ((Math.abs(dz) > CFG.keeper.dive.from || g.y > 1.85) && t < this.diveAt(p, dz, g.y)) { this.dive(p, dz, g.y, Math.max(.1, t)); return; }
         this.setv(p, 0, dz, Math.min(4.2, Math.abs(dz) * 5)); return;
       }
     }
@@ -47,13 +51,22 @@ extend(class {
     const dx = b.x - gx, d = hyp(dx, b.z) || 1; if (own && own.team !== p.team && d < O.shot) out = Math.min(out, O.near + d * O.slope); /* من يحمل الكرة هنا يقدر أن يسدد من فوقه: لا يتقدم كثيراً */
     this.go(p, gx + dx / d * out, clamp(b.z / d * out, -3.2, 3.2), hyp(p.x - gx, p.z) > 5 ? top : 4.6, .15);
   }
+  /* أي تصدٍّ يناسب هذه الكرة؟ فوق العارضة، أو قفزة، أو بالساق، أو نجمة أمام مهاجم قريب، أو ارتماء كامل */
+  diveKind(p, dz, y) {
+    const az = Math.abs(dz), b = this.ball, by = this.shotBy, near = by && hyp(by.p.x - p.x, by.p.z - p.z) < 8; if (y > 1.95 && az < 1.5) return 5; if (near && az < 1.15 && y < 1.5 && b.kick % 3) return 4; if (az >= 1.4) return 0; return y > 1.4 ? 1 : y < .62 ? 3 : 2;
+  }
+  /* كم يحتاج من الوقت: يرتمي في آخر لحظة ممكنة، وقبلها يتحرك على قدميه */
+  diveAt(p, dz, y) { const K = diveOf(this.diveKind(p, dz, y), y), v = CFG.keeper.dive.base + p.gk * CFG.keeper.dive.gk; return Math.max(K.at + .05, (Math.abs(dz) - K.ext) / v / .92 + .06); }
+  /* بُعد الكرة عن متناول يديه الآن: صفر إن كانت بين جسمه وآخر ذراعه */
+  gap(p, dz, y = 0) { if (p.an !== AN.dive || !p.dive) return Math.abs(dz); const A = DIVE[p.mv].at, top = 2.5 - 1.9 * clamp((p.at - A - .12) / .25, 0, 1); /* بعد أن يهبط لا يصل إلا إلى القريب من العشب */ if (y > top) return this.gap(p, dz) + (y - top); const e = p.dive.ext ?? .5, q = dz * Math.sign(p.side * this.dir[p.team]); return q > e ? q - e : q < -.25 ? -q + .2 : 0; }
   dive(p, dz, y, t) {
-    const v = clamp(Math.abs(dz) / t, 1, CFG.keeper.dive.base + p.gk * CFG.keeper.dive.gk) * Math.sign(dz); this.anim(p, AN.dive); p.vx = 0; p.dive = { y: clamp(y, .15, 2.4) }; /* كرة قريبة: قفزة أو انخفاض بخطوة، لا ارتماء كامل */ p.mv = Math.abs(dz) < 1.45 ? y > 1.45 ? 1 : y < 1 ? 2 : 0 : 0; p.vz = this.rootWarp(this.rootName(p), v * .86 * t, t);
+    /* الجسم يقطع ما بقي بعد طول ذراعه، والحركة تبدأ من حيث تكتمل لحظة وصول الكرة */
+    const mv = this.diveKind(p, dz, y), K = diveOf(mv, y), az = Math.abs(dz), v = clamp(Math.max(.12, az - K.ext) / t, .3, CFG.keeper.dive.base + p.gk * CFG.keeper.dive.gk) * Math.sign(dz); this.anim(p, AN.dive); p.vx = 0; p.dive = { y: clamp(y, .15, 2.4), ext: K.ext }; p.mv = mv; p.at = clamp(K.at - t, 0, K.at * .6); const run = K.at - p.at; p.slow = clamp(run / t, .55, 1); /* وقت أطول: يدفع بقدمه أبطأ، فيكتمل امتداده مع الكرة لا قبلها */ p.vz = this.rootWarp(this.rootName(p), v * t, run, p.at) * Math.min(1, run / t);
     p.rot = this.dir[p.team] > 0 ? Math.PI / 2 : -Math.PI / 2; p.side = Math.sign(dz) * this.dir[p.team];
   }
   smother(p, o, q, gap) {
     const b = this.ball, u = this.hum(o.team) && o === this.U[o.team].ctl, k = clamp(.34 + (p.gk - .8) * 1.6 + (gap - .5) * .5 - (o.dri - .8) * .9 - (o.boost > 0 ? .2 : 0) + (u || this.human < 0 ? 0 : [.1, .04, 0, -.04][this.cfg.diff]), .12, .75);
-    this.anim(p, AN.dive); p.dive = { y: .15 }; p.rot = Math.atan2(b.x - p.x, b.z - p.z); p.side = Math.random() < .5 ? 1 : -1; const l = q || 1, v = this.rootWarp('dive', 1.6, .5); p.vx = (b.x - p.x) / l * v; p.vz = (b.z - p.z) / l * v;
+    this.anim(p, AN.dive); p.slow = 1; p.mv = 0; p.dive = { y: .15 }; p.rot = Math.atan2(b.x - p.x, b.z - p.z); p.side = Math.random() < .5 ? 1 : -1; const l = q || 1, v = this.rootWarp('dive', 1.6, .5); p.vx = (b.x - p.x) / l * v; p.vz = (b.z - p.z) / l * v;
     if (Math.random() < k) { o.stun = Math.max(o.stun, .35); this.free(); this.hold(p); this.on('rush', p); } else p.stun = .55;
   }
   /* عرضية أو كرة عالية وسط الزحام: يبعدها بقبضتيه. وقد يخطئ التوقيت */
@@ -66,16 +79,20 @@ extend(class {
   slip(p, v) { return Math.random() < clamp((v - 9) * .006 + (.92 - p.gk) * .28 + (this.cfg.wet ? .05 : 0), .008, .22); }
   /* أين يحق له الذهاب إلى الكرة الحرة؟ منطقته، ومساحة أمامها إن كان خط الدفاع متقدماً */
   keeperZone(p, q) { if (this.inBox(q, p.team)) return true; const W = CFG.keeper.sweep, s = this.dir[p.team], far = W.far + Math.max(0, this.tm[p.team].L + 30) * .3 + (p.com - .75) * W.bold; return q === this.ball ? hyp(q.x + PL * s, q.z) < far + 22 && this.ball.lastTeam !== p.team : hyp(q.x + PL * s, q.z) < far + 6; }
-  hold(p) { const b = this.ball; this.own(p, 'hold'); p.feet = false; p.holdT = 0; const fly = p.an === AN.dive; p.dive = null; p.an = AN.hold; p.at = 0; p.mv = b.y < .6 ? 1 : b.y > 1.7 && !fly ? 2 : 0; p.grab = { t: 0, x: b.x - p.x - Math.sin(p.rot) * .34, y: b.y - [1.12, .3, 1.95][p.mv], z: b.z - p.z - Math.cos(p.rot) * .34 }; if (this.hum(p.team)) this.U[p.team].ctl = p; this.on('catch', p); }
+  hold(p) { const b = this.ball; this.own(p, 'hold'); p.feet = false; p.holdT = 0; const fly = p.an === AN.dive; p.fell = fly && p.mv === 0 && p.at > .2 && b.y < 1.35 ? 0 : 1; p.dive = null; p.an = AN.hold; p.at = 0; p.mv = fly && p.fell === 0 ? 3 : b.y < .6 ? 1 : b.y > 1.7 && !fly ? 2 : 0; p.fell = 1; if (p.mv === 3) p.wait = rnd(1.6, 2.4); p.how = 'catch'; p.grab = { t: 0, x: b.x - p.x - Math.sin(p.rot) * .34, y: b.y - [1.12, .3, 1.95, .3][p.mv], z: b.z - p.z - Math.cos(p.rot) * .34 }; if (this.hum(p.team)) this.U[p.team].ctl = p; this.on('catch', p); }
   save(p, dx, dz, d, v) {
     const b = this.ball; if (v < 9 || b.isShot !== b.kick) {
       if (d < 1.35 && b.y > 1.55 && b.y < 2.95 && p.an !== AN.dive && b.lastTeam !== p.team && p.tried !== b.kick) { const c = this.near(b.x, b.z, this.act(1 - p.team))[1]; if (c < 2.1 || v > 15) return this.punch(p); }
       if (p.tried === b.kick) return false; if (d < 1.1 && b.y < 2.5) { if (b.lastTeam !== p.team && v > 8 && this.slip(p, v)) this.spill(p, v); else if (this.backPass(p)) { this.own(p, 'receive'); p.feet = true; p.holdT = 0; b.vx = b.vy = b.vz = 0; b.flags = b.passBy = null; if (this.hum(p.team)) this.take(p.team, p); this.on('feet', p); } else this.hold(p); return true; } return false; }
-    if (Math.abs(dx) > .55 || p.tried === b.kick) return false; const az = Math.abs(dz), Q = CFG.keeper, reach = p.an === AN.dive ? Q.reach.dive : Q.reach.stand, low = p.an === AN.dive ? (b.y < 2.35) : b.y < 2.5; if (az > reach || !low) return false;
-    p.tried = b.kick; const pr = clamp(Q.save.base - v * Q.save.speed - az * Q.save.wide + (p.gk - .8) * Q.save.gk, .2, .97) * (this.human >= 0 && !this.hum(p.team) ? [.8, .92, 1, 1.05][this.cfg.diff] : 1) + (this.shotBy ? clamp((this.t - this.shotBy.t - Q.save.from) * Q.save.time, 0, Q.save.max) : 0); /* تسديدة بعيدة: وقت أطول ليتمركز */
+    if (Math.abs(dx) > CFG.keeper.reach.front || p.tried === b.kick) return false; const D = p.an === AN.dive, az = this.gap(p, dz, b.y), Q = CFG.keeper, reach = D ? Q.reach.dive : Q.reach.stand; if (az > reach || b.y > (D && p.mv === 5 ? 2.7 : 2.45)) return false;
+    p.tried = b.kick; const pr = clamp(Q.save.base - v * Q.save.speed - (D ? Q.save.fly + az * Q.save.far : az * Q.save.wide) + (p.gk - .8) * Q.save.gk, .2, .97) * (this.human >= 0 && !this.hum(p.team) ? [.8, .92, 1, 1.05][this.cfg.diff] : 1) + (this.shotBy ? clamp((this.t - this.shotBy.t - Q.save.from) * Q.save.time, 0, Q.save.max) : 0); /* تسديدة بعيدة: وقت أطول ليتمركز */
     if (Math.random() > pr) return false; this.stats[p.team].save++; if (this.shotBy) this.shotBy.saved = true; this.on('save', p);
-    if (v < 19 && az < .8 || az < .4 && Math.random() < .6) { if (this.slip(p, v)) this.spill(p, v); else this.hold(p); return true; }
+    /* يمسكها إن أتته أمام يديه وبسرعة مقبولة. وبالساق أو بأطراف الأصابع يصدها فقط */
+    const both = D ? p.mv < 3 && az < .12 : az < .8; if (both && Math.random() < (D ? Q.grip.fly : 1) * clamp(1 - (v - Q.grip.v) * Q.grip.k, .08, 1)) { if (this.slip(p, v)) this.spill(p, v); else this.hold(p); return true; }
     /* يدفعها بعيداً عن المرمى: إلى الجانب، أو حول القائم إلى ركنية حين يكفي الوقت لتتجاوزه */
-    const s = this.dir[p.team], e = Math.sign(dz) || 1, far = Math.max(.3, b.x * s + PL), go = rnd(3, 6), need = (GW + .7 - b.z * e) * go / far, round = Math.random() < Q.parry.p && need < Q.parry.v; b.vx = round ? -s * go : s * rnd(1, 5); b.vz = e * (round ? Math.max(5, need + .8) : rnd(4, 8)); b.vy = rnd(1, 4); b.last = p; b.lastTeam = p.team; b.kick++; b.kind = 'loose'; b.target = null; b.flags = null; p.cd = .5; this.path = this.predict(); return true;
+    const s = this.dir[p.team], e = Math.sign(dz) || 1, far = Math.max(.3, b.x * s + PL), tips = D && (az > .1 || p.mv === 5 || p.mv === 0), go = clamp(v * Q.parry.keep, 3, 9), need = (GW + .7 - b.z * e) * go / far, t0 = far / go, up = (GH + .32 - b.y) / t0 + GRAV * .5 * t0;
+    if (D && b.y > 1.75 && up < Q.parry.up && this.state === 'play') { b.vx = -s * go; b.vz = b.vz * .25 + e * rnd(0, 1.5); b.vy = up + rnd(.3, 1); p.how = 'over'; } /* يحوّلها فوق العارضة */
+    else if (tips && Math.random() < Q.parry.p && need < Q.parry.v) { b.vx = -s * go; b.vz = e * Math.max(4, need + .8); b.vy = rnd(.5, 3); p.how = 'round'; } /* بأطراف أصابعه حول القائم */
+    else { const k = p.mv === 3 && D ? 1.25 : 1; b.vx = s * clamp(v * rnd(.14, .34) * k, 1.5, 9); b.vz = e * clamp(v * rnd(.16, .4) * k, 2.5, 10); b.vy = D && p.mv === 3 ? rnd(.2, 1.6) : rnd(.8, 3.6); p.how = D && p.mv === 3 ? 'leg' : 'block'; } /* ترتد بقدر قوتها */ b.wx = b.wz = b.wy = 0; b.last = p; b.lastTeam = p.team; b.kick++; b.kind = 'loose'; b.target = null; b.flags = null; p.cd = .5; this.path = this.predict(); return true;
   }
 });
