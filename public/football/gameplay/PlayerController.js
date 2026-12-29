@@ -33,7 +33,7 @@ extend(class {
     }
     else if (a === 'clear') { if (p.an === AN.hold || set) this.strike(p, 2, null, () => this.pass(p, x, z, .9, 'lob'), Math.atan2(x, z)); else { const s = this.dir[p.team]; if (I.mag < .25) { x = s; z = Math.sign(p.z || 1) * .45; } this.strike(p, 2, null, () => this.clear(p, x, z), Math.atan2(x, z)); } }
     else if (a === 'skill') this.skill(p, x, z, mod);
-    else if (a === 'pass' || a === 'through' || a === 'lob') this.strike(p, a === 'lob' ? 2 : 0, null, () => this.pass(p, x, z, pow, a, mod), Math.atan2(x, z));
+    else if (a === 'pass' || a === 'through' || a === 'lob') this.strike(p, a === 'lob' ? 2 : 0, null, () => this.pass(p, x, z, pow, a, mod), Math.atan2(x, z), a === 'pass' && !mod && !set ? 9 + pow * 24 : 0);
   }
   /* اندفاع: قفزة سرعة قصيرة. بالكرة تبتعد عن القدم فيسهل قطعها، وتكلف من اللياقة */
   dash(p) {
@@ -62,14 +62,14 @@ extend(class {
     const dot = (I.x * dx + I.z * dz) / d / (hyp(I.x, I.z) || 1), k = tgt ? (dot > -.5 ? .8 : .3) : dot > .3 ? .7 : 0;
     this.setv(p, dx / d * k + I.x * (1 - k), dz / d * k + I.z * (1 - k), k > .6 ? Math.max(sp, Math.min(top, d * 3 + 2)) : sp);
   }
-  strike(p, mv, ang, fn, dir = ang ?? p.rot) {
-    const ft = this.state === 'play' ? this.footFor(p, dir) : p.foot; if (this.state !== 'play') p.weak = false;
-    if (this.state !== 'play' || p.an === AN.hold) { p.side = ft; fn(); return; } if (p.wind) return;
-    /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */ const T = CFG.ball.pass.turn, d = [.07, .13, .11][mv] + (p.i ? clamp((Math.abs(angd(dir, p.rot)) - T.free) * T.wait, 0, T.max) : 0); this.anim(p, AN.kick, ft); p.mv = mv; p.at = HIT[mv] - d; p.wind = { t: d, fn }; if (ang !== null || Math.abs(angd(dir, p.rot)) > T.free) { p.face = dir; p.faceT = d + .2; }
+  strike(p, mv, ang, fn, dir = ang ?? p.rot, far = 0) {
+    let ft = this.state === 'play' ? this.footFor(p, dir) : p.foot; const sty = p.sty = mv === 0 && far ? this.passStyle(p, dir, far, ft) : ''; if (sty === 'out') { ft = p.foot; p.weak = false; } mv = { heel: 3, out: 4, drive: 5, dink: 2 }[sty] ?? mv; if (this.state !== 'play') p.weak = false;
+    if (this.state !== 'play' || p.an === AN.hold) { p.side = ft; if (this.state === 'set' && this.sp.taker === p) this.runUp(mv, fn, dir); else fn(); return; } if (p.wind) return;
+    /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */ const T = CFG.ball.pass.turn; let d = [.07, .13, .11, .08, .06, .09][mv] + (p.i && sty !== 'heel' ? clamp((Math.abs(angd(dir, p.rot)) - T.free) * T.wait, 0, T.max) : 0); this.anim(p, AN.kick, ft); p.mv = mv; if (p.roll && this.ball.owner === p) d += clamp((hyp(this.ball.x - p.x, this.ball.z - p.z) - T.near) * T.step, 0, T.stepMax) * (mv === 2 ? 1.5 : 1); /* الكرة أمامه بخطوة: يصل إليها ثم يضرب */ p.at = HIT[mv] - d; p.wind = { t: d, fn }; if (sty !== 'heel' && sty !== 'out' && (ang !== null || Math.abs(angd(dir, p.rot)) > T.free)) { p.face = dir; p.faceT = d + .2; }
   }
   windUp(p, h) {
     const w = p.wind; if (this.ball.owner !== p || p.stun > 0) { p.wind = null; return; }
-    if ((w.t -= h) <= 0) { p.wind = null; p.wound = true; w.fn(); p.wound = false; }
+    if ((w.t -= h) <= 0) { p.wind = null; p.wound = true; w.fn(); p.wound = false; p.sty = ''; }
   }
   /* القدم المناسبة: القوية عادةً. وإن كانت الكرة ستذهب بعيداً عن اتجاه جسمه ضربها بالقدم التي تفتح تلك الجهة، وإن أغلق خصم جهة القوية أبعد الكرة عنه */
   footFor(p, dir) {

@@ -159,15 +159,20 @@ extend(class {
     const user = this.hum(S.team), I = this.U[S.team].inp;
     if (user && I.mag > .25) S.aim += clamp(angd(Math.atan2(I.x, I.z), S.aim), -4 * h, 4 * h);
     p.rot = S.aim; p.vx = p.vz = p.sp = 0; if (S.type === 'throw') { p.an = AN.throwin; p.at = 0; b.x = p.x; b.z = p.z - Math.sign(p.z) * .1; b.y = 2.05; }
-    else if (S.type !== 'kickoff') { p.x = b.x - Math.sin(S.aim) * .9; p.z = b.z - Math.cos(S.aim) * .9; }
+    else if (S.type !== 'kickoff') { /* يقف خلف الكرة بخطوتين، ثم يجري إليها ويضربها وقدمه عندها */
+      const R = CFG.rules.runUp, G = S.go, u = G ? Math.min(1, G.t / R.t) : 0, w = u * u * (1.6 - .6 * u), d = R.back + (R.near - R.back) * w; if (G && G.dir !== undefined) S.aim += clamp(angd(G.dir, S.aim), -5 * h, 5 * h);
+      p.x = b.x - Math.sin(S.aim) * d - Math.cos(S.aim) * .12 * p.foot; p.z = b.z - Math.cos(S.aim) * d + Math.sin(S.aim) * .12 * p.foot; if (G) { G.t += h; p.sp = (R.back - R.near) / R.t * (3.2 * u - 1.8 * u * u); p.vx = Math.sin(S.aim) * p.sp; p.vz = Math.cos(S.aim) * p.sp; p.ph += p.sp * h * 6.2832 / STRIDE(p.sp); const left = R.t - G.t; if (left < HIT[G.mv] && p.an !== AN.kick) { this.anim(p, AN.kick, p.foot); p.mv = G.mv; p.at = HIT[G.mv] - left; } else if (p.an === AN.kick) p.at += h; if (left > 0) return; p.at = HIT[G.mv]; p.wound = true; S.go = null; G.fn(); p.wound = false; return; }
+    }
     if (user && this.st < 14) return; if (this.st < S.wait) return;
     const s = this.dir[p.team], mine = this.act(p.team), foes = this.act(1 - p.team), dg = hyp(PL * s - b.x, b.z);
-    if (S.type === 'corner') { const m = mine.filter(q => q !== p && q.x * s > 38), q = m[Math.random() * m.length | 0]; this.passTo(p, q || null, 'lob', s, 0, 25); return; }
-    if (S.type === 'freekick' && dg < 30) { this.shoot(p, clamp(.5 + dg * .006 + rnd(-.06, .08), .4, .8), (Math.random() < .5 ? -1 : 1) * rnd(.6, .95)); return; }
-    if (S.type === 'goalkick') { this.keepThrow(p); return; }
+    if (S.type === 'corner') { const m = mine.filter(q => q !== p && q.x * s > 38), q = m[Math.random() * m.length | 0]; this.runUp(2, () => this.passTo(p, q || null, 'lob', s, 0, 25), q && Math.atan2(q.x - b.x, q.z - b.z)); return; }
+    if (S.type === 'freekick' && dg < 30) { this.runUp(1, () => this.shoot(p, clamp(.5 + dg * .006 + rnd(-.06, .08), .4, .8), (Math.random() < .5 ? -1 : 1) * rnd(.6, .95)), Math.atan2(PL * s - b.x, -b.z)); return; }
+    if (S.type === 'goalkick') { this.runUp(2, () => this.keepThrow(p)); return; }
     const c = mine.filter(q => q !== p && q.i && hyp(q.x - b.x, q.z - b.z) > 4 && hyp(q.x - b.x, q.z - b.z) < (S.type === 'throw' ? 20 : 30)).map(q => [q, this.near(q.x, q.z, foes)[1] - Math.abs(hyp(q.x - b.x, q.z - b.z) - 12) * .25 + rnd(0, 2)]).sort((a, z) => z[1] - a[1]);
-    this.passTo(p, c[0] ? c[0][0] : mine[5], 'pass');
+    const q = c[0] ? c[0][0] : mine[5]; this.runUp(0, () => this.passTo(p, q, 'pass'), Math.atan2(q.x - b.x, q.z - b.z));
   }
+  /* ركلة ثابتة: خطوات الاقتراب ثم الضربة. التماس وضربة البداية فوريان */
+  runUp(mv, fn, dir) { const S = this.sp; if (S.type === 'throw' || S.type === 'kickoff') { fn(); return; } if (!S.go) S.go = { t: 0, mv, fn, dir }; }
   startShootout() {
     this.pens = { r: [[], []], turn: Math.random() < .5 ? 0 : 1, n: [0, 0], over: false }; this.dir = [1, 1]; this.nextPen();
   }

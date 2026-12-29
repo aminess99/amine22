@@ -49,6 +49,23 @@ const ACT = {
     [.13, { hy: 10, sx: 10, sy: -6, nx: 18, fL: 14, kL: 24, nL: 10, fR: 26, kR: 24, nR: 8, tR: 52, bR: 6, aFL: 4, aBL: 40, aFR: 2, aBR: 34 }],
     [.25, { hy: 18, sy: -14, nx: 8, fL: 6, kL: 16, fR: 48, kR: 16, nR: 6, tR: 44, bR: 0, aFL: -20, aBL: 32, aFR: 24 }],
     [.44, { ...STAND, hy: 2, sy: 0, fR: 22, kR: 24, tR: 12, bR: 4 }]] },
+  /* كعب: يخطو فوق الكرة ثم يعيدها خلفه. خارج القدم: المشط إلى الداخل ومتابعة قصيرة. قوية: مقدمة القدم ومرجحة أطول */
+  heel: { keys: [
+    [0, { ...STAND, hx: 6, sx: 10, nx: 16, fL: 20, kL: 26, nL: 10, fR: 34, kR: 34, nR: -6, tR: 6, bR: 6, aFL: -8, aBL: 40, eL: 34, aFR: 20, aBR: 40, eR: 30 }],
+    [.07, { fR: 30, kR: 16, nR: 6, sy: 6, nx: 20 }],
+    [.13, { hx: 12, sx: 16, sy: 14, ny: 18, fR: 4, kR: 44, nR: 16, fL: 18, kL: 30 }],
+    [.24, { hx: 16, sx: 18, fR: -16, kR: 78, nR: 8, aFL: 18, aFR: -20, aBR: 46 }],
+    [.46, { ...STAND, sy: 0, ny: 0, fR: 14, kR: 30 }]] },
+  outside: { keys: [
+    [0, { ...STAND, hx: 8, hy: 6, sx: 8, sy: -6, nx: 14, fL: 24, kL: 30, nL: 10, fR: -4, kR: 58, nR: -16, tR: -18, bR: 0, aFL: 14, aBL: 36, eL: 40, aFR: -16, aBR: 32, eR: 40 }],
+    [.12, { hy: -6, sy: 6, fL: 14, kL: 26, fR: 24, kR: 22, nR: -26, tR: -34, bR: 4, aFR: 4, aBR: 42 }],
+    [.22, { hy: -14, sy: 12, fR: 40, kR: 26, nR: -22, tR: -26, bR: 24, aBR: 48 }],
+    [.42, { ...STAND, hy: 0, sy: 0, fR: 20, kR: 26, tR: 4, bR: 6 }]] },
+  drive: { keys: [
+    [0, { ...STAND, hx: 2, hy: -14, hz: -4, sx: 4, sy: 16, sz: -4, nx: 16, fL: 32, kL: 28, nL: 8, fR: -24, kR: 78, nR: -26, tR: 14, bR: 8, aFL: 28, aBL: 54, eL: 28, aFR: -30, aBR: 30, eR: 36 }],
+    [.15, { hx: 2, hy: 8, sx: 14, sy: -6, nx: 20, fL: 10, kL: 24, nL: 10, fR: 32, kR: 24, nR: -34, tR: 12, bR: 6, aFL: 0, aBL: 52, aFR: 2, aBR: 36 }],
+    [.27, { hy: 20, sx: 18, sy: -18, fL: 4, kL: 14, fR: 62, kR: 12, nR: -28, bR: -2, aFL: -26, aBL: 40, aFR: 32 }],
+    [.52, { ...STAND, hy: 2, hz: 0, sy: 0, sz: 0, fR: 24, kR: 28, tR: 8, bR: 4 }]] },
   shot: { keys: [
     [0, { hx: 4, hy: -14, hz: -3, sx: 4, sy: 18, sz: -4, nx: 14, fL: 40, kL: 30, nL: 2, bL: 0, fR: -18, bR: 10, tR: 12, kR: 62, nR: -24, aFL: 30, aBL: 54, eL: 26, aFR: -36, aBR: 28, eR: 38 }],
     [.1, { hx: -2, hy: -28, hz: -7, sx: 0, sy: 32, sz: -9, nx: 18, fL: 27, kL: 32, nL: 12, bL: -5, fR: -34, bR: 14, tR: 16, kR: 104, nR: -34, aFL: 42, aBL: 78, eL: 18, aFR: -54, aBR: 34, eR: 30 }],

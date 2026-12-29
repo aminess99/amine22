@@ -8,7 +8,7 @@ extend(class {
     b.last = p; b.lastTeam = p.team; b.kick++; b.t0 = 0; p.cd = .45; p.holdT = 0; b.shotOn = false;
     if (kind !== 'head') {
       if (this.sp && this.sp.type === 'throw' && this.state === 'set') { this.anim(p, AN.throwin); p.at = 98.6; p.rot = Math.atan2(vx, vz); }
-      else { if (!p.wound) { this.anim(p, AN.kick); p.mv = kind === 'shot' ? 1 : kind === 'lob' || kind === 'clear' ? 2 : 0; p.at = HIT[p.mv]; } if (this.state === 'set') p.rot = Math.atan2(vx, vz); p.face = Math.atan2(vx, vz); p.faceT = .22; }
+      else { if (!p.wound) { p.sty = ''; this.anim(p, AN.kick); p.mv = kind === 'shot' ? 1 : kind === 'lob' || kind === 'clear' ? 2 : 0; p.at = HIT[p.mv]; } if (this.state === 'set') p.rot = Math.atan2(vx, vz); if (p.sty !== 'heel') { p.face = Math.atan2(vx, vz); p.faceT = .22; } }
     }
     const s = this.dir[p.team], line = this.offLine(p.team), free = this.state === 'set' && this.sp && ['throw', 'corner', 'goalkick'].includes(this.sp.type);
     b.flags = free ? null : new Set(this.act(p.team).filter(q => q !== p && q.x * s > line + .25).map(q => q.id));
@@ -35,7 +35,7 @@ extend(class {
       const run = p.sp > 4.5 || p.ws > 4.5; away = k === 'foot' ? (run ? C.away : near < 2.2 ? .1 : .28) * (1.25 - p.dri * .4) : .1; p.touch = { k, q: k !== 'foot' ? k : run ? 'running' : near < 2.4 || p.dri > .84 ? 'controlled' : 'normal', foot, weak: p.weak };
       p.tch = { t: C.time, a: dir, d: away, k }; if (!p.an && k !== 'foot') { this.anim(p, AN.bump); p.mv = k === 'chest' ? 1 : k === 'thigh' ? 2 : 3; } else if (!p.an && p.sp < 2.4 && rv > 6) { this.anim(p, AN.bump, foot); p.mv = 4; } this.on('touch', p);
     } b.touchBy = null;
-    p.cush = p.i && how !== 'tackle' ? { t: 0, vx: b.vx, vz: b.vz } : null; this.own(p, how); b.vx = b.vy = b.vz = 0; p.think = rnd(.1, .3) * (hu ? 1 : this.D.think); p.keep = 0; p.hold = 0; p.shield = 0; p.safe = hu ? .7 : .35; if (!hu && p.i) p.dd = dir;
+    p.cush = p.i && how !== 'tackle' ? { t: 0, vx: b.vx, vz: b.vz } : null; this.own(p, how); b.vx = b.vy = b.vz = 0; p.think = !hu && how === 'receive' && b.y < .5 && Math.random() < CFG.ball.pass.oneTouch + (p.pas - .75) ? .01 : rnd(.1, .3) * (hu ? 1 : this.D.think); p.keep = 0; p.hold = 0; p.shield = 0; p.safe = hu ? .7 : .35; if (!hu && p.i) p.dd = dir;
     if (hu) { this.take(p.team, p); if (u.buf) { const q = u.buf; u.buf = null; this.carry(0); if (q.a === 'shoot') this.on('first', p); this.exec(p, q.a, q.pow, q.mod); } }
   }
   /* إلى أين يوجه لمسته الأولى؟ المستخدم: عصاه. الذكاء: إلى الأمام بعيداً عن أقرب خصم */
@@ -54,7 +54,7 @@ extend(class {
     /* أين سيكون بعد T ثانية وهو يتجه حيث يريد؟ هناك تلاقيه الكرة، أمام القدم التي ستلمس */
     const wx = dx * want, wz = dz * want, ex = wx - p.vx, ez = wz - p.vz, e = hyp(ex, ez) || 1, sp = Math.max(1.5, p.sp), P = STRIDE(sp) / sp / 2, [o, od] = this.near(b.x, b.z, this.act(1 - p.team)), tight = o && od < D.press ? D.tight : 1, n = Math.max(1, Math.round((D.time + D.perSpeed * Math.max(0, sp - 3)) * tight * (1.24 - .3 * p.dri) / P)), T = n * P, A = D.acc, ta = Math.min(T, e / A), m = A * (ta * T - ta * ta / 2) / e, next = n & 1 ? -foot : foot, sd = .1 * next + (tight < 1 ? .12 * -Math.sign(angd(Math.atan2(o.x - p.x, o.z - p.z), Math.atan2(dx, dz))) : 0);
     const r = D.ahead + D.reachPer * sp, X = p.x + p.vx * T + ex * m + dx * r - dz * -sd, Z = p.z + p.vz * T + ez * m + dz * r - dx * sd; let vx = (X - b.x) / T, vz = (Z - b.z) / T; const v = hyp(vx, vz) || .01, bad = D.err * (1.3 - p.dri) * (1 + Math.max(0, sp - 6) * .35) * (1 + (1 - p.stam) * .4), V = Math.min(D.max, (v + D.drag * T / 2) * (1 + gauss() * bad)), a = Math.atan2(vx, vz) + gauss() * bad * .5;
-    b.vx = Math.sin(a) * V; b.vz = Math.cos(a) * V; R.t = 0; R.n = T; p.tf = next; p.tapT = this.t; p.taps = (p.taps || 0) + 1;
+    b.vx = Math.sin(a) * V; b.vz = Math.cos(a) * V; if (p.dash > 0) { b.vx *= D.dash; b.vz *= D.dash; } R.t = 0; R.n = T; R.f = foot; p.tf = next; p.tapT = this.t; p.taps = (p.taps || 0) + 1;
   }
   carry(h) {
     const b = this.ball, p = b.owner, px = b.x, pz = b.z;
@@ -68,7 +68,7 @@ extend(class {
     if (u < .08 || p.tf === undefined) { const [o, d] = this.near(p.x, p.z, this.act(1 - p.team)), a = o ? angd(Math.atan2(o.x - p.x, o.z - p.z), p.rot) : 0, turn = p.ws > 1 ? angd(Math.atan2(p.wx, p.wz), p.rot) : 0; p.tf = d < 2.6 && Math.abs(a) > .35 && Math.abs(a) < 2.6 ? (a > 0 ? -1 : 1) : Math.abs(turn) > .3 ? (turn > 0 ? -1 : 1) : p.foot; } p.ts = (p.ts || 0) + (p.tf - (p.ts || 0)) * Math.min(1, h * 7);
     const T = p.tch; if (T && (T.t -= h) <= 0) p.tch = null; const tq = T && T.t > 0 ? Math.sin(Math.min(1, 1 - T.t / CFG.player.touch.time) * Math.PI) * T.d : 0;
     if (h) { const a = p.sp > 1 ? Math.atan2(p.vx, p.vz) : p.rot; p.sway = (p.sway || 0) * Math.exp(-h / .35) + Math.abs(angd(a, p.swA ?? a)); p.swA = a; } /* كم غيّر اتجاهه للتو */
-    const heavy = 1 + (.82 - p.dri) * G.loose + (p.sp > 6.2 ? .12 : 0), [r, sd] = sk >= 0 ? this.skillBall(p, sk, w) : p.wind ? [G.plant, -.12 * p.side] : /* قبل الركلة تقع قدم الارتكاز بجانب الكرة، فتصير في مدى الساق */ [.4 + G.front * Math.min(4, p.sp) + (G.push + G.perSpeed * p.sp) * push * heavy + (p.dash > 0 ? .25 * push : 0), -.1 * p.ts], k = Math.min(1, h * (p.wind ? G.step : p.sp > 3 ? G.lagRun : G.lag) * (.72 + .36 * p.dri)), S = Math.sin(p.rot), C = Math.cos(p.rot); const qx = tq ? Math.sin(T.a) * tq : 0, qz = tq ? Math.cos(T.a) * tq : 0; const X = p.x + S * r + C * sd + qx, Z = p.z + C * r - S * sd + qz; if (h && p.roll && !this.rolls(p, sk, T)) { p.roll = null; if (!p.wind) p.cush = { t: 0, vx: b.vx, vz: b.vz }; } const U = p.cush;
+    const heavy = 1 + (.82 - p.dri) * G.loose + (p.sp > 6.2 ? .12 : 0), [r, sd] = sk >= 0 ? this.skillBall(p, sk, w) : p.wind ? [p.an === AN.kick && p.mv === 3 ? G.heel : G.plant, -.12 * p.side] : /* قبل الركلة تقع قدم الارتكاز بجانب الكرة، فتصير في مدى الساق */ [.4 + G.front * Math.min(4, p.sp) + (G.push + G.perSpeed * p.sp) * push * heavy + (p.dash > 0 ? .25 * push : 0), -.1 * p.ts], k = Math.min(1, h * (p.wind ? G.step : p.sp > 3 ? G.lagRun : G.lag) * (.72 + .36 * p.dri)), S = Math.sin(p.rot), C = Math.cos(p.rot); const qx = tq ? Math.sin(T.a) * tq : 0, qz = tq ? Math.cos(T.a) * tq : 0; const X = p.x + S * r + C * sd + qx, Z = p.z + C * r - S * sd + qz; if (h && p.roll && !this.rolls(p, sk, T)) { p.roll = null; if (!p.wind) p.cush = { t: 0, vx: b.vx, vz: b.vz }; } const U = p.cush;
     /* أول لحظات الاستلام: القدم تمتص سرعة الكرة، فتبطئ في بضعة إطارات بدل أن تقف في إطار واحد. نابض مخمّد يبدأ بسرعة الكرة نفسها */
     if (h && this.rolls(p, sk, T)) { this.dribble(p, h); if (b.owner !== p) return; }
     else if (U && h && U.t < G.cushion && !p.wind && sk < 0) { const w = G.absorb, E = Math.exp(-w * h), ax = b.x - X, az = b.z - Z, ux = U.vx - p.vx, uz = U.vz - p.vz, cx = ux + w * ax, cz = uz + w * az; U.t += h; b.x = X + (ax + cx * h) * E; b.z = Z + (az + cz * h) * E; U.vx = p.vx + (ux - w * cx * h) * E; U.vz = p.vz + (uz - w * cz * h) * E; }

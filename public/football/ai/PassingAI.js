@@ -40,6 +40,15 @@ extend(class {
     const x = clamp(p.x + ax * ideal, -PL + .5, PL - .5), z = clamp(p.z + az * ideal, -PW + .5, PW - .5); let m = null, mv = 99; for (const q of this.act(p.team)) { if (q === p || !q.i) continue; const a = Math.abs(angd(Math.atan2(q.x - p.x, q.z - p.z), Math.atan2(ax, az))), v = hyp(q.x - x, q.z - z); if ((a < AST(2).cone || v < 7) && v < mv) { mv = v; m = q; } }
     return { m: mv < 16 ? m : null, ideal, free: true, x, z };
   }
+  /* بأي جزء من القدم؟ كعب إلى من خلفه، وخارج القدم القوية بدل الضعيفة وهو يجري، ومقدمة القدم للبعيدة، ورفعة فوق ساق مدافع قريب، وإلا فباطن القدم */
+  passStyle(p, dir, far, ft) {
+    if (this.state !== 'play' || !p.i) return ''; const S = CFG.ball.pass.style, rel = angd(dir, p.rot), A = Math.abs(rel), foes = this.act(1 - p.team), [, od] = this.near(p.x, p.z, foes), sk = (p.pas + p.dri) / 2;
+    if (A > S.heel && far < S.heelFar && sk > S.skill && (od < 3.5 || p.sp > 2.5) && Math.random() < S.heelOdds * (this.hum(p.team) ? 2 : 1)) return 'heel'; if (A > .6 && A < 1.6 && ft !== p.foot && far < S.outFar && (p.sp > 3 || p.wf < .7) && sk > S.skill - .08) return 'out';
+    const b = this.ball, dx = Math.sin(dir), dz = Math.cos(dir); if (A < 1.1 && far > 7 && far < S.dinkFar) for (const o of foes) { const u = (o.x - b.x) * dx + (o.z - b.z) * dz, w = Math.abs((o.x - b.x) * dz - (o.z - b.z) * dx); if (u > .7 && u < Math.min(5, far * .55) && w < .55) return 'dink'; }
+    return far > S.drive && A < 1.2 ? 'drive' : '';
+  }
+  /* هل يقف مدافع قريباً من خط التمريرة؟ يعيد جهة الالتفاف حوله: 1 أو -1، أو 0 */
+  bendSide(p, dx, dz, d) { const S = CFG.ball.pass.style, b = this.ball; if (d < S.curlMin || d > S.curlMax || p.pas < S.curlSkill) return 0; let s = 0, best = S.curlNear; for (const o of this.act(1 - p.team)) { const u = (o.x - b.x) * dx + (o.z - b.z) * dz; if (u < d * .25 || u > d * .8) continue; const w = (o.x - b.x) * dz - (o.z - b.z) * dx; if (Math.abs(w) < best) { best = Math.abs(w); s = w > 0 ? -1 : 1; } } return s; }
   passTo(p, m, type, ax, az, ideal, free, mod = '', spot = null) {
     const s = this.dir[p.team], b = this.ball; let tx, tz;
     const thr = this.state === 'set' && this.sp.type === 'throw';
@@ -58,8 +67,8 @@ extend(class {
     } else { tx = p.x + ax * ideal; tz = p.z + az * ideal; }
     let dx = tx - b.x, dz = tz - b.z, d = hyp(dx, dz) || 1;
     /* الجسم لا يواجه الهدف: التمريرة أقل دقة وأضعف، كتمريرة الكعب */
-    const B = CFG.ball.pass.turn, tw = this.state === 'play' && p.i ? Math.max(0, Math.abs(angd(Math.atan2(dx, dz), p.rot)) - B.free) : 0, soft = 1 - Math.min(.3, tw * B.soft);
-    const e = gauss() * (1.12 - p.pas) * (type === 'lob' ? .22 : .16) * (this.pressure(p) < 1.6 ? 1 + (1.55 - p.com) * .75 : 1) * (1 + CFG.player.fatigue.pass * (1 - p.stam)) * CFG.ball.pass.err * (this.hum(p.team) ? AST(this.U[p.team].help).passErr : 1) * (p.weak ? 1 + (TUNE.foot.pass - 1) * (1.7 - p.wf) / .9 : 1) * (spot ? .7 : 1) * (1 + tw * B.err), c = Math.cos(e), n = Math.sin(e);
+    const B = CFG.ball.pass.turn, tw = this.state === 'play' && p.i ? Math.max(0, Math.abs(angd(Math.atan2(dx, dz), p.rot)) - B.free) * (p.sty === 'heel' ? .35 : p.sty === 'out' ? .3 : 1) : 0, soft = 1 - Math.min(.3, tw * B.soft);
+    const e = gauss() * (1.12 - p.pas) * (type === 'lob' ? .22 : .16) * (this.pressure(p) < 1.6 ? 1 + (1.55 - p.com) * .75 : 1) * (1 + CFG.player.fatigue.pass * (1 - p.stam)) * CFG.ball.pass.err * (this.hum(p.team) ? AST(this.U[p.team].help).passErr : 1) * (p.weak ? 1 + (TUNE.foot.pass - 1) * (1.7 - p.wf) / .9 : 1) * (spot ? .7 : 1) * (1 + tw * B.err) * ({ heel: 1.45, out: 1.15, drive: 1.05 }[p.sty] || 1), c = Math.cos(e), n = Math.sin(e);
     [dx, dz] = [(dx * c - dz * n) / d, (dx * n + dz * c) / d];
     /* العرضية من الطرف: مقوسة بحسب القدم. اليمنى تلفها إلى يسار الممرر، واليسرى بالعكس. وlow: أرضية سريعة أمام المرمى */
     const X = CFG.ball.cross, lx = b.x * s, wing = type === 'lob' && p.i && !thr && Math.abs(b.z) > X.wide && lx > X.deep && tx * s > 33 && Math.abs(tz) < 16;
@@ -68,6 +77,12 @@ extend(class {
     if (type === 'through' && mod === 'chip') { const t = spot ? clamp(d / 16.5, .95, 2.5) : clamp(d / 17, .95, 2.5), [vx, vy, vz] = loftBall(b, b.x + dx * d, BR, b.z + dz * d, t, -30); this.kick(p, vx, vy, vz, 'lob', m, -30); return; }
     if (type === 'lob') { d = clamp(d, 8, 55); const box = m && (PL - tx * s) < 16 && Math.abs(tz) < 14, [vx, vy, vz] = loftBall(b, b.x + dx * d, box && d > 13 ? 1.75 : BR, b.z + dz * d, clamp(d / (wing ? CFG.ball.cross.air : CFG.ball.pass.air), .85, 2.9), -22, wing ? X.curl * p.side : 0); this.kick(p, vx, vy, vz, 'lob', m, -22, wing ? X.curl * p.side : 0); if (wing) this.ball.cross = this.ball.kick; return; }
     /* شبه مساعدة: القوة التي ضغطتها تسرّع التمريرة أو تبطئها حول القوة المناسبة */
-    const mix = !free && m && ideal && this.hum(p.team) ? AST(this.U[p.team].help).powMix : 0, v = Math.min(CFG.ball.pass.max, rollV(d, spot ? spot.arr : type === 'through' ? CFG.ball.pass.through : free ? 6.5 : CFG.ball.pass.arrive) * soft * (mod === 'power' ? TUNE.passHard : 1) * (mix > 0 && mix < 1 ? 1 + mix * clamp((ideal - d) / d, -.4, .6) * .45 : 1)); this.kick(p, dx * v, 0, dz * v, 'pass', m, v / BR * .75);
+    const mix = !free && m && ideal && this.hum(p.team) ? AST(this.U[p.team].help).powMix : 0, v = Math.min(CFG.ball.pass.max, rollV(d, spot ? spot.arr : type === 'through' ? CFG.ball.pass.through : free ? 6.5 : CFG.ball.pass.arrive) * soft * (mod === 'power' ? TUNE.passHard : 1) * (mix > 0 && mix < 1 ? 1 + mix * clamp((ideal - d) / d, -.4, .6) * .45 : 1));
+    /* النوع نفسه يغيّر الكرة: الكعب قصير وهادئ، والقوية تنزلق فوق العشب، وخارج القدم والملتفة تنحنيان، والرفعة تعبر فوق الساق ثم تتدحرج */
+    const ST = CFG.ball.pass.style, k = p.sty; if (this.state === 'play' && p.i && type === 'pass') {
+      if (k === 'dink') { const c0 = d * .72, [vx, vy, vz] = loftBall(b, b.x + dx * c0, BR, b.z + dz * c0, clamp(d / 14, .55, 1.2), -14); p.last_pass = k; this.kick(p, vx, vy, vz, 'pass', m, -14); return; }
+      const bd = this.bendSide(p, dx, dz, d), wy = k === 'out' ? ST.outSpin * p.side : k !== 'heel' && bd ? ST.curl * bd : 0, V = k === 'heel' ? Math.min(v, ST.heelMax) : k === 'drive' ? Math.min(CFG.ball.pass.max, v * 1.04) : v; p.last_pass = k || (wy ? 'curl' : 'inside');
+      if (wy) { const e2 = bendAim(b, dx * V, dz * V, wy, d), c2 = Math.cos(e2), n2 = Math.sin(e2); [dx, dz] = [dx * c2 + dz * n2, dz * c2 - dx * n2]; } this.kick(p, dx * V, k === 'drive' ? rnd(.9, 1.9) : 0, dz * V, 'pass', m, V / BR * (k === 'drive' ? .25 : .75), wy); return;
+    } p.last_pass = type; this.kick(p, dx * v, 0, dz * v, 'pass', m, v / BR * .75);
   }
 });
