@@ -49,7 +49,7 @@ gl_Position=VP*w;
 #endif
 })";
 static const char *S_OF = R"(in vec3 vN,vR;in vec2 vU;uniform sampler2D map,nmap;uniform vec4 col,mat;uniform int kind;/* 0 معدن، 1 شبكة، 2 علم، 3 لوحة، 4 كرة */
-void main(){vec3 N=normalize(vN),V=-normalize(vR),w=vR+cam.xyz;if(!gl_FrontFacing)N=-N;vec4 b=texture(map,vU);vec3 al=col.rgb;float a=1.,r=mat.x,ex=1.;
+void main(){vec3 N=normalize(vN),V=-normalize(vR),w=vR+cam.xyz;if(!gl_FrontFacing)N=-N;vec4 b=texture(map,kind==3&&!gl_FrontFacing?vec2(1.-vU.x,vU.y):vU);vec3 al=col.rgb;float a=1.,r=mat.x,ex=1.;
 if(kind==3){O=fin(b.rgb*col.rgb,w,1.,1.);return;}if(kind==1){a=b.a*col.a;if(a<.02)discard;al*=b.rgb;}
 if(kind==4){al*=b.rgb;vec3 bn=texture(nmap,vU).xyz;r=bn.z;vec2 m=(bn.xy*2.-1.)*.85;vec3 q0=dFdx(vR),q1=dFdy(vR);vec2 A=dFdx(vU),B=dFdy(vU);vec3 p=cross(q1,N),q=cross(N,q0),t=p*A.x+q*B.x,s=p*A.y+q*B.y;float d=max(dot(t,t),dot(s,s)),k=d==0.?0.:inversesqrt(d);N=normalize(t*(m.x*k)-s*(m.y*k)+N*sqrt(max(.05,1.-dot(m,m))));ex=.55+.45*smoothstep(-.9,.5,N.y);}
 vec3 f0=mix(vec3(.04),al,mat.y);float nl=max(dot(N,sunD.xyz),0.),nv=max(dot(N,V),0.),sh=kind==1?1.:shadow(w,normalize(vN));vec3 c=al*(1.-mat.y)/PI*(sunC.rgb*nl*sh+filC.rgb*max(dot(N,filD.xyz),0.)+hemi(N));if(kind!=1)c+=sunC.rgb*nl*sh*ggx(sunD.xyz,V,N,f0,r)+envc(reflect(-V,N),r)*envb(f0,r,nv)*mat.z;O=fin(c*ex,w,a,1.);})";

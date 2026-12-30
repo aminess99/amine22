@@ -2156,7 +2156,7 @@ struct Decide : Obj {
   Ref<Rush> rush;
 };
 struct Instinct : Obj {
-  Num t = NaN_, body = NaN_;
+  Num t = NaN_, body = NaN_, late = NaN_;
 };
 struct Tight : Obj {
   Num gap = NaN_, k = NaN_, min = NaN_, max = NaN_;
@@ -2225,7 +2225,7 @@ struct Sweep : Obj {
   Num margin = NaN_, far = NaN_, bold = NaN_;
 };
 struct Reflex : Obj {
-  Num last = NaN_, weak = NaN_, far = NaN_, t = NaN_, base = NaN_, rea = NaN_, gk = NaN_, wide = NaN_;
+  Num last = NaN_, beat = NaN_, weak = NaN_, far = NaN_, t = NaN_, base = NaN_, rea = NaN_, gk = NaN_, wide = NaN_;
 };
 struct Cross2 : Obj {
   Num margin = NaN_;

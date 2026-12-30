@@ -280,6 +280,7 @@ void init_config() {
         auto _o29 = mk<Instinct>();
         _o29->t = .2;
         _o29->body = .4;
+        _o29->late = .8;
         _o29;
       });
       _o28->tight = ({
@@ -505,6 +506,7 @@ void init_config() {
       _o43->reflex = ({
         auto _o53 = mk<Reflex>();
         _o53->last = .2;
+        _o53->beat = 2.6;
         _o53->weak = .8;
         _o53->far = 14.;
         _o53->t = .36;

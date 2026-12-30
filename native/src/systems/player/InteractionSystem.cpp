@@ -314,6 +314,10 @@ void Match::contact() {
                                                                                             tr(_31) ? _31 : 0.;
                                                                                           }) < IN->t * (1.7 - p->rea))) &&
             (d > IN->body)) {
+          if (((d < IN->late) && tr(leg)) && (p->tried != b->kick)) {
+            p->tried = b->kick;
+            this->lungeAt(p, dx, dz, 1.);
+          }
           continue;
         } /* خرجت للتو: لا يمد ساقه قبل أن يرى التمريرة، ولا تقف إلا إن اصطدمت بجسمه */
         Num cut = ((tr(this->U[p->team]->inp->jock) && (p == this->U[p->team]->ctl)) ? TUNE->jockey->cut : 1.);

@@ -239,7 +239,7 @@ void Match::keeper(Ref<Ent> p, Num h) {
           tr(_28) ? _28 : b;
         });
         Num dz = q->z - p->z;
-        if ((((fabs(dz) > .32) || (q->y > 1.7)) && (fabs(dz) < F->wide)) && (q->y < 2.75)) {
+        if ((((fabs(dz) > .32) || (q->y > 1.7)) && (fabs(dz) < F->beat)) && (q->y < 2.75)) {
           p->late = b->kick;
           this->dive(p, dz, q->y, max_(.1, t));
           return;

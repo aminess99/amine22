@@ -34,7 +34,7 @@ extend(class {
       p.ws = 0; if (p.mv !== 7 || p.at < A.at || !(b.isShot === b.kick && b.vx * s < -3)) return; }
     if (!own && b.isShot === b.kick && b.vx * s < -3 && b.lastTeam !== p.team) {
       /* ظنها في جهة وجاءت من الأخرى، أو تأخر: في آخر لحظة يراها حيث هي ويمد جسمه إليها، ولا يبقى واقفاً وهي تمر بجانبه */
-      { const F = CFG.keeper.reflex, t = (p.x - b.x) / b.vx; if (p.late !== b.kick && p.an === 0 && t > .02 && t < F.last) { const q = this.path.find(o => (o.x - p.x) * s <= 0) || b, dz = q.z - p.z; if ((Math.abs(dz) > .32 || q.y > 1.7) && Math.abs(dz) < F.wide && q.y < 2.75) { p.late = b.kick; this.dive(p, dz, q.y, Math.max(.1, t)); return; } } }
+      { const F = CFG.keeper.reflex, t = (p.x - b.x) / b.vx; if (p.late !== b.kick && p.an === 0 && t > .02 && t < F.last) { const q = this.path.find(o => (o.x - p.x) * s <= 0) || b, dz = q.z - p.z; if ((Math.abs(dz) > .32 || q.y > 1.7) && Math.abs(dz) < F.beat && q.y < 2.75) { p.late = b.kick; this.dive(p, dz, q.y, Math.max(.1, t)); return; } } }
       if (p.react > 0 || p.reactKick !== b.kick) {
         p.ws = 0; const F = CFG.keeper.reflex, t = (p.x - b.x) / b.vx; if (p.reflex === b.kick && t > .02 && t < F.t) { const q = this.path.find(o => (o.x - p.x) * s <= 0) || b, dz = q.z - p.z; if (Math.abs(dz) > .35 && Math.abs(dz) < F.wide && q.y < 2.3) { p.reflex = -1; this.dive(p, dz, q.y, Math.max(.1, t)); this.on('reflex', p); } } return;
       }
