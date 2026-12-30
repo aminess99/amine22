@@ -23,7 +23,7 @@ static void scene() {
   if (implicitMS) { GLenum d = GL_DEPTH_ATTACHMENT; glInvalidateFramebuffer(GL_FRAMEBUFFER, 1, &d); } else { glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fboR); glBlitFramebuffer(0, 0, RW, RH, 0, 0, RW, RH, GL_COLOR_BUFFER_BIT, GL_NEAREST); GLenum d[2] = {GL_COLOR_ATTACHMENT0, GL_DEPTH_ATTACHMENT}; glInvalidateFramebuffer(GL_READ_FRAMEBUFFER, 2, d); }
 }
 bool init(std::string &err) {
-  gerr.clear(); texL.clear(); bufL.clear(); vaoL.clear(); progL.clear(); fbo = 0; dirty = true; tqn = tqi = 0; const char *ex = (const char *)glGetString(GL_EXTENSIONS); std::string E = ex ? ex : ""; auto has = [&](const char *s) { return E.find(s) != std::string::npos; }; LOG("%s | %s", glGetString(GL_RENDERER), glGetString(GL_VERSION));
+  gerr.clear(); fbo = 0; dirty = true; tqn = tqi = 0; const char *ex = (const char *)glGetString(GL_EXTENSIONS); std::string E = ex ? ex : ""; auto has = [&](const char *s) { return E.find(s) != std::string::npos; }; LOG("%s | %s", glGetString(GL_RENDERER), glGetString(GL_VERSION));
   if (!has("texture_compression_astc")) { err = "هذا الهاتف لا يدعم صور ASTC"; return false; } if (has("texture_filter_anisotropic")) glGetFloatv(0x84FF, &aniso);
   implicitMS = has("GL_EXT_multisampled_render_to_texture"); if (implicitMS) { texMS = (FTMS)eglGetProcAddress("glFramebufferTexture2DMultisampleEXT"); rbMS = (FRSM)eglGetProcAddress("glRenderbufferStorageMultisampleEXT"); implicitMS = texMS && rbMS; }
   timer = has("GL_EXT_disjoint_timer_query"); if (timer) { q64 = (FQ64)eglGetProcAddress("glGetQueryObjectui64vEXT"); if (!q64) timer = false; else glGenQueries(4, tq); }

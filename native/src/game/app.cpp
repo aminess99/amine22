@@ -12,15 +12,18 @@
 #include "flow.h"
 #include "store.h"
 #include "squad.h"
+#include <GLES3/gl3.h>
 #include <random>
 using namespace g;
 static float dens = 1; static int pw = 1, ph = 1; static bool ready = false; static float boardT = 0;
 #ifndef SEEDED
 static std::mt19937_64 rng{std::random_device{}()}; static Num rnd() { return (rng() >> 11) * 0x1.0p-53; }
 #endif
-bool gameDraw = true; std::string (*gamePaste)() = nullptr; void (*gameCopy)(const std::string &) = nullptr; void gameDir(const char *p) { Store::dir = p ? p : ""; } int gameFps() { return Game::opt ? (int)Game::opt->fps : 60; }
+void (*gamePresent)() = nullptr; bool gameDraw = true; std::string (*gamePaste)() = nullptr; void (*gameCopy)(const std::string &) = nullptr; void gameDir(const char *p) { Store::dir = p ? p : ""; } int gameFps() { return Game::opt ? (int)Game::opt->fps : 60; }
 bool gameInit(const uint8_t *p, size_t n, std::string &err) {
-  if (!pakOpen(p, n)) { err = pakErr; return false; } if (!R::init(err) || !Ui::init(err) || !Menu::init(err)) return false;
+  if (!pakOpen(p, n)) { err = pakErr; return false; } if (!Ui::init(err) || !Menu::init(err)) return false;
+  if (gamePresent) { std::string was = Flow::view; Flow::view = "load"; glBindFramebuffer(GL_FRAMEBUFFER, 0); glViewport(0, 0, pw, ph); glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT); Ui::begin(pw, ph, dens); Menu::draw(0); Ui::end(0); gamePresent(); Flow::view = was; Kit::solid = false; }
+  if (!R::init(err)) return false;
   if (!ready) {
 #ifndef SEEDED
     rand_ = rnd;
