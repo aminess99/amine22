@@ -568,7 +568,9 @@ struct Animator : Obj {
   void reach(Ref<MmWish> S, Arr<Num> o, Num yaw, Str h, Num X, Num Y, Num Z, Num q, Arr<Num> cap);
   void gloves(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scale, Num dt, Str name);
   void grip(Ref<MmWish2> s, Arr<Num> o, Num yaw, Num py, Num scale);
+  void nearHip(Arr<Num> o, Arr<Num> r);
   void armTo(Arr<Num> o, Num yaw, Str h, Num X, Num Y, Num Z, Num q);
+  void legTo(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scale, Num dt, Str name, Bool own);
   void meet(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scale, Num dt, Str name, Bool own);
   Num pose(Num i, Ref<MmWish2> s, Num time, Num scale);
 };
@@ -1377,7 +1379,7 @@ struct Pens : Obj {
 struct Pend : Obj {
   Str type, card;
   Ref<Ent> p, by;
-  Bool hurt, want, quick;
+  Bool hurt, slow, want, quick;
   Arr<Tup<Ref<Ent>, Num, Num>> re;
   Num team = NaN_, x = NaN_, z = NaN_;
 };
@@ -1790,13 +1792,13 @@ struct LoadBody : Obj {
 struct MmWish : Obj {
   Num mf = NaN_, mm = NaN_, mt = NaN_, mc = NaN_, t = NaN_, ph = NaN_, sp = NaN_, vx = NaN_, vz = NaN_, ax = NaN_, az = NaN_, yaw = NaN_, y = NaN_,
       fy = NaN_, look = NaN_, lq = NaN_, ex = NaN_, exo = NaN_, exv = NaN_, dr = NaN_, ask = NaN_, w = NaN_, yr = NaN_, mir = NaN_, x = NaN_,
-      z = NaN_, gc2 = NaN_, gY = NaN_, gx = NaN_, gy2 = NaN_, gz = NaN_, gh = NaN_, gm = NaN_, gq = NaN_, gc = NaN_, gX = NaN_, gZ = NaN_, rc = NaN_,
-      dt = NaN_, pL = NaN_, pR = NaN_, kl = NaN_, ks = NaN_, kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, rt = NaN_, rf = NaN_, rx = NaN_,
-      rz = NaN_, ry = NaN_, vl = NaN_, vf = NaN_, want = NaN_, cold = NaN_, me = NaN_, va = NaN_, vc = NaN_, back = NaN_, bk = NaN_, pw = NaN_,
-      pt = NaN_, bu = NaN_, jk = NaN_, rd = NaN_, sd = NaN_, ln = NaN_, pul = NaN_, shd = NaN_, gs = NaN_, lm = NaN_, jmp = NaN_, gw = NaN_,
-      glo = NaN_, gup = NaN_, gsd = NaN_, al = NaN_, at = NaN_, k0t = NaN_, k0 = NaN_, kd = NaN_, gd = NaN_, yo = NaN_, yk = NaN_, yl = NaN_,
-      tw = NaN_;
-  Arr<Num> tf, tv, tl, off, src, sv, ov, ld, cl;
+      z = NaN_, ry = NaN_, gc2 = NaN_, gY = NaN_, gx = NaN_, gy2 = NaN_, gz = NaN_, gh = NaN_, gm = NaN_, gq = NaN_, gc = NaN_, gX = NaN_, gZ = NaN_,
+      rc = NaN_, dt = NaN_, pL = NaN_, pR = NaN_, kl = NaN_, ks = NaN_, kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, rt = NaN_, rf = NaN_,
+      rx = NaN_, rz = NaN_, vl = NaN_, vf = NaN_, want = NaN_, cold = NaN_, me = NaN_, va = NaN_, vc = NaN_, back = NaN_, bk = NaN_, pw = NaN_,
+      pt = NaN_, shf = NaN_, shp = NaN_, gkt = NaN_, bu = NaN_, jk = NaN_, rd = NaN_, io = NaN_, sd = NaN_, ln = NaN_, pul = NaN_, shd = NaN_,
+      gs = NaN_, lm = NaN_, jmp = NaN_, gw = NaN_, glo = NaN_, gup = NaN_, gsd = NaN_, al = NaN_, at = NaN_, k0t = NaN_, k0 = NaN_, kd = NaN_,
+      gd = NaN_, yo = NaN_, yk = NaN_, yl = NaN_, tw = NaN_;
+  Arr<Num> tf, tv, tl, off, src, sv, ov, ld, rl, rb, cl;
   Arr<Ref<Lk>> lk;
   Str key, dv, rh, kn, vb, vn, pn, k2, k0k;
   Arr<float> fc;

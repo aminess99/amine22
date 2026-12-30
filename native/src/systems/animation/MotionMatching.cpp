@@ -275,14 +275,26 @@ void legIK(Ref<Skeleton> sk, Num k, Num dx, Num dy, Num dz) {
   if (d < .2) { return; }
   Arr<Num> u = Arr<Num>({ax / d, ay / d, az / d});
   Num a = (L1 * L1 - L2 * L2 + d * d) / (2. * d);
-  Num b = sqrt(max_(0., L1 * L1 - a * a)); /* مستوى الركبة كما هو */
+  Num b = sqrt(max_(
+      0.,
+      L1 * L1 -
+          a * a)); /* جهة الركبة من الساق قبل النقل، ثم تدور مع الساق. لو قيست على الاتجاه الجديد لوقعت أحياناً خلفه فتنقلب الركبة إلى الوراء للقطة */
   Num kx = N[0] - H[0];
   Num ky = N[1] - H[1];
   Num kz = N[2] - H[2];
-  Num e = kx * u[0] + ky * u[1] + kz * u[2];
-  Num px = kx - e * u[0];
-  Num py = ky - e * u[1];
-  Num pz = kz - e * u[2];
+  Num D0 = ({
+    Num _4 = hypot_(A[0] - H[0], A[1] - H[1], A[2] - H[2]);
+    tr(_4) ? _4 : 1.;
+  });
+  Arr<Num> u0 = Arr<Num>({(A[0] - H[0]) / D0, (A[1] - H[1]) / D0, (A[2] - H[2]) / D0});
+  Num e = kx * u0[0] + ky * u0[1] + kz * u0[2];
+  Num qx = kx - e * u0[0];
+  Num qy = ky - e * u0[1];
+  Num qz = kz - e * u0[2];
+  mmTurn(_mq, u0, u);
+  Num px = _mq[0] * qx + _mq[1] * qy + _mq[2] * qz;
+  Num py = _mq[3] * qx + _mq[4] * qy + _mq[5] * qz;
+  Num pz = _mq[6] * qx + _mq[7] * qy + _mq[8] * qz;
   Num l = hypot_(px, py, pz);
   if (l < .012) {
     Arr<Num> m = R[h];
@@ -291,8 +303,8 @@ void legIK(Ref<Skeleton> sk, Num k, Num dx, Num dy, Num dz) {
     py = m[5] - w * u[1];
     pz = m[8] - w * u[2];
     l = ({
-      Num _4 = hypot_(px, py, pz);
-      tr(_4) ? _4 : 1.;
+      Num _5 = hypot_(px, py, pz);
+      tr(_5) ? _5 : 1.;
     });
   }
   px /= l;

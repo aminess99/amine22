@@ -107,6 +107,7 @@ void Match::dead(Str type, Num team, Num x, Num z, Ref<Info> info) {
     _o12->quick = quick;
     _o12->hurt = hurt;
     _o12->want = Bool(false);
+    _o12->slow = Bool(false);
     _o12;
   });
   this->setState(s_dead);
@@ -230,7 +231,9 @@ void Match::signal(Num mv, Num aim) {
 Bool Match::hurry(Num h) {
   Ref<Pend> P = this->pend;
   Ref<Quick> Q = CFG->rules->quick;
-  Arr<Ref<Ent>> L = ((P->type == s_goalkick) ? Arr<Ref<Ent>>({this->gkOf(P->team)}) : this->field(P->team));
+  Arr<Ref<Ent>> L = ((P->type == s_goalkick) ? Arr<Ref<Ent>>({this->gkOf(P->team)}) : this->field(P->team).filter([&](Ref<Ent> q) -> Bool {
+    return Bool(q->an != 9.);
+  })); /* الساقط لا ينفّذ وهو على العشب */
   if (!tr(P->want) || (this->st < Q->min)) { return Bool(false); }
   auto _23 = (tr(P->by) ? ({
     auto _22 = mk<TupO<Ref<Ent>, Num>>();
@@ -527,7 +530,10 @@ void Match::foul(Ref<Ent> p, Ref<Ent> v) {
                _o55->v = v;
                _o55;
              }));
-  if (((((v->an == 9.) && (v->mv != 5.)) && (v->at < .1)) && (this->state == s_dead)) && (rand_() < CFG->duel->rise->foul)) { v->mv = 4.; }
+  if (((((v->an == 9.) && (v->mv != 5.)) && (v->at < .1)) && (this->state == s_dead)) && (rand_() < CFG->duel->rise->foul)) {
+    v->mv = 4.;
+    this->pend->slow = Bool(true);
+  }
   if ((card == s_red) && (this->act(p->team).len() > 7.)) { p->sent = Bool(true); }
 }
 /* إتاحة الفرصة: زميل المخطأ عليه سيصل إلى الكرة أولاً والهجوم واعد؟ يستمر اللعب، ويعود الحكم إلى الخطأ إن ضاعت الكرة سريعاً*/

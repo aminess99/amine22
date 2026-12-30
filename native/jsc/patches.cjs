@@ -20,7 +20,7 @@ module.exports = {
   'animation/AnimationBlending.js': [
     ["[AN.throwin]: 'throwin'", "[AN.throwin]: ['throwin']"], ["[AN.cut]: 'cut'", "[AN.cut]: ['cut']"], ["[AN.punch]: 'punch'", "[AN.punch]: ['punch']"],
     ["let name = CLIPN[an] || '', extra = 0;\n    if (Array.isArray(name)) name = name[mv] || name[0];", "const cn = CLIPN[an]; let name = cn ? cn[mv] || cn[0] : '', extra = 0;"],
-    ['this.act.idle.at(0', 'this.act.idle.smp(0'], ['M.find(', 'M.pick('], ['{ idle.at(', '{ idle.smp('], all('this.act.ready.at(', 'this.act.ready.smp('), ['this.act.def.at(', 'this.act.def.smp('], ['A.at(tt', 'A.smp(tt'],
+    ['this.act.idle.at(0', 'this.act.idle.smp(0'], ['M.find(', 'M.pick('], ['{ idle.at(', '{ idle.smp('], all('this.act.ready.at(', 'this.act.ready.smp('), all('this.act.gkc.at(', 'this.act.gkc.smp('), all('this.act.idleo.at(', 'this.act.idleo.smp('), ['this.act.def.at(', 'this.act.def.smp('], ['A.at(tt', 'A.smp(tt'],
     ['mv && i < 3 && mv[MVG[i]]', 'mv && i < 3 ? mv[MVG[i][0]] : null'], ["GAITS.map(() => 'burst')", "GAITS.map(() => ['burst'])"],
     ["for (const h of ['L', 'R']) if (S['p' + h] > .02) this.reach(S, o, yaw, h, X, .075 - S.y, Z, S['p' + h], PUSHCAP);", "for (const h of ['L', 'R']) { const ph = h === 'L' ? S.pL : S.pR; if (ph > .02) this.reach(S, o, yaw, h, X, .075 - S.y, Z, ph, PUSHCAP); }"],
     ['{ ...g, len: m.len, con: m.con }', '{ ...g, len: m.len, con: m.cg }'],

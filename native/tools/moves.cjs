@@ -33,7 +33,7 @@ take('trapr', Z + 'receive_soccerball', [[0, .4], [.46, .92]]); take('traps', Z 
 take('nod', Z + 'header_soccerball', [[0, .58], [.3, .96], [.7, 1.45]]);
 take('_u', Z + 'header_soccerball', [[0, .55], [.3, .95], [.8, 1.5]]); take('_j', G + 'catch_2', [[0, .43], [.3, .82], [.62, 1.18], [.8, 1.4]]); take('_k', G + 'catch_3', [[0, 1.12], [.3, 1.5], [.62, 1.92], [.8, 2.15]]); mix('head', '_j', '_u'); mix('clearh', '_k', '_u'); only('_u', '_j', '_k');
 take('bike', Z + 'scissor_kick', [[0, .42], [.3, .79], [.75, 1.3], [1.5, 2.65]]);
-take('slidec', Z + 'soccer_tackle_2', [[0, .06], [.12, .36], [.5, .82], [.95, 1.6]], { fix: p => { p[DI.lift] = 0; } }); take('falls', Z + 'soccer_tackle_3', [[0, .28], [.45, .83], [1, 1.2], [2.1, 2.3]], { fix: p => { p[DI.lift] *= .5; } });
+take('slidec', Z + 'soccer_tackle_2', [[0, .06], [.12, .36], [.5, .82], [.95, 1.6]], { fix: p => { p[DI.lift] = 0; } });
 /* ---- الحارس: ارتماء طائر، وأرضي، وسدّ بالجسم، وقفزة، ومسكات. كلها إلى يساره وتُعكس ---- */
 const D1 = G + 'diving_save_1', D2 = G + 'diving_save', B0 = G + 'body_block', B1 = G + 'body_block_1', B2 = G + 'body_block_2';
 take('dive', D1, [[0, .54], [.36, .97], [.52, 1.13], [.78, 1.42], [1.1, 1.75], [1.9, 3.1]]); take('diveb', D2, [[0, .44], [.36, .92], [.52, 1.08], [.8, 1.42], [1.1, 1.75], [1.9, 3.05]], { mir: 1 });
@@ -47,6 +47,37 @@ take('prelo', G + 'scoop', [[0, .3], [.45, .72]]); take('premid', G + 'catch', [
 take('gthrow', G + 'overhand_throw', [[0, 1.1], [.4, 1.53], [.9, 2.1]]); take('groll', G + 'pass', [[0, .76], [.36, 1.18], [.85, 1.75]]); take('punt', G + 'drop_kick', [[0, 1.52], [.5, 2.105], [1.05, 2.65]], { full: 1, yaw: .4 });
 /* وقفة ثانية للحارس تتكرر */
 { const { loopify } = K, C = get(G + 'idle'), n = Math.round(4.6 * 15); const T = track(C, Array.from({ length: n }, (_, i) => i / 15), 0, 'gkb'); M.gkb = { src: 'idle', fps: 15, loop: 1, T: smooth(loopify(T, 10)) }; M.gkb.n = M.gkb.T.length; }
+
+/* ---- السقوط والنهوض ----
+   في هذه يتقلب الجسم على العشب، فتتجاوز زوايا الحوض الحدّ الذي يعمل به ناقل النسخة 2.23: نسخة منه في الذاكرة بلا هذا الحد، وتبدأ كل قطعة من وضع آخر القطعة قبلها */
+const KR = (() => { const Mod = require('module'), F = ROOT + '/tools/football/moves.cjs', m = new Mod(F, module); m.filename = F; m.paths = Mod._nodeModulePaths(path.dirname(F)); const a = fs.readFileSync(F, 'utf8'), b = a.replace('hx: [-100, 170]', 'hx: [-900, 900]').replace('let p = START, e = [];', 'let p = globalThis.P0 || START, e = [];'); if (!b.includes('-900') || !b.includes('globalThis.P0')) throw new Error('تغيّر ناقل الحركات'); m._compile(b, F); return m.exports; })();
+const HD = ['hx', 'hy', 'hz'].map(d => DI[d]);
+/* الدوران نفسه له كتابتان، وكل زاوية تُزاد 360: نأخذ الأقرب إلى ما قبلها */
+const near = (p, r) => { const w = q => HD.map((d, k) => q[k] + 360 * Math.round((r[d] - q[k]) / 360)), a = w(HD.map(d => p[d])), b = w([p[HD[0]] + 180, p[HD[1]] + 180, 180 - p[HD[2]]]), e = q => q.reduce((s, v, k) => s + Math.abs(v - r[HD[k]]), 0), c = e(a) <= e(b) ? a : b; HD.forEach((d, k) => { p[d] = c[k]; }); return p; };
+/* قطع [ملف، [[زمن اللعبة، زمن التسجيل]...]] متتابعة، ومزج قصير عند كل وصلة */
+const chain = (name, L, turn = 0, old = '') => {
+  const N = Math.round(L.at(-1)[1].at(-1)[0] * 60) + 1, T = []; let last = null;
+  const done = L.some(([f, W], k) => {
+    const C = KR.clip(f), w = warp(W), t0 = W[0][0], n0 = Math.round(t0 * 60), n1 = Math.round(W.at(-1)[0] * 60), ts = Array.from({ length: n1 - n0 + 1 }, (_, i) => w(n0 / 60 + i / 60)); let yaw = old ? K.heading(C, W[0][1], W.at(-1)[1]) : 0; globalThis.P0 = null; const ru = t => { const u = Math.max(0, Math.min(1, (t - ts[0]) / (ts.at(-1) - ts[0]) * 1.7)); return turn * u * u * (3 - 2 * u); };
+    if (last) { /* الاتجاه الذي يوصل القطعتين */ const ax = p => { KR.SK.solve(p, 0); return Array.from(KR.SK.R[KR.I.hips]); }, A = ax(last); let best = 9; for (let y = -Math.PI; y < Math.PI; y += .05) { const q = C.tg(C.solve(ts[0]), y), e = q.hips.reduce((s, v, j) => s + v.reduce((z, c, m) => z + (c - A[m * 3 + 1 + j]) ** 2, 0), 0); if (e < best) { best = e; yaw = y; } } console.log(name, 'وصلة', k, 'فرق', Math.sqrt(best).toFixed(2), 'اتجاه', yaw.toFixed(2)); /* الالتفاف كله أثناء الوقوع، فينهض ووجهه إلى الأمام */ if (k === 1 && !turn && Math.abs(yaw) > .2) return chain(name, L, -yaw), 1; globalThis.P0 = last.slice(); }
+    const Q = KR.track(C, ts, k || old ? yaw : ru, name + k); ERR[name + k] = KR.ERR[name + k]; M[name + k] = 1; if (last) near(Q[0], last); for (let i = 1; i < Q.length; i++) near(Q[i], Q[i - 1]);
+    Q.forEach((p, i) => { const j = n0 + i, o = T[j]; if (o) { const u = Math.min(1, i / Math.max(1, T.length - n0)), v = u * u * (3 - 2 * u); T[j] = o.map((x, d) => x + (p[d] - x) * v); } else T[j] = p; }); last = T.at(-1);
+  }); if (done) return;
+  for (const k in M) if (M[k] === 1) delete M[k]; M[name] = { src: L.map(l => l[0].split('/').pop()).join('+'), fps: 60, n: N, T: smooth(T.slice(0, N)) };
+};
+/* التدحرج القديم نفسه بلا حدّ الزوايا */ chain('roll', [['falling/dive_roll_2', [[0, .5], [1.1, 2.1]]]], 0, 'roll');
+/* يُسقط، يتقلب على العشب، ويقوم */ chain('fallt', [[Z + 'soccer_tackle', [[0, .46], [.4, .95], [1.1, 1.75], [2.1, 2.72]]]]);
+/* يطير فوق ساق خصمه ثم يقوم */ chain('falls', [[Z + 'soccer_tackle_3', [[0, .28], [.45, .83], [1, 1.2], [2.1, 2.3]]]]); M.falls.T.forEach(p => { p[DI.lift] *= .5; });
+/* يتعثر بساق خصمه، ينقلب على كتفه، ويقوم من جلسته */ chain('fallu', [[Z + 'soccer_trip', [[0, .28], [.45, .72], [1.1, 1.5]]], [Z + 'standing_up', [[.98, .12], [1.3, .62], [2.1, 1.62]]]]);
+/* مصاب: يتعثر، يجلس ممسكاً ساقه، ثم يقوم ببطء */ chain('hurt', [[Z + 'soccer_trip', [[0, .28], [.45, .72], [1.15, 1.5]]], [Z + 'fallen_idle', [[1, 0], [2.2, 1.2]]], [Z + 'standing_up', [[2.05, 0], [3.2, .7], [4.4, 1.64]]]]);
+/* ---- رمية التماس: الخطوة ورفع الكرة خلف الرأس، ثم الرمي بالجسم كله. تفلت عند .17 ---- */
+take('throwup', Z + 'throw_in', [[0, .52], [.36, 1.04], [.62, 1.34]]); take('throwgo', Z + 'throw_in', [[0, 1.34], [.17, 1.58], [.45, 1.92], [.8, 2.4]]);
+/* ---- لمسات في الهواء بالقدم والفخذ ---- */
+take('trapk', Z + 'kick_soccerball_2', [[0, .19], [.46, .5]]); take('trapj', Z + 'kick_soccerball', [[0, .19], [.46, .55]], { mir: 1 }); take('thighb', Z + 'kneeing_soccerball', [[0, .32], [.2, .55], [.46, .82]], { mir: 1 });
+/* ---- الحارس: خطوات جانبية، ووقفة ترقّب، وتوجيه الدفاع ---- */
+const cyc = (name, f, a, b, fps, n, o = {}) => { const C = get(f), T = track(C, Array.from({ length: Math.round((b - a) * fps) }, (_, i) => a + i / fps), 0, name), R = K.loopify(T, n); M[name] = { src: f.split('/').pop(), fps, loop: 1, T: o.sm ? smooth(R, o.sm) : R, ...(o.con && CON[name] ? { con: CON[name] } : {}) }; M[name].n = M[name].T.length; };
+cyc('gksl', G + 'sidestep_1', 0, .533, 60, 3, { con: 1 }); cyc('gksr', G + 'sidestep', 0, .517, 60, 3, { con: 1 }); cyc('gkc', G + 'idle_1', 0, 3.33, 15, 8, { sm: 1 }); cyc('idleo', Z + 'offensive_idle', .1, 4.6, 15, 10, { sm: 1 });
+take('gkwallb', G + 'directing', [[0, 2.45], [2.5, 4.95]]); take('gkwallc', G + 'directing_1', [[0, .1], [2.5, 2.75]]); take('gkcalla', G + 'directing', [[0, 4.75], [2.4, 7.3]]); take('gkcallb', G + 'directing', [[0, .1], [2.4, 2.4]]);
 
 /* ---- الكتابة: القديم ثم الجديد ---- */
 const m = {}, buf = []; let off = 0; const add = (n, r, rows) => { m[n] = { ...r, off, n: rows.length }; for (const p of rows) for (const v of p) buf.push(v); off += rows.length; };

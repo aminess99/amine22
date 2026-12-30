@@ -29,7 +29,7 @@ extend(class {
     /* بطاقة تأجلت لأن اللعب استمر: تُرفع عند أول توقف */
     this.adv = null; const L = this.late && !(info && info.card) && this.late.shift(); if (L) info = { ...info, card: L.card, p: L.p, late: true }; const D = CFG.rules.lost; this.lost += (info && info.card ? D.card : 0) + (type === 'pen' ? D.pen : info && info.foul ? D.foul : 0);
     const dg = hyp(PL * this.dir[team] - x, z), hurt = this.pl.some(p => p.hurt === 2 && !p.off && this.queue[p.team].some(q => q.slot === p.i)), quick = !hurt && !(info && info.card) && this.near(x, z, type === 'goalkick' ? [this.gkOf(team)] : this.field(team))[1] < CFG.rules.quick.near && (type === 'throw' || type === 'goalkick' || type === 'freekick' && dg > CFG.rules.quick.far);
-    this.pend = { type, team, x, z, card: info && info.card, p: info && info.p, quick, hurt, want: false }; this.setState('dead'); this.free(); this.ball.target = null; this.cut = false; this.feelings(type, team, info);
+    this.pend = { type, team, x, z, card: info && info.card, p: info && info.p, quick, hurt, want: false, slow: false }; this.setState('dead'); this.free(); this.ball.target = null; this.cut = false; this.feelings(type, team, info);
     if (quick && !this.hum(team)) { const Q = CFG.rules.quick, K = this.plan(team); this.pend.want = Math.random() < Q.ai + (K.counter ? Q.counter : 0) + K.mind * Q.mind; }
     this.signal(type === 'pen' ? 1 : type === 'corner' ? 4 : info && info.offside ? 5 : info && info.foul ? 0 : -1, type === 'corner' ? Math.atan2(x - this.ref.x, z - this.ref.z) : type === 'pen' ? Math.atan2(this.dir[team] * (PL - 11) - this.ref.x, -this.ref.z) : this.dir[team] * Math.PI / 2);
     this.on('dead', { type, team, info, quick });
@@ -50,7 +50,7 @@ extend(class {
   signal(mv, aim) { const r = this.ref; if (mv < 0 || r.an === AN.card || this.cfg.solo) return; r.an = AN.sig; r.at = 0; r.mv = mv; r.aim = aim; }
   /* التنفيذ السريع: أقرب لاعب يجري إلى مكان الكرة ويلعبها فوراً، والبقية يكملون من أماكنهم بلا ترتيب ولا حائط */
   hurry(h) {
-    const P = this.pend, Q = CFG.rules.quick, L = P.type === 'goalkick' ? [this.gkOf(P.team)] : this.field(P.team); if (!P.want || this.st < Q.min) return false; let [p, d] = P.by ? [P.by, hyp(P.by.x - P.x, P.by.z - P.z)] : this.near(P.x, P.z, L); if (!p || p.off || d > Q.near || p.stun > .4) { P.want = false; return false; }
+    const P = this.pend, Q = CFG.rules.quick, L = P.type === 'goalkick' ? [this.gkOf(P.team)] : this.field(P.team).filter(q => q.an !== AN.fall); /* الساقط لا ينفّذ وهو على العشب */ if (!P.want || this.st < Q.min) return false; let [p, d] = P.by ? [P.by, hyp(P.by.x - P.x, P.by.z - P.z)] : this.near(P.x, P.z, L); if (!p || p.off || d > Q.near || p.stun > .4) { P.want = false; return false; }
     P.by = p; if (d > Q.at) { this.go(p, P.x, P.z, this.top(p), .3); return true; }
     const s = this.dir[P.team], thr = P.type === 'throw'; this.resetBall(P.x, P.z); this.ball.lastTeam = P.team; this.ref.an = 0; for (const q of this.pl) { q.tk = null; q.wind = null; q.nextSkill = null; if (q.an === AN.slide || q.an === AN.kick || q.an === AN.spin || q.an === AN.sad) q.an = 0; }
     this.place(p, thr ? P.x : P.x - s * .9, thr ? Math.sign(P.z) * 34.25 : P.z); this.beginSet(P.type, P.team, p); this.sp.quick = true; this.sp.wait = Q.wait; this.on('quick', p); return true;
@@ -111,7 +111,7 @@ extend(class {
     if (straight) { card = 'red'; this.stats[p.team].red++; }
     else if (last || Math.random() < (behind ? .6 : .22)) { p.yel++; card = 'yel'; this.stats[p.team].yel++; if (p.yel > 1) { card = 'red'; this.stats[p.team].red++; } }
     const pen = pen0; if (!pen && card !== 'red' && this.advantage(p, v, card)) return;
-    this.dead(pen ? 'pen' : 'freekick', o, clamp(v.x, -51, 51), clamp(v.z, -33, 33), { foul: true, card, p, v }); if (v.an === AN.fall && v.mv !== 5 && v.at < .1 && this.state === 'dead' && Math.random() < CFG.duel.rise.foul) v.mv = 4;
+    this.dead(pen ? 'pen' : 'freekick', o, clamp(v.x, -51, 51), clamp(v.z, -33, 33), { foul: true, card, p, v }); if (v.an === AN.fall && v.mv !== 5 && v.at < .1 && this.state === 'dead' && Math.random() < CFG.duel.rise.foul) { v.mv = 4; this.pend.slow = true; }
     if (card === 'red' && this.act(p.team).length > 7) p.sent = true;
   }
   /* إتاحة الفرصة: زميل المخطأ عليه سيصل إلى الكرة أولاً والهجوم واعد؟ يستمر اللعب، ويعود الحكم إلى الخطأ إن ضاعت الكرة سريعاً */

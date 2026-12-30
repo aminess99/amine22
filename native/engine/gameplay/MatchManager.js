@@ -67,7 +67,7 @@ class Match {
       } if (this.adv) { this.advStep(h); if (this.state !== 'play') return; }
       this.think(h); this.play(h);
     } else if (this.state === 'dead') {
-      const L = (this.pend.type === 'throw' ? .9 : this.pend.type === 'freekick' || this.pend.type === 'pen' ? 1.9 : 1.3) + (this.pend.p && (this.pend.card || this.ref.an === AN.card) ? this.pend.p.sent || this.ref.mv ? 2.7 : 1.7 : 0) + (this.pend.hurt ? 1.2 : 0);
+      const L = (this.pend.type === 'throw' ? .9 : this.pend.type === 'freekick' || this.pend.type === 'pen' ? 1.9 : 1.3) + (this.pend.p && (this.pend.card || this.ref.an === AN.card) ? this.pend.p.sent || this.ref.mv ? 2.7 : 1.7 : 0) + (this.pend.hurt ? 1.2 : this.pend.slow ? .5 : 0); /* slow: نراه يقوم قبل ترتيب الركلة */
       if (this.pend.card && this.st > .9) this.showCard(); const go = this.pend.want && this.hurry(h); if (this.state !== 'dead') return;
       stepBall(this.ball, h, { bounce() { }, sub: k => this.net(k) }); if (this.pend.re && this.pend.re.length) this.pend.re = this.pend.re.filter(([q, mv, t]) => { if (this.st < t) return true; if (q !== this.pend.by) this.react(q, mv); return false; }); this.idle(h, go ? this.pend.by : null);
       if (!this.cut && !go && this.st > L - .28) { this.cut = true; this.on('cut'); }
