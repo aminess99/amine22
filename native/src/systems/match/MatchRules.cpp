@@ -1068,8 +1068,12 @@ void Match::doSet(Num h) {
     }
   }
   Bool user = this->hum(S->team);
-  Ref<Inp> I_ = this->U[S->team]->inp;
-  if (tr(user) && (I_->mag > .25)) { S->aim += clamp(angd(atan2_(I_->x, I_->z), S->aim), -4. * h, 4. * h); }
+  Ref<Inp> I_ = this->U[S->team]->inp; /* الحرة القريبة: التصويب هادئ، يميناً ويساراً، لأن الكاميرا خلف اللاعب */
+  if (tr(user) && (I_->mag > .25)) {
+    Num q = angd(atan2_(I_->x, I_->z), S->aim);
+    S->aim +=
+        (((S->type == s_freekick) && (hypot_(PL * this->dir[S->team] - b->x, b->z) < 38.)) ? sin_(q) * I_->mag * .55 * h : clamp(q, -4. * h, 4. * h));
+  }
   if (tr(S->re) && tr(S->re.len())) {
     S->re = S->re.filter([&](Tup<Ref<Ent>, Num, Num> _p0) -> Bool {
       Ref<Ent> q = _p0->_0;

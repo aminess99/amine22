@@ -47,7 +47,13 @@ static void playShot(float h, const Ref<Ent> &b, bool snap) {
 static bool snap_ = true, has_ = false; static bool party = false; static Sp partyS;
 static struct { std::string key; float t = 1, dur = 0, fov = 32; V3 tp, tl, vp; Q4 q; struct { V3 p, v, c; Q4 q; float fov = 32, d = 30, a0 = 0, R0 = 0, turn = 0; } F; } rig; static V3 cp, cL;
 void snap() { snap_ = true; } float focusDist() { return dist(cp, cL); }
-Manual hand; float goalAt = 2, lossAt = 4.1f;
+Manual hand; float goalAt = 2, lossAt = 4.1f, freeBack = 6.2f, freeUp = 2.5f, freeFov = 40, freeStay = 1.1f;
+/* الضربة الحرة القريبة لفريقك: من خلف المنفّذ نحو المرمى، وتبقى لحظة بعد التسديد لترى الكرة فوق الحائط */
+static struct { bool on = false; float t = 0; V3 b, d; } fk;
+bool aiming() { return fk.on; }
+void stick(float x, float y, float &X, float &Z) { if (fk.on) { V3 r = R::cam.x, f = R::cam.z * -1.f; float l = std::max(.01f, std::hypot(f.x, f.z)); X = r.x * x - f.x / l * y; Z = r.z * x - f.z / l * y; return; } float d = m->dir[0] != 0 ? (float)m->dir[0] : 1; if (behind()) { X = -y * d; Z = x * d; } else { X = x; Z = y; } }
+static bool freeShot(float h) { Str s = m->state; auto S = m->sp; if (s == Str("set") && S && S->type == Str("freekick") && S->team == 0 && tr(m->hum(0)) && !tr(S->quick)) { float gx = 52.5f * (float)m->dir[0] - (float)m->ball->x, gz = -(float)m->ball->z, D = std::hypot(gx, gz); if (D < 38) { float a = S->aim; fk = {true, 0, {(float)m->ball->x, 0, (float)m->ball->z}, {std::sin(a), D, std::cos(a)}}; return true; } }
+  if (fk.on) { fk.t += h; if (s != Str("play") || fk.t > freeStay || m->ball->owner) fk.on = false; } return fk.on; }
 static Shot shotOf(float h, const Ref<Ent> &b) {
   if (hand.on) return {"hand", hand.P, hand.L, hand.fov, 0};
   if (!Game::playing) { float a = Game::time * .05f + 1; V3 P{std::sin(a) * 36, 9 + std::sin(Game::time * .07f) * 3, std::cos(a) * 25}, L{(float)b->x * .55f, 1, (float)b->z * .5f}, f = norm(L - P); L = L + norm({-f.z, 0, f.x}) * -9.f; return {"demo", P, L, 40, 1.2f}; }
@@ -57,6 +63,7 @@ static Shot shotOf(float h, const Ref<Ent> &b) {
   if ((st == Str("goal") && m->st > goalAt) || (st == Str("goaldone") && !rig.key.compare(0, 4, "goal"))) { /* أمام وجه المسجل، ثم تبتعد لترى الفريق والمدرج */
     auto v = m->gl->p; auto p = seen(v); float to = 1.2f * std::sin((float)p->rot); if (!party) { partyS = {to}; party = true; } float A = spring(partyS, to, .5f, h), px = p->x, pz = p->z; if (m->st < TUNE->cine->goalB && st == Str("goal")) { float a = A + .32f, r = 5.6f; return {"goalA", {px + std::sin(a) * r + (float)v->vx * .25f, 1.75f, pz + std::cos(a) * r + (float)v->vz * .25f}, {px, 1.42f, pz}, 34, 6}; } float a = A - .35f - (float)m->st * .06f, r = 8.4f; return {"goalB", {px + std::sin(a) * r, 2.7f, pz + std::cos(a) * r}, {px, 1.5f, pz}, 38, 4}; } party = false;
   if (m->ref->an == AN->card) { auto r = m->ref; float a = r->rot + .75, q = 4.6f, x = r->x, z = r->z, o = r->rot; return {"card", {x + std::sin(a) * q, 1.7f, z + std::cos(a) * q}, {x + std::sin(o) * .7f, 1.35f, z + std::cos(o) * .7f}, 34, 6}; }
+  if (freeShot(h)) { V3 d{fk.d.x, 0, fk.d.z}, r{-d.z, 0, d.x}, P = fk.b - d * freeBack + r * 1.25f; P.y = freeUp; V3 L = fk.b + d * fk.d.y; L.y = .6f; return {"free", P, L, freeFov, 7}; }
   if (Game::kick.on) { if (st == Str("set") && m->sp && m->sp->type == Str("kickoff")) { Game::kick.t += h; if (Game::kick.t <= TUNE->cine->kick) { float s = m->dir[m->sp->team], t = Game::kick.t; return {"kick", {(-6.2f + t * .35f) * s, 1.9f + t * .12f, 4.4f}, {3 * s, 1.1f, -1.2f}, 38, 9}; } Game::kick.on = false; } else if (st == Str("play")) Game::kick.on = false; }
   return play_;
 }

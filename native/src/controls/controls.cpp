@@ -58,7 +58,7 @@ void release() { for (Hold &q : hd) q = {}; pid.clear(); st = {}; } void stick(f
 /* العصا: منطقة ميتة، ومنحنى يجعل المشي سهلاً، وتنعيم قصير للاتجاه لا يؤخر الانعطاف الحاد */
 static void shape(float x, float y, float h) { auto S = TUNE->stick; float l = std::hypot(x, y), g = l < S->dead ? 0 : std::pow(std::min(1.f, (float)((l - S->dead) / (1 - S->dead))), (float)S->curve) / l, X = x * g, Y = y * g; bool back = X * sfx + Y * sfy < 0 || g == 0; float k = back ? 1 : 1 - std::exp(-h / (float)S->smooth[opt->sens] * (1 + 1.6f * std::min(1.f, std::hypot(X - sfx, Y - sfy)))); sfx += (X - sfx) * k; sfy += (Y - sfy) * k; }
 void input(float h) {
-  float x = st.x, y = st.y; if (set == &KEEP && std::hypot(x, y) < .35f) { x = kd.x; y = kd.y; } rawX = x; rawY = y; auto I = m->get_inp(); float d = m->dir[0] != 0 ? m->dir[0] : 1; shape(x, y, h); x = sfx; y = sfy; I->sx = x; I->sy = y; I->mag = std::min(1.f, std::hypot(x, y)); if (Lens::behind()) { I->x = -y * d; I->z = x * d; } else { I->x = x; I->z = y; }
+  float x = st.x, y = st.y; if (set == &KEEP && std::hypot(x, y) < .35f) { x = kd.x; y = kd.y; } rawX = x; rawY = y; auto I = m->get_inp(); float d = m->dir[0] != 0 ? m->dir[0] : 1; shape(x, y, h); x = sfx; y = sfy; I->sx = x; I->sy = y; I->mag = std::min(1.f, std::hypot(x, y)); { float X, Z; Lens::stick(x, y, X, Z); I->x = X; I->z = Z; }
   for (Hold &q : hd) if (q.t >= 0) q.t += h; auto on = [](const char *n) { for (int k = 0; k < KEYS; k++) if (hd[k].t >= 0 && (!strcmp(act(k), n) || !strcmp(flick(k), n))) return true; return false; }; I->sprint = on("+sprint"); I->press = on("+press"); I->double_ = on("+double"); I->jock = on("+jock");
 }
 /* ---------- الرسم ---------- */

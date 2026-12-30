@@ -191,7 +191,8 @@ extend(class {
   doSet(h) {
     const S = this.sp, p = S.taker, b = this.ball; for (const q of this.pl) if (!q.off && q !== p) { if (S.quick) { const [ax, az] = this.anchor(q, q.team === S.team); q.look = q.team !== S.team; this.go(q, q.i ? ax : -this.dir[q.team] * 50, q.i ? az : 0, 5.2, 1.5); } else q.ws = 0; this.move(q, h); }
     const user = this.hum(S.team), I = this.U[S.team].inp;
-    if (user && I.mag > .25) S.aim += clamp(angd(Math.atan2(I.x, I.z), S.aim), -4 * h, 4 * h);
+    /* الحرة القريبة: التصويب هادئ، يميناً ويساراً، لأن الكاميرا خلف اللاعب */
+    if (user && I.mag > .25) { const q = angd(Math.atan2(I.x, I.z), S.aim); S.aim += S.type === 'freekick' && hyp(PL * this.dir[S.team] - b.x, b.z) < 38 ? Math.sin(q) * I.mag * .55 * h : clamp(q, -4 * h, 4 * h); }
     if (S.re && S.re.length) S.re = S.re.filter(([q, mv, t]) => { if (this.st < t) return true; if (!S.quick) this.react(q, mv); return false; }); if (S.type === 'corner') p.call = this.st > .2 && this.st < 1.1 ? 1 : 0; /* يرفع ذراعه قبل الركنية */
     p.rot = S.aim; p.vx = p.vz = p.sp = 0; if (S.type === 'throw') { if (this.throwIn(S, p, h)) return; }
     else if (S.type !== 'kickoff') { /* يقف خلف الكرة بخطوتين، ثم يجري إليها ويضربها وقدمه عندها */
