@@ -61,7 +61,7 @@ void Match::bodies(Num h) {
         tr(_4) ? _4 : .01;
       });
       if ((d < CFG->duel->battle->reach) && (p->team != q->team)) { this->battle(p, q, dx / d, dz / d, d, h); }
-      if (d > .74) {
+      if (d > CFG->player->contact->gap) {
         if (d < 2.4) { this->avoid(p, q, dx, dz, h); }
         continue;
       }
@@ -73,7 +73,7 @@ void Match::bodies(Num h) {
       Num pm = (tr(hp) ? 900. : p->mass);
       Num qm = (tr(hq) ? 900. : q->mass);
       Num M = pm + qm;
-      Num k = (.74 - d) * (tr(dn) ? .25 : .55);
+      Num k = (CFG->player->contact->gap - d) * (tr(dn) ? .25 : .55);
       p->x -= nx * k * qm / M;
       p->z -= nz * k * qm / M;
       q->x += nx * k * pm / M;
@@ -179,6 +179,10 @@ void Match::bodies(Num h) {
   }
 }
 /* كتف بكتف: اثنان يجريان جنباً إلى جنب على الكرة. الأقوى والأثبت يزيح الآخر قليلاً قليلاً ويبطئه، ويهز توازنه*/
+Num Match::brawn(Ref<Ent> a) {
+  Ref<Battle> W = CFG->duel->battle;
+  return a->str * W->str + a->bal * W->bal + (a->mass - 75.) * W->mass + a->stam * W->stam;
+}
 void Match::battle(Ref<Ent> p, Ref<Ent> q, Num nx, Num nz, Num d, Num h) {
   Ref<Battle> W = CFG->duel->battle;
   Ref<Ent> b = this->ball;
@@ -195,10 +199,7 @@ void Match::battle(Ref<Ent> p, Ref<Ent> q, Num nx, Num nz, Num d, Num h) {
   Num side = fabs(nx * p->vz - nz * p->vx) / p->sp;
   if (((al > .7) && (side < .75)) && ((p == o) || (q == o))) { this->grab(((p == o) ? q : p), o, h); }
   if (((al < .5) || (side < .45)) || (hypot_(b->x - p->x, b->z - p->z) > W->ball)) { return; }
-  auto pow = [&](Ref<Ent> a) -> Num {
-    return a->str * W->str + a->bal * W->bal + (a->mass - 75.) * W->mass + a->stam * W->stam + ((a->shield > 0.) ? .1 : 0.) +
-           ((a == o) ? W->owner : 0.);
-  };
+  auto pow = [&](Ref<Ent> a) -> Num { return this->brawn(a) + ((a->shield > 0.) ? .1 : 0.) + ((a == o) ? W->owner : 0.); };
   Num e = clamp(pow(p) - pow(q), -.6, .6);
   Num k = min_(1., (W->reach - d) / .25) * side;
   Num f = W->push * k * h; /* e موجب: p أقوى */
@@ -328,6 +329,66 @@ void Match::avoid(Ref<Ent> p, Ref<Ent> q, Num dx, Num dz, Num h) {
     }
   }
 }
+/* اللعب متوقف: لا أحد يقف في مكان غيره. يتباعدان بهدوء، ومن على العشب أو من سينفّذ الركلة لا يتحرك*/
+void Match::apart(Num h) {
+  Ref<Idle> G = CFG->player->contact->idle;
+  auto still = [&](Ref<Ent> p) -> Bool {
+    return ({
+      Bool _29 = ({
+        Bool _30 = Bool(((((p->an == 9.) || (p->an == 15.)) || (p->an == 3.)) || (p->an == 7.)) || tr(p->wall));
+        tr(_30) ? _30 : Bool((p->an == 11.) && (p->mv == 9.));
+      });
+      tr(_29) ? _29 : Bool(tr(this->sp) && (p == this->sp->taker));
+    });
+  };
+  auto low = [&](Ref<Ent> p) -> Bool { return Bool(((p->an == 9.) || (p->an == 15.)) || (p->an == 3.)); };
+  for (Num i = 0.; i < 22.; i++) {
+    Ref<Ent> p = this->pl[i];
+    if (tr(p->off)) { continue; }
+    for (Num j = i + 1.; j < 22.; j++) {
+      Ref<Ent> q = this->pl[j];
+      if (tr(q->off)) { continue; }
+      Num dx = q->x - p->x;
+      Num dz = q->z - p->z;
+      Num R = ((tr(low(p)) || tr(low(q))) ? G->low : G->room);
+      if ((((dx > R) || (dx < -R)) || (dz > R)) || (dz < -R)) { continue; }
+      Num d = hypot_(dx, dz);
+      Bool a = still(p);
+      Bool b = still(q);
+      if ((d >= R) || (tr(a) && tr(b))) { continue; }
+      Num nx = ((d > .02) ? dx / d : sin_(p->id * 2.4));
+      Num nz = ((d > .02) ? dz / d : cos_(p->id * 2.4));
+      Num k = min_(R - d, G->v * h);
+      Num w = (tr(a) ? 0. : (tr(b) ? 1. : .5));
+      p->x -= nx * k * w;
+      p->z -= nz * k * w;
+      q->x += nx * k * (1. - w);
+      q->z += nz * k * (1. - w);
+      Num vn = (q->vx - p->vx) * nx + (q->vz - p->vz) * nz;
+      if (vn < 0.) {
+        p->vx += nx * vn * w;
+        p->vz += nz * vn * w;
+        q->vx -= nx * vn * (1. - w);
+        q->vz -= nz * vn * (1. - w);
+      }
+    }
+  }
+}
+/* الكرة الحرة تتدحرج بعيداً عنه: يجري أسرع منها حتى يلمسها، لا بسرعتها خلفها*/
+void Match::hunt(Ref<Ent> p, Ref<Ent> q, Num v) {
+  Ref<Ent> b = this->ball;
+  Num dx = b->x - p->x;
+  Num dz = b->z - p->z;
+  Num d = hypot_(dx, dz);
+  Ref<Chase> C = CFG->team->chase;
+  if ((((tr(b->owner) || (b->y > 1.)) || (d > C->hunt)) || (d < .05)) || (b->vx * dx + b->vz * dz < 0.)) {
+    this->go(p, q->x, q->z, v, .12);
+    return;
+  }
+  Num x = dx / d * C->close + b->vx;
+  Num z = dz / d * C->close + b->vz;
+  this->setv(p, x, z, min_(v, hypot_(x, z)));
+}
 void Match::setv(Ref<Ent> p, Num x, Num z, Num s) {
   Num l = hypot_(x, z);
   if (l < .001) {
@@ -384,8 +445,8 @@ void Match::move(Ref<Ent> p, Num h) {
     }
   }
   p->cutCd = ({
-               Num _29 = p->cutCd;
-               tr(_29) ? _29 : 0.;
+               Num _31 = p->cutCd;
+               tr(_31) ? _31 : 0.;
              }) -
              h;
   Num tx = p->wx * p->ws;
@@ -463,8 +524,8 @@ void Match::move(Ref<Ent> p, Num h) {
                           (1. - CFG->player->fatigue->acc * (1. - p->stam)));
     }
     p->tu = ((turn > 1.45) ? ({
-                               Num _30 = p->tu;
-                               tr(_30) ? _30 : 0.;
+                               Num _32 = p->tu;
+                               tr(_32) ? _32 : 0.;
                              }) + h
                            : 0.);
     if (((((p->tu > (tr(user) ? .02 : .09)) && (v0 > (tr(user) ? 4.1 : 4.7))) && (p->ws > 2.8)) && !tr(p->an)) && (p->cutCd <= 0.)) {
@@ -476,8 +537,8 @@ void Match::move(Ref<Ent> p, Num h) {
   Num dz = tz - p->vz;
   Num d = hypot_(dx, dz);
   Num k = min_(1., acc * h / ({
-                     Num _31 = d;
-                     tr(_31) ? _31 : 1.;
+                     Num _33 = d;
+                     tr(_33) ? _33 : 1.;
                    }));
   p->vx += dx * k;
   p->vz += dz * k;
@@ -491,8 +552,8 @@ void Match::move(Ref<Ent> p, Num h) {
     Ref<Ent> b = this->ball;
     Num tb = atan2_(b->x - p->x, b->z - p->z);
     p->faceT = ({
-                 Num _32 = p->faceT;
-                 tr(_32) ? _32 : 0.;
+                 Num _34 = p->faceT;
+                 tr(_34) ? _34 : 0.;
                }) -
                h;
     Num a = ((p->faceT > 0.) ? p->face

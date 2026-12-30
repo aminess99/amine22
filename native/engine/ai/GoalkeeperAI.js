@@ -56,6 +56,8 @@ extend(class {
     if (own && own.team !== p.team && this.inBox(own, p.team) && own.an !== AN.hold) { const q = hyp(p.x - b.x, p.z - b.z), gap = hyp(b.x - own.x, b.z - own.z); if (q < CFG.keeper.feet.far && p.an === 0 && (p.rushT ?? -1) < this.t && hyp(b.x - gx, b.z) < 15) { p.rushT = this.t + 2.2; this.smother(p, own, q, gap); return; } }
     if (own && own.team !== p.team && this.inBox(own, p.team)) { const dd = this.near(b.x, b.z, this.field(p.team))[1], d = hyp(b.x - gx, b.z); if (dd > 1.8 && d < 15) out = clamp(d * .55, 1, 8); else out = clamp(d * .22, .7, 3); if (hyp(p.x - b.x, p.z - b.z) < 2.6) { this.go(p, b.x, b.z, top, .1); return; } }
     const dx = b.x - gx, d = hyp(dx, b.z) || 1; if (own && own.team !== p.team && d < O.shot) out = Math.min(out, O.near + d * O.slope); /* من يحمل الكرة هنا يقدر أن يسدد من فوقه: لا يتقدم كثيراً */
+    /* مهاجم وصل بالكرة قرب المرمى: لا ينتظره على الخط، بل يتقدم إليه حتى يبقى بينهما متران، فيضيّق زاوية التسديد */
+    if (own && own.team !== p.team && d < O.close && this.inBox(own, p.team)) out = clamp(d - O.gap, out, O.most);
     this.go(p, gx + dx / d * out, clamp(b.z / d * out, -3.2, 3.2), hyp(p.x - gx, p.z) > 5 ? top : 4.6, .15);
   }
   /* أي تصدٍّ يناسب هذه الكرة؟ فوق العارضة، أو قفزة، أو بالساق، أو نجمة أمام مهاجم قريب، أو ارتماء كامل */
@@ -65,11 +67,15 @@ extend(class {
   /* كم يحتاج من الوقت: يرتمي في آخر لحظة ممكنة، وقبلها يتحرك على قدميه */
   diveAt(p, dz, y) { const K = diveOf(this.diveKind(p, dz, y), y), v = CFG.keeper.dive.base + p.gk * CFG.keeper.dive.gk; return Math.max(K.at + .05, (Math.abs(dz) - K.ext) / v / .92 + .06); }
   /* بُعد الكرة عن متناول يديه الآن: صفر إن كانت بين جسمه وآخر ذراعه */
-  gap(p, dz, y = 0) { if (p.an !== AN.dive || !p.dive) return Math.abs(dz); const A = DIVE[p.mv].at, top = 2.5 - 1.9 * clamp((p.at - A - .12) / .25, 0, 1); /* بعد أن يهبط لا يصل إلا إلى القريب من العشب */ if (y > top) return this.gap(p, dz) + (y - top); const e = p.dive.ext ?? .5, q = dz * Math.sign(p.side * this.dir[p.team]); return q > e ? q - e : q < -.25 ? -q + .2 : 0; }
+  gap(p, dz, y = 0) { if (p.an !== AN.dive || !p.dive) return Math.abs(dz); const A = DIVE[p.mv].at, top = 2.5 - 1.9 * clamp((p.at - A - .12) / .25, 0, 1); /* بعد أن يهبط لا يصل إلا إلى القريب من العشب */ if (y > top) return this.gap(p, dz) + (y - top); const e = p.dive.ext ?? .5, q = dz * Math.sign(p.side * this.dir[p.team]); if (!p.mv && p.at > .15 && q < -.25 && y < .6 + .5 * clamp((.45 - p.at) / .3, 0, 1)) return Math.max(0, -q - .85); /* ساقاه تمتدان خلفه وهو يرتمي */ return q > e ? q - e : q < -.25 ? -q + .2 : 0; }
   dive(p, dz, y, t) {
     /* الجسم يقطع ما بقي بعد طول ذراعه، والحركة تبدأ من حيث تكتمل لحظة وصول الكرة */
     const mv = this.diveKind(p, dz, y), K = diveOf(mv, y), az = Math.abs(dz), v = clamp(Math.max(.12, az - K.ext) / t, .3, CFG.keeper.dive.base + p.gk * CFG.keeper.dive.gk) * Math.sign(dz); this.anim(p, AN.dive); p.vx = mv === 8 ? p.vx * .8 : 0; p.dive = { y: clamp(y, .15, 2.4), ext: K.ext }; p.mv = mv; p.at = clamp(K.at - t, 0, K.at * .6); const run = K.at - p.at; p.slow = clamp(run / t, .55, 1); /* وقت أطول: يدفع بقدمه أبطأ، فيكتمل امتداده مع الكرة لا قبلها */ p.vz = this.rootWarp(this.rootName(p), v * t, run, p.at) * Math.min(1, run / t);
     p.rot = this.dir[p.team] > 0 ? Math.PI / 2 : -Math.PI / 2; p.side = Math.sign(dz) * this.dir[p.team];
+  }
+  /* لمسها ولم يمنعها: تنزلق من يده وتكمل أبطأ ومنحرفة */
+  squirm(p, dz, v) {
+    const b = this.ball, C = CFG.keeper.touch, e = Math.sign(dz) || 1, k = rnd(C.keep[0], C.keep[1]); b.vx *= k; b.vz = b.vz * k + e * rnd(C.side[0], C.side[1]); b.vy = b.y > .7 ? rnd(-1, 2.6) : rnd(.6, 3); b.wx *= .2; b.wz *= .2; b.wy = rnd(-25, 25); b.knuck = 0; p.nut = b.kick; this.path = this.predict(); this.pathAge = 0; this.tick = 0; this.on('graze', p);
   }
   smother(p, o, q, gap) {
     const b = this.ball, u = this.hum(o.team) && o === this.U[o.team].ctl, k = clamp(.34 + (p.gk - .8) * 1.6 + (gap - .5) * .5 - (o.dri - .8) * .9 - (o.boost > 0 ? .2 : 0) + (u || this.human < 0 ? 0 : [.1, .04, 0, -.04][this.cfg.diff]) - Math.max(0, q - 1.5) * CFG.keeper.feet.cost, .12, .75);
@@ -93,7 +99,8 @@ extend(class {
       if (p.tried === b.kick) return false; if (d < 1.1 && b.y < 2.5) { if (b.lastTeam !== p.team && v > 8 && this.slip(p, v)) this.spill(p, v); else if (this.backPass(p)) { this.own(p, 'receive'); p.feet = true; p.holdT = 0; b.vx = b.vy = b.vz = 0; b.flags = b.passBy = null; if (this.hum(p.team)) this.take(p.team, p); this.on('feet', p); } else this.hold(p); return true; } return false; }
     if (Math.abs(dx) > CFG.keeper.reach.front || p.tried === b.kick) return false; const D = p.an === AN.dive, az = this.gap(p, dz, b.y), Q = CFG.keeper, reach = D ? Q.reach.dive : Q.reach.stand; if (az > reach || b.y > (D && (p.mv === 5 || p.mv === 8) ? 2.7 : 2.45)) return false;
     p.tried = b.kick; const pr = clamp(Q.save.base - v * Q.save.speed - (D ? Q.save.fly + az * Q.save.far : az * Q.save.wide) + (p.gk - .8) * Q.save.gk, .2, .97) * (this.human >= 0 && !this.hum(p.team) ? [.8, .92, 1, 1.05][this.cfg.diff] : 1) + (this.shotBy ? clamp((this.t - this.shotBy.t - Q.save.from) * Q.save.time, 0, Q.save.max) : 0); /* تسديدة بعيدة: وقت أطول ليتمركز */
-    if (Math.random() > pr) return false; this.stats[p.team].save++; if (this.shotBy) this.shotBy.saved = true; this.on('save', p);
+    /* الجسم صلب: ما أصاب جذعه يرتد عنه دائماً، وما لامس يده أو ساقه دون أن يصده يغيّر طريقه ويبطئ، وقد يدخل */
+    const chest = !D && Math.abs(dz) < Q.touch.chest, limb = D ? az < Q.touch.dive : Math.abs(dz) < Q.touch.stand; if (Math.random() > pr && !chest) { if (!limb) return false; this.squirm(p, dz, v); return true; } this.stats[p.team].save++; if (this.shotBy) this.shotBy.saved = true; this.on('save', p);
     /* يمسكها إن أتته أمام يديه وبسرعة مقبولة. وبالساق أو بأطراف الأصابع يصدها فقط */
     const both = D ? p.mv < 3 && az < .12 : az < .8; if (both && Math.random() < (D ? Q.grip.fly : 1) * clamp(1 - (v - Q.grip.v) * Q.grip.k, .08, 1)) { if (this.slip(p, v)) this.spill(p, v); else this.hold(p); return true; }
     /* يدفعها بعيداً عن المرمى: إلى الجانب، أو حول القائم إلى ركنية حين يكفي الوقت لتتجاوزه */

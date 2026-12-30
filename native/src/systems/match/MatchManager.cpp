@@ -652,6 +652,7 @@ void Match::idle(Num h, Ref<Ent> but) {
       }
     }
   }
+  if (this->state == s_dead) { this->apart(h); }
 }
 void Match::play(Num h) {
   Ref<Ent> b = this->ball;

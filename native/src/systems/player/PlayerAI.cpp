@@ -48,7 +48,7 @@ void Match::aiOff(Ref<Ent> p, Num h) {
         this->go(p, o->mp->x + (g - o->mp->x) / l * 2.6, o->mp->z - o->mp->z / l * 2.6, top, .2);
         return;
       }
-      this->go(p, q->x, q->z, top, .12);
+      this->hunt(p, q, top);
       return;
     }
   } else if (own->team != T) {
@@ -153,7 +153,26 @@ void Match::aiOff(Ref<Ent> p, Num h) {
   p->look = ({
     Bool _11 = Bool(tr(own) && (own->team != T));
     tr(_11) ? _11 : Bool(!tr(own) && !tr(attacking));
+  }); /* لا يزاحم حامل الكرة ولا من يجري إليها: يبقى على مسافة تفتح التمرير، والمدافع الزائد يحمي المساحة */
+  Ref<Crowd> F = CFG->team->crowd;
+  Ref<Ent> c = ({
+    Ref<Ent> _12 = own;
+    tr(_12) ? _12 : ((tr(ch[0]) && (ch[0] != p)) ? ch[0] : und<Ref<Ent>>());
   });
+  if ((((((tr(c) && (c != p)) && (p->role != s_cover)) && (p->role != s_over)) && (p->role != s_under)) && !tr(run)) && !(b->target == p)) {
+    Num R = ((tr(own) && (own->team != T)) ? ((p->role == s_mark) ? 0. : F->def) : F->att);
+    Num ex = x - c->x;
+    Num ez = z - c->z;
+    Num e = hypot_(ex, ez);
+    if (e < R) {
+      Arr<Num> g = ((e > .3) ? Arr<Num>({ex / e, ez / e})
+                             : ((hypot_(p->x - c->x, p->z - c->z) > .3)
+                                    ? Arr<Num>({(p->x - c->x) / hypot_(p->x - c->x, p->z - c->z), (p->z - c->z) / hypot_(p->x - c->x, p->z - c->z)})
+                                    : Arr<Num>({-s, 0.})));
+      x = clamp(c->x + g[0] * R, -PL + 1., PL - 1.);
+      z = clamp(c->z + g[1] * R, -PW + 1., PW - 1.);
+    }
+  }
   Num d = hypot_(x - p->x, z - p->z);
   if (tr(p->rest) ? (d < 1.7) : (d < .7)) {
     p->rest = Bool(true);
@@ -161,6 +180,10 @@ void Match::aiOff(Ref<Ent> p, Num h) {
     return;
   }
   p->rest = Bool(false);
+  if (((tr(c) && (c != p)) && (c->team == T)) && (hypot_(p->x - c->x, p->z - c->z) < F->leave)) {
+    this->setv(p, x - p->x, z - p->z, min_(top * .92, 2. + d * 1.6));
+    return;
+  } /* قريب جداً من زميله: يبتعد بسرعة ويفتح له التمرير */
   this->setv(p, x - p->x, z - p->z,
              min_(top * ((tr(run) || tr(stick)) ? 1. : p->tv),
                   1. + d * ((tr(run) || tr(stick))

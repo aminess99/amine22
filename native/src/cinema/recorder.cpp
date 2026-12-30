@@ -14,7 +14,8 @@ void push(float h, V3 ball, bool net, int kick, int who) {
   clk += h; if (clk >= due) { due = std::max(due + STEP, clk); if (ring.empty()) ring.resize(CAP); cur.t = clk; cur.ball = ball; cur.net = net; cur.kick = kick; cur.last = who; double a[9]; for (int k = 0; k < 9; k++) a[k] = R::ballTurn().m[k]; cur.spin = quat(a); if (n < CAP) at(n++) = cur; else { ring[head] = cur; head = (head + 1) % CAP; } } for (auto &m : cur.m) m.on = false;
 }
 float goalAt() { int i = n - 1; while (i >= 0 && !at(i).net) i--; while (i > 0 && at(i - 1).net) i--; return i < 0 ? last() : at(i).t; }
-float kickAt(float t, int *who) { int i = n - 1; while (i > 0 && at(i).t > t) i--; if (who) *who = at(i).last; while (i > 0 && at(i - 1).kick == at(i).kick) i--; return at(i).t; }
+/* متى بدأت آخر لمسة قبل t؟ وby: آخر لمسة لهذا اللاعب، ولو مسّها الحارس بعده */
+float kickAt(float t, int *who, int by) { int i = n - 1; while (i > 0 && at(i).t > t) i--; if (by >= 0) { int j = i; while (j > 0 && at(j).last != by) j--; if (at(j).last == by) i = j; } if (who) *who = at(i).last; while (i > 0 && at(i - 1).kick == at(i).kick) i--; return at(i).t; }
 /* اللقطتان حول الزمن t ونسبة ما بينهما */
 static float find(float t, int &a, int &b) { int lo = 0, hi = n - 1; while (hi - lo > 1) { int c = (lo + hi) / 2; (at(c).t <= t ? lo : hi) = c; } a = lo; b = hi; float d = at(b).t - at(a).t; return d > 1e-5f ? clampf((t - at(a).t) / d, 0, 1) : 0; }
 static V3 mix(V3 a, V3 b, float k) { return a + (b - a) * k; }

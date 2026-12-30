@@ -308,7 +308,7 @@ void Match::drive(Ref<Ent> p, Num h) {
   }
   if (I_->mag < .15) {
     if (d > .2) {
-      this->go(p, q->x, q->z, top, .15);
+      this->hunt(p, q, top);
     } else {
       p->ws = 0.;
     }
@@ -320,12 +320,23 @@ void Match::drive(Ref<Ent> p, Num h) {
             });
   Num k = (tr(tgt) ? ((dot > -.5) ? .8 : .3) : ((dot > .3) ? .7 : 0.));
   this->setv(p, dx / d * k + I_->x * (1. - k), dz / d * k + I_->z * (1. - k), ((k > .6) ? max_(sp, min_(top, d * 3. + 2.)) : sp));
+  {
+    Ref<Ent> b = this->ball;
+    Ref<Chase> C = CFG->team->chase;
+    Num ex = b->x - p->x;
+    Num ez = b->z - p->z;
+    Num e = ({
+      Num _13 = hypot_(ex, ez);
+      tr(_13) ? _13 : 1.;
+    });
+    if ((((k > .6) && (e < C->mine)) && (b->y < 1.)) && ((I_->x * ex + I_->z * ez) / e > .3)) { this->hunt(p, q, top); }
+  }
 }
 void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far) {
   if (isU(dir))
     dir = ({
-      Num _13 = ang;
-      isU(_13) ? p->rot : _13;
+      Num _14 = ang;
+      isU(_14) ? p->rot : _14;
     });
   if (isU(far)) far = 0.;
   Num ft = ((this->state == s_play) ? this->footFor(p, dir) : p->foot);
@@ -335,8 +346,8 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far)
     p->weak = Bool(false);
   }
   mv = ({
-    Num _14 = Dict<Num>::make().put(s_heel, 3.).put(s_out, 4.).put(s_drive, 5.).put(s_dink, 2.)[sty];
-    isU(_14) ? mv : _14;
+    Num _15 = Dict<Num>::make().put(s_heel, 3.).put(s_out, 4.).put(s_drive, 5.).put(s_dink, 2.)[sty];
+    isU(_15) ? mv : _15;
   });
   if (this->state != s_play) {
     p->weak = Bool(false);
@@ -362,24 +373,24 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far)
   if (tr(p->wind)) { return; }          /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */
   Ref<Turn2> T = CFG->ball->pass->turn; /* التحضير: وقت يكفي لترجع الساق ثم تضرب */
   Num d = ({
-            Arr<Num> _15({});
-            _15.push(.19);
-            _15.push(.26);
-            _15.push(.24);
-            _15.push(.1);
-            _15.push(.14);
-            _15.push(.2);
-            _15.push(und<Num>());
-            _15.push(und<Num>());
-            _15.push(und<Num>());
-            _15.push(und<Num>());
-            _15.push(.14);
-            _15.push(.22);
-            _15.push(.2);
-            _15.push(.1);
-            _15.push(.2);
-            _15.push(.18);
-            _15;
+            Arr<Num> _16({});
+            _16.push(.19);
+            _16.push(.26);
+            _16.push(.24);
+            _16.push(.1);
+            _16.push(.14);
+            _16.push(.2);
+            _16.push(und<Num>());
+            _16.push(und<Num>());
+            _16.push(und<Num>());
+            _16.push(und<Num>());
+            _16.push(.14);
+            _16.push(.22);
+            _16.push(.2);
+            _16.push(.1);
+            _16.push(.2);
+            _16.push(.18);
+            _16;
           })[mv] +
           ((tr(p->i) && !tr(back)) ? clamp((fabs(angd(dir, p->rot)) - T->free) * T->wait, 0., T->max) : 0.);
   this->anim(p, 1., ft);
@@ -389,10 +400,10 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far)
   } /* الكرة أمامه بخطوة: يصل إليها ثم يضرب */
   p->at = HIT[mv] - d;
   p->wind = ({
-    auto _o16 = mk<Wind>();
-    _o16->t = d;
-    _o16->fn = fn;
-    _o16;
+    auto _o17 = mk<Wind>();
+    _o17->t = d;
+    _o17->fn = fn;
+    _o17;
   });
   if (tr(shotMv(mv))) { this->lunge(p, dir); }
   if ((!tr(back) && (sty != s_out)) && (!isU(ang) || (fabs(angd(dir, p->rot)) > T->free))) {
@@ -444,9 +455,9 @@ Num Match::footFor(Ref<Ent> p, Num dir) {
   if ((fabs(rel) > F->turn) && (fabs(rel) < 2.2)) {
     f = ((rel < 0.) ? -1. : 1.);
   } else {
-    auto _17 = this->near(p->x, p->z, this->act(1. - p->team), und<Ref<Ent>>());
-    Ref<Ent> o = _17->_0;
-    Num d = _17->_1;
+    auto _18 = this->near(p->x, p->z, this->act(1. - p->team), und<Ref<Ent>>());
+    Ref<Ent> o = _18->_0;
+    Num d = _18->_1;
     if (tr(o) && (d < F->near)) {
       Num a = angd(atan2_(o->x - p->x, o->z - p->z), p->rot);
       if (((fabs(a) > .5) && (fabs(a) < 2.4)) && (((a < 0.) ? 1. : -1.) == f)) { f = -f; }

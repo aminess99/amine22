@@ -32,6 +32,8 @@ extern Arr<Num> _mq;
 extern Arr<Num> _mr;
 inline constexpr Num EXTRA = 10.;
 extern Ref<UPRT> UPR;
+extern Ref<BENDT> BEND;
+extern Dict<Str> BENT;
 extern NDict<Arr<Str>> CLIPN;
 extern Dict<Fun<Arr<Str>(Ref<MmWish2>, Ref<MmWish>, Bool)>> VARY;
 extern Dict<Num> MIRR;

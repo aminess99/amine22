@@ -92,7 +92,7 @@ class Match {
     const s = this.half % 2 ? 1 : -1; this.dir = [s, -s]; if (this.half === 3) this.first = Math.random() < .5 ? 0 : 1;
     for (const p of this.pl) { p.fit = Math.min(1, p.fit + (this.half === 2 ? .06 : .02)); p.stam = Math.min(p.fit, p.stam + (this.half === 2 ? .3 : .12)); } this.kickoff(this.half % 2 ? this.first : 1 - this.first);
   }
-  idle(h, but) { for (const p of this.pl) if (!p.off) { if (p !== but) p.ws = 0; this.move(p, h); } }
+  idle(h, but) { for (const p of this.pl) if (!p.off) { if (p !== but) p.ws = 0; this.move(p, h); } if (this.state === 'dead') this.apart(h); }
   play(h) {
     const b = this.ball; b.t0 = (b.t0 || 0) + h; for (const u of this.U) if (u.buf && (u.buf.t -= h) <= 0) u.buf = null;
     for (const p of this.pl) {

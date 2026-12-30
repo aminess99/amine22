@@ -176,8 +176,8 @@ extend(class {
         } else if (g.og || d > 45) p.ws = 0;
         else if (g.style > 8) { /* عناق جماعي حول الهدّاف، أو كومة فوقه وهو على بطنه */
           const pile = g.style > 9, a = p.i * 2.4 + 1, r = pile ? .28 : .8, on = g.fin && d < (pile ? 1.5 : 1.35); this.go(p, g.p.x + Math.sin(a) * r, g.p.z + Math.cos(a) * r, 6.6, .12); if (on) { p.face = pile ? g.p.rot + (p.i % 2 ? .5 : -.5) * (1 + p.i % 3) : Math.atan2(g.p.x - p.x, g.p.z - p.z); p.faceT = 2; if (pile) p.ws *= .5; }
-          const mv = on ? pile ? p.i % 3 < 2 ? 11 : 5 : 10 : p.i % 2 ? 6 : 2; if (T > .5 + (p.id % 5) * .13 && (p.an !== AN.party || p.mv !== mv && p.mv !== 11)) { this.anim(p, AN.party); p.mv = mv; } }
-        else { this.go(p, g.p.x - s * 1.5 + Math.sin(p.id * 1.9) * 1.7, g.p.z + Math.cos(p.id * 1.9) * 1.7, 6.6, .9); if (T > .5 + (p.id % 5) * .13 && (p.an !== AN.party || (p.mv === 2 || p.mv === 6) && d < 3 && p.sp < 1.5)) { this.anim(p, AN.party); p.mv = d > 3 ? p.id % 2 ? 6 : 2 : p.id % 3 ? 0 : p.id % 2 ? 5 : 7; if (d < 3) { p.face = Math.atan2(g.p.x - p.x, g.p.z - p.z); p.faceT = 2; } } }
+          const mv = on ? pile ? p.i % 3 < 2 ? 11 : 5 : 10 : p.i % 2 ? 6 : 2; if (T > .35 + (p.id * 7 % 6) * .3 && (p.an !== AN.party || p.mv !== mv && p.mv !== 11)) { this.anim(p, AN.party); p.mv = mv; } }
+        else { this.go(p, g.p.x - s * 1.5 + Math.sin(p.id * 1.9) * 1.7, g.p.z + Math.cos(p.id * 1.9) * 1.7, 6.6, .9); if (T > .35 + (p.id * 7 % 6) * .3 && (d < 3 || (p.id + this.goals.length) % 5 > 1) && (p.an !== AN.party || (p.mv === 1 || p.mv === 2 || p.mv === 6) && d < 3 && p.sp < 1.5)) { this.anim(p, AN.party); p.mv = d > 3 ? [2, 6, 1][(p.id + this.goals.length) % 3] : [0, 7, 8, 5, 9][(p.id * 3 + this.goals.length) % 5]; if (d < 3) { p.face = Math.atan2(g.p.x - p.x, g.p.z - p.z); p.faceT = 2; } } }
       }
       else if (p.team !== g.team) { /* الفريق الذي تلقى الهدف: صدمة بحركة واحدة، ثم يمشي ببطء عائداً إلى نصفه */
         const T = this.st, w = .45 + (p.id * 7 % 5) * .16, e = w + 1.9 + (p.id * 3 % 4) * .45, u = -this.dir[p.team]; p.ws = 0;
@@ -185,12 +185,12 @@ extend(class {
         if (T > w && T < w + .7 && p.an === 0) { this.anim(p, AN.sad); p.mv = [1, 4, 1, 5, 0, 4][(p.id + this.goals.length) % 6]; }
         if (T > e && p.i && (p.an === AN.sad || p.an === 0)) { if (p.an === AN.sad && p.at < 90) { p.an = 0; p.at = 0; } this.go(p, u * -(6 + (p.id * 5 % 7) * 3), p.z * .8, 1.25 + (p.id % 3) * .15, 1); } }
       else p.ws = 0;  this.move(p, h); }
-    if (this.st > 6) { this.setState('goaldone'); b.inNet = false; this.on('goalDone', g); }
+    if (!(g.style > 8)) this.apart(h); if (this.st > 6) { this.setState('goaldone'); b.inNet = false; this.on('goalDone', g); }
   }
   afterGoal() { this.ball.inNet = false; if (this.t >= this.len + this.extra) this.endHalf(); else this.kickoff(1 - this.gl.team); }
   doSet(h) {
     const S = this.sp, p = S.taker, b = this.ball; for (const q of this.pl) if (!q.off && q !== p) { if (S.quick) { const [ax, az] = this.anchor(q, q.team === S.team); q.look = q.team !== S.team; this.go(q, q.i ? ax : -this.dir[q.team] * 50, q.i ? az : 0, 5.2, 1.5); } else q.ws = 0; this.move(q, h); }
-    const user = this.hum(S.team), I = this.U[S.team].inp;
+    if (S.type !== 'kickoff') this.apart(h); const user = this.hum(S.team), I = this.U[S.team].inp;
     /* الحرة القريبة: التصويب هادئ، يميناً ويساراً، لأن الكاميرا خلف اللاعب */
     if (user && I.mag > .25) { const q = angd(Math.atan2(I.x, I.z), S.aim); S.aim += S.type === 'freekick' && hyp(PL * this.dir[S.team] - b.x, b.z) < 38 ? Math.sin(q) * I.mag * .55 * h : clamp(q, -4 * h, 4 * h); }
     if (S.re && S.re.length) S.re = S.re.filter(([q, mv, t]) => { if (this.st < t) return true; if (!S.quick) this.react(q, mv); return false; }); if (S.type === 'corner') p.call = this.st > .2 && this.st < 1.1 ? 1 : 0; /* يرفع ذراعه قبل الركنية */

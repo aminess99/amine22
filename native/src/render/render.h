@@ -26,7 +26,7 @@ void netBall(V3 b, bool in, float dt);
 /* الأقمصة: ستة صفوف بألوانها */
 struct Kit { std::string a, b, pat, sh, so, num; }; constexpr int KITS = 6; void paintKits(const Kit k[KITS]); V3 rgb(const std::string &hex); V3 lin(const std::string &hex);
 /* العلامات فوق العشب وفوق اللاعبين: مثلثات بألوان. top: لا يحجبها شيء */
-struct Mark { float p[3], c[4]; }; void markTri(bool top, V3 a, V3 b, V3 c, V3 col, float al); void markRing(bool top, V3 at, V3 u, V3 v, float r0, float r1, V3 col, float al, int seg = 40);
+struct Mark { float p[3], c[4]; }; void clearMarks(); void markTri(bool top, V3 a, V3 b, V3 c, V3 col, float al); void markRing(bool top, V3 at, V3 u, V3 v, float r0, float r1, V3 col, float al, int seg = 40);
 /* لوحة النتيجة في الملعب: صورة يرسمها نظام الواجهة */
 unsigned screenFbo(); constexpr int SCRW = 512, SCRH = 224;
 }

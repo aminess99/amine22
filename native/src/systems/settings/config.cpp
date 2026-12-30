@@ -272,8 +272,8 @@ void init_config() {
       _o28->weights = ({
         auto _o29 = mk<Weights>();
         _o29->def = 1.15;
-        _o29->str = .85;
-        _o29->bal = .7;
+        _o29->str = 1.35;
+        _o29->bal = 1.;
         _o29->speed = .35;
         _o29->timing = .7;
         _o29->angle = .9;
@@ -323,12 +323,13 @@ void init_config() {
       });
       _o28->battle = ({
         auto _o34 = mk<Battle>();
-        _o34->reach = 1.02;
+        _o34->win = 3.2;
+        _o34->reach = 1.08;
         _o34->from = 2.6;
         _o34->ball = 2.2;
         _o34->push = 19.;
-        _o34->str = .9;
-        _o34->bal = .5;
+        _o34->str = 1.6;
+        _o34->bal = .9;
         _o34->mass = .012;
         _o34->stam = .3;
         _o34->owner = .06;
@@ -430,74 +431,86 @@ void init_config() {
         _o44->max = .14;
         _o44;
       });
-      _o41->out = ({
-        auto _o45 = mk<Out>();
-        _o45->k = .13;
-        _o45->min = .7;
-        _o45->max = 9.;
-        _o45->shot = 38.;
-        _o45->near = .9;
-        _o45->slope = .035;
+      _o41->touch = ({
+        auto _o45 = mk<Touch2>();
+        _o45->chest = .3;
+        _o45->stand = .72;
+        _o45->dive = .1;
+        _o45->keep = Arr<Num>({.45, .8});
+        _o45->side = Arr<Num>({.8, 4.});
         _o45;
       });
-      _o41->back = ({
-        auto _o46 = mk<Back>();
-        _o46->over = 2.1;
-        _o46->line = .35;
-        _o46->v = .85;
-        _o46->from = .8;
+      _o41->out = ({
+        auto _o46 = mk<Out>();
+        _o46->close = 11.;
+        _o46->gap = 2.3;
+        _o46->most = 5.5;
+        _o46->k = .13;
+        _o46->min = .7;
+        _o46->max = 9.;
+        _o46->shot = 38.;
+        _o46->near = .9;
+        _o46->slope = .035;
         _o46;
       });
-      _o41->feet = ({
-        auto _o47 = mk<Feet>();
-        _o47->far = 2.6;
-        _o47->cost = .14;
+      _o41->back = ({
+        auto _o47 = mk<Back>();
+        _o47->over = 2.1;
+        _o47->line = .35;
+        _o47->v = .85;
+        _o47->from = .8;
         _o47;
       });
-      _o41->again = ({
-        auto _o48 = mk<Again>();
-        _o48->near = 12.;
-        _o48->at = .24;
+      _o41->feet = ({
+        auto _o48 = mk<Feet>();
+        _o48->far = 2.6;
+        _o48->cost = .14;
         _o48;
       });
-      _o41->sweep = ({
-        auto _o49 = mk<Sweep>();
-        _o49->margin = .3;
-        _o49->far = 17.;
-        _o49->bold = 6.;
+      _o41->again = ({
+        auto _o49 = mk<Again>();
+        _o49->near = 12.;
+        _o49->at = .24;
         _o49;
       });
-      _o41->reflex = ({
-        auto _o50 = mk<Reflex>();
-        _o50->far = 14.;
-        _o50->t = .36;
-        _o50->base = .3;
-        _o50->rea = 1.4;
-        _o50->gk = 1.1;
-        _o50->wide = 1.75;
+      _o41->sweep = ({
+        auto _o50 = mk<Sweep>();
+        _o50->margin = .3;
+        _o50->far = 17.;
+        _o50->bold = 6.;
         _o50;
       });
-      _o41->cross = ({
-        auto _o51 = mk<Cross2>();
-        _o51->margin = .3;
+      _o41->reflex = ({
+        auto _o51 = mk<Reflex>();
+        _o51->far = 14.;
+        _o51->t = .36;
+        _o51->base = .3;
+        _o51->rea = 1.4;
+        _o51->gk = 1.1;
+        _o51->wide = 1.75;
         _o51;
+      });
+      _o41->cross = ({
+        auto _o52 = mk<Cross2>();
+        _o52->margin = .3;
+        _o52;
       });
       _o41->throw_ = 34.;
       _o41->hold = Arr<Num>({1.1, 2.2});
       _o41->grip = ({
-        auto _o52 = mk<Grip>();
-        _o52->v = 13.;
-        _o52->k = .055;
-        _o52->fly = .7;
-        _o52;
+        auto _o53 = mk<Grip>();
+        _o53->v = 13.;
+        _o53->k = .055;
+        _o53->fly = .7;
+        _o53;
       });
       _o41->parry = ({
-        auto _o53 = mk<Parry>();
-        _o53->p = .85;
-        _o53->v = 15.;
-        _o53->keep = .36;
-        _o53->up = 9.;
-        _o53;
+        auto _o54 = mk<Parry>();
+        _o54->p = .85;
+        _o54->v = 15.;
+        _o54->keep = .36;
+        _o54->up = 9.;
+        _o54;
       });
       _o41->inside = .55;
       _o41->gather = .16;
@@ -505,200 +518,208 @@ void init_config() {
       _o41;
     });
     _o1->player = ({
-      auto _o54 = mk<Player>();
-      _o54->speed = ({
-        auto _o55 = mk<Speed>();
-        _o55->base = 6.6;
-        _o55->pace = 1.9;
-        _o55->tired = .12;
-        _o55;
-      });
-      _o54->accel = ({
-        auto _o56 = mk<Accel>();
-        _o56->user = 17.;
-        _o56->ai = 14.5;
-        _o56->fade = .58;
-        _o56->skill = .35;
-        _o56->cut = 27.;
-        _o56->root = 22.;
-        _o56->turnFrom = .12;
-        _o56->turnUser = 27.;
-        _o56->turnAi = 18.;
+      auto _o55 = mk<Player>();
+      _o55->speed = ({
+        auto _o56 = mk<Speed>();
+        _o56->base = 6.6;
+        _o56->pace = 1.9;
+        _o56->tired = .12;
         _o56;
       });
-      _o54->fatigue = ({
-        auto _o57 = mk<Fatigue>();
-        _o57->acc = .2;
-        _o57->react = .45;
-        _o57->pass = .4;
-        _o57->touch = .3;
+      _o55->accel = ({
+        auto _o57 = mk<Accel>();
+        _o57->user = 17.;
+        _o57->ai = 14.5;
+        _o57->fade = .58;
+        _o57->skill = .35;
+        _o57->cut = 27.;
+        _o57->root = 22.;
+        _o57->turnFrom = .12;
+        _o57->turnUser = 27.;
+        _o57->turnAi = 18.;
         _o57;
       });
-      _o54->air = ({
-        auto _o58 = mk<Air2>();
-        _o58->from = .08;
-        _o58->to = .52;
-        _o58->acc = 2.2;
-        _o58->land = .55;
-        _o58->end = .7;
-        _o58->nod = 1.86;
-        _o58->bike = ({
-          auto _o59 = mk<Bike>();
-          _o59->goal = 16.;
-          _o59->low = 1.4;
-          _o59->high = 2.1;
-          _o59->near = .65;
-          _o59->back = -.2;
-          _o59->room = 1.1;
-          _o59->try_ = .6;
-          _o59;
-        });
-        _o58->dive = ({
-          auto _o60 = mk<Dive3>();
-          _o60->goal = 13.;
-          _o60->low = .6;
-          _o60->high = 1.5;
-          _o60->near = .85;
-          _o60->far = 1.7;
-          _o60->body = .7;
-          _o60->reach = 1.15;
-          _o60->try_ = .6;
-          _o60->top = 8.;
-          _o60;
-        });
+      _o55->fatigue = ({
+        auto _o58 = mk<Fatigue>();
+        _o58->acc = .2;
+        _o58->react = .45;
+        _o58->pass = .4;
+        _o58->touch = .3;
         _o58;
       });
-      _o54->brake = ({
-        auto _o61 = mk<Brake>();
-        _o61->user = 19.;
-        _o61->ai = 16.5;
-        _o61;
+      _o55->air = ({
+        auto _o59 = mk<Air2>();
+        _o59->from = .08;
+        _o59->to = .52;
+        _o59->acc = 2.2;
+        _o59->land = .55;
+        _o59->end = .7;
+        _o59->nod = 1.86;
+        _o59->bike = ({
+          auto _o60 = mk<Bike>();
+          _o60->goal = 16.;
+          _o60->low = 1.4;
+          _o60->high = 2.1;
+          _o60->near = .65;
+          _o60->back = -.2;
+          _o60->room = 1.1;
+          _o60->try_ = .6;
+          _o60;
+        });
+        _o59->dive = ({
+          auto _o61 = mk<Dive3>();
+          _o61->goal = 13.;
+          _o61->low = .6;
+          _o61->high = 1.5;
+          _o61->near = .85;
+          _o61->far = 1.7;
+          _o61->body = .7;
+          _o61->reach = 1.15;
+          _o61->try_ = .6;
+          _o61->top = 8.;
+          _o61;
+        });
+        _o59;
       });
-      _o54->turn = ({
-        auto _o62 = mk<Turn>();
-        _o62->normal = 10.;
-        _o62->fast = 15.;
-        _o62->gain = 13.;
+      _o55->brake = ({
+        auto _o62 = mk<Brake>();
+        _o62->user = 19.;
+        _o62->ai = 16.5;
         _o62;
       });
-      _o54->reaction = ({
-        auto _o63 = mk<Reaction>();
-        _o63->turn = .3;
-        _o63->near = .45;
-        _o63->step = 2.6;
-        _o63->slow = .36;
-        _o63->fast = .1;
+      _o55->turn = ({
+        auto _o63 = mk<Turn>();
+        _o63->normal = 10.;
+        _o63->fast = 15.;
+        _o63->gain = 13.;
         _o63;
       });
-      _o54->control = ({
-        auto _o64 = mk<Control>();
-        _o64->reach = 1.05;
-        _o64->stretch = .98;
-        _o64->toe = .33;
-        _o64->graze = .68;
-        _o64->ready = .25;
-        _o64->steal = 1.1;
-        _o64->front = .035;
-        _o64->meet = .66;
-        _o64->closing = 1.2;
-        _o64->body = .32;
-        _o64->bodyTop = 1.6;
-        _o64->head = .42;
-        _o64->plant = .56;
-        _o64->heel = .22;
-        _o64->cushion = .26;
-        _o64->absorb = 12.;
-        _o64->step = 22.;
-        _o64->adjust = 4.2;
-        _o64->push = .05;
-        _o64->perSpeed = .085;
-        _o64->loose = .55;
-        _o64->lag = 12.;
-        _o64->lagRun = 19.;
+      _o55->reaction = ({
+        auto _o64 = mk<Reaction>();
+        _o64->turn = .3;
+        _o64->near = .45;
+        _o64->step = 2.6;
+        _o64->slow = .36;
+        _o64->fast = .1;
         _o64;
       });
-      _o54->dribble = ({
-        auto _o65 = mk<Dribble>();
-        _o65->from = 1.8;
-        _o65->drag = 5.;
-        _o65->turn = .32;
-        _o65->over = 2.4;
-        _o65->under = .34;
-        _o65->reach = 1.;
-        _o65->lose = 1.9;
-        _o65->lost = 2.7;
-        _o65->free = 1.2;
-        _o65->time = .3;
-        _o65->perSpeed = .068;
-        _o65->chase = .8;
-        _o65->fetch = .85;
-        _o65->press = 2.6;
-        _o65->tight = .62;
-        _o65->acc = 14.;
-        _o65->ahead = .42;
-        _o65->reachPer = .015;
-        _o65->err = .16;
-        _o65->dash = 1.09;
-        _o65->max = 13.5;
-        _o65->lift = .084;
-        _o65->shaken = 3.;
-        _o65->still = ({
-          auto _o66 = mk<Still>();
-          _o66->at = .44;
-          _o66->free = .26;
-          _o66->rest = .38;
-          _o66->t = .3;
-          _o66->v = 1.;
-          _o66->max = 3.;
-          _o66;
-        });
+      _o55->control = ({
+        auto _o65 = mk<Control>();
+        _o65->reach = 1.05;
+        _o65->stretch = .98;
+        _o65->toe = .33;
+        _o65->graze = .68;
+        _o65->ready = .25;
+        _o65->steal = 1.1;
+        _o65->front = .035;
+        _o65->meet = .66;
+        _o65->closing = 1.2;
+        _o65->body = .32;
+        _o65->bodyTop = 1.6;
+        _o65->head = .42;
+        _o65->plant = .56;
+        _o65->heel = .22;
+        _o65->cushion = .26;
+        _o65->absorb = 12.;
+        _o65->step = 22.;
+        _o65->adjust = 4.2;
+        _o65->push = .05;
+        _o65->perSpeed = .085;
+        _o65->loose = .55;
+        _o65->lag = 12.;
+        _o65->lagRun = 19.;
         _o65;
       });
-      _o54->contact = ({
-        auto _o67 = mk<Contact>();
-        _o67->push = .7;
-        _o67->ahead = .7;
-        _o67->room = .95;
-        _o67->steer = 20.;
-        _o67;
+      _o55->dribble = ({
+        auto _o66 = mk<Dribble>();
+        _o66->from = 1.8;
+        _o66->drag = 5.;
+        _o66->turn = .32;
+        _o66->over = 2.4;
+        _o66->under = .34;
+        _o66->reach = 1.;
+        _o66->lose = 1.9;
+        _o66->lost = 2.7;
+        _o66->free = 1.2;
+        _o66->time = .3;
+        _o66->perSpeed = .068;
+        _o66->chase = .8;
+        _o66->fetch = .85;
+        _o66->press = 2.6;
+        _o66->tight = .62;
+        _o66->acc = 14.;
+        _o66->ahead = .42;
+        _o66->reachPer = .015;
+        _o66->err = .16;
+        _o66->dash = 1.09;
+        _o66->max = 13.5;
+        _o66->lift = .084;
+        _o66->shaken = 3.;
+        _o66->still = ({
+          auto _o67 = mk<Still>();
+          _o67->at = .44;
+          _o67->free = .26;
+          _o67->rest = .38;
+          _o67->t = .3;
+          _o67->v = 1.;
+          _o67->max = 3.;
+          _o67;
+        });
+        _o66;
       });
-      _o54->touch = ({
-        auto _o68 = mk<Touch2>();
-        _o68->err = .165;
-        _o68->mid = .78;
-        _o68->skill = 7.;
-        _o68->fast = 13.;
-        _o68->absorb = 45.;
-        _o68->hold = .09;
-        _o68->run = .32;
-        _o68->settle = .3;
-        _o68->ahead = .05;
-        _o68->side = 1.1;
-        _o68->pop = 15.;
-        _o68->wild = 4.;
-        _o68->again = 3.;
-        _o68->steer = .22;
-        _o68->near = .8;
-        _o68->gain = 2.4;
-        _o68->top = 12.;
-        _o68->heavy = 2.4;
-        _o68->shaken = .7;
-        _o68->running = 1.35;
-        _o68->pressed = 1.3;
-        _o68->weak = 1.35;
-        _o68->chest = 1.15;
-        _o68->thigh = 1.1;
-        _o68->head = 1.3;
-        _o68->human = .55;
-        _o68->time = .34;
+      _o55->contact = ({
+        auto _o68 = mk<Contact>();
+        _o68->gap = .8;
+        _o68->idle = ({
+          auto _o69 = mk<Idle>();
+          _o69->room = .82;
+          _o69->low = 1.05;
+          _o69->v = 3.;
+          _o69;
+        });
+        _o68->push = .7;
+        _o68->ahead = .7;
+        _o68->room = .95;
+        _o68->steer = 20.;
         _o68;
       });
-      _o54;
+      _o55->touch = ({
+        auto _o70 = mk<Touch3>();
+        _o70->err = .165;
+        _o70->mid = .78;
+        _o70->skill = 7.;
+        _o70->fast = 13.;
+        _o70->absorb = 45.;
+        _o70->hold = .09;
+        _o70->run = .32;
+        _o70->settle = .3;
+        _o70->ahead = .05;
+        _o70->side = 1.1;
+        _o70->pop = 15.;
+        _o70->wild = 4.;
+        _o70->again = 3.;
+        _o70->steer = .22;
+        _o70->near = .8;
+        _o70->gain = 2.4;
+        _o70->top = 12.;
+        _o70->heavy = 2.4;
+        _o70->shaken = .7;
+        _o70->running = 1.35;
+        _o70->pressed = 1.3;
+        _o70->weak = 1.35;
+        _o70->chest = 1.15;
+        _o70->thigh = 1.1;
+        _o70->head = 1.3;
+        _o70->human = .55;
+        _o70->time = .34;
+        _o70;
+      });
+      _o55;
     });
     _o1->root = ({
-      auto _o69 = mk<Root>();
-      _o69->step = .05;
-      _o69->carry =
+      auto _o71 = mk<Root>();
+      _o71->step = .05;
+      _o71->carry =
           Dict<Arr<Num>>::make()
               .put(s_slide, Arr<Num>({1., .97, .93, .89, .85, .81, .76, .69, .6, .5, .39, .28, .19, .12, .07, .05, .03, .02, .02}))
               .put(s_dive,
@@ -718,7 +739,7 @@ void init_config() {
               .put(s_roll, Arr<Num>({.94, 1., .98, .91, .86, .8, .66, .5, .44, .48, .53, .57, .56, .45, .29, .17, .1, .07, .05, .06, .04, .03, .02}))
               .put(s_slip, Arr<Num>({.75, .86, 1., .93, .74, .57, .5, .46, .39, .36, .3, .19, .05}))
               .put(s_poke, Arr<Num>({.22, .27, .49, .66, .86, 1., .72, .47, .47}));
-      _o69->aim = Dict<Arr<Num>>::make()
+      _o71->aim = Dict<Arr<Num>>::make()
                       .put(s_pass, Arr<Num>({.97, 1., .89, .76, .68, .62, .71, .85, 1.}))
                       .put(s_shot, Arr<Num>({1., .99, .89, .76, .65, .59, .57, .56, .56, .63, .76, .88, 1.}))
                       .put(s_loft, Arr<Num>({1., .99, .9, .72, .59, .54, .51, .51, .56, .72, .86, 1.}))
@@ -733,7 +754,7 @@ void init_config() {
                       .put(s_cruyff, Arr<Num>({.6, .4, .22, .1, .06, .1, .24, .45, .7, .9, 1., 1.}))
                       .put(s_stopgo, Arr<Num>({.8, .4, .12, .04, .04, .12, .45, .8, 1.05, 1.18, 1.2}))
                       .put(s_fake, Arr<Num>({.55, .36, .26, .22, .26, .4, .62, .82, .95, 1.}));
-      _o69->side = Dict<Arr<Num>>::make()
+      _o71->side = Dict<Arr<Num>>::make()
                        .put(s_elast, Arr<Num>({0., -.4, -.7, -.3, .8, 2., 2.3, 1.7, .8, .2, 0.}))
                        .put(s_feint, Arr<Num>({.11, -.05, -.74, -1.44, -1.42, -.98, -.19, .48, .81, 1.18}))
                        .put(s_double, Arr<Num>({0., -.3, -.5, .2, 1.5, 2.6, 2.4, 1.3, .4}))
@@ -741,279 +762,289 @@ void init_config() {
                        .put(s_nut, Arr<Num>({0., 0., .4, 1.2, 2., 2.1, 1.4, .6, 0.}))
                        .put(s_step, Arr<Num>({0., -.35, -.6, -.55, -.2, .25, .55, .6, .45, .25, .1, 0.}))
                        .put(s_spin, Arr<Num>({0., .25, .5, .6, .55, .4, .25, .1, 0., 0., 0.}));
-      _o69->ahead = Dict<Arr<Num>>::make().put(s_drag, Arr<Num>({0., -.5, -1.1, -1.5, -1.5, -1.1, -.6, -.2, 0., 0., 0.}));
-      _o69->stop = ({
-        auto _o70 = mk<Stop>();
-        _o70->base = 1.12;
-        _o70->fade = .38;
-        _o70;
-      });
-      _o69;
-    });
-    _o1->rules = ({
-      auto _o71 = mk<Rules>();
-      _o71->runUp = ({
-        auto _o72 = mk<RunUp>();
-        _o72->t = .42;
-        _o72->back = 1.9;
-        _o72->near = .5;
+      _o71->ahead = Dict<Arr<Num>>::make().put(s_drag, Arr<Num>({0., -.5, -1.1, -1.5, -1.5, -1.1, -.6, -.2, 0., 0., 0.}));
+      _o71->stop = ({
+        auto _o72 = mk<Stop>();
+        _o72->base = 1.12;
+        _o72->fade = .38;
         _o72;
-      });
-      _o71->adv = ({
-        auto _o73 = mk<Adv2>();
-        _o73->t = 2.4;
-        _o73->keep = 1.7;
-        _o73->gain = .12;
-        _o73->from = -12.;
-        _o73->win = 9.;
-        _o73;
-      });
-      _o71->lost = ({
-        auto _o74 = mk<Lost>();
-        _o74->base = .6;
-        _o74->goal = .6;
-        _o74->sub = .45;
-        _o74->card = .5;
-        _o74->foul = .12;
-        _o74->pen = .8;
-        _o74->max = 7.;
-        _o74;
-      });
-      _o71->red = ({
-        auto _o75 = mk<Red>();
-        _o75->last = .6;
-        _o75->lastFrom = 12.;
-        _o75->slide = .05;
-        _o75;
-      });
-      _o71->throwIn = .14;
-      _o71->throw_ = ({
-        auto _o76 = mk<Throw>();
-        _o76->back = .95;
-        _o76->run = .62;
-        _o76->whip = .17;
-        _o76;
-      });
-      _o71->ownGoal = 3.;
-      _o71->kickoff = 1.9;
-      _o71->quick = ({
-        auto _o77 = mk<Quick>();
-        _o77->near = 13.;
-        _o77->at = 1.;
-        _o77->min = .35;
-        _o77->wait = .3;
-        _o77->far = 26.;
-        _o77->ai = .18;
-        _o77->counter = .3;
-        _o77->mind = .4;
-        _o77;
-      });
-      _o71->injury = ({
-        auto _o78 = mk<Injury>();
-        _o78->foul = .16;
-        _o78->slide = .3;
-        _o78->fall = .05;
-        _o78->tired = 1.;
-        _o78->serious = .22;
-        _o78->muscle = .9;
-        _o78->sprint = 7.;
-        _o78->fit = .62;
-        _o78->knock = 14.;
-        _o78->down = 4.4;
-        _o78->lost = .9;
-        _o78->slow = .84;
-        _o78->limp = .55;
-        _o78;
       });
       _o71;
     });
-    _o1->team = ({
-      auto _o79 = mk<Team>();
-      _o79->chase = ({
-        auto _o80 = mk<Chase>();
-        _o80->logit = .3;
-        _o80->giveUp = .12;
+    _o1->rules = ({
+      auto _o73 = mk<Rules>();
+      _o73->runUp = ({
+        auto _o74 = mk<RunUp>();
+        _o74->t = .42;
+        _o74->back = 1.9;
+        _o74->near = .5;
+        _o74;
+      });
+      _o73->adv = ({
+        auto _o75 = mk<Adv2>();
+        _o75->t = 2.4;
+        _o75->keep = 1.7;
+        _o75->gain = .12;
+        _o75->from = -12.;
+        _o75->win = 9.;
+        _o75;
+      });
+      _o73->lost = ({
+        auto _o76 = mk<Lost>();
+        _o76->base = .6;
+        _o76->goal = .6;
+        _o76->sub = .45;
+        _o76->card = .5;
+        _o76->foul = .12;
+        _o76->pen = .8;
+        _o76->max = 7.;
+        _o76;
+      });
+      _o73->red = ({
+        auto _o77 = mk<Red>();
+        _o77->last = .6;
+        _o77->lastFrom = 12.;
+        _o77->slide = .05;
+        _o77;
+      });
+      _o73->throwIn = .14;
+      _o73->throw_ = ({
+        auto _o78 = mk<Throw>();
+        _o78->back = .95;
+        _o78->run = .62;
+        _o78->whip = .17;
+        _o78;
+      });
+      _o73->ownGoal = 3.;
+      _o73->kickoff = 1.9;
+      _o73->quick = ({
+        auto _o79 = mk<Quick>();
+        _o79->near = 13.;
+        _o79->at = 1.;
+        _o79->min = .35;
+        _o79->wait = .3;
+        _o79->far = 26.;
+        _o79->ai = .18;
+        _o79->counter = .3;
+        _o79->mind = .4;
+        _o79;
+      });
+      _o73->injury = ({
+        auto _o80 = mk<Injury>();
+        _o80->foul = .16;
+        _o80->slide = .3;
+        _o80->fall = .05;
+        _o80->tired = 1.;
+        _o80->serious = .22;
+        _o80->muscle = .9;
+        _o80->sprint = 7.;
+        _o80->fit = .62;
+        _o80->knock = 14.;
+        _o80->down = 4.4;
+        _o80->lost = .9;
+        _o80->slow = .84;
+        _o80->limp = .55;
         _o80;
       });
-      _o79->press = ({
-        auto _o81 = mk<Press>();
-        _o81->shadow = 1.1;
-        _o81->counter = 2.;
-        _o81->counterZone = 2.;
-        _o81->cover = 5.2;
-        _o81->coverBox = 3.;
-        _o81->lane = .6;
-        _o81->guard = 9.;
-        _o81;
-      });
-      _o79->line = ({
-        auto _o82 = mk<Line>();
-        _o82->k = .55;
-        _o82->back = 17.;
-        _o82->min = -45.5;
-        _o82->max = 7.;
-        _o82->drop = 3.5;
-        _o82->step = 3.;
-        _o82->trackFrom = 16.;
-        _o82->track = 3.;
-        _o82->hurry = .96;
-        _o82->flat = .8;
-        _o82->out = 6.;
+      _o73;
+    });
+    _o1->team = ({
+      auto _o81 = mk<Team>();
+      _o81->crowd = ({
+        auto _o82 = mk<Crowd>();
+        _o82->att = 8.;
+        _o82->def = 5.5;
+        _o82->leave = 5.;
         _o82;
       });
-      _o79->adapt = ({
-        auto _o83 = mk<Adapt>();
-        _o83->from = 5.;
-        _o83->learn = .09;
-        _o83->need = 9.;
-        _o83->share = .24;
-        _o83->shift = 4.;
-        _o83->tight = .8;
+      _o81->chase = ({
+        auto _o83 = mk<Chase>();
+        _o83->hunt = 3.2;
+        _o83->close = 2.8;
+        _o83->mine = 1.8;
+        _o83->logit = .3;
+        _o83->giveUp = .12;
         _o83;
       });
-      _o79->support = ({
-        auto _o84 = mk<Support>();
-        _o84->wide = 24.;
-        _o84->turn = .25;
-        _o84->free = 3.6;
-        _o84->open = .85;
-        _o84->clear = 1.6;
-        _o84->lane = 2.6;
-        _o84->trap = 2.6;
+      _o81->press = ({
+        auto _o84 = mk<Press>();
+        _o84->shadow = 1.1;
+        _o84->counter = 2.;
+        _o84->counterZone = 2.;
+        _o84->cover = 6.2;
+        _o84->coverBox = 3.;
+        _o84->lane = .6;
+        _o84->guard = 9.;
         _o84;
       });
-      _o79->mark = ({
-        auto _o85 = mk<Mark>();
-        _o85->zone = .8;
-        _o85->mix = 1.;
-        _o85->man = 1.3;
+      _o81->line = ({
+        auto _o85 = mk<Line>();
+        _o85->k = .55;
+        _o85->back = 17.;
+        _o85->min = -45.5;
+        _o85->max = 7.;
+        _o85->drop = 3.5;
+        _o85->step = 3.;
+        _o85->trackFrom = 16.;
+        _o85->track = 3.;
+        _o85->hurry = .96;
+        _o85->flat = .8;
+        _o85->out = 6.;
         _o85;
       });
-      _o79->runs = ({
-        auto _o86 = mk<Runs>();
-        _o86->every = Arr<Num>({1.5, 2.8});
-        _o86->max = 2.;
-        _o86->decoy = .5;
-        _o86->underlap = .45;
-        _o86->drop = .22;
+      _o81->adapt = ({
+        auto _o86 = mk<Adapt>();
+        _o86->from = 5.;
+        _o86->learn = .09;
+        _o86->need = 9.;
+        _o86->share = .24;
+        _o86->shift = 4.;
+        _o86->tight = .8;
         _o86;
       });
-      _o79->rest = ({
-        auto _o87 = mk<Rest>();
-        _o87->min = 3.;
+      _o81->support = ({
+        auto _o87 = mk<Support>();
+        _o87->wide = 24.;
+        _o87->turn = .25;
+        _o87->free = 3.6;
+        _o87->open = .85;
+        _o87->clear = 1.6;
+        _o87->lane = 2.6;
+        _o87->trap = 2.6;
         _o87;
       });
-      _o79->orders = ({
-        auto _o88 = mk<Orders>();
-        _o88->max = 4.;
-        _o88->press = .8;
-        _o88->up = 7.;
-        _o88->wait = 24.;
-        _o88->tight = .96;
+      _o81->mark = ({
+        auto _o88 = mk<Mark>();
+        _o88->zone = .8;
+        _o88->mix = 1.;
+        _o88->man = 1.3;
         _o88;
       });
-      _o79->situation = ({
-        auto _o89 = mk<Situation2>();
-        _o89->final = 75.;
-        _o89->lead = .8;
-        _o89->trail = 1.;
-        _o89->counter = 5.;
-        _o89->mates = .4;
+      _o81->runs = ({
+        auto _o89 = mk<Runs>();
+        _o89->every = Arr<Num>({1.5, 2.8});
+        _o89->max = 2.;
+        _o89->decoy = .5;
+        _o89->underlap = .45;
+        _o89->drop = .22;
         _o89;
       });
-      _o79->styles = Dict<Ref<Styles>>::make()
+      _o81->rest = ({
+        auto _o90 = mk<Rest>();
+        _o90->min = 3.;
+        _o90;
+      });
+      _o81->orders = ({
+        auto _o91 = mk<Orders>();
+        _o91->max = 4.;
+        _o91->press = .8;
+        _o91->up = 7.;
+        _o91->wait = 24.;
+        _o91->tight = .96;
+        _o91;
+      });
+      _o81->situation = ({
+        auto _o92 = mk<Situation2>();
+        _o92->final = 75.;
+        _o92->lead = .8;
+        _o92->trail = 1.;
+        _o92->counter = 5.;
+        _o92->mates = .4;
+        _o92;
+      });
+      _o81->styles = Dict<Ref<Styles>>::make()
                          .put(s_balanced, ({
-                                auto _o90 = mk<Styles>();
-                                _o90->n = s250_;
-                                _o90->press = 0.;
-                                _o90->line = 0.;
-                                _o90->fwd = .085;
-                                _o90->runs = 1.;
-                                _o90->width = 1.;
-                                _o90->long_ = 0.;
-                                _o90->hold = 0.;
-                                _o90->break_ = 1.35;
-                                _o90;
-                              }))
-                         .put(s_keep, ({
-                                auto _o91 = mk<Styles>();
-                                _o91->n = s252_;
-                                _o91->press = 0.;
-                                _o91->line = 2.;
-                                _o91->fwd = .05;
-                                _o91->runs = 1.5;
-                                _o91->width = 1.;
-                                _o91->long_ = -.5;
-                                _o91->hold = 1.;
-                                _o91->break_ = .7;
-                                _o91;
-                              }))
-                         .put(s_counter, ({
-                                auto _o92 = mk<Styles>();
-                                _o92->n = s254_;
-                                _o92->press = 0.;
-                                _o92->line = -3.;
-                                _o92->fwd = .12;
-                                _o92->runs = .6;
-                                _o92->width = .95;
-                                _o92->long_ = .15;
-                                _o92->hold = -.5;
-                                _o92->break_ = 2.1;
-                                _o92;
-                              }))
-                         .put(s_long, ({
                                 auto _o93 = mk<Styles>();
-                                _o93->n = s256_;
+                                _o93->n = s250_;
                                 _o93->press = 0.;
-                                _o93->line = -5.;
-                                _o93->fwd = .135;
-                                _o93->runs = .7;
-                                _o93->width = .92;
-                                _o93->long_ = 1.;
-                                _o93->hold = -.6;
-                                _o93->break_ = 1.9;
+                                _o93->line = 0.;
+                                _o93->fwd = .085;
+                                _o93->runs = 1.;
+                                _o93->width = 1.;
+                                _o93->long_ = 0.;
+                                _o93->hold = 0.;
+                                _o93->break_ = 1.35;
                                 _o93;
                               }))
-                         .put(s_wings, ({
+                         .put(s_keep, ({
                                 auto _o94 = mk<Styles>();
-                                _o94->n = s258_;
+                                _o94->n = s252_;
                                 _o94->press = 0.;
-                                _o94->line = 0.;
-                                _o94->fwd = .085;
-                                _o94->runs = 1.;
-                                _o94->width = 1.1;
-                                _o94->long_ = .2;
-                                _o94->hold = 0.;
-                                _o94->break_ = 1.35;
+                                _o94->line = 2.;
+                                _o94->fwd = .05;
+                                _o94->runs = 1.5;
+                                _o94->width = 1.;
+                                _o94->long_ = -.5;
+                                _o94->hold = 1.;
+                                _o94->break_ = .7;
                                 _o94;
                               }))
-                         .put(s_high, ({
+                         .put(s_counter, ({
                                 auto _o95 = mk<Styles>();
-                                _o95->n = s260_;
-                                _o95->press = .8;
-                                _o95->line = 5.;
-                                _o95->fwd = .095;
-                                _o95->runs = .9;
-                                _o95->width = 1.;
-                                _o95->long_ = -.1;
-                                _o95->hold = 0.;
-                                _o95->break_ = 1.5;
+                                _o95->n = s254_;
+                                _o95->press = 0.;
+                                _o95->line = -3.;
+                                _o95->fwd = .12;
+                                _o95->runs = .6;
+                                _o95->width = .95;
+                                _o95->long_ = .15;
+                                _o95->hold = -.5;
+                                _o95->break_ = 2.1;
                                 _o95;
                               }))
-                         .put(s_deep, ({
+                         .put(s_long, ({
                                 auto _o96 = mk<Styles>();
-                                _o96->n = s262_;
-                                _o96->press = -.8;
-                                _o96->line = -7.;
-                                _o96->fwd = .1;
-                                _o96->runs = 1.1;
-                                _o96->width = .88;
-                                _o96->long_ = .4;
-                                _o96->hold = -.2;
-                                _o96->break_ = 1.7;
+                                _o96->n = s256_;
+                                _o96->press = 0.;
+                                _o96->line = -5.;
+                                _o96->fwd = .135;
+                                _o96->runs = .7;
+                                _o96->width = .92;
+                                _o96->long_ = 1.;
+                                _o96->hold = -.6;
+                                _o96->break_ = 1.9;
                                 _o96;
+                              }))
+                         .put(s_wings, ({
+                                auto _o97 = mk<Styles>();
+                                _o97->n = s258_;
+                                _o97->press = 0.;
+                                _o97->line = 0.;
+                                _o97->fwd = .085;
+                                _o97->runs = 1.;
+                                _o97->width = 1.1;
+                                _o97->long_ = .2;
+                                _o97->hold = 0.;
+                                _o97->break_ = 1.35;
+                                _o97;
+                              }))
+                         .put(s_high, ({
+                                auto _o98 = mk<Styles>();
+                                _o98->n = s260_;
+                                _o98->press = .8;
+                                _o98->line = 5.;
+                                _o98->fwd = .095;
+                                _o98->runs = .9;
+                                _o98->width = 1.;
+                                _o98->long_ = -.1;
+                                _o98->hold = 0.;
+                                _o98->break_ = 1.5;
+                                _o98;
+                              }))
+                         .put(s_deep, ({
+                                auto _o99 = mk<Styles>();
+                                _o99->n = s262_;
+                                _o99->press = -.8;
+                                _o99->line = -7.;
+                                _o99->fwd = .1;
+                                _o99->runs = 1.1;
+                                _o99->width = .88;
+                                _o99->long_ = .4;
+                                _o99->hold = -.2;
+                                _o99->break_ = 1.7;
+                                _o99;
                               }));
-      _o79;
+      _o81;
     });
     _o1;
   });

@@ -11,8 +11,8 @@ extend(class {
     const b = this.ball, L = this.pl;
     this.aroundKeeper(L[0], h); this.aroundKeeper(L[11], h);
     for (let i = 0; i < 22; i++) { const p = L[i]; if (p.off) continue; for (let j = i + 1; j < 22; j++) {
-      const q = L[j]; if (q.off) continue; const dx = q.x - p.x, dz = q.z - p.z; if (dx > 2.4 || dx < -2.4 || dz > 2.4 || dz < -2.4) continue; const d = hyp(dx, dz) || .01; if (d < CFG.duel.battle.reach && p.team !== q.team) this.battle(p, q, dx / d, dz / d, d, h); if (d > .74) { if (d < 2.4) this.avoid(p, q, dx, dz, h); continue; }
-      const nx = dx / d, nz = dz / d, dn = p.an === AN.fall || q.an === AN.fall || p.an === AN.slide || q.an === AN.slide, hp = p.an === AN.hold, hq = q.an === AN.hold, pm = hp ? 900 : p.mass, qm = hq ? 900 : q.mass, M = pm + qm, k = (.74 - d) * (dn ? .25 : .55); p.x -= nx * k * qm / M; p.z -= nz * k * qm / M; q.x += nx * k * pm / M; q.z += nz * k * pm / M; if (dn) continue; /* الحارس والكرة في يديه لا يُدفع */
+      const q = L[j]; if (q.off) continue; const dx = q.x - p.x, dz = q.z - p.z; if (dx > 2.4 || dx < -2.4 || dz > 2.4 || dz < -2.4) continue; const d = hyp(dx, dz) || .01; if (d < CFG.duel.battle.reach && p.team !== q.team) this.battle(p, q, dx / d, dz / d, d, h); if (d > CFG.player.contact.gap) { if (d < 2.4) this.avoid(p, q, dx, dz, h); continue; }
+      const nx = dx / d, nz = dz / d, dn = p.an === AN.fall || q.an === AN.fall || p.an === AN.slide || q.an === AN.slide, hp = p.an === AN.hold, hq = q.an === AN.hold, pm = hp ? 900 : p.mass, qm = hq ? 900 : q.mass, M = pm + qm, k = (CFG.player.contact.gap - d) * (dn ? .25 : .55); p.x -= nx * k * qm / M; p.z -= nz * k * qm / M; q.x += nx * k * pm / M; q.z += nz * k * pm / M; if (dn) continue; /* الحارس والكرة في يديه لا يُدفع */
       const vn = (q.vx - p.vx) * nx + (q.vz - p.vz) * nz; if (vn >= 0) continue; const J = -vn * CFG.player.contact.push * pm * qm / M; /* الدفعة تتوزع على بضع خطوات: الجسم ليّن، ولا يقف فجأة */ p.vx -= nx * J / pm; p.vz -= nz * J / pm; q.vx += nx * J / qm; q.vz += nz * J / qm;
       if (vn > -3.4 || p.team === q.team) continue; if (vn < -4.6) this.on('bump', -vn);
       for (const [a, o, sg] of [[p, q, 1], [q, p, -1]]) {
@@ -25,10 +25,11 @@ extend(class {
     } }
   }
   /* كتف بكتف: اثنان يجريان جنباً إلى جنب على الكرة. الأقوى والأثبت يزيح الآخر قليلاً قليلاً ويبطئه، ويهز توازنه */
+  brawn(a) { const W = CFG.duel.battle; return a.str * W.str + a.bal * W.bal + (a.mass - 75) * W.mass + a.stam * W.stam; }
   battle(p, q, nx, nz, d, h) {
     const W = CFG.duel.battle, b = this.ball, o = b.owner, F = this.chase, hot = a => a === o || F && F[a.team][0] === a; if (this.state !== 'play' || !p.i || !q.i || !hot(p) || !hot(q)) return; if (p.an && p.an !== AN.cut || q.an && q.an !== AN.cut || p.stun > 0 || q.stun > 0 || p.tk || q.tk || p.sp < W.from || q.sp < W.from) return;
     const al = (p.vx * q.vx + p.vz * q.vz) / (p.sp * q.sp), side = Math.abs(nx * p.vz - nz * p.vx) / p.sp; if (al > .7 && side < .75 && (p === o || q === o)) this.grab(p === o ? q : p, o, h); if (al < .5 || side < .45 || hyp(b.x - p.x, b.z - p.z) > W.ball) return;
-    const pow = a => a.str * W.str + a.bal * W.bal + (a.mass - 75) * W.mass + a.stam * W.stam + (a.shield > 0 ? .1 : 0) + (a === o ? W.owner : 0), e = clamp(pow(p) - pow(q), -.6, .6), k = Math.min(1, (W.reach - d) / .25) * side, f = W.push * k * h; /* e موجب: p أقوى */
+    const pow = a => this.brawn(a) + (a.shield > 0 ? .1 : 0) + (a === o ? W.owner : 0), e = clamp(pow(p) - pow(q), -.6, .6), k = Math.min(1, (W.reach - d) / .25) * side, f = W.push * k * h; /* e موجب: p أقوى */
     const vp = f * (.35 - e), vq = f * (.35 + e); p.vx -= nx * vp; p.vz -= nz * vp; q.vx += nx * vq; q.vz += nz * vq; const lo = e > 0 ? q : p, sl = 1 - Math.min(.5, Math.abs(e)) * W.slow * k * h; lo.vx *= sl; lo.vz *= sl;
     for (const [a, g] of [[p, 1], [q, -1]]) { const L = Math.sign(Math.cos(a.rot) * nx * g - Math.sin(a.rot) * nz * g) || 1; a.lean = clamp((a.lean || 0) + L * h * 7, -1, 1); a.leanT = this.t; } if (Math.abs(e) > .12 && lo === o && Math.random() < h * W.jolt * Math.abs(e)) lo.jolt = this.t;
   }
@@ -44,6 +45,20 @@ extend(class {
     let mx = dx + vx * t, mz = dz + vz * t; const miss = hyp(mx, mz); if (miss > C.room) return; const b = this.ball, o = b.owner, F = this.chase, first = a => a === o || F && (F[0][0] === a || F[1][0] === a); if (p.team !== q.team && first(p) && first(q)) return;
     if (miss < .06) { const v = Math.sqrt(vv); mx = -vz / v; mz = vx / v; } else { mx /= miss; mz /= miss; } const k = C.steer * (1 - miss / C.room * .6) * (1 - t / C.ahead * .5) * h;
     for (const [a, c, g] of [[p, q, -1], [q, p, 1]]) { if (a.an || a.stun > 0 || a.tk || !a.i || a === o || a === this.U[a.team].ctl && this.hum(a.team) || a.sp < 1) continue; const w = first(a) && !first(c) ? .3 : 1; a.vx += mx * k * g * w; a.vz += mz * k * g * w; }
+  }
+  /* اللعب متوقف: لا أحد يقف في مكان غيره. يتباعدان بهدوء، ومن على العشب أو من سينفّذ الركلة لا يتحرك */
+  apart(h) {
+    const G = CFG.player.contact.idle, still = p => p.an === AN.fall || p.an === AN.knee || p.an === AN.dive || p.an === AN.hold || p.wall || p.an === AN.sad && p.mv === 9 || this.sp && p === this.sp.taker, low = p => p.an === AN.fall || p.an === AN.knee || p.an === AN.dive;
+    for (let i = 0; i < 22; i++) { const p = this.pl[i]; if (p.off) continue; for (let j = i + 1; j < 22; j++) {
+      const q = this.pl[j]; if (q.off) continue; const dx = q.x - p.x, dz = q.z - p.z, R = low(p) || low(q) ? G.low : G.room; if (dx > R || dx < -R || dz > R || dz < -R) continue; const d = hyp(dx, dz), a = still(p), b = still(q); if (d >= R || a && b) continue;
+      const nx = d > .02 ? dx / d : Math.sin(p.id * 2.4), nz = d > .02 ? dz / d : Math.cos(p.id * 2.4), k = Math.min(R - d, G.v * h), w = a ? 0 : b ? 1 : .5; p.x -= nx * k * w; p.z -= nz * k * w; q.x += nx * k * (1 - w); q.z += nz * k * (1 - w);
+      const vn = (q.vx - p.vx) * nx + (q.vz - p.vz) * nz; if (vn < 0) { p.vx += nx * vn * w; p.vz += nz * vn * w; q.vx -= nx * vn * (1 - w); q.vz -= nz * vn * (1 - w); }
+    } }
+  }
+  /* الكرة الحرة تتدحرج بعيداً عنه: يجري أسرع منها حتى يلمسها، لا بسرعتها خلفها */
+  hunt(p, q, v) {
+    const b = this.ball, dx = b.x - p.x, dz = b.z - p.z, d = hyp(dx, dz), C = CFG.team.chase; if (b.owner || b.y > 1 || d > C.hunt || d < .05 || b.vx * dx + b.vz * dz < 0) { this.go(p, q.x, q.z, v, .12); return; }
+    const x = dx / d * C.close + b.vx, z = dz / d * C.close + b.vz; this.setv(p, x, z, Math.min(v, hyp(x, z)));
   }
   setv(p, x, z, s) { const l = hyp(x, z); if (l < .001) { p.ws = 0; return; } p.wx = x / l; p.wz = z / l; p.ws = s; }
   go(p, x, z, s, tol = .4) { const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < tol) p.ws = 0; else this.setv(p, dx, dz, Math.min(s, d * 2.2 + .6)); }

@@ -144,7 +144,7 @@ void Match::gain(Ref<Ent> p, Str by, Str part) {
   }
   Ref<Mine> u = this->U[p->team];
   Bool hu = this->hum(p->team);
-  Ref<Touch2> C = CFG->player->touch;
+  Ref<Touch3> C = CFG->player->touch;
   Num y = b->y;
   Str k = ({
     Str _11 = part;
@@ -276,7 +276,7 @@ Num Match::shaken(Ref<Ent> p) {
      يجري: يدفعها أمامه حيث سيصل بعد خطوة. واقف: يوقفها قريباً. err: خطأ اللمسة في الجهة وفي القوة، فالسيئة تبتعد وقد تضيع*/
 void Match::firstTouch(Ref<Ent> p, Num dir, Num err, Num foot, Str how) {
   Ref<Ent> b = this->ball;
-  Ref<Touch2> C = CFG->player->touch;
+  Ref<Touch3> C = CFG->player->touch;
   Ref<Dribble> D = CFG->player->dribble;
   Num W = C->absorb;
   Num want = ((p->ws > 1.) ? min_(p->ws, max_(2.6, p->sp + 1.2)) : 0.);
@@ -773,6 +773,9 @@ void Match::carry(Num h) {
       Num rate = (tr(user) ? (tr(this->U[o->team]->inp->press) ? DU->ratePress : (tr(this->U[o->team]->inp->jock) ? DU->rateJockey : DU->rateUser))
                            : (tr(hu) ? 1.3 : DU->rate * this->D->tack * (((o->duel > 0.) || (front > 1.)) ? 1. : .4)));
       if (this->human < 0.) { rate = DU->rate; }
+      if (hypot_(o->x - p->x, o->z - p->z) < DU->battle->reach) {
+        rate *= exp_(clamp(this->brawn(o) - this->brawn(p), -.4, .4) * DU->battle->win);
+      } /* جسم على جسم: الأقوى يأخذها */
       rate *= exp_(this->edge(o, p) * 1.7) * (1. + clamp(this->po->gap - .55, -.2, .8) * DU->weights->timing);
       rate *= front;
       if (face < -.2) { rate *= .3; }

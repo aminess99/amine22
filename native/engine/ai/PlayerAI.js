@@ -9,7 +9,7 @@ extend(class {
         /* يفهم الكرة قبل وصولها: إن كانت ستصل إلى قدمه بدأ خطوته في اتجاه لعبه التالي، بدل أن يركض نحوها ثم يستدير */
         const R = CFG.player.reaction; if (b.target === p && b.y < 1 && !p.an) { const dx = b.x - p.x, dz = b.z - p.z, v2 = b.vx * b.vx + b.vz * b.vz, t = -(dx * b.vx + dz * b.vz) / (v2 || 1); if (v2 > 9 && t > 0 && t < R.turn && hyp(dx + b.vx * t, dz + b.vz * t) < R.near) { const near = this.pressure(p), a = this.nextWay(p, false, near); this.setv(p, Math.sin(a), Math.cos(a), R.step * (near < 2.5 ? 1.3 : 1)); return; } }
         const q = p.mp || b, o = this.chase[1 - T][0]; p.look = false; if (b.target !== p && p.win < CFG.team.chase.giveUp && o && o.mp && b.isShot !== b.kick && q.x * s < 30) { const g = -PL * s, l = hyp(g - o.mp.x, o.mp.z) || 1; p.look = true; this.go(p, o.mp.x + (g - o.mp.x) / l * 2.6, o.mp.z - o.mp.z / l * 2.6, top, .2); return; }
-        this.go(p, q.x, q.z, top, .12); return; }
+        this.hunt(p, q, top); return; }
     } else if (own.team !== T) {
       const userT = this.hum(T), ctl = this.U[T].ctl, press = ch[0] === p || ch[1] === p && ch[0] === ctl;
       if (press && !(own.an === AN.hold)) { if (p === ch[0] && p.sx !== undefined && !userT && hyp(own.x - p.x, own.z - p.z) > 7) { p.look = false; this.go(p, p.sx + own.vx * .4, p.sz + own.vz * .4, top, .2); return; } /* من بعيد: يقترب من زاوية الظل */
@@ -30,7 +30,10 @@ extend(class {
     if (run && own && own.team === T && !own.wind) { const lim = this.offLine(T) - .35 + (p.slack || 0); /* توقيت الجري بشري: قد يسبق الخط قليلاً */ if (x * s > lim) x = lim * s; }
     if (stick) { const o = this.pl[p.mark]; x += o.vx * .3; z += o.vz * .3; } /* رقابة لصيقة: يتحرك معه لا خلفه */
     p.look = own && own.team !== T || !own && !attacking;
+    /* لا يزاحم حامل الكرة ولا من يجري إليها: يبقى على مسافة تفتح التمرير، والمدافع الزائد يحمي المساحة */
+    const F = CFG.team.crowd, c = own || (ch[0] && ch[0] !== p ? ch[0] : null); if (c && c !== p && p.role !== 'cover' && p.role !== 'over' && p.role !== 'under' && !run && !(b.target === p)) { const R = own && own.team !== T ? p.role === 'mark' ? 0 : F.def : F.att, ex = x - c.x, ez = z - c.z, e = hyp(ex, ez); if (e < R) { const g = e > .3 ? [ex / e, ez / e] : hyp(p.x - c.x, p.z - c.z) > .3 ? [(p.x - c.x) / hyp(p.x - c.x, p.z - c.z), (p.z - c.z) / hyp(p.x - c.x, p.z - c.z)] : [-s, 0]; x = clamp(c.x + g[0] * R, -PL + 1, PL - 1); z = clamp(c.z + g[1] * R, -PW + 1, PW - 1); } }
     const d = hyp(x - p.x, z - p.z); if (p.rest ? d < 1.7 : d < .7) { p.rest = true; p.ws = 0; return; } p.rest = false;
+    if (c && c !== p && c.team === T && hyp(p.x - c.x, p.z - c.z) < F.leave) { this.setv(p, x - p.x, z - p.z, Math.min(top * .92, 2 + d * 1.6)); return; } /* قريب جداً من زميله: يبتعد بسرعة ويفتح له التمرير */
     this.setv(p, x - p.x, z - p.z, Math.min(top * (run || stick ? 1 : p.tv), 1 + d * (run || stick ? 3 : p.tv > .9 ? 1.5 : p.ln === 'df' ? 1.9 : p.role === 'sup' || p.role === 'back' ? 1.4 : .85)));
   }
 });

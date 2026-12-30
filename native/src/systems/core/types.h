@@ -17,6 +17,7 @@ struct POSST;
 struct TAC0T;
 struct COMBOT;
 struct UPRT;
+struct BENDT;
 struct MOODT;
 struct Sim;
 struct Club;
@@ -131,6 +132,7 @@ struct Rise;
 struct Dive2;
 struct Reach;
 struct Save;
+struct Touch2;
 struct Out;
 struct Back;
 struct Feet;
@@ -150,7 +152,7 @@ struct Reaction;
 struct Control;
 struct Dribble;
 struct Contact;
-struct Touch2;
+struct Touch3;
 struct Stop;
 struct RunUp;
 struct Adv2;
@@ -159,6 +161,7 @@ struct Red;
 struct Throw;
 struct Quick;
 struct Injury;
+struct Crowd;
 struct Chase;
 struct Press;
 struct Line;
@@ -193,6 +196,7 @@ struct Slide;
 struct Bike;
 struct Dive3;
 struct Still;
+struct Idle;
 struct Styles;
 struct Wide;
 struct Zoom;
@@ -295,9 +299,12 @@ struct Match : Obj {
   Arr<Num> rootAim(Ref<Ent> p, Num tx, Num tz);
   void aroundKeeper(Ref<Ent> k, Num h);
   void bodies(Num h);
+  Num brawn(Ref<Ent> a);
   void battle(Ref<Ent> p, Ref<Ent> q, Num nx, Num nz, Num d, Num h);
   void grab(Ref<Ent> c, Ref<Ent> a, Num h);
   void avoid(Ref<Ent> p, Ref<Ent> q, Num dx, Num dz, Num h);
+  void apart(Num h);
+  void hunt(Ref<Ent> p, Ref<Ent> q, Num v);
   void setv(Ref<Ent> p, Num x, Num z, Num s);
   void go(Ref<Ent> p, Num x, Num z, Num s, Num tol);
   void move(Ref<Ent> p, Num h);
@@ -457,6 +464,7 @@ struct Match : Obj {
   Num diveAt(Ref<Ent> p, Num dz, Num y);
   Num gap(Ref<Ent> p, Num dz, Num y);
   void dive(Ref<Ent> p, Num dz, Num y, Num t);
+  void squirm(Ref<Ent> p, Num dz, Num v);
   void smother(Ref<Ent> p, Ref<Ent> o, Num q, Num gap);
   Bool punch(Ref<Ent> p);
   void spill(Ref<Ent> p, Num v);
@@ -549,7 +557,7 @@ struct Animator : Obj {
   Dict<Ref<CapAct>> mv;
   Arr<Ref<Plant>> g, bg;
   Dict<Ref<CapAct2>> act;
-  Num bq = NaN_, own = NaN_, gph = NaN_, scan = NaN_, gy = NaN_;
+  Num bq = NaN_, own = NaN_, calm = NaN_, gph = NaN_, scan = NaN_, gy = NaN_;
   Ref<Lay> lay;
   Arr<Ref<MmWish>> st;
   Arr<Num> a, b, q, tv, idf;
@@ -665,6 +673,9 @@ struct COMBOT : Obj {
 };
 struct UPRT : Obj {
   Num base = NaN_, acc = NaN_, brake = NaN_, jock = NaN_, ball = NaN_, k = NaN_;
+};
+struct BENDT : Obj {
+  Num calm = NaN_, ready = NaN_, walk = NaN_, run = NaN_, cut = NaN_, k = NaN_;
 };
 struct MOODT : Obj {
   Num none = NaN_, joy = NaN_, shout = NaN_, effort = NaN_, sad = NaN_, wow = NaN_, angry = NaN_, tired = NaN_;
@@ -1365,8 +1376,8 @@ struct Po : Obj {
   }
 };
 struct SetPiece : Obj {
-  Str type;
   Ref<Ent> taker;
+  Str type;
   Num aim = NaN_, team = NaN_, wait = NaN_, x0 = NaN_;
   Bool quick;
   Arr<Tup<Ref<Ent>, Num, Num>> re;
@@ -1519,6 +1530,7 @@ struct Keeper : Obj {
   Ref<Dive2> dive;
   Ref<Reach> reach;
   Ref<Save> save;
+  Ref<Touch2> touch;
   Ref<Out> out;
   Ref<Back> back;
   Ref<Feet> feet;
@@ -1541,7 +1553,7 @@ struct Player : Obj {
   Ref<Control> control;
   Ref<Dribble> dribble;
   Ref<Contact> contact;
-  Ref<Touch2> touch;
+  Ref<Touch3> touch;
 };
 struct Root : Obj {
   Num step = NaN_;
@@ -1559,6 +1571,7 @@ struct Rules : Obj {
   Ref<Injury> injury;
 };
 struct Team : Obj {
+  Ref<Crowd> crowd;
   Ref<Chase> chase;
   Ref<Press> press;
   Ref<Line> line;
@@ -1806,10 +1819,10 @@ struct LoadBody : Obj {
 };
 struct MmWish : Obj {
   Num mf = NaN_, mm = NaN_, mt = NaN_, mc = NaN_, t = NaN_, ph = NaN_, sp = NaN_, vx = NaN_, vz = NaN_, ax = NaN_, az = NaN_, yaw = NaN_, y = NaN_,
-      fy = NaN_, look = NaN_, lq = NaN_, ct = NaN_, ca = NaN_, cn = NaN_, cuw = NaN_, lp = NaN_, ex = NaN_, exo = NaN_, exv = NaN_, dr = NaN_,
-      ask = NaN_, w = NaN_, yr = NaN_, mir = NaN_, x = NaN_, z = NaN_, ry = NaN_, gc2 = NaN_, gY = NaN_, gx = NaN_, gy2 = NaN_, gz = NaN_, gh = NaN_,
-      gm = NaN_, gq = NaN_, gc = NaN_, gX = NaN_, gZ = NaN_, pL = NaN_, pR = NaN_, rc = NaN_, dt = NaN_, pvL = NaN_, pvR = NaN_, kl = NaN_, ks = NaN_,
-      kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, rt = NaN_, rf = NaN_, rx = NaN_, rz = NaN_, vl = NaN_, vf = NaN_, want = NaN_,
+      fy = NaN_, look = NaN_, lq = NaN_, ct = NaN_, ca = NaN_, cn = NaN_, cuw = NaN_, lp = NaN_, bm = NaN_, ex = NaN_, exo = NaN_, exv = NaN_,
+      dr = NaN_, ask = NaN_, w = NaN_, yr = NaN_, mir = NaN_, x = NaN_, z = NaN_, ry = NaN_, gc2 = NaN_, gY = NaN_, gx = NaN_, gy2 = NaN_, gz = NaN_,
+      gh = NaN_, gm = NaN_, gq = NaN_, gc = NaN_, gX = NaN_, gZ = NaN_, pL = NaN_, pR = NaN_, rc = NaN_, dt = NaN_, pvL = NaN_, pvR = NaN_, kl = NaN_,
+      ks = NaN_, kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, rt = NaN_, rf = NaN_, rx = NaN_, rz = NaN_, vl = NaN_, vf = NaN_, want = NaN_,
       cold = NaN_, me = NaN_, va = NaN_, vc = NaN_, back = NaN_, bk = NaN_, pw = NaN_, pt = NaN_, shf = NaN_, shp = NaN_, gkt = NaN_, bu = NaN_,
       jk = NaN_, rd = NaN_, io = NaN_, sd = NaN_, ln = NaN_, pul = NaN_, shd = NaN_, gs = NaN_, lm = NaN_, jmp = NaN_, gw = NaN_, glo = NaN_,
       gup = NaN_, gsd = NaN_, al = NaN_, at = NaN_, k0t = NaN_, k0 = NaN_, kd = NaN_, gd = NaN_, yo = NaN_, yk = NaN_, yl = NaN_, tw = NaN_;
@@ -2132,7 +2145,8 @@ struct Shoulder : Obj {
   Num min = NaN_, str = NaN_, lose = NaN_, foul = NaN_;
 };
 struct Battle : Obj {
-  Num reach = NaN_, from = NaN_, ball = NaN_, push = NaN_, str = NaN_, bal = NaN_, mass = NaN_, stam = NaN_, owner = NaN_, slow = NaN_, jolt = NaN_;
+  Num win = NaN_, reach = NaN_, from = NaN_, ball = NaN_, push = NaN_, str = NaN_, bal = NaN_, mass = NaN_, stam = NaN_, owner = NaN_, slow = NaN_,
+      jolt = NaN_;
 };
 struct Pull : Obj {
   Num from = NaN_, rate = NaN_, t = NaN_, rest = NaN_, hold = NaN_, foul = NaN_;
@@ -2159,8 +2173,12 @@ struct Reach : Obj {
 struct Save : Obj {
   Num base = NaN_, speed = NaN_, wide = NaN_, fly = NaN_, far = NaN_, gk = NaN_, from = NaN_, time = NaN_, max = NaN_;
 };
+struct Touch2 : Obj {
+  Num chest = NaN_, stand = NaN_, dive = NaN_;
+  Arr<Num> keep, side;
+};
 struct Out : Obj {
-  Num k = NaN_, min = NaN_, max = NaN_, shot = NaN_, near = NaN_, slope = NaN_;
+  Num close = NaN_, gap = NaN_, most = NaN_, k = NaN_, min = NaN_, max = NaN_, shot = NaN_, near = NaN_, slope = NaN_;
 };
 struct Back : Obj {
   Num over = NaN_, line = NaN_, v = NaN_, from = NaN_;
@@ -2221,9 +2239,10 @@ struct Dribble : Obj {
   Ref<Still> still;
 };
 struct Contact : Obj {
-  Num push = NaN_, ahead = NaN_, room = NaN_, steer = NaN_;
+  Num gap = NaN_, push = NaN_, ahead = NaN_, room = NaN_, steer = NaN_;
+  Ref<Idle> idle;
 };
-struct Touch2 : Obj {
+struct Touch3 : Obj {
   Num err = NaN_, mid = NaN_, skill = NaN_, fast = NaN_, absorb = NaN_, hold = NaN_, run = NaN_, settle = NaN_, ahead = NaN_, side = NaN_, pop = NaN_,
       wild = NaN_, again = NaN_, steer = NaN_, near = NaN_, gain = NaN_, top = NaN_, heavy = NaN_, shaken = NaN_, running = NaN_, pressed = NaN_,
       weak = NaN_, chest = NaN_, thigh = NaN_, head = NaN_, human = NaN_, time = NaN_;
@@ -2253,8 +2272,11 @@ struct Injury : Obj {
   Num foul = NaN_, slide = NaN_, fall = NaN_, tired = NaN_, serious = NaN_, muscle = NaN_, sprint = NaN_, fit = NaN_, knock = NaN_, down = NaN_,
       lost = NaN_, slow = NaN_, limp = NaN_;
 };
+struct Crowd : Obj {
+  Num att = NaN_, def = NaN_, leave = NaN_;
+};
 struct Chase : Obj {
-  Num logit = NaN_, giveUp = NaN_;
+  Num hunt = NaN_, close = NaN_, mine = NaN_, logit = NaN_, giveUp = NaN_;
 };
 struct Press : Obj {
   Num shadow = NaN_, counter = NaN_, counterZone = NaN_, cover = NaN_, coverBox = NaN_, lane = NaN_, guard = NaN_;
@@ -2386,6 +2408,9 @@ struct Dive3 : Obj {
 };
 struct Still : Obj {
   Num at = NaN_, free = NaN_, rest = NaN_, t = NaN_, v = NaN_, max = NaN_;
+};
+struct Idle : Obj {
+  Num room = NaN_, low = NaN_, v = NaN_;
 };
 struct Styles : Obj {
   Str n;

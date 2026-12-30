@@ -979,15 +979,17 @@ void Match::party(Num h) {
             if (tr(pile)) { p->ws *= .5; }
           }
           Num mv = (tr(on) ? (tr(pile) ? ((fmod(p->i, 3.) < 2.) ? 11. : 5.) : 10.) : (tr(fmod(p->i, 2.)) ? 6. : 2.));
-          if ((T > .5 + (fmod(p->id, 5.)) * .13) && ((p->an != 5.) || ((p->mv != mv) && (p->mv != 11.)))) {
+          if ((T > .35 + (fmod(p->id * 7., 6.)) * .3) && ((p->an != 5.) || ((p->mv != mv) && (p->mv != 11.)))) {
             this->anim(p, 5., und<Num>());
             p->mv = mv;
           }
         } else {
           this->go(p, g->p->x - s * 1.5 + sin_(p->id * 1.9) * 1.7, g->p->z + cos_(p->id * 1.9) * 1.7, 6.6, .9);
-          if ((T > .5 + (fmod(p->id, 5.)) * .13) && ((p->an != 5.) || ((((p->mv == 2.) || (p->mv == 6.)) && (d < 3.)) && (p->sp < 1.5)))) {
+          if (((T > .35 + (fmod(p->id * 7., 6.)) * .3) && ((d < 3.) || (fmod(p->id + this->goals.len(), 5.) > 1.))) &&
+              ((p->an != 5.) || (((((p->mv == 1.) || (p->mv == 2.)) || (p->mv == 6.)) && (d < 3.)) && (p->sp < 1.5)))) {
             this->anim(p, 5., und<Num>());
-            p->mv = ((d > 3.) ? (tr(fmod(p->id, 2.)) ? 6. : 2.) : (tr(fmod(p->id, 3.)) ? 0. : (tr(fmod(p->id, 2.)) ? 5. : 7.)));
+            p->mv = ((d > 3.) ? Arr<Num>({2., 6., 1.})[fmod(p->id + this->goals.len(), 3.)]
+                              : Arr<Num>({0., 7., 8., 5., 9.})[fmod(p->id * 3. + this->goals.len(), 5.)]);
             if (d < 3.) {
               p->face = atan2_(g->p->x - p->x, g->p->z - p->z);
               p->faceT = 2.;
@@ -1031,6 +1033,7 @@ void Match::party(Num h) {
       this->move(p, h);
     }
   }
+  if (!(g->style > 8.)) { this->apart(h); }
   if (this->st > 6.) {
     this->setState(s_goaldone);
     b->inNet = Bool(false);
@@ -1071,6 +1074,7 @@ void Match::doSet(Num h) {
       }
     }
   }
+  if (S->type != s_kickoff) { this->apart(h); }
   Bool user = this->hum(S->team);
   Ref<Inp> I_ = this->U[S->team]->inp; /* الحرة القريبة: التصويب هادئ، يميناً ويساراً، لأن الكاميرا خلف اللاعب */
   if (tr(user) && (I_->mag > .25)) {

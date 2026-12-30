@@ -59,9 +59,9 @@ extend(class {
       else if (I.mag > .15) this.setv(p, I.x, I.z, sp); else if (p.dash > 0) this.setv(p, Math.sin(p.rot), Math.cos(p.rot), sp); else p.ws = 0; return;
     }
     const q = this.meet(p), dx = q.x - p.x, dz = q.z - p.z, d = hyp(dx, dz) || 1, tgt = b.target === p; if (b.lastTeam === p.team && !tgt && b.target) { if (I.mag > .15) this.setv(p, I.x, I.z, sp); else p.ws = 0; return; }
-    if (I.mag < .15) { if (d > .2) this.go(p, q.x, q.z, top, .15); else p.ws = 0; return; }
+    if (I.mag < .15) { if (d > .2) this.hunt(p, q, top); else p.ws = 0; return; }
     const dot = (I.x * dx + I.z * dz) / d / (hyp(I.x, I.z) || 1), k = tgt ? (dot > -.5 ? .8 : .3) : dot > .3 ? .7 : 0;
-    this.setv(p, dx / d * k + I.x * (1 - k), dz / d * k + I.z * (1 - k), k > .6 ? Math.max(sp, Math.min(top, d * 3 + 2)) : sp);
+    this.setv(p, dx / d * k + I.x * (1 - k), dz / d * k + I.z * (1 - k), k > .6 ? Math.max(sp, Math.min(top, d * 3 + 2)) : sp); { const b = this.ball, C = CFG.team.chase, ex = b.x - p.x, ez = b.z - p.z, e = hyp(ex, ez) || 1; if (k > .6 && e < C.mine && b.y < 1 && (I.x * ex + I.z * ez) / e > .3) this.hunt(p, q, top); } /* الكرة عند قدميه ويجري نحوها: يلحقها */
   }
   strike(p, mv, ang, fn, dir = ang ?? p.rot, far = 0) {
     let ft = this.state === 'play' ? this.footFor(p, dir) : p.foot; const sty = p.sty = mv === 0 && far ? this.passStyle(p, dir, far, ft) : ''; if (sty === 'out') { ft = p.foot; p.weak = false; } mv = { heel: 3, out: 4, drive: 5, dink: 2 }[sty] ?? mv; if (this.state !== 'play') p.weak = false; else if (mv === 1 || mv === 2) { mv = this.finish(p, dir, mv); if (mv === 11 || mv === 12) { ft = p.foot; p.weak = false; } } const back = sty === 'heel' || mv === 13;

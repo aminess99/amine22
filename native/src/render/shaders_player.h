@@ -32,13 +32,14 @@ vec3 w=(SM*vec4(mp,1.)).xyz+cw;vN=N;vR=w-cam.xyz;gl_Position=VP*vec4(w,1.);})";
 static const char *S_PF = R"(
 uniform sampler2D skin,skinN,kit,dig,det,detN;in vec4 vC;in vec2 vU,vL,vD;in vec3 vNum,vN,vR;
 vec3 bump(vec3 N,vec2 uv,vec2 m){vec3 q0=dFdx(vR),q1=dFdy(vR);vec2 a=dFdx(uv),b=dFdy(uv);vec3 p=cross(q1,N),q=cross(N,q0),t=p*a.x+q*b.x,s=p*a.y+q*b.y;float d=max(dot(t,t),dot(s,s)),k=d==0.?0.:inversesqrt(d);return normalize(t*(m.x*k)-s*(m.y*k)+N*sqrt(max(.05,1.-dot(m,m))));}
-float dg(vec2 q,float n){float two=step(9.5,n);q.x=two>.5?q.x*2.:q.x*2.-.5;if(q.x<0.||q.x>=(two>.5?2.:1.)||q.y<0.||q.y>1.)return 0.;float d=two>.5?(q.x<1.?floor(n/10.):mod(n,10.)):n;return textureLod(dig,vec2((d+.04+fract(q.x)*.92)*.1,q.y),0.).r;}
+highp vec2 dU,dV;float two10(float n){return step(9.5,n)+1.;}
+float dg(vec2 q,float n,vec2 s){n=floor(n+.5);/* بلا هذا يصل الرقم 10 أحياناً 9.9999 فيقلب البكسل إلى رقم آخر. خريطة مسافات: عرض الحافة بكسل واحد على الشاشة مهما كان البعد */vec2 px=vec2(two10(n)*188./s.x,256./s.y);float e=max(length(dU*px),length(dV*px));float two=step(9.5,n);q.x=two>.5?q.x*2.:q.x*2.-.5;if(q.x<0.||q.x>=(two>.5?2.:1.)||q.y<0.||q.y>1.)return 0.;float d=two>.5?(q.x<1.?floor(n/10.):mod(n,10.)):n;float r=textureLod(dig,vec2((d+.04+fract(q.x)*.92)*.1,q.y),clamp(log2(e)-.5,0.,4.)).r,w=clamp(e*.02,.012,.4);return smoothstep(.5-w,.5+w,r);}
 void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 al,NM;
 #ifdef HEAD
 vec4 hh=texture(skin,vU);if(max(vC.a,hh.a)<.4)discard;if(vC.a<.5&&!gl_FrontFacing)N=-N;al=vC.rgb*hh.rgb;NM=texture(skinN,vD).rgb;N=bump(N,vD,(NM.xy*2.-1.)*.85);
 #else
 al=vC.rgb*pow(texture(det,vD).rgb*2.,vec3(1.6));if(vC.a>1.5)al*=texture(kit,vU).rgb;
-if(vL.x>=0.&&vNum.x>.5){float n=dg((vL-vec2(.108,.27))/vec2(.142,.34),vNum.x);n=max(n,dg((vL-vec2(.61,.29))/vec2(.055,.13),vNum.x));al=mix(al,texture(kit,vec2(.985,vU.y)).rgb*vC.rgb,smoothstep(.35,.65,n));}
+dU=dFdx(vL);dV=dFdy(vL);if(vL.x>=0.&&vNum.x>.5){float n=dg((vL-vec2(.108,.27))/vec2(.142,.34),vNum.x,vec2(.142,.34));n=max(n,dg((vL-vec2(.61,.29))/vec2(.055,.13),vNum.x,vec2(.055,.13)));al=mix(al,texture(kit,vec2(.985,vU.y)).rgb*vC.rgb,n);}
 NM=texture(detN,vD).rgb;N=bump(N,vD,(NM.xy*2.-1.)*.9);
 #endif
 float r=clamp(.86-NM.z*1.25,.34,.95);vec3 w=vR+cam.xyz,V=-normalize(vR);float nl=max(dot(N,sunD.xyz),0.),sh=nl>0.?shadow(w,normalize(vN)):1.;

@@ -5,7 +5,7 @@
 #include "../render/show.h"
 using namespace g; using Game::opt; using namespace Ui;
 namespace Hud {
-static const unsigned HOT = 0xe5322d, INK = 0x0b1026;
+static const unsigned HOT = 0xe5322d, INK = 0x0b1026; constexpr float GOAL = 3; /* مدة شريط الهدف */
 /* ---------- رسائل المباراة ---------- */
 static struct { std::string s; float t = 0, a = 0; char tone = 0; } ts; static struct { std::string head, name, sub; float t = -1; } big; static struct { bool on = false, sent = false; int team = -1; } dq; static bool pensOn = false;
 void reset() { ts = {}; big.t = -1; dq = {}; pensOn = false; }
@@ -24,6 +24,7 @@ void event(Str ev, Ref<Ev> d) {
   else if (e == "pensNext") toast("تعادل: إلى ركلات الترجيح", 2.5f); else if (e == "pen") { auto q = d->e_pen; pensOn = tr(q->so); toast(tr(q->human) ? "وجّه بالعصا، ثم اضغط تسديد" : tr(q->keep) ? "اختر جهة القفز بالأزرار أو بالعصا" : "", 2.6f); } else if (e == "penRes") { if (d->out != Str("save")) toast(d->out == Str("goal") ? "هدف!" : "ضاعت!"); }
 }
 void frame(float h) { ts.t -= h; ts.a += ((ts.t > 0) - ts.a) * std::min(1.f, h * 14); if (big.t >= 0) big.t += h; }
+static bool card() { return m->ref->an == AN->card; } /* لقطة البطاقة: المشهد وحده، بلا أزرار ولا خريطة */
 static bool live() { Str s = m->state; return s == Str("play") || s == Str("set") || s == Str("dead"); }
 /* ---------- الشاشة ---------- */
 std::string clock() { if (m->pens) return "ترجيح"; Num mi = m->get_min(), cap = m->get_cap(), x = std::min(mi, cap); if (mi > cap) return S(cap) + "+" + S(std::ceil(mi - cap)); char b[16]; snprintf(b, sizeof b, "%02d:%02d", (int)x, (int)(std::fmod(x, 1) * 60)); return b; }
@@ -50,9 +51,11 @@ static void pens() { auto P = m->pens; if (!P || !pensOn) return; int n = std::m
 void draw() {
   Str s = m->state; bool calm = s == Str("goal") || s == Str("goaldone") || s == Str("end"); score(); pens();
   { float x = W - SR - 52, y = 4; skew(x + 1, y + 5, 42, 34, 8, rgba(0x1a2350, .8f), rgba(INK, .8f), 4); rect(x + 15, y + 14, 5, 16, white()); rect(x + 24, y + 14, 5, 16, white()); }
-  if (!calm) { if (s != Str("pen") && !m->pens && !Lens::aiming()) radar(); tags(); if (!Game::kickNow()) Ctl::draw(); }
-  if (ts.a > .02f) { float w = std::min(W * .94f, textW(ts.s, TITLE, 23) + 44), y = 54 - 14 * (1 - ts.a); bool Y_ = ts.tone == 'y', R_ = ts.tone == 'r'; float X = (W - w) / 2, a = ts.a; Col A = Y_ ? rgba(0xffd968, a) : R_ ? rgba(0xf23b4c, a) : rgba(0x1a2350, .95f * a), B = Y_ ? rgba(0xe0a51f, a) : R_ ? rgba(0xb0122c, a) : rgba(INK, .95f * a); skew(X, y, w, 38, 10, A, B, 4); if (!ts.tone) skew(X + w - 14, y, 9, 38, 10, rgba(0xf23b4c, a), rgba(0xb0122c, a)); text(ts.s, W / 2 - (ts.tone ? 0 : 5), y + 19, TITLE, 22, Y_ ? rgba(INK, a) : white(a), CENTER, w - 40); }
-  if (big.t >= 0) { float z = clampf(H * .15f, 50, 96), h = z + 20, y = H * .97f - h, t = clampf(big.t / .35f, 0, 1), x = W * (1 - (1 - std::pow(1 - t, 3.f))); float e = clampf((big.t - .12f) / .35f, 0, 1), x1 = W * (1 - (1 - std::pow(1 - e, 3.f))); skew(x + W * .02f, y - 8, W * 1.1f, h, h * .3f, rgba(0xf2c14e), rgba(0xc98a16)); skew(x1 + W * .04f, y, W * 1.1f, h, h * .3f, rgba(0xf23b4c), rgba(0x8f1226)); float X = x1 + W * .94f; X -= text(big.head, X, y + h / 2, TITLE, z, white(), RIGHT) + 26; skew(X + 6, y + h * .2f, 5, h * .6f, 6, white(.6f), white(.6f)); text(big.name, X, y + h / 2 - 14, TITLE, 30, white(), RIGHT, W * .5f); text(big.sub, X, y + h / 2 + 18, BOLD, 17, white(.92f), RIGHT, W * .5f); }
+  if (!calm && !card()) { if (s != Str("pen") && !m->pens && !Lens::aiming()) radar(); tags(); if (!Game::kickNow()) Ctl::draw(); }
+  if (ts.a > .02f) { float w = std::min(W * .94f, textW(ts.s, TITLE, 23) + 44), y = card() ? H * .9f - 38 + 14 * (1 - ts.a) : 54 - 14 * (1 - ts.a); /* لا تغطي البطاقة المرفوعة */ bool Y_ = ts.tone == 'y', R_ = ts.tone == 'r'; float X = (W - w) / 2, a = ts.a; Col A = Y_ ? rgba(0xffd968, a) : R_ ? rgba(0xf23b4c, a) : rgba(0x1a2350, .95f * a), B = Y_ ? rgba(0xe0a51f, a) : R_ ? rgba(0xb0122c, a) : rgba(INK, .95f * a); skew(X, y, w, 38, 10, A, B, 4); if (!ts.tone) skew(X + w - 14, y, 9, 38, 10, rgba(0xf23b4c, a), rgba(0xb0122c, a)); text(ts.s, W / 2 - (ts.tone ? 0 : 5), y + 19, TITLE, 22, Y_ ? rgba(INK, a) : white(a), CENTER, w - 40); }
+  if (big.t >= 0 && big.t < GOAL) { /* شريط الهدف: صغير في الزاوية، يدخل ويخرج بسرعة ويترك الاحتفال ظاهراً */
+    auto out = [](float v) { return 1 - std::pow(1 - clampf(v, 0, 1), 3.f); }; float z = clampf(H * .085f, 28, 52), h = z + 14, k = out(big.t / .35f) * (1 - out((big.t - GOAL + .35f) / .35f)), n = out((big.t - .12f) / .35f), wh = textW(big.head, TITLE, z), wn = std::min(W * .36f, std::max(textW(big.name, TITLE, 21), textW(big.sub, BOLD, 13))), w = wh + wn + 62, x = W - SR - 18 - w * k + (1 - k) * 40, y = H * .95f - h;
+    skew(x - 5, y - 4, w, h, h * .25f, rgba(0xf2c14e, k), rgba(0xc98a16, k), 3); skew(x, y, w, h, h * .25f, rgba(0xf23b4c, k), rgba(0x8f1226, k), 3); float X = x + w - 18; X -= text(big.head, X, y + h / 2, TITLE, z, white(k), RIGHT) + 15; skew(X + 3, y + h * .2f, 4, h * .6f, 4, white(.6f * k), white(.6f * k)); text(big.name, X - 6, y + h / 2 - 9, TITLE, 21, white(k * n), RIGHT, W * .36f); text(big.sub, X - 6, y + h / 2 + 13, BOLD, 13, white(.92f * k * n), RIGHT, W * .36f); }
 }
 void board() { using namespace Ui; begin(R::SCRW, R::SCRH, 1, true); grad(0, 0, 512, 224, rgba(0x141b42), rgba(0x070b1c)); rect(150, 76, 212, 100, rgba(0x8f1226), 10); rect(0, 0, 14, 224, kc(0)); rect(498, 0, 14, 224, kc(1)); std::string a = m->teams[0]->n.s(), b = m->teams[1]->n.s(); text(a, 110, 44, TITLE, 46, white(), CENTER, 180); text(b, 402, 44, TITLE, 46, white(), CENTER, 180); text(S(m->score[0]) + " - " + S(m->score[1]), 256, 128, TITLE, 110, white()); text(clock(), 256, 196, TITLE, 40, rgba(0xffe94a)); end(R::screenFbo()); }
 /* بعد الهدف: تترك اللوحات الإعلان وتكتب «هدف» واسم الفريق بلونيه. تُرسم مرة واحدة لكل هدف */
