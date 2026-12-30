@@ -17,6 +17,7 @@ struct POSST;
 struct TAC0T;
 struct COMBOT;
 struct UPRT;
+struct STEPT;
 struct BENDT;
 struct MOODT;
 struct Sim;
@@ -595,7 +596,7 @@ struct Animator : Obj {
   Num gaitCost(Ref<MmWish> S, Arr<Num> q, Num v, Num leg, Num back, Bool own);
   void match(Num i, Ref<MmWish2> s, Ref<MmWish> S, Num dt, Num sp, Num leg, Num back, Bool own, Num jump);
   void toeq(Ref<MmWish> S, Arr<Num> q);
-  void feet(Ref<MmWish> S, Ref<MmWish2> s, Num y, Num scale, Num dt, Num jump, Num cL, Num cR);
+  void feet(Ref<MmWish> S, Ref<MmWish2> s, Num y, Num scale, Num dt, Num jump, Num cL, Num cR, Num au);
   Arr<Ref<Plant>> burst(Dict<Ref<CapAct>> mv, Num n);
   void plant(Ref<Plant> c, Ref<GAITST> g, Num n);
   Num gait(Num sp, Num ph, Arr<Num> o);
@@ -693,6 +694,9 @@ struct COMBOT : Obj {
 };
 struct UPRT : Obj {
   Num base = NaN_, acc = NaN_, brake = NaN_, jock = NaN_, ball = NaN_, k = NaN_;
+};
+struct STEPT : Obj {
+  Num h0 = NaN_, h1 = NaN_, v = NaN_, near = NaN_, reach = NaN_, gap = NaN_, up = NaN_, lift = NaN_, k = NaN_, solo = NaN_, ahead = NaN_, lead = NaN_;
 };
 struct BENDT : Obj {
   Num calm = NaN_, ready = NaN_, walk = NaN_, run = NaN_, cut = NaN_, k = NaN_;
@@ -1883,7 +1887,7 @@ struct MmWish : Obj {
       gkt = NaN_, bu = NaN_, jk = NaN_, rd = NaN_, io = NaN_, wt = NaN_, sd = NaN_, ln = NaN_, pul = NaN_, shd = NaN_, gs = NaN_, lm = NaN_,
       jmp = NaN_, fkt = NaN_, fka = NaN_, fkq = NaN_, gw = NaN_, glo = NaN_, gup = NaN_, gsd = NaN_, al = NaN_, at = NaN_, k0t = NaN_, k0 = NaN_,
       kd = NaN_, gd = NaN_, yo = NaN_, yk = NaN_, yl = NaN_, tw = NaN_;
-  Arr<Num> tf, tv, tl, off, src, sv, ov, ld, rl, rb, cl;
+  Arr<Num> tf, tv, tl, off, src, sv, ov, ld, rl, rv, rb, cl;
   Arr<Ref<Lk>> lk;
   Str key, dv, rh, kn, vb, vn, pn, k2, k0k;
   Arr<float> fc;
@@ -2535,7 +2539,7 @@ struct Vertical : Obj {
   Num h = NaN_, d = NaN_, a = NaN_, fov = NaN_, zoom = NaN_, follow = NaN_, smooth = NaN_, box = NaN_, spread = NaN_, pan = NaN_, track = NaN_;
 };
 struct Lk : Obj {
-  Num ox = NaN_, oz = NaN_, on = NaN_, x = NaN_, z = NaN_;
+  Num ox = NaN_, oz = NaN_, on = NaN_, px = NaN_, pz = NaN_, w = NaN_, up = NaN_, x = NaN_, z = NaN_, sx = NaN_, sz = NaN_;
 };
 struct Style2 : Obj {
   Num v = NaN_, err = NaN_, near = NaN_, far = NaN_, try_ = NaN_, sho = NaN_, side = NaN_, dri = NaN_, wf = NaN_, sp = NaN_, room = NaN_, turn = NaN_,
