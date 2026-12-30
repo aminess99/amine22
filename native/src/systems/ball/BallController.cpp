@@ -115,6 +115,7 @@ Bool Match::backPass(Ref<Ent> p) {
 }
 /* الاستلام: يحدد جزء الجسم من ارتفاع الكرة، والقدم من جهتها، وجودة اللمسة من المهارة والسرعة والضغط، ثم يوجه الكرة إلى الحركة التالية*/
 void Match::gain(Ref<Ent> p, Str by, Str part) {
+  p->got = this->t;
   Ref<Ent> b = this->ball;
   Ref<Ent> prev = b->passBy;
   Str how = ({
@@ -772,11 +773,12 @@ void Match::carry(Num h) {
       Bool user = Bool(tr(hu) && (o == this->U[o->team]->ctl));
       Num rate = (tr(user) ? (tr(this->U[o->team]->inp->press) ? DU->ratePress : (tr(this->U[o->team]->inp->jock) ? DU->rateJockey : DU->rateUser))
                            : (tr(hu) ? 1.3 : DU->rate * this->D->tack * (((o->duel > 0.) || (front > 1.)) ? 1. : .4)));
-      if (this->human < 0.) { rate = DU->rate; }
+      if (this->human < 0.) { rate = DU->rate * (((o->duel > 0.) || (front > 1.)) ? 1. : DU->patient); }
       if (hypot_(o->x - p->x, o->z - p->z) < DU->battle->reach) {
         rate *= exp_(clamp(this->brawn(o) - this->brawn(p), -.4, .4) * DU->battle->win);
       } /* جسم على جسم: الأقوى يأخذها */
-      rate *= exp_(this->edge(o, p) * 1.7) * (1. + clamp(this->po->gap - .55, -.2, .8) * DU->weights->timing);
+      rate *= exp_(this->edge(o, p) * 1.7) * clamp(exp_((this->po->gap - DU->tight->gap) * DU->tight->k), DU->tight->min,
+                                                   DU->tight->max); /* الكرة ملتصقة بالقدم: صعبة. لمسة ثقيلة: هذه لحظة المدافع */
       rate *= front;
       if (face < -.2) { rate *= .3; }
       if (p->sp > 6.5) { rate *= 1.15; }

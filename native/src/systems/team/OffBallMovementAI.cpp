@@ -128,6 +128,9 @@ void Match::attack(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> fo
       p->run = d;
       p->runTo = Arr<Num>({x, z});
       p->runK = k;
+      Ref<Fake> F = R->fake;
+      p->fake =
+          (((((k != s_back) && (k != s_decoy)) && (this->near(p->x, p->z, foes, und<Ref<Ent>>())->_1 < F->near)) && (rand_() < F->odds)) ? F->t : 0.);
       p->slack = gauss() * (1.25 - p->pos) * 1.1;
       put(p, x * s, z, 1., ((k == s_back) ? s_drop : ((k == s_decoy) ? s_decoy : s_run)));
       p->tx = x;
@@ -226,7 +229,7 @@ void Match::attack(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> fo
           })
           .filter([&](Tup<Num, Ref<Ent>> q) -> Bool { return Bool(q->_0 < 27.); })
           .sort([&](Tup<Num, Ref<Ent>> x, Tup<Num, Ref<Ent>> y) -> Num { return x->_0 - y->_0; })
-          .slice(0., ((nd < CFG->team->support->trap) ? 4. : 3.));
+          .slice(0., ((nd < CFG->team->support->trap) ? CFG->team->support->many + 1. : CFG->team->support->many));
   Bool safe = Bool(lx < -24.);
   if (!tr(safe)) {
     {
@@ -259,22 +262,38 @@ void Match::attack(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> fo
           pts.push(Arr<Num>({X, Z, da * da * CFG->team->support->turn}));
         }
       }
+    } /* وخطوات قصيرة من مكانه: غالباً تكفي ليخرج من ظل المدافع */
+    Ref<Support> N = CFG->team->support;
+    {
+      auto _20 = Arr<Num>({2.5, 5.});
+      for (size_t _21 = 0; _21 < _20.n(); _21++) {
+        Num r = _20.v()[_21];
+        for (Num k = 0.; k < 8.; k++) {
+          Num X = p->x * s + cos_(k * M_PI / 4.) * r;
+          Num Z = p->z + sin_(k * M_PI / 4.) * r;
+          Num d = hypot_(X - lx, Z - c->z);
+          if ((((d < N->near) || (d > N->far)) || (fabs(Z) > PW - 1.5)) || (tr(back) && (X > lx - 1.))) { continue; }
+          pts.push(Arr<Num>({X, Z, 0.}));
+        }
+      }
     } /* كل الزوايا حوله داخل الملعب، والأقرب إلى زاويته الحالية أفضل */
     Str role = (tr(back) ? s_back : s_sup);
     Arr<Num> q = this->space(p, pts, c, foes, plan, s, line, role);
     Num open = this->near(p->x, p->z, foes, und<Ref<Ent>>())->_1;
-    put(p, q[0], q[1], (((nd < 3.) || tr(fast)) ? .95 : .8), role);
+    Bool hid = Bool(this->openGap(c->x, c->z, p->x, p->z, foes) <
+                    CFG->team->support->hid); /* مختبئ خلف خصم: يخرج إلى خط التمرير بسرعة. ومن خطه مفتوح يتحرك بهدوء */
+    put(p, q[0], q[1], (tr(hid) ? 1. : (((nd < 3.) || tr(fast)) ? .95 : .8)), role);
     if ((((tr(own) && (open > 3.4)) && (nd < 3.2)) && (this->lane(c->x, c->z, p->x, p->z, foes, und<Num>()) > .8)) && (rand_() < .3)) {
       p->call = .8;
     }
   }); /* 5. الباقون: عرض الملعب، وعمق، وحماية خلفية. وإن انطلق الظهير من الخارج دخل الجناح ليفرغ له الخط */
   {
-    auto _20 = left.arr().copy();
-    for (size_t _21 = 0; _21 < _20.n(); _21++) {
-      Ref<Ent> p = _20.v()[_21];
-      auto _22 = this->anchor(p, Bool(true));
-      Num ax = _22[0];
-      Num az = _22[1];
+    auto _22 = left.arr().copy();
+    for (size_t _23 = 0; _23 < _22.n(); _23++) {
+      Ref<Ent> p = _22.v()[_23];
+      auto _24 = this->anchor(p, Bool(true));
+      Num ax = _24[0];
+      Num az = _24[1];
       Num x = ax * s + (tr(is(p, s_up)) ? O->up : 0.);
       Num z = az;
       if ((p->ln == s_mf) && tr(is(p, s_stay))) {
@@ -290,9 +309,9 @@ void Match::attack(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> fo
           Ref<Ent> o = und<Ref<Ent>>();
           Num od = 1000000000.;
           {
-            auto _23 = foes;
-            for (size_t _24 = 0; _24 < _23.n(); _24++) {
-              Ref<Ent> f = _23.v()[_24];
+            auto _25 = foes;
+            for (size_t _26 = 0; _26 < _25.n(); _26++) {
+              Ref<Ent> f = _25.v()[_26];
               if (f->ln == s_fw) {
                 Num d = hypot_(f->x - p->x, f->z - p->z);
                 if (d < od) {

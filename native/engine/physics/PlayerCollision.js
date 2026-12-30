@@ -63,10 +63,15 @@ extend(class {
   }
   setv(p, x, z, s) { const l = hyp(x, z); if (l < .001) { p.ws = 0; return; } p.wx = x / l; p.wz = z / l; p.ws = s; }
   go(p, x, z, s, tol = .4) { const dx = x - p.x, dz = z - p.z, d = hyp(dx, dz); if (d < tol) p.ws = 0; else this.setv(p, dx, dz, Math.min(s, d * 2.2 + .6)); }
+  /* النَّفَس القصير: جري سريع بالكرة أو خلف حاملها يقطعه في ثوانٍ، والهدوء يعيده. من انقطع نفسه تضعف تمريرته وتسديدته حتى يسترد أنفاسه */
+  gasp(p) { const F = CFG.player.puff; return this.cfg.solo ? 0 : clamp((F.low - p.puff) / F.low, 0, 1); }
+  breath(p, h) {
+    const F = CFG.player.puff, o = this.ball.owner, mine = o === p, U = this.U[p.team], hunt = o && o.team !== p.team && (p === U.ctl && this.hum(p.team) ? U.inp.press : p.role === 'press'); if (p.sp > F.v && (mine || hunt)) p.puff = Math.max(0, p.puff - h * (mine ? 1 : F.chase) / (F.t * (.4 + .6 * p.stam))); else p.puff = Math.min(1, p.puff + h / F.back);
+  }
   move(p, h) {
     if (p.lean && this.t - p.leanT > .08) { p.lean *= Math.exp(-7 * h); if (Math.abs(p.lean) < .02) p.lean = 0; }
     if (p.an) { p.at += p.an === AN.dive && p.slow ? h * p.slow : h; const L = p.an === AN.kick ? KLEN[p.mv] : p.an === AN.spin ? SLEN[p.mv] : p.an === AN.bump && p.mv === 5 ? STUMBLE : p.an === AN.sad ? SADLEN[p.mv] : p.an === AN.head && p.mv === 2 ? 1.65 : p.an === AN.head && p.mv === 4 ? 1.5 : p.an === AN.head && p.mv === 5 ? .84 : p.an === AN.fall ? FALLEN[p.mv] : p.an === AN.dive ? DIVLEN[p.mv] : p.an === AN.poke && p.mv ? .52 : p.an === AN.hop && p.mv ? .72 : ANLEN[p.an]; if (p.at > L) { p.an = 0; p.at = 0; if (p.dive) p.dive = null; } }
-    p.cutCd = (p.cutCd || 0) - h; let tx = p.wx * p.ws, tz = p.wz * p.ws, acc = 16; const v0 = hyp(p.vx, p.vz), top = 8.6, user = p === this.U[p.team].ctl;
+    p.cutCd = (p.cutCd || 0) - h; let tx = p.wx * p.ws, tz = p.wz * p.ws, acc = 16, gain = 0; const v0 = hyp(p.vx, p.vz), top = 8.6, user = p === this.U[p.team].ctl;
     /* الكرة تدحرجت أبعد من قدمه: يصل إليها أولاً ثم يغيّر اتجاهه أو يبطئ */
     if (p.roll && this.ball.owner === p) { const D = CFG.player.dribble, b = this.ball, rx = b.x - p.x, rz = b.z - p.z, g = hyp(rx, rz), q = clamp((g - D.chase) / .3, 0, 1); if (q > 0) { const v = Math.max(p.ws, Math.min(top, hyp(b.vx, b.vz) + 1.2)), al = p.ws > .5 ? Math.max(0, (rx * p.wx + rz * p.wz) / g) : 0, k = q * (al > .94 && p.ws > hyp(b.vx, b.vz) - .5 ? 0 : 1) * D.fetch; tx += (rx / g * v - tx) * k; tz += (rz / g * v - tz) * k; } }
     if (p.an === AN.head && (p.mv === 2 || p.mv === 4) && p.at > .42 && !(p.stun > 0)) p.stun = (p.mv === 2 ? 1.6 : 1.45) - p.at; /* ارتمى برأسه: يحتاج أن ينهض */
@@ -80,9 +85,11 @@ extend(class {
     else {
       const dot = tx * p.vx + tz * p.vz, turn = v0 > .5 && p.ws > .5 ? Math.abs(angd(Math.atan2(tx, tz), Math.atan2(p.vx, p.vz))) : 0;
       const A = CFG.player.accel; if (p.an === AN.cut) acc = A.cut * (user ? 1.15 : 1); else if (dot > 0 && p.ws > v0) acc = (user ? A.user : A.ai) * (1 - A.fade * Math.min(1, v0 / top)) * (1 + (p.acc - .77) * A.skill) * (1 - CFG.player.fatigue.acc * (1 - p.stam)); else { acc = user ? CFG.player.brake.user : CFG.player.brake.ai; if (p.ws < .3) acc *= CFG.root.stop.base - CFG.root.stop.fade * v0 / top; } if (p.dash > 0) acc *= TUNE.dash.acc; if (turn > A.turnFrom) acc = Math.max(acc, (user ? A.turnUser : A.turnAi) * (.55 + .45 * Math.min(1, turn)) * (1 + (p.acc - .77) * A.skill + (p.bal - .75) * .3) * (1 - CFG.player.fatigue.acc * (1 - p.stam)));
+      /* تسارع حقيقي: الخطوات الأولى قوية، ثم يزيد ببطء حتى السرعة القصوى. لا يقفز إليها في نصف ثانية */
+      if (p.i && this.state === 'play') { const Q = A.late, f = smooth01((v0 - Q.from) / (Q.to - Q.from)), g0 = (user ? A.user : A.ai) * (1 - A.fade * Math.min(1, v0 / top)), g1 = (user ? Q.user : Q.ai) * (1 + (p.acc - .77) * Q.skill); gain = (g0 + (g1 - g0) * f) * (1 - CFG.player.fatigue.acc * (1 - p.stam)) * (p.dash > 0 || p.boost > 0 ? Q.boost : 1); }
       p.tu = turn > 1.45 ? (p.tu || 0) + h : 0; if (p.tu > (user ? .02 : .09) && v0 > (user ? 4.1 : 4.7) && p.ws > 2.8 && !p.an && p.cutCd <= 0) { this.anim(p, AN.cut, Math.sign(angd(Math.atan2(tx, tz), Math.atan2(p.vx, p.vz)))); p.cutCd = user ? .7 : 1.5; }
     }
-    const dx = tx - p.vx, dz = tz - p.vz, d = hyp(dx, dz), k = Math.min(1, acc * h / (d || 1)); p.vx += dx * k; p.vz += dz * k;
+    const dx = tx - p.vx, dz = tz - p.vz, d = hyp(dx, dz), k = Math.min(1, acc * h / (d || 1)); p.vx += dx * k; p.vz += dz * k; if (gain) { const v1 = hyp(p.vx, p.vz), m = v0 + gain * h; if (v1 > m) { p.vx *= m / v1; p.vz *= m / v1; } }
     p.x += p.vx * h; p.z += p.vz * h; p.x = clamp(p.x, -PL - 3, PL + 3); p.z = clamp(p.z, -PW - 3, PW + 3);
     p.sp = hyp(p.vx, p.vz); p.ph += p.sp * h * 6.2832 / STRIDE(p.sp) / clamp((p.sp - .25) / .9, .55, 1);
     if (p.an !== AN.slide && p.an !== AN.dive && p.an !== AN.fall && p.an !== AN.knee && !(p.an === AN.head && (p.mv === 2 || p.mv === 4))) {
@@ -91,6 +98,6 @@ extend(class {
       if (p.faceT > 0 || !(p.sp <= .7 && b.owner === p)) { const e = angd(a, p.rot), T = CFG.player.turn, m = (p.an === AN.cut || p.faceT > 0 ? T.fast : T.normal) * h; p.rot += clamp(e * Math.min(1, T.gain * h), -m, m); }
     }
     /* fit: لياقة المباراة، تنقص بالجري ولا تعود إلا في الاستراحة. stam: نَفَس اللاعب الآن، وسقفه fit */
-    if (this.state === 'play' && !this.online) this.strain(p, h); if (this.state === 'play' && !this.cfg.solo) p.fit = Math.max(.35, p.fit - (p.i ? .62 : .15) * (1.8 - p.sta) * p.sp * p.sp / 49 * h / this.cfg.half); p.stam = clamp(p.stam + (p.sp > 6.4 ? -.022 : p.sp < 4 ? .012 : .002) * h, .25, p.fit);
+    if (p.i && this.state === 'play') this.breath(p, h); if (this.state === 'play' && !this.online) this.strain(p, h); if (this.state === 'play' && !this.cfg.solo) p.fit = Math.max(.35, p.fit - (p.i ? .62 : .15) * (1.8 - p.sta) * p.sp * p.sp / 49 * h / this.cfg.half); p.stam = clamp(p.stam + (p.sp > 6.4 ? -.022 : p.sp < 4 ? .012 : .002) * h, .25, p.fit);
   }
 });

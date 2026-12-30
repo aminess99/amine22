@@ -194,7 +194,9 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
     }
   } /* لا يستعجل: من استلم بلا ضغط ينظر لحظة. والاستحواذ يمرر أسرع */
   if (tr(best)) {
-    see(bp - (tr(press) ? 0. : max_(0., .055 - p->hold * .05) * (tr(K->keep) ? .4 : 1.)) + ((press > .5) ? .03 : 0.), s_pass);
+    see(bp - (tr(press) ? 0. : max_(0., .055 - p->hold * .05) * (tr(K->keep) ? .4 : 1.)) + ((press > .5) ? C->early : 0.) +
+            CFG->player->puff->ai * this->gasp(p),
+        s_pass);
   } /* التقدم بالكرة: أفضل اتجاه من تسعة، وفرصة أن يحافظ عليها */
   Num ba = 0.;
   Num bs = -99.;
@@ -216,7 +218,7 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
     }
   }
   Num e = this->edge(no, p);
-  Num keep = clamp(.985 - max_(0., 3.2 - nd) * .1 * exp_(e * 1.4) - max_(0., 3. - fo) * .05, .35, .985);
+  Num keep = clamp(.985 - max_(0., 3.2 - nd) * C->keep * exp_(e * 1.4) - max_(0., 3. - fo) * .05, .35, .985);
   Num nx = lx + sin_(ba) * s * 5.5;
   Num nz = p->z + cos_(ba) * 5.5;
   see(keep * (this->worth(nx, nz) + (p->dri - .78) * .12 * ((nd < 4.) ? 1. : .4) + ((fo > 5.) ? (p->pace - .75) * .1 : 0.)) -

@@ -16,16 +16,18 @@ extend(class {
         const KP = this.plan(T), delay = this.tm[T].mode === 'delay' && !this.inBox(own, T), gx = -PL * s, d = hyp(gx - own.x, own.z) || 1, dd = hyp(own.x - p.x, own.z - p.z);
         const far = userT && (this.U[T].help === 0 || !ctl || hyp(ctl.x - b.x, ctl.z - b.z) > 9 || this.inBox(own, T)), cv = ch[1] && hyp(ch[1].x - own.x, ch[1].z - own.z) < 7, tr = this.tm[T].trig, K = (userT ? 1 : this.D.think) * clamp(1 - KP.press * .45, .5, 1.7) * (1.35 - p.agg * .5), hold = KP.press < -.6 && b.x * s > 6 && !this.inBox(own, T) ? 5 : 0;
         p.duel = (p.duel || 0) - h; if (p.duel < -(tr ? .3 : cv ? .8 : 1.5) * K - (p.wait || 0)) { p.duel = tr ? rnd(.8, 1.3) : rnd(.5, .9); p.wait = rnd(0, .4) * K; }
-        const jock = Math.min(2.4, this.D.press); let gap = userT ? (this.U[T].inp.double ? 0 : far ? (p.duel > 0 ? 0 : 1.7) : 4.2) : (dd > jock + 1.4 ? jock : p.duel > 0 ? 0 : Math.max(1.1, jock * .75)) + (delay ? 1.6 : 0) + (userT && this.inp.double ? 0 : hold);
+        const jock = Math.min(2.4, this.D.press), P = CFG.team.press, soft = !tr && !this.inBox(own, T) && own.x * s > -25 && this.t - (own.got || 0) < P.settle && this.hasT > P.counter; let gap = userT ? (this.U[T].inp.double ? 0 : far ? (p.duel > 0 ? 0 : 1.7) : 4.2) : (dd > jock + 1.4 ? jock : p.duel > 0 ? 0 : Math.max(1.1, jock * .75)) + (delay ? 1.6 : 0) + (userT && this.inp.double ? 0 : hold);
         p.look = dd < 7; if (!userT && dd < 2.4 && dd > 1.2 && own.sp > 5 && !delay && Math.random() < h * .3 * p.agg * this.D.tack && !this.inBox(own, T)) this.slide(p);
         /* حامل واقف يحمي الكرة بظهره: لا يدفعه من الخلف، بل يلتف حوله إلى جهة الكرة ويمد قدمه */
         if (!userT && !delay && this.hum(own.team) && own.sp < 1.6 && dd < 3 && this.t - (own.shAt || 0) < .2 && this.t - (own.sh0 || 0) > .7) { const ox = b.x - own.x, oz = b.z - own.z, l = hyp(ox, oz) || 1, sd = (p.x - own.x) * oz - (p.z - own.z) * ox > 0 ? 1 : -1, wr = (p.x - own.x) * ox + (p.z - own.z) * oz < 0 ? 1.05 : .3; this.go(p, b.x + oz / l * sd * wr, b.z - ox / l * sd * wr, top * .62, .05); return; }
         /* حامل مسرع نحو مرمانا: يبدأ التراجع معه قبل أن يصل، بحسب قراءته للعب. من يندفع إليه يفوته */
         const N = CFG.duel.contain, on = own.sp > N.sprint && dd > 1 && ((gx - own.x) * own.vx - own.z * own.vz) / d > N.sprint * .7 && (p.x * s < own.x * s), lead = on ? clamp(dd / N.per * (userT || this.human < 0 ? 1 : this.D.read), N.min, N.max) : N.min; if (on && !userT) gap = Math.max(gap, p.duel > 0 ? N.gap * .5 : N.gap);
-        this.go(p, own.x + own.vx * lead + (gx - own.x) / d * gap, own.z + own.vz * lead - own.z / d * gap, top, .1); return;
+        this.go(p, own.x + own.vx * lead + (gx - own.x) / d * gap, own.z + own.vz * lead - own.z / d * gap, soft && dd > 3 ? top * P.calm : top, .1); return;
       }
     } else p.look = false;
     const run = (p.role === 'run' || p.role === 'decoy' || p.role === 'drop') && p.run > 0, stick = p.role === 'mark' && p.mark != null && this.order(p) === 'man', q = Math.min(1, h * (run || stick ? 20 : p.role === 'mark' || p.role === 'cover' || p.role === 'box' || p.role === 'lane' || p.role === 'sup' || p.role === 'back' ? 7 : p.ln === 'df' ? 5 : 3)); p.qx = p.qx === undefined ? p.tx : p.qx + (p.tx - p.qx) * q; p.qz = p.qz === undefined ? p.tz : p.qz + (p.tz - p.qz) * q;
+    /* مراقَب عن قرب: خطوتان نحو الكرة تجرّان مدافعه، ثم ينطلق خلفه */
+    if (run && p.fake > 0 && own) { p.fake -= h; const F = CFG.team.runs.fake; p.look = false; this.setv(p, own.x - p.x, own.z - p.z, F.v); return; }
     let x = p.qx, z = p.qz;
     if (run && own && own.team === T && !own.wind) { const lim = this.offLine(T) - .35 + (p.slack || 0); /* توقيت الجري بشري: قد يسبق الخط قليلاً */ if (x * s > lim) x = lim * s; }
     if (stick) { const o = this.pl[p.mark]; x += o.vx * .3; z += o.vz * .3; } /* رقابة لصيقة: يتحرك معه لا خلفه */

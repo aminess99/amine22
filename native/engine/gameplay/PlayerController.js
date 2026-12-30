@@ -38,7 +38,7 @@ extend(class {
   }
   /* اندفاع: قفزة سرعة قصيرة. بالكرة تبتعد عن القدم فيسهل قطعها، وتكلف من اللياقة */
   dash(p) {
-    const D = TUNE.dash; if (p.hurt === 2 || p.dashCd > 0 || p.stun > 0 || p.stam < D.min || p.an === AN.slide || p.an === AN.fall || p.an === AN.hold || p.wind) return false; p.dash = D.t; p.dashCd = D.cd; p.stam = Math.max(.25, p.stam - D.stam); p.fit = Math.max(.35, p.fit - D.stam * .12);
+    const D = TUNE.dash; if (p.hurt === 2 || p.dashCd > 0 || p.stun > 0 || p.stam < D.min || p.an === AN.slide || p.an === AN.fall || p.an === AN.hold || p.wind) return false; p.dash = D.t; p.dashCd = D.cd; p.puff = Math.max(0, p.puff - CFG.player.puff.dash); p.stam = Math.max(.25, p.stam - D.stam); p.fit = Math.max(.35, p.fit - D.stam * .12);
     const I = this.U[p.team].inp, a = I.mag > .25 ? Math.atan2(I.x, I.z) : p.rot, v = Math.max(p.sp, 3); if (Math.abs(angd(a, p.rot)) < 1.2) { p.vx = Math.sin(a) * v; p.vz = Math.cos(a) * v; } this.on('dash', p); return true;
   }
   userMove(p, h) {
@@ -66,7 +66,7 @@ extend(class {
   strike(p, mv, ang, fn, dir = ang ?? p.rot, far = 0) {
     let ft = this.state === 'play' ? this.footFor(p, dir) : p.foot; const sty = p.sty = mv === 0 && far ? this.passStyle(p, dir, far, ft) : ''; if (sty === 'out') { ft = p.foot; p.weak = false; } mv = { heel: 3, out: 4, drive: 5, dink: 2 }[sty] ?? mv; if (this.state !== 'play') p.weak = false; else if (mv === 1 || mv === 2) { mv = this.finish(p, dir, mv); if (mv === 11 || mv === 12) { ft = p.foot; p.weak = false; } } const back = sty === 'heel' || mv === 13;
     if (this.state !== 'play' || p.an === AN.hold) { p.side = ft; if (this.state === 'set' && this.sp.taker === p) this.runUp(mv, fn, dir); else if (p.an === AN.hold) this.release(p, mv === 2 || mv === 15 ? 9 : 7, dir, fn); else fn(); return; } if (p.wind) return;
-    /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */ const T = CFG.ball.pass.turn; /* التحضير: وقت يكفي لترجع الساق ثم تضرب */ let d = [.19, .26, .24, .1, .14, .2, , , , , .14, .22, .2, .1, .2, .18][mv] + (p.i && !back ? clamp((Math.abs(angd(dir, p.rot)) - T.free) * T.wait, 0, T.max) : 0); this.anim(p, AN.kick, ft); p.mv = mv; if (p.roll && this.ball.owner === p) d += clamp((hyp(this.ball.x - p.x, this.ball.z - p.z) - T.near) * T.step, 0, T.stepMax) * (mv === 2 ? 1.5 : 1); /* الكرة أمامه بخطوة: يصل إليها ثم يضرب */ p.at = HIT[mv] - d; p.wind = { t: d, fn }; if (shotMv(mv)) this.lunge(p, dir); if (!back && sty !== 'out' && (ang !== null || Math.abs(angd(dir, p.rot)) > T.free)) { p.face = dir; p.faceT = d + .2; }
+    /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */ const T = CFG.ball.pass.turn; /* التحضير: وقت يكفي لترجع الساق ثم تضرب */ let d = [.19, .26, .24, .1, .14, .2, , , , , .14, .22, .2, .1, .2, .18][mv] * (shotMv(mv) || !p.i ? 1 : 1 - (p.pas - CFG.ball.pass.weight.mid) * CFG.ball.pass.weight.swing) /* والماهر رجله أسرع */ + (p.i && !back ? clamp((Math.abs(angd(dir, p.rot)) - T.free) * T.wait, 0, T.max) : 0); this.anim(p, AN.kick, ft); p.mv = mv; if (p.roll && this.ball.owner === p) d += clamp((hyp(this.ball.x - p.x, this.ball.z - p.z) - T.near) * T.step, 0, T.stepMax) * (mv === 2 ? 1.5 : 1); /* الكرة أمامه بخطوة: يصل إليها ثم يضرب */ p.at = HIT[mv] - d; p.wind = { t: d, fn }; if (shotMv(mv)) this.lunge(p, dir); if (!back && sty !== 'out' && (ang !== null || Math.abs(angd(dir, p.rot)) > T.free)) { p.face = dir; p.faceT = d + .2; }
   }
   windUp(p, h) {
     const w = p.wind; if (this.ball.owner !== p || p.stun > 0) { p.wind = null; return; }

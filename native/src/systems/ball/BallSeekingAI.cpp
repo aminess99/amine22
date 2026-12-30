@@ -44,11 +44,25 @@ Num Match::eta(Ref<Ent> p, Num x, Num z) {
   Num d = hypot_(dx, dz);
   if (d < .4) { return 0.; }
   Num v = this->top(p) * .96;
-  Num a = 7.6 + p->acc * 2.6;
+  Ref<Eta> E = CFG->player->accel->eta;
+  Num k = .7 + p->acc * .4;
+  Num a = E->low * k;
+  Num a2 = E->high * k;
+  Num vm = min_(E->mid, v);
+  Num stun = ((p->stun > 0.) ? p->stun : 0.);
   Num r = clamp((p->vx * dx + p->vz * dz) / d, -v, v);
-  Num w = v - r;
-  Num run = (v * v - r * r) / (2. * a);
-  return ((d > run) ? d / v + w * w / (2. * a * v) : (sqrt(max_(0., r * r + 2. * a * d)) - r) / a) + ((p->stun > 0.) ? p->stun : 0.);
+  Num t = 0.;
+  Num e = d; /* مرحلتان كحركته نفسها: خطوات أولى قوية، ثم تسارع بطيء حتى سرعته القصوى */
+  if (r < vm) {
+    Num q = (vm * vm - r * r) / (2. * a);
+    if (e <= q) { return (sqrt(max_(0., r * r + 2. * a * e)) - r) / a + stun; }
+    t = (vm - r) / a;
+    e -= q;
+    r = vm;
+  }
+  Num q2 = (v * v - r * r) / (2. * a2);
+  if (e <= q2) { return t + (sqrt(r * r + 2. * a2 * e) - r) / a2 + stun; }
+  return t + (v - r) / a2 + (e - q2) / v + stun;
 }
 /* أول نقطة على مسار الكرة يصل إليها اللاعب معها أو قبلها*/
 Ref<Ent> Match::meet(Ref<Ent> p) {

@@ -4,6 +4,7 @@
 namespace g {
 inline Num& dynf_Num(const Ref<Duel>& o, Str k) {
   static Num none;
+  if (k == s_patient) return o->patient;
   if (k == s_stand) return o->stand;
   if (k == s_slide) return o->slide;
   if (k == s_rate) return o->rate;

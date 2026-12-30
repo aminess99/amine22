@@ -21,7 +21,7 @@ void Match::pressing(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> 
   Num ux = (gx - c->x) / l;
   Num uz = -c->z / l;
   Bool facing = (tr(own) ? Bool(cos_(angd(own->rot, ((s > 0.) ? -M_PI / 2. : M_PI / 2.))) > .1) : Bool(true));
-  Bool lost = Bool((this->hasT < P->counter) && (lx > P->counterZone)); /* مهاجموهم أكثر من مدافعينا خلف الكرة؟ نتراجع ونؤخر بدل أن نندفع */
+  Bool lost = Bool((this->hasT < K->hunt) && (lx > P->counterZone)); /* مهاجموهم أكثر من مدافعينا خلف الكرة؟ نتراجع ونؤخر بدل أن نندفع */
   Num up = 0.;
   Num dn = 0.;
   {
@@ -88,21 +88,26 @@ void Match::pressing(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> 
     pr->sx = x;
     pr->sz = z;
   }
-  if (!tr(on)) { return; } /* 2. المغطي خلف الضاغط من جهة العمق */
+  if (!tr(on)) { return; }
+  Num pr0 = (tr(cov) ? cov->awr : .75); /* 2. المغطي خلف الضاغط من جهة العمق */
   if (tr(cov) && tr(left.has(cov))) {
     Num k = ((lx < -34.) ? P->coverBox : P->cover);
     put(cov, (c->x + ux * k) * s, c->z + uz * k - sign_(c->z) * 1.4, .95, s_cover);
-  } /* 3. من يقف في خط التمرير إلى الأخطر */
-  if (tr(out) && (left.size() > 4.)) {
+  } /* 3. من يقف في خط التمرير إلى الأخطر */ /* يقرأ اللعب أولاً: بعد كل تمريرة يحتاج لحظة قبل أن يغلق الخط، والأذكى دفاعياً أسرع */
+  if ((tr(out) && (left.size() > 4.)) && (((tr(lost) || (lx < -28.)) || !tr(own)) || (this->t - ({
+                                                                                        Num _9 = own->got;
+                                                                                        tr(_9) ? _9 : 0.;
+                                                                                      }) >
+                                                                                      P->read * (1.5 - pr0)))) {
     Num u = P->lane;
     Num x = c->x + (out->x - c->x) * u;
     Num z = c->z + (out->z - c->z) * u;
     Ref<Ent> w = und<Ref<Ent>>();
     Num wd = 9.;
     {
-      auto _9 = left.arr();
-      for (size_t _10 = 0; _10 < _9.n(); _10++) {
-        Ref<Ent> p = _9.v()[_10];
+      auto _10 = left.arr();
+      for (size_t _11 = 0; _11 < _10.n(); _11++) {
+        Ref<Ent> p = _10.v()[_11];
         if ((p->ln == s_df) && (p->x * s < L + 3.)) { continue; }
         Num d = this->eta(p, x, z) * 6. - ((p->role == s_lane) ? 1.5 : 0.) - p->awr;
         if (d < wd) {
@@ -119,9 +124,9 @@ void Match::pressing(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> 
     Ref<Ent> w = und<Ref<Ent>>();
     Num wd = 20.;
     {
-      auto _11 = left.arr();
-      for (size_t _12 = 0; _12 < _11.n(); _12++) {
-        Ref<Ent> p = _11.v()[_12];
+      auto _12 = left.arr();
+      for (size_t _13 = 0; _13 < _12.n(); _13++) {
+        Ref<Ent> p = _12.v()[_13];
         if (p->ln != s_mf) { continue; }
         Num d = hypot_(p->x * s - x, p->z - z) + (p->base[0] + .4) * 9. - ((p->role == s_guard) ? 3. : 0.);
         if (d < wd) {

@@ -204,12 +204,13 @@ Bool Match::tackle(Ref<Ent> p) {
 void Match::tackleHit(Ref<Ent> p, Num h) {
   if ((p->tk->t -= h) > 0.) { return; }
   p->tk = und<Ref<Tk>>();
+  Num late = .8 + min_(.7, p->sp * .1); /* من اندفع بسرعة وأخطأ يبقى خلف اللعب أطول */
   Ref<Tackle> T = TUNE->tackle;
   Ref<Ent> b = this->ball;
   Ref<Ent> o = b->owner;
   if (((!tr(o) || (o->team == p->team)) || (o->an == 7.)) || (p->stun > 0.)) { return; }
   if (hypot_(b->x - p->x, b->z - p->z) > T->reach) {
-    p->stun = T->miss;
+    p->stun = T->miss * late;
     return;
   }
   Num f = cos_(angd(atan2_(p->x - o->x, p->z - o->z), o->rot));
@@ -223,7 +224,7 @@ void Match::tackleHit(Ref<Ent> p, Num h) {
     this->foul(p, o);
     return;
   }
-  p->stun = T->miss;
+  p->stun = T->miss * late;
 }
 void Match::steal(Ref<Ent> o, Ref<Ent> p, Num keep) {
   Ref<Ent> b = this->ball;

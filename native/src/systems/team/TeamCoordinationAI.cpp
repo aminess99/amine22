@@ -88,6 +88,30 @@ Num Match::behind(Num t, Num lx, Ref<Ent> but) {
   }
   return n;
 }
+/* كم يبعد أقرب خصم عن خط التمرير، بعد لحظة من الآن؟ المدافع يتحرك، فالزميل يفتح الخط حيث سيكون لا حيث كان. وكلما طالت التمريرة وصل إليها من أبعد*/
+Num Match::openGap(Num ax, Num az, Num bx, Num bz, Arr<Ref<Ent>> foes) {
+  Ref<Support> S = CFG->team->support;
+  Num dx = bx - ax;
+  Num dz = bz - az;
+  Num L = ({
+    Num _8 = hypot_(dx, dz);
+    tr(_8) ? _8 : 1.;
+  });
+  Num m = 9.;
+  {
+    auto _9 = foes;
+    for (size_t _10 = 0; _10 < _9.n(); _10++) {
+      Ref<Ent> o = _9.v()[_10];
+      Num ox = o->x + o->vx * S->ahead;
+      Num oz = o->z + o->vz * S->ahead;
+      Num u = clamp(((ox - ax) * dx + (oz - az) * dz) / (L * L), 0., 1.);
+      if (u < .06) { continue; }
+      Num d = hypot_(ax + dx * u - ox, az + dz * u - oz) - S->reach - u * L * S->grow;
+      if (d < m) { m = d; }
+    }
+  }
+  return m;
+}
 /* أفضل بقعة قريبة: بعيدة عن الخصوم، وخط التمرير إليها مفتوح، ولا يزاحم زميلاً*/
 Arr<Num> Match::space(Ref<Ent> p, Arr<Arr<Num>> pts, Ref<Ent> c, Arr<Ref<Ent>> foes, Arr<Ref<Ent>> plan, Num s, Num line, Str near) {
   Num bx = p->tx * s;
@@ -105,27 +129,28 @@ Arr<Num> Match::space(Ref<Ent> p, Arr<Arr<Num>> pts, Ref<Ent> c, Arr<Ref<Ent>> f
     Ref<Support> S = CFG->team->support;
     Bool tight = Bool((near == s_sup) || (near == s_back));
     Num open = this->near(x, z, foes, und<Ref<Ent>>())->_1;
-    Num ln = this->lane(c->x, c->z, x, z, foes, und<Num>());
-    Num v = (tr(tight) ? min_(S->free, open) * S->open + min_(4., max_(0., open - S->free)) * .2 + clamp(ln, -1., S->clear) * S->lane
+    Num ln = (tr(tight) ? this->openGap(c->x + c->vx * S->lead, c->z + c->vz * S->lead, x, z, foes) : this->lane(c->x, c->z, x, z, foes, und<Num>()));
+    Num v = (tr(tight) ? min_(S->free, open) * S->open + min_(4., max_(0., open - S->free)) * .2 + clamp(ln, -1., S->clear) * S->lane -
+                             ((ln < S->hid) ? S->hide : 0.)
                        : min_(7., open) * .5 + clamp(ln, -1., 2.6) * .9);
     if ((tr(tight) && (p->ln == s_fw)) && (fabs(p->base[1]) > .55)) {
       v -= max_(0., S->wide - fabs(z)) * .07;
     } /* الجناح يساند من جهته ولا يترك الخط */
     v += lx * .012 - (tr(cur) ? 0. : ({
-           Num _8 = pts[i][2];
-           tr(_8) ? _8 : 0.;
+           Num _11 = pts[i][2];
+           tr(_11) ? _11 : 0.;
          })) -
-         hypot_(x - p->x, z - p->z) * (tr(tight) ? .1 : .07);
+         hypot_(x - p->x, z - p->z) * (tr(tight) ? S->move : .07);
     {
-      auto _9 = plan;
-      for (size_t _10 = 0; _10 < _9.n(); _10++) {
-        Ref<Ent> m = _9.v()[_10];
+      auto _12 = plan;
+      for (size_t _13 = 0; _13 < _12.n(); _13++) {
+        Ref<Ent> m = _12.v()[_13];
         Num e = hypot_(m->tx - x, m->tz - z);
         if (e < 10.) { v -= (10. - e) * .42; }
       }
     }
     if (d < 6.) { v -= (6. - d) * .6; }
-    if (tr(cur)) { v += .75; }
+    if (tr(cur)) { v += (tr(tight) ? ((ln > S->hid) ? S->stay : 0.) : .75); }
     if (v > bv) {
       bv = v;
       bx = lx;
@@ -138,17 +163,17 @@ Arr<Num> Match::space(Ref<Ent> p, Arr<Arr<Num>> pts, Ref<Ent> c, Arr<Ref<Ent>> f
 Dict<Num> Match::roles(Num t) {
   Dict<Num> r = Dict<Num>::make();
   {
-    auto _11 = this->act(t);
-    for (size_t _12 = 0; _12 < _11.n(); _12++) {
-      Ref<Ent> p = _11.v()[_12];
+    auto _14 = this->act(t);
+    for (size_t _15 = 0; _15 < _14.n(); _15++) {
+      Ref<Ent> p = _14.v()[_15];
       if (tr(p->i)) {
         Str k = ((this->ball->owner == p) ? s_ball : ({
-          Str _13 = p->role;
-          tr(_13) ? _13 : s416_;
+          Str _16 = p->role;
+          tr(_16) ? _16 : s416_;
         }));
         r.w(k) = ({
-                   Num _14 = r[k];
-                   tr(_14) ? _14 : 0.;
+                   Num _17 = r[k];
+                   tr(_17) ? _17 : 0.;
                  }) +
                  1.;
       }

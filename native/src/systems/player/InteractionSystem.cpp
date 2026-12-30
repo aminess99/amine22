@@ -218,7 +218,7 @@ void Match::fling(Ref<Ent> b) {
             q->vz = dz / d * v;
             q->sp = v;
             q->rot = atan2_(dx, dz);
-            this->on(s358_, ({
+            this->on(s359_, ({
                        auto _27 = mk<Ev>();
                        _27->e_dive_head = q;
                        _27;
@@ -308,6 +308,14 @@ void Match::contact() {
         continue;
       }
       if ((((p->team != b->lastTeam) && !tr(tgt)) && (b->kind != s_loose)) && (v > 5.)) {
+        Ref<Instinct> IN = CFG->duel->instinct;
+        if ((((this->state == s_play) && ((b->kind == s_pass) || (b->kind == s_lob))) && (({
+                                                                                            Num _31 = b->t0;
+                                                                                            tr(_31) ? _31 : 0.;
+                                                                                          }) < IN->t * (1.7 - p->rea))) &&
+            (d > IN->body)) {
+          continue;
+        } /* خرجت للتو: لا يمد ساقه قبل أن يرى التمريرة، ولا تقف إلا إن اصطدمت بجسمه */
         Num cut = ((tr(this->U[p->team]->inp->jock) && (p == this->U[p->team]->ctl)) ? TUNE->jockey->cut : 1.);
         if (p->tried == b->kick) {
           if (tr(this->body(p)) || (tr(leg) && tr(this->brush(p, d, v, CFG->player->control->graze)))) { return; }
@@ -410,27 +418,27 @@ Bool Match::volley(Ref<Ent> p, Num v) {
   Num s = this->dir[p->team];
   Num d = hypot_(PL * s - p->x, p->z);
   Bool half = Bool((((b->y >= .16) && (b->y < .6)) && (b->vy > .7)) && (this->t - ({
-                                                                          Num _31 = b->bt;
-                                                                          isU(_31) ? -9. : _31;
+                                                                          Num _32 = b->bt;
+                                                                          isU(_32) ? -9. : _32;
                                                                         }) <
                                                                         .24));
   if ((!tr(p->i) || ((tr(b->flags) && tr(b->flags.has(p->id))) && (b->lastTeam == p->team))) || (d > (tr(hu) ? 30. : 17.))) { return Bool(false); }
   if ((b->y < .38) && !tr(half)) {
     return Bool((tr(hu) ? (!!tr(q) && (q->a == s_shoot)) : ((p->sho > .78) && !tr(p->stun))) &&
                 ((b->vy < -1.5) || (((b->y < .16) && (b->vy > .7)) && (this->t - ({
-                                                                         Num _32 = b->bt;
-                                                                         isU(_32) ? -9. : _32;
+                                                                         Num _33 = b->bt;
+                                                                         isU(_33) ? -9. : _33;
                                                                        }) <
                                                                        .1))));
   } /* هابطة وقريبة من العشب: ينتظر ارتدادها بدل أن يوقفها */
   if (tr(hu) ? (!tr(q) || (q->a != s_shoot))
              : (((p->stun > 0.) || (({
-                                      auto _33 = p->vol;
-                                      isU(_33) ? und<Num>() : _33->k;
+                                      auto _34 = p->vol;
+                                      isU(_34) ? und<Num>() : _34->k;
                                     }) == b->kick))
                     ? (!tr(({
-                        auto _34 = p->vol;
-                        isU(_34) ? und<Bool>() : _34->go;
+                        auto _35 = p->vol;
+                        isU(_35) ? und<Bool>() : _35->go;
                       })) ||
                        (p->stun > 0.))
                     : (rand_() > .35 + p->sho * .5))) {
@@ -454,10 +462,10 @@ Bool Match::volley(Ref<Ent> p, Num v) {
               (tr(hu) ? ((I_->mag > .25) ? I_->z : und<Num>()) : rnd(.5, .95) * ((rand_() < .5) ? 1. : -1.)), und<Str>(),
               (tr(half) ? s_half : s_volley), und<Num>());
   p->wound = Bool(false);
-  this->on((tr(half) ? s360_ : s_volley), ({
-             auto _35 = mk<Ev>();
-             _35->e_half_volley = p;
-             _35;
+  this->on((tr(half) ? s361_ : s_volley), ({
+             auto _36 = mk<Ev>();
+             _36->e_half_volley = p;
+             _36;
            }));
   return Bool(true);
 }
@@ -471,12 +479,12 @@ Bool Match::handball(Ref<Ent> p, Num v) {
   Num s = this->dir[t];
   this->stats[p->team]->foul++;
   this->dead((((p->x * s > 36.) && (fabs(p->z) < 20.15)) ? s_pen : s_freekick), t, clamp(b->x, -51., 51.), clamp(b->z, -33., 33.), ({
-               auto _o36 = mk<Info>();
-               _o36->foul = Bool(true);
-               _o36->hand = Bool(true);
-               _o36->card = und<Str>();
-               _o36->p = p;
-               _o36;
+               auto _o37 = mk<Info>();
+               _o37->foul = Bool(true);
+               _o37->hand = Bool(true);
+               _o37->card = und<Str>();
+               _o37->p = p;
+               _o37;
              }));
   return Bool(true);
 }
@@ -554,9 +562,9 @@ void Match::graze(Ref<Ent> p) {
   this->pathAge = 0.;
   this->tick = 0.;
   this->on(s_graze, ({
-             auto _37 = mk<Ev>();
-             _37->e_graze = p;
-             _37;
+             auto _38 = mk<Ev>();
+             _38->e_graze = p;
+             _38;
            }));
 }
 /* وصلها برأس قدمه: يقطعها فتصبح حرة وبطيئة أمامه*/
@@ -570,9 +578,9 @@ void Match::nick(Ref<Ent> p) {
   b->vz = b->vz * .22 + cos_(a) * w;
   b->vy = rnd(0., .04) * v;
   ({
-    auto _38 = b;
-    if (auto _m = spinOf(b->vx, b->vz, w / BR * .5, 0.)) _38->merge(*_m);
-    _38;
+    auto _39 = b;
+    if (auto _m = spinOf(b->vx, b->vz, w / BR * .5, 0.)) _39->merge(*_m);
+    _39;
   });
   b->knuck = 0.;
   b->last = p;
@@ -591,8 +599,8 @@ void Match::nick(Ref<Ent> p) {
 void Match::deflect(Ref<Ent> p) { /* انعكاس عن الجسم: يعتمد على موضع الاصطدام وسرعة اللاعب */
   Ref<Ent> b = this->ball;
   Num l = ({
-    Num _40 = hypot_(b->x - p->x, b->z - p->z);
-    tr(_40) ? _40 : 1.;
+    Num _41 = hypot_(b->x - p->x, b->z - p->z);
+    tr(_41) ? _41 : 1.;
   });
   Num a = atan2_(b->x - p->x, b->z - p->z) + rnd(-.35, .35);
   Num nx = sin_(a);

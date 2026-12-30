@@ -38,7 +38,8 @@ void Match::shoot(Ref<Ent> p, Num pow, Num az, Str kind, Str mod, Num aim) {
   Num e = (.65 + d * .085) * (1.5 - p->sho) * ((this->pressure(p) < 1.4) ? 1.45 + (.78 - p->com) * .9 : 1.) *
           (.82 + 2.6 * pow_(max_(0., pow - .45), 1.7)) * ((tr(p->weak) && (kind != s_head)) ? 1. + (TUNE->foot->err - 1.) * (1.7 - p->wf) / .9 : 1.) *
           CFG->ball->shot->err *
-          (1. + off * (((p->side < 0.) == (angd(atan2_(gx - b->x, z - b->z), p->rot) < 0.)) ? 1.25 : 1.6) + run * .22 + (1. - p->stam) * .35) *
+          (1. + off * (((p->side < 0.) == (angd(atan2_(gx - b->x, z - b->z), p->rot) < 0.)) ? 1.25 : 1.6) + run * .22 + (1. - p->stam) * .35 +
+           ((kind == s_head) ? 0. : CFG->player->puff->shot * this->gasp(p))) *
           (tr(human) ? AST(hp)->shotErr : ((this->human < 0.) ? .95 : this->D->err)) * (tr(M) ? M->err : 1.) * (tr(fst) ? fst->err : 1.) *
           (tr(F) ? F->err : 1.) * (1. + this->offBal(p, kind));
   Ref<Shot> Q = CFG->ball->shot;

@@ -10,7 +10,6 @@ Ref<PassTo> Match::throughSpot(Ref<Ent> p, Ref<Ent> m, Num ax, Num az, Num ideal
   Ref<Through> T = TUNE->through;
   Arr<Ref<Ent>> foes = this->act(1. - p->team);
   Num a0 = atan2_(ax, az);
-  Num top = this->top(m) * .96;
   Ref<PassTo> best = und<Ref<PassTo>>();
   Num bv = -99.;
   {
@@ -29,24 +28,17 @@ Ref<PassTo> Match::throughSpot(Ref<Ent> p, Ref<Ent> m, Num ax, Num az, Num ideal
           if ((d < 6.) || (d > (tr(high) ? 52. : 42.))) { continue; }
           Num ang = fabs(angd(atan2_(dx, dz), a0));
           if (ang > 1.25) { continue; }
-          Num rx = x - m->x;
-          Num rz = z - m->z;
-          Num rl = ({
-            Num _5 = hypot_(rx, rz);
-            tr(_5) ? _5 : 1.;
-          });
-          Num vr = (m->vx * rx + m->vz * rz) / rl;
-          Num tr_ = (rl - clamp(vr, -3., 8.) * .28) / top + .3;
+          Num tr_ = this->eta(m, x, z) + .12;
           Num arr = clamp(T->arr - tr_ * 2.1, T->slow, T->fast);
           Num tb = (tr(high) ? clamp(d / 16.5, .95, 2.5) : 2. * d / (min_(25., rollV(d, arr)) + arr));
           Num at = max_(tr_, tb);
           Num tf = 9.;
           {
-            auto _6 = foes;
-            for (size_t _7 = 0; _7 < _6.n(); _7++) {
-              Ref<Ent> o = _6.v()[_7];
+            auto _5 = foes;
+            for (size_t _6 = 0; _6 < _5.n(); _6++) {
+              Ref<Ent> o = _5.v()[_6];
               Num l = hypot_(x - o->x, z - o->z);
-              Num t = (tr(o->i) ? max_(0., l - .7) / (this->top(o) * .95) + .25 : max_(0., l - 1.) / 7.2 + .3);
+              Num t = (tr(o->i) ? max_(0., this->eta(o, x, z) - .1) + .2 : max_(0., l - 1.) / 7.2 + .3);
               if (t < tf) { tf = t; }
             }
           }
@@ -56,16 +48,16 @@ Ref<PassTo> Match::throughSpot(Ref<Ent> p, Ref<Ent> m, Num ax, Num az, Num ideal
           if (v > bv) {
             bv = v;
             best = ({
-              auto _o8 = mk<PassTo>();
-              _o8->x = x;
-              _o8->z = z;
-              _o8->v = v;
-              _o8->arr = arr;
-              _o8->margin = tf - at;
-              _o8->tr_ = tr_;
-              _o8->tb = tb;
-              _o8->lane = ln;
-              _o8;
+              auto _o7 = mk<PassTo>();
+              _o7->x = x;
+              _o7->z = z;
+              _o7->v = v;
+              _o7->arr = arr;
+              _o7->margin = tf - at;
+              _o7->tr_ = tr_;
+              _o7->tb = tb;
+              _o7->lane = ln;
+              _o7;
             });
           }
         }
@@ -83,9 +75,9 @@ Ref<AimThrough> Match::aimThrough(Ref<Ent> p, Num ax, Num az, Num pow, Num ideal
   Ref<AimThrough> best = und<Ref<AimThrough>>();
   Num bv = -99.;
   {
-    auto _9 = this->act(p->team);
-    for (size_t _10 = 0; _10 < _9.n(); _10++) {
-      Ref<Ent> m = _9.v()[_10];
+    auto _8 = this->act(p->team);
+    for (size_t _9 = 0; _9 < _8.n(); _9++) {
+      Ref<Ent> m = _8.v()[_9];
       if (((m == p) || !tr(m->i)) || (m->x * s > line + .3)) { continue; }
       Num dx = m->x - p->x;
       Num dz = m->z - p->z;
@@ -98,10 +90,10 @@ Ref<AimThrough> Match::aimThrough(Ref<Ent> p, Num ax, Num az, Num pow, Num ideal
       if (v > bv) {
         bv = v;
         best = ({
-          auto _o11 = mk<AimThrough>();
-          _o11->m = m;
-          _o11->spot = q;
-          _o11;
+          auto _o10 = mk<AimThrough>();
+          _o10->m = m;
+          _o10->spot = q;
+          _o10;
         });
       }
     }

@@ -180,6 +180,7 @@ Bool Match::dash(Ref<Ent> p) {
   }
   p->dash = D->t;
   p->dashCd = D->cd;
+  p->puff = max_(0., p->puff - CFG->player->puff->dash);
   p->stam = max_(.25, p->stam - D->stam);
   p->fit = max_(.35, p->fit - D->stam * .12);
   Ref<Inp> I_ = this->U[p->team]->inp;
@@ -391,8 +392,9 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far)
             _16.push(.2);
             _16.push(.18);
             _16;
-          })[mv] +
-          ((tr(p->i) && !tr(back)) ? clamp((fabs(angd(dir, p->rot)) - T->free) * T->wait, 0., T->max) : 0.);
+          })[mv] *
+              ((tr(shotMv(mv)) || !tr(p->i)) ? 1. : 1. - (p->pas - CFG->ball->pass->weight->mid) * CFG->ball->pass->weight->swing) +
+          ((tr(p->i) && !tr(back)) ? clamp((fabs(angd(dir, p->rot)) - T->free) * T->wait, 0., T->max) : 0.); /* والماهر رجله أسرع */
   this->anim(p, 1., ft);
   p->mv = mv;
   if (tr(p->roll) && (this->ball->owner == p)) {

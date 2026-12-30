@@ -188,8 +188,9 @@ void Match::defend(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> fo
         }
         if (tr(g)) {
           Num u = .62;
-          x = x * .5 + (c->x + (g->x - c->x) * u) * s * .5;
-          z = z * .5 + (c->z + (g->z - c->z) * u) * .5;
+          Num k = CFG->team->press->tilt;
+          x = x * (1. - k) + (c->x + (g->x - c->x) * u) * s * k;
+          z = z * (1. - k) + (c->z + (g->z - c->z) * u) * k;
           x = max_(x, L + 3.);
         }
       }

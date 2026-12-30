@@ -245,6 +245,7 @@ Ref<Ent> Match::makePlayer(Num t, Num i, Num who, Str ln) {
     _o16->tall = man->look->h - 181.;
     _o16->runK = sE;
     _o16->win = 0.;
+    _o16->puff = 1.;
     _o16->stam = 1.;
     _o16->fit = 1.;
     _o16->cd = 0.;

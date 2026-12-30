@@ -437,6 +437,23 @@ void Match::go(Ref<Ent> p, Num x, Num z, Num s, Num tol) {
     this->setv(p, dx, dz, min_(s, d * 2.2 + .6));
   }
 }
+/* النَّفَس القصير: جري سريع بالكرة أو خلف حاملها يقطعه في ثوانٍ، والهدوء يعيده. من انقطع نفسه تضعف تمريرته وتسديدته حتى يسترد أنفاسه*/
+Num Match::gasp(Ref<Ent> p) {
+  Ref<Puff> F = CFG->player->puff;
+  return (tr(this->cfg->solo) ? 0. : clamp((F->low - p->puff) / F->low, 0., 1.));
+}
+void Match::breath(Ref<Ent> p, Num h) {
+  Ref<Puff> F = CFG->player->puff;
+  Ref<Ent> o = this->ball->owner;
+  Bool mine = Bool(o == p);
+  Ref<Mine> U = this->U[p->team];
+  Bool hunt = Bool((tr(o) && (o->team != p->team)) && (((p == U->ctl) && tr(this->hum(p->team))) ? tr(U->inp->press) : (p->role == s_press)));
+  if ((p->sp > F->v) && (tr(mine) || tr(hunt))) {
+    p->puff = max_(0., p->puff - h * (tr(mine) ? 1. : F->chase) / (F->t * (.4 + .6 * p->stam)));
+  } else {
+    p->puff = min_(1., p->puff + h / F->back);
+  }
+}
 void Match::move(Ref<Ent> p, Num h) {
   if (tr(p->lean) && (this->t - p->leanT > .08)) {
     p->lean *= exp_(-7. * h);
@@ -479,6 +496,7 @@ void Match::move(Ref<Ent> p, Num h) {
   Num tx = p->wx * p->ws;
   Num tz = p->wz * p->ws;
   Num acc = 16.;
+  Num gain = 0.;
   Num v0 = hypot_(p->vx, p->vz);
   Num top = 8.6;
   Bool user = Bool(p == this->U[p->team]->ctl); /* الكرة تدحرجت أبعد من قدمه: يصل إليها أولاً ثم يغيّر اتجاهه أو يبطئ */
@@ -549,6 +567,13 @@ void Match::move(Ref<Ent> p, Num h) {
     if (turn > A->turnFrom) {
       acc = max_(acc, (tr(user) ? A->turnUser : A->turnAi) * (.55 + .45 * min_(1., turn)) * (1. + (p->acc - .77) * A->skill + (p->bal - .75) * .3) *
                           (1. - CFG->player->fatigue->acc * (1. - p->stam)));
+    } /* تسارع حقيقي: الخطوات الأولى قوية، ثم يزيد ببطء حتى السرعة القصوى. لا يقفز إليها في نصف ثانية */
+    if (tr(p->i) && (this->state == s_play)) {
+      Ref<Late2> Q = A->late;
+      Num f = smooth01((v0 - Q->from) / (Q->to - Q->from));
+      Num g0 = (tr(user) ? A->user : A->ai) * (1. - A->fade * min_(1., v0 / top));
+      Num g1 = (tr(user) ? Q->user : Q->ai) * (1. + (p->acc - .77) * Q->skill);
+      gain = (g0 + (g1 - g0) * f) * (1. - CFG->player->fatigue->acc * (1. - p->stam)) * (((p->dash > 0.) || (p->boost > 0.)) ? Q->boost : 1.);
     }
     p->tu = ((turn > 1.45) ? ({
                                Num _35 = p->tu;
@@ -569,6 +594,14 @@ void Match::move(Ref<Ent> p, Num h) {
                    }));
   p->vx += dx * k;
   p->vz += dz * k;
+  if (tr(gain)) {
+    Num v1 = hypot_(p->vx, p->vz);
+    Num m = v0 + gain * h;
+    if (v1 > m) {
+      p->vx *= m / v1;
+      p->vz *= m / v1;
+    }
+  }
   p->x += p->vx * h;
   p->z += p->vz * h;
   p->x = clamp(p->x, -PL - 3., PL + 3.);
@@ -594,6 +627,7 @@ void Match::move(Ref<Ent> p, Num h) {
       p->rot += clamp(e * min_(1., T->gain * h), -m, m);
     }
   } /* fit: لياقة المباراة، تنقص بالجري ولا تعود إلا في الاستراحة. stam: نَفَس اللاعب الآن، وسقفه fit */
+  if (tr(p->i) && (this->state == s_play)) { this->breath(p, h); }
   if ((this->state == s_play) && !tr(this->online)) { this->strain(p, h); }
   if ((this->state == s_play) && !tr(this->cfg->solo)) {
     p->fit = max_(.35, p->fit - (tr(p->i) ? .62 : .15) * (1.8 - p->sta) * p->sp * p->sp / 49. * h / this->cfg->half);

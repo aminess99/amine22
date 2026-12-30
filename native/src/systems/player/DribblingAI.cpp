@@ -175,8 +175,8 @@ void Match::skill(Ref<Ent> p, Num x, Num z, Str mod) {
   if (p->combo > 1.) {
     p->stam = max_(.25, p->stam - COMBO->stam);
   } /* التنفيذ: المهارة الصعبة على لاعب أضعف منها قد تفلت منه، خاصة وهو مسرع أو متعب */
-  Num fail = clamp((K->req - p->dri) * 1.6 + ((p->sp > 7.) ? .06 : 0.) + (1. - p->stam) * .06 + (.7 - p->bal) * .15 +
-                       (p->combo - 1.) * COMBO->fail * (1.6 - p->dri),
+  Num fail = clamp((K->req - p->dri) * 1.6 + ((p->sp > 7.) ? .06 : 0.) + (1. - p->stam) * .06 + CFG->player->puff->skill * this->gasp(p) +
+                       (.7 - p->bal) * .15 + (p->combo - 1.) * COMBO->fail * (1.6 - p->dri),
                    0., .5);
   Num S = sin_(p->rot);
   Num C = cos_(p->rot);

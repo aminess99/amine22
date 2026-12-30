@@ -26,7 +26,8 @@ void Match::initTactics() {
   });
 }
 /* أين نحن من المباراة؟ مرحلة اللعب، والنتيجة، والوقت. mind من -1 (نحافظ على التقدم) إلى 1 (نحتاج هدفاً)*/
-Ref<Situation> Match::situation(Num t) {
+Ref<Situation> Match::situation(Num t, Num win) {
+  if (isU(win)) win = CFG->team->situation->counter;
   Ref<Situation2> Q = CFG->team->situation;
   Ref<Ent> b = this->ball;
   Num s = this->dir[t];
@@ -50,7 +51,7 @@ Ref<Situation> Match::situation(Num t) {
     }
     phase = ((((x > 30.) && (fabs(b->z) < 17.)) && tr(b->owner))
                  ? s_chance
-                 : (((((this->hasT < Q->counter) && (this->st > this->hasT + .5)) && (n < 6.)) && (x < 34.)) ? s_counter : s_attack));
+                 : (((((this->hasT < win) && (this->st > this->hasT + .5)) && (n < 6.)) && (x < 34.)) ? s_counter : s_attack));
   } else {
     phase = ((x < -30.) ? s_danger : ((this->hasT < 2.) ? s_lost : s_defend));
   }
@@ -83,7 +84,8 @@ Ref<Plan> Match::plan(Num t) {
     Ref<Styles> _10 = CFG->team->styles[c->style];
     tr(_10) ? _10 : CFG->team->styles[s_balanced];
   });
-  Ref<Situation> q = this->situation(t);
+  Ref<Situation> q = this->situation(t, S->win);
+  p->hunt = S->hunt;
   p->at = this->t + this->st * 1000.;
   p->style = c->style;
   p->keep = Bool((c->style == s_keep) || ((q->mind < -.45) && tr(q->final)));
@@ -200,6 +202,7 @@ void Match::makeSubs() {
             _o23->x = out->x;
             _o23->z = out->z;
             _o23->rot = out->rot;
+            _o23->puff = 1.;
             _o23->stam = 1.;
             _o23->fit = 1.;
             _o23;
