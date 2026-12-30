@@ -796,7 +796,7 @@ struct Ent : Obj {
       ts = NaN_, sway = NaN_, swA = NaN_, wy = NaN_, knuck = NaN_, knuck2 = NaN_, kick = NaN_, bt = NaN_, t0 = NaN_, isShot = NaN_, duel = NaN_,
       who = NaN_, num = NaN_, def = NaN_, vis = NaN_, win = NaN_, tv = NaN_, setT = NaN_, stretch = NaN_, netK = NaN_, hurtT = NaN_, util = NaN_,
       sx = NaN_, sz = NaN_, wait = NaN_, shAt = NaN_, sh0 = NaN_, slack = NaN_, cov = NaN_, cross = NaN_, combo = NaN_, sa = NaN_, hopT = NaN_,
-      react = NaN_, reactKick = NaN_, reflex = NaN_, fell = NaN_, aim = NaN_;
+      react = NaN_, reactKick = NaN_, reflex = NaN_, late = NaN_, fell = NaN_, aim = NaN_;
   Ref<Ent> owner, passBy, last, target, assist, touchBy, mp, gave;
   Bool off, wall, sent, ref, look, feet, wound, hands, weak, inNet, shotOn, wset, gone, rest, slid;
   Str ln, role, runK, kind, sty, name, act, last_pass, last_skill, mod, how;
@@ -1002,6 +1002,7 @@ struct Ent : Obj {
     react = o.react;
     reactKick = o.reactKick;
     reflex = o.reflex;
+    late = o.late;
     fell = o.fell;
     how = o.how;
     aim = o.aim;
@@ -1188,6 +1189,7 @@ struct Ent : Obj {
     if (!isU(o.react)) react = o.react;
     if (!isU(o.reactKick)) reactKick = o.reactKick;
     if (!isU(o.reflex)) reflex = o.reflex;
+    if (!isU(o.late)) late = o.late;
     if (!isU(o.fell)) fell = o.fell;
     if (!isU(o.how)) how = o.how;
     if (!isU(o.aim)) aim = o.aim;
@@ -1321,6 +1323,7 @@ struct Ent : Obj {
     f_("react", react);
     f_("reactKick", reactKick);
     f_("reflex", reflex);
+    f_("late", late);
     f_("fell", fell);
     f_("aim", aim);
     f_("off", off);
@@ -2174,7 +2177,7 @@ struct Save : Obj {
   Num base = NaN_, speed = NaN_, wide = NaN_, fly = NaN_, far = NaN_, gk = NaN_, from = NaN_, time = NaN_, max = NaN_;
 };
 struct Touch2 : Obj {
-  Num chest = NaN_, stand = NaN_, dive = NaN_;
+  Num late = NaN_, chest = NaN_, stand = NaN_, dive = NaN_;
   Arr<Num> keep, side;
 };
 struct Out : Obj {
@@ -2193,7 +2196,7 @@ struct Sweep : Obj {
   Num margin = NaN_, far = NaN_, bold = NaN_;
 };
 struct Reflex : Obj {
-  Num far = NaN_, t = NaN_, base = NaN_, rea = NaN_, gk = NaN_, wide = NaN_;
+  Num last = NaN_, weak = NaN_, far = NaN_, t = NaN_, base = NaN_, rea = NaN_, gk = NaN_, wide = NaN_;
 };
 struct Cross2 : Obj {
   Num margin = NaN_;

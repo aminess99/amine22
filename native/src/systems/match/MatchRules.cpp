@@ -988,7 +988,10 @@ void Match::party(Num h) {
           if (((T > .35 + (fmod(p->id * 7., 6.)) * .3) && ((d < 3.) || (fmod(p->id + this->goals.len(), 5.) > 1.))) &&
               ((p->an != 5.) || (((((p->mv == 1.) || (p->mv == 2.)) || (p->mv == 6.)) && (d < 3.)) && (p->sp < 1.5)))) {
             this->anim(p, 5., und<Num>());
-            p->mv = ((d > 3.) ? Arr<Num>({2., 6., 1.})[fmod(p->id + this->goals.len(), 3.)]
+            Num his = ((fmod(g->style, 4.) == 1.) ? 1. : ((fmod(g->style, 3.) == 0.) ? 6. : 2.));
+            Arr<Num> L3 = Arr<Num>({2., 6., 1.});
+            Num n3 = fmod(p->id + this->goals.len(), 3.);
+            p->mv = ((d > 3.) ? ((L3[n3] == his) ? L3[fmod(n3 + 1., 3.)] : L3[n3])
                               : Arr<Num>({0., 7., 8., 5., 9.})[fmod(p->id * 3. + this->goals.len(), 5.)]);
             if (d < 3.) {
               p->face = atan2_(g->p->x - p->x, g->p->z - p->z);

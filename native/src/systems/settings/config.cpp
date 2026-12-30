@@ -433,9 +433,10 @@ void init_config() {
       });
       _o41->touch = ({
         auto _o45 = mk<Touch2>();
+        _o45->late = .46;
         _o45->chest = .3;
         _o45->stand = .72;
-        _o45->dive = .1;
+        _o45->dive = .28;
         _o45->keep = Arr<Num>({.45, .8});
         _o45->side = Arr<Num>({.8, 4.});
         _o45;
@@ -482,6 +483,8 @@ void init_config() {
       });
       _o41->reflex = ({
         auto _o51 = mk<Reflex>();
+        _o51->last = .2;
+        _o51->weak = .8;
         _o51->far = 14.;
         _o51->t = .36;
         _o51->base = .3;

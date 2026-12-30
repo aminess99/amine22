@@ -228,24 +228,41 @@ void Match::keeper(Ref<Ent> p, Num h) {
     p->ws = 0.;
     if (((p->mv != 7.) || (p->at < A->at)) || !((b->isShot == b->kick) && (b->vx * s < -3.))) { return; }
   }
-  if (((!tr(own) && (b->isShot == b->kick)) && (b->vx * s < -3.)) && (b->lastTeam != p->team)) {
+  if (((!tr(own) && (b->isShot == b->kick)) && (b->vx * s < -3.)) &&
+      (b->lastTeam != p->team)) { /* ظنها في جهة وجاءت من الأخرى، أو تأخر: في آخر لحظة يراها حيث هي ويمد جسمه إليها، ولا يبقى واقفاً وهي تمر بجانبه */
+    {
+      Ref<Reflex> F = CFG->keeper->reflex;
+      Num t = (p->x - b->x) / b->vx;
+      if ((((p->late != b->kick) && (p->an == 0.)) && (t > .02)) && (t < F->last)) {
+        Ref<Ent> q = ({
+          Ref<Ent> _28 = this->path.find([&](Ref<Ent> o) -> Bool { return Bool((o->x - p->x) * s <= 0.); });
+          tr(_28) ? _28 : b;
+        });
+        Num dz = q->z - p->z;
+        if (((fabs(dz) > .6) && (fabs(dz) < F->wide)) && (q->y < 2.4)) {
+          p->late = b->kick;
+          this->dive(p, dz, q->y, max_(.1, t));
+          return;
+        }
+      }
+    }
     if ((p->react > 0.) || (p->reactKick != b->kick)) {
       p->ws = 0.;
       Ref<Reflex> F = CFG->keeper->reflex;
       Num t = (p->x - b->x) / b->vx;
       if (((p->reflex == b->kick) && (t > .02)) && (t < F->t)) {
         Ref<Ent> q = ({
-          Ref<Ent> _28 = this->path.find([&](Ref<Ent> o) -> Bool { return Bool((o->x - p->x) * s <= 0.); });
-          tr(_28) ? _28 : b;
+          Ref<Ent> _29 = this->path.find([&](Ref<Ent> o) -> Bool { return Bool((o->x - p->x) * s <= 0.); });
+          tr(_29) ? _29 : b;
         });
         Num dz = q->z - p->z;
         if (((fabs(dz) > .35) && (fabs(dz) < F->wide)) && (q->y < 2.3)) {
           p->reflex = -1.;
           this->dive(p, dz, q->y, max_(.1, t));
           this->on(s_reflex, ({
-                     auto _29 = mk<Ev>();
-                     _29->e_reflex = p;
-                     _29;
+                     auto _30 = mk<Ev>();
+                     _30->e_reflex = p;
+                     _30;
                    }));
         }
       }
@@ -271,8 +288,8 @@ void Match::keeper(Ref<Ent> p, Num h) {
     }
     if ((t > 0.) && (t < 1.1)) {
       Ref<Ent> q = ({
-        Ref<Ent> _30 = this->path.find([&](Ref<Ent> o) -> Bool { return Bool((o->x - p->x) * s <= 0.); });
-        tr(_30) ? _30 : b;
+        Ref<Ent> _31 = this->path.find([&](Ref<Ent> o) -> Bool { return Bool((o->x - p->x) * s <= 0.); });
+        tr(_31) ? _31 : b;
       });
       Ref<Guess> g = this->guess(p, q, t);
       Num dz = g->z - p->z;
@@ -290,18 +307,18 @@ void Match::keeper(Ref<Ent> p, Num h) {
   }
   Bool ch = Bool(tr(this->chase) && (this->chase[p->team][0] == p));
   if (((!tr(own) && tr(ch)) && (b->isShot != b->kick)) && tr(this->keeperZone(p, ({
-                                                                                Ref<Ent> _31 = p->mp;
-                                                                                tr(_31) ? _31 : b;
+                                                                                Ref<Ent> _32 = p->mp;
+                                                                                tr(_32) ? _32 : b;
                                                                               })))) {
     Ref<Ent> q = ({
-      Ref<Ent> _32 = p->mp;
-      tr(_32) ? _32 : b;
+      Ref<Ent> _33 = p->mp;
+      tr(_33) ? _33 : b;
     });
     Ref<Ent> o = this->chase[1. - p->team][0];
     Bool box = this->inBox(q, p->team);
     Bool high = Bool(({
-                       Num _33 = q->y;
-                       tr(_33) ? _33 : 0.;
+                       Num _34 = q->y;
+                       tr(_34) ? _34 : 0.;
                      }) > 1.1);
     Num m =
         (tr(box) ? (tr(high) ? CFG->keeper->cross->margin * (p->gk + p->pos) * .6 : .25)
@@ -319,8 +336,8 @@ void Match::keeper(Ref<Ent> p, Num h) {
     Num q = hypot_(p->x - b->x, p->z - b->z);
     Num gap = hypot_(b->x - own->x, b->z - own->z);
     if ((((q < CFG->keeper->feet->far) && (p->an == 0.)) && (({
-                                                               Num _34 = p->rushT;
-                                                               isU(_34) ? -1. : _34;
+                                                               Num _35 = p->rushT;
+                                                               isU(_35) ? -1. : _35;
                                                              }) < this->t)) &&
         (hypot_(b->x - gx, b->z) < 15.)) {
       p->rushT = this->t + 2.2;
@@ -343,8 +360,8 @@ void Match::keeper(Ref<Ent> p, Num h) {
   }
   Num dx = b->x - gx;
   Num d = ({
-    Num _35 = hypot_(dx, b->z);
-    tr(_35) ? _35 : 1.;
+    Num _36 = hypot_(dx, b->z);
+    tr(_36) ? _36 : 1.;
   });
   if ((tr(own) && (own->team != p->team)) && (d < O->shot)) {
     out = min_(out, O->near + d * O->slope);
@@ -378,8 +395,8 @@ Num Match::gap(Ref<Ent> p, Num dz, Num y) {
   Num top = 2.5 - 1.9 * clamp((p->at - A - .12) / .25, 0., 1.); /* بعد أن يهبط لا يصل إلا إلى القريب من العشب */
   if (y > top) { return this->gap(p, dz, und<Num>()) + (y - top); }
   Num e = ({
-    Num _36 = p->dive->ext;
-    isU(_36) ? .5 : _36;
+    Num _37 = p->dive->ext;
+    isU(_37) ? .5 : _37;
   });
   Num q = dz * sign_(p->side * this->dir[p->team]);
   if (((!tr(p->mv) && (p->at > .15)) && (q < -.25)) && (y < .6 + .5 * clamp((.45 - p->at) / .3, 0., 1.))) {
@@ -395,10 +412,10 @@ void Match::dive(Ref<Ent> p, Num dz, Num y, Num t) { /* الجسم يقطع ما
   this->anim(p, 3., und<Num>());
   p->vx = ((mv == 8.) ? p->vx * .8 : 0.);
   p->dive = ({
-    auto _o37 = mk<Dive>();
-    _o37->y = clamp(y, .15, 2.4);
-    _o37->ext = K->ext;
-    _o37;
+    auto _o38 = mk<Dive>();
+    _o38->y = clamp(y, .15, 2.4);
+    _o38->ext = K->ext;
+    _o38;
   });
   p->mv = mv;
   p->at = clamp(K->at - t, 0., K->at * .6);
@@ -413,8 +430,8 @@ void Match::squirm(Ref<Ent> p, Num dz, Num v) {
   Ref<Ent> b = this->ball;
   Ref<Touch2> C = CFG->keeper->touch;
   Num e = ({
-    Num _38 = sign_(dz);
-    tr(_38) ? _38 : 1.;
+    Num _39 = sign_(dz);
+    tr(_39) ? _39 : 1.;
   });
   Num k = rnd(C->keep[0], C->keep[1]);
   b->vx *= k;
@@ -429,9 +446,9 @@ void Match::squirm(Ref<Ent> p, Num dz, Num v) {
   this->pathAge = 0.;
   this->tick = 0.;
   this->on(s_graze, ({
-             auto _39 = mk<Ev>();
-             _39->e_graze = p;
-             _39;
+             auto _40 = mk<Ev>();
+             _40->e_graze = p;
+             _40;
            }));
 }
 void Match::smother(Ref<Ent> p, Ref<Ent> o, Num q, Num gap) {
@@ -445,15 +462,15 @@ void Match::smother(Ref<Ent> p, Ref<Ent> o, Num q, Num gap) {
   p->slow = 1.;
   p->mv = 6.;
   p->dive = ({
-    auto _o40 = mk<Dive>();
-    _o40->y = .15;
-    _o40;
+    auto _o41 = mk<Dive>();
+    _o41->y = .15;
+    _o41;
   });
   p->rot = atan2_(b->x - p->x, b->z - p->z);
   p->side = ((rand_() < .5) ? 1. : -1.);
   Num l = ({
-    Num _41 = q;
-    tr(_41) ? _41 : 1.;
+    Num _42 = q;
+    tr(_42) ? _42 : 1.;
   });
   Num v = this->rootWarp(s_smoth, clamp(q - .2, 1.2, 2.2), .5, und<Num>());
   p->vx = (b->x - p->x) / l * v;
@@ -463,9 +480,9 @@ void Match::smother(Ref<Ent> p, Ref<Ent> o, Num q, Num gap) {
     this->free();
     this->hold(p, 7.);
     this->on(s_rush, ({
-               auto _42 = mk<Ev>();
-               _42->e_rush = p;
-               _42;
+               auto _43 = mk<Ev>();
+               _43->e_rush = p;
+               _43;
              }));
   } else {
     p->stun = .55;
@@ -479,8 +496,8 @@ Bool Match::punch(Ref<Ent> p) {
   this->anim(p, 16., und<Num>());
   p->at = .2;
   p->rot = atan2_(({
-                    Num _43 = b->x - p->x;
-                    tr(_43) ? _43 : s;
+                    Num _44 = b->x - p->x;
+                    tr(_44) ? _44 : s;
                   }),
                   b->z - p->z);
   if (rand_() > clamp(.93 + (p->gk - .8) * .5 - (tr(this->cfg->wet) ? .05 : 0.), .7, .98)) { return Bool(false); }
@@ -488,29 +505,29 @@ Bool Match::punch(Ref<Ent> p) {
   Num v = rnd(10., 14.5);
   this->free();
   ({
-    auto _44 = b;
-    _44->vx = s * cos_(a) * v;
-    _44->vz = sin_(a) * v;
-    _44->vy = rnd(3.5, 6.);
-    _44->wx = 0.;
-    _44->wy = 0.;
-    _44->wz = 0.;
-    _44->knuck = 0.;
-    _44->last = p;
-    _44->lastTeam = p->team;
-    _44->kind = s_clear;
-    _44->target = und<Ref<Ent>>();
-    _44->flags = und<SetK<Num>>();
-    _44->passBy = und<Ref<Ent>>();
-    _44;
+    auto _45 = b;
+    _45->vx = s * cos_(a) * v;
+    _45->vz = sin_(a) * v;
+    _45->vy = rnd(3.5, 6.);
+    _45->wx = 0.;
+    _45->wy = 0.;
+    _45->wz = 0.;
+    _45->knuck = 0.;
+    _45->last = p;
+    _45->lastTeam = p->team;
+    _45->kind = s_clear;
+    _45->target = und<Ref<Ent>>();
+    _45->flags = und<SetK<Num>>();
+    _45->passBy = und<Ref<Ent>>();
+    _45;
   });
   b->kick++;
   p->cd = .6;
   this->path = this->predict();
   this->on(s_punch, ({
-             auto _45 = mk<Ev>();
-             _45->e_punch = p;
-             _45;
+             auto _46 = mk<Ev>();
+             _46->e_punch = p;
+             _46;
            }));
   return Bool(true);
 }
@@ -520,28 +537,28 @@ void Match::spill(Ref<Ent> p, Num v) {
   Num s = this->dir[p->team];
   this->free();
   ({
-    auto _46 = b;
-    _46->vx = s * rnd(1.5, 3.6);
-    _46->vz = rnd(-2.6, 2.6);
-    _46->vy = rnd(.4, 1.8);
-    _46->wx = 0.;
-    _46->wy = 0.;
-    _46->wz = 0.;
-    _46->knuck = 0.;
-    _46->last = p;
-    _46->lastTeam = p->team;
-    _46->kind = s_loose;
-    _46->target = und<Ref<Ent>>();
-    _46->flags = und<SetK<Num>>();
-    _46;
+    auto _47 = b;
+    _47->vx = s * rnd(1.5, 3.6);
+    _47->vz = rnd(-2.6, 2.6);
+    _47->vy = rnd(.4, 1.8);
+    _47->wx = 0.;
+    _47->wy = 0.;
+    _47->wz = 0.;
+    _47->knuck = 0.;
+    _47->last = p;
+    _47->lastTeam = p->team;
+    _47->kind = s_loose;
+    _47->target = und<Ref<Ent>>();
+    _47->flags = und<SetK<Num>>();
+    _47;
   });
   b->kick++;
   p->cd = .75;
   this->path = this->predict();
   this->on(s_spill, ({
-             auto _47 = mk<Ev>();
-             _47->e_spill = p;
-             _47;
+             auto _48 = mk<Ev>();
+             _48->e_spill = p;
+             _48;
            }));
 }
 Bool Match::slip(Ref<Ent> p, Num v) {
@@ -574,21 +591,21 @@ void Match::hold(Ref<Ent> p, Num how) {
   if ((p->mv == 3.) || (p->mv == 7.)) { p->wait = ((p->mv == 3.) ? rnd(2.2, 2.9) : rnd(1.6, 2.4)); }
   p->how = s_catch;
   p->grab = ({
-    auto _o48 = mk<Grab>();
-    _o48->t = 0.;
-    _o48->x = b->x - p->x - sin_(p->rot) * fr;
-    _o48->y = b->y - ({
-                Num _49 = Arr<Num>({1.12, .3, 1.95, .3})[p->mv];
-                isU(_49) ? .18 : _49;
+    auto _o49 = mk<Grab>();
+    _o49->t = 0.;
+    _o49->x = b->x - p->x - sin_(p->rot) * fr;
+    _o49->y = b->y - ({
+                Num _50 = Arr<Num>({1.12, .3, 1.95, .3})[p->mv];
+                isU(_50) ? .18 : _50;
               });
-    _o48->z = b->z - p->z - cos_(p->rot) * fr;
-    _o48;
+    _o49->z = b->z - p->z - cos_(p->rot) * fr;
+    _o49;
   });
   if (tr(this->hum(p->team))) { this->U[p->team]->ctl = p; }
   this->on(s_catch, ({
-             auto _50 = mk<Ev>();
-             _50->e_catch = p;
-             _50;
+             auto _51 = mk<Ev>();
+             _51->e_catch = p;
+             _51;
            }));
 }
 Bool Match::save(Ref<Ent> p, Num dx, Num dz, Num d, Num v) {
@@ -610,9 +627,9 @@ Bool Match::save(Ref<Ent> p, Num dx, Num dz, Num d, Num v) {
         (b->passBy = und<Ref<Ent>>()), b->flags = und<SetK<Num>>();
         if (tr(this->hum(p->team))) { this->take(p->team, p); }
         this->on(s_feet, ({
-                   auto _51 = mk<Ev>();
-                   _51->e_feet = p;
-                   _51;
+                   auto _52 = mk<Ev>();
+                   _52->e_feet = p;
+                   _52;
                  }));
       } else {
         this->hold(p, und<Num>());
@@ -628,13 +645,15 @@ Bool Match::save(Ref<Ent> p, Num dx, Num dz, Num d, Num v) {
   Num reach = (tr(D) ? Q->reach->dive : Q->reach->stand);
   if ((az > reach) || (b->y > ((tr(D) && ((p->mv == 5.) || (p->mv == 8.))) ? 2.7 : 2.45))) { return Bool(false); }
   p->tried = b->kick;
-  Num pr = clamp(Q->save->base - v * Q->save->speed - (tr(D) ? Q->save->fly + az * Q->save->far : az * Q->save->wide) + (p->gk - .8) * Q->save->gk,
-                 .2, .97) *
-               (((this->human >= 0.) && !tr(this->hum(p->team))) ? Arr<Num>({.8, .92, 1., 1.05})[this->cfg->diff] : 1.) +
-           (tr(this->shotBy) ? clamp((this->t - this->shotBy->t - Q->save->from) * Q->save->time, 0., Q->save->max) : 0.);
+  Num pr =
+      ((p->late == b->kick) ? Q->reflex->weak : 1.) *
+          clamp(Q->save->base - v * Q->save->speed - (tr(D) ? Q->save->fly + az * Q->save->far : az * Q->save->wide) + (p->gk - .8) * Q->save->gk, .2,
+                .97) *
+          (((this->human >= 0.) && !tr(this->hum(p->team))) ? Arr<Num>({.8, .92, 1., 1.05})[this->cfg->diff] : 1.) +
+      (tr(this->shotBy) ? clamp((this->t - this->shotBy->t - Q->save->from) * Q->save->time, 0., Q->save->max) : 0.);
       /* تسديدة بعيدة: وقت أطول ليتمركز */ /* الجسم صلب: ما أصاب جذعه يرتد عنه دائماً، وما لامس يده أو ساقه دون أن يصده يغيّر طريقه ويبطئ، وقد يدخل */
   Bool chest = Bool(!tr(D) && (fabs(dz) < Q->touch->chest));
-  Bool limb = (tr(D) ? Bool(az < Q->touch->dive) : Bool(fabs(dz) < Q->touch->stand));
+  Bool limb = (tr(D) ? Bool(az < ((p->late == b->kick) ? Q->touch->late : Q->touch->dive)) : Bool(fabs(dz) < Q->touch->stand));
   if ((rand_() > pr) && !tr(chest)) {
     if (!tr(limb)) { return Bool(false); }
     this->squirm(p, dz, v);
@@ -643,9 +662,9 @@ Bool Match::save(Ref<Ent> p, Num dx, Num dz, Num d, Num v) {
   this->stats[p->team]->save++;
   if (tr(this->shotBy)) { this->shotBy->saved = Bool(true); }
   this->on(s_save, ({
-             auto _52 = mk<Ev>();
-             _52->e_save = p;
-             _52;
+             auto _53 = mk<Ev>();
+             _53->e_save = p;
+             _53;
            })); /* يمسكها إن أتته أمام يديه وبسرعة مقبولة. وبالساق أو بأطراف الأصابع يصدها فقط */
   Bool both = (tr(D) ? Bool((p->mv < 3.) && (az < .12)) : Bool(az < .8));
   if (tr(both) && (rand_() < (tr(D) ? Q->grip->fly : 1.) * clamp(1. - (v - Q->grip->v) * Q->grip->k, .08, 1.))) {
@@ -658,8 +677,8 @@ Bool Match::save(Ref<Ent> p, Num dx, Num dz, Num d, Num v) {
   } /* يدفعها بعيداً عن المرمى: إلى الجانب، أو حول القائم إلى ركنية حين يكفي الوقت لتتجاوزه */
   Num s = this->dir[p->team];
   Num e = ({
-    Num _53 = sign_(dz);
-    tr(_53) ? _53 : 1.;
+    Num _54 = sign_(dz);
+    tr(_54) ? _54 : 1.;
   });
   Num far = max_(.3, b->x * s + PL);
   Bool tips = Bool(tr(D) && ((((az > .1) || (p->mv == 5.)) || (p->mv == 8.)) || (p->mv == 0.)));
