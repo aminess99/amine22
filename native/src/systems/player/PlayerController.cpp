@@ -83,6 +83,15 @@ void Match::exec(Ref<Ent> p, Str a, Num pow, Str mod) {
   if (mag < .25) {
     x = sin_(((this->state == s_set) ? this->sp->aim : p->rot));
     z = cos_(((this->state == s_set) ? this->sp->aim : p->rot));
+  } /* العصا متروكة ووجهه إلى مرماه القريب: اللعبة تخرج إلى الأمام والجانب، لا إلى شبكته */
+  {
+    Num g = this->dir[p->team];
+    if ((((mag < .25) && (this->state == s_play)) && (p->x * g < -PL + 30.)) && (x * g < .25)) {
+      x = g * .8;
+      z = ((p->z < 0.) ? -.6 : .6);
+    } else if ((p->an == 7.) && (x * g < 0.)) {
+      x = -x;
+    }
   }
   Num l = ({
     Num _4 = hypot_(x, z);
@@ -350,26 +359,26 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far)
     }
     return;
   }
-  if (tr(p->wind)) { return; } /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */
-  Ref<Turn2> T = CFG->ball->pass->turn;
+  if (tr(p->wind)) { return; }          /* هدف خلفه أو بعيد عن جهته: يحتاج لحظة ليدير جسمه، ثم يضرب */
+  Ref<Turn2> T = CFG->ball->pass->turn; /* التحضير: وقت يكفي لترجع الساق ثم تضرب */
   Num d = ({
             Arr<Num> _15({});
-            _15.push(.07);
+            _15.push(.15);
+            _15.push(.24);
+            _15.push(.22);
+            _15.push(.1);
             _15.push(.13);
-            _15.push(.11);
-            _15.push(.08);
-            _15.push(.06);
-            _15.push(.09);
+            _15.push(.18);
             _15.push(und<Num>());
             _15.push(und<Num>());
             _15.push(und<Num>());
             _15.push(und<Num>());
-            _15.push(.07);
-            _15.push(.13);
-            _15.push(.13);
-            _15.push(.08);
-            _15.push(.12);
-            _15.push(.08);
+            _15.push(.14);
+            _15.push(.22);
+            _15.push(.2);
+            _15.push(.1);
+            _15.push(.2);
+            _15.push(.16);
             _15;
           })[mv] +
           ((tr(p->i) && !tr(back)) ? clamp((fabs(angd(dir, p->rot)) - T->free) * T->wait, 0., T->max) : 0.);

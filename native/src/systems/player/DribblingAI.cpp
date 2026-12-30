@@ -9,15 +9,25 @@ Ref<COMBOT> COMBO;
 void Match::shield(Ref<Ent> p, Ref<Ent> o, Num d) {
   Num a = atan2_(p->x - o->x, p->z - o->z);
   Num k = 1.;
-  Bool turn = Bool(true);
+  Bool turn = Bool(true); /* قرب مرماه لا يدير وجهه إلى الشبكة ولا يتراجع إليها: ينحرف بمحاذاة خط المرمى بعيداً عن الخصم */
+  {
+    Num g = this->dir[p->team];
+    if (((p->x * g < -PL + 16.) && (fabs(p->z) < 20.)) && (sin_(a) * g < .15)) {
+      Num e = ((fabs(p->z) > 2.5) ? sign_(p->z) : ({
+        Num _17 = sign_(p->z - o->z);
+        tr(_17) ? _17 : 1.;
+      }));
+      a = atan2_(g * .25, e);
+    }
+  }
   if (tr(this->hum(p->team))) {
-    if ((this->t - ({ Num _17 = p->shAt; tr(_17) ? _17 : 0.; }) > .5) || (this->t < ({ Num _18 = p->shAt; tr(_18) ? _18 : 0.; }))) {
+    if ((this->t - ({ Num _18 = p->shAt; tr(_18) ? _18 : 0.; }) > .5) || (this->t < ({ Num _19 = p->shAt; tr(_19) ? _19 : 0.; }))) {
       p->sh0 = this->t;
     }
     p->shAt = this->t;
     Num w = this->t - ({
-              Num _19 = p->sh0;
-              tr(_19) ? _19 : 0.;
+              Num _20 = p->sh0;
+              tr(_20) ? _20 : 0.;
             });
     k = clamp(1.3 - w * 1.6, 0., 1.);
     if (w > 1.6) {
@@ -39,21 +49,21 @@ void Match::shield(Ref<Ent> p, Ref<Ent> o, Num d) {
 Arr<Num> Match::skillBall(Ref<Ent> p, Num k, Num w) {
   Num u = min_(1., p->at / SLEN[k]);
   {
-    auto _20 = k;
-    int _21 = -1;
-    if (_20 == 0.) _21 = 0;
-    else if (_20 == 5.) _21 = 1;
-    else if (_20 == 2.) _21 = 2;
-    else if (_20 == 3.) _21 = 3;
-    else if (_20 == 4.) _21 = 4;
-    else if (_20 == 7.) _21 = 5;
-    else if (_20 == 8.) _21 = 6;
-    else if (_20 == 10.) _21 = 7;
-    else if (_20 == 11.) _21 = 8;
-    else if (_20 == 13.) _21 = 9;
-    else if (_20 == 14.) _21 = 10;
-    if (_21 < 0) _21 = 11;
-    switch (_21) {
+    auto _21 = k;
+    int _22 = -1;
+    if (_21 == 0.) _22 = 0;
+    else if (_21 == 5.) _22 = 1;
+    else if (_21 == 2.) _22 = 2;
+    else if (_21 == 3.) _22 = 3;
+    else if (_21 == 4.) _22 = 4;
+    else if (_21 == 7.) _22 = 5;
+    else if (_21 == 8.) _22 = 6;
+    else if (_21 == 10.) _22 = 7;
+    else if (_21 == 11.) _22 = 8;
+    else if (_21 == 13.) _22 = 9;
+    else if (_21 == 14.) _22 = 10;
+    if (_22 < 0) _22 = 11;
+    switch (_22) {
       case 0: {
       }
         [[fallthrough]];
@@ -119,25 +129,25 @@ void Match::skill(Ref<Ent> p, Num x, Num z, Str mod) {
   Bool link = Bool((p->an == 10.) && (p->skillCd > 0.)); /* مهارة ثانية أثناء الأولى: تُحفظ وتبدأ حين تقترب الأولى من نهايتها */
   if (p->skillCd > 0.) {
     if (!tr(link) || (({
-                        Num _22 = p->combo;
-                        tr(_22) ? _22 : 1.;
+                        Num _23 = p->combo;
+                        tr(_23) ? _23 : 1.;
                       }) >= COMBO->max)) {
       return;
     }
     if (p->at < COMBO->at * SLEN[p->mv]) {
       p->nextSkill = ({
-        auto _o23 = mk<NextSkill>();
-        _o23->x = x;
-        _o23->z = z;
-        _o23->mod = mod;
-        _o23;
+        auto _o24 = mk<NextSkill>();
+        _o24->x = x;
+        _o24->z = z;
+        _o24->mod = mod;
+        _o24;
       });
       return;
     }
   }
   p->combo = (tr(link) ? ({
-                           Num _24 = p->combo;
-                           tr(_24) ? _24 : 1.;
+                           Num _25 = p->combo;
+                           tr(_25) ? _25 : 1.;
                          }) + 1.
                        : 1.);
   p->nextSkill = und<Ref<NextSkill>>();
@@ -145,9 +155,9 @@ void Match::skill(Ref<Ent> p, Num x, Num z, Str mod) {
   Dict<Num> F = Dict<Num>::make().put(s_f, 0.).put(s_b, M_PI).put(s_l, 1.35).put(s_r, -1.35);
   Num rel = (F.has(mod) ? F[mod] : (isU(x) ? 0. : angd(atan2_(x, z), p->rot)));
   Num A = fabs(rel);
-  auto _25 = this->near(p->x, p->z, this->field(1. - p->team), und<Ref<Ent>>());
-  Ref<Ent> o = _25->_0;
-  Num d = _25->_1;
+  auto _26 = this->near(p->x, p->z, this->field(1. - p->team), und<Ref<Ent>>());
+  Ref<Ent> o = _26->_0;
+  Num d = _26->_1;
   Num named = SKILLS.findIndex([&](Ref<SKILLST> q) -> Bool { return Bool(q->k == mod); });
   Num pickd = ((named >= 0.) ? named : this->pickSkill(p, rel, (tr(o) ? d : 9.), Bool(mod == s_f)));
   Num front0 = (tr(o) ? cos_(angd(atan2_(o->x - p->x, o->z - p->z), p->rot)) : 0.);
@@ -184,17 +194,17 @@ void Match::skill(Ref<Ent> p, Num x, Num z, Str mod) {
   if (rand_() < fail) {
     this->free();
     ({
-      auto _26 = b;
-      _26->kind = s_loose;
-      _26->passBy = und<Ref<Ent>>();
-      _26->flags = und<SetK<Num>>();
-      _26->vx = p->vx * .7 + rnd(-2., 2.);
-      _26->vz = p->vz * .7 + rnd(-2., 2.);
-      _26->vy = 0.;
-      _26->last = p;
-      _26->lastTeam = p->team;
-      _26->target = und<Ref<Ent>>();
-      _26;
+      auto _27 = b;
+      _27->kind = s_loose;
+      _27->passBy = und<Ref<Ent>>();
+      _27->flags = und<SetK<Num>>();
+      _27->vx = p->vx * .7 + rnd(-2., 2.);
+      _27->vz = p->vz * .7 + rnd(-2., 2.);
+      _27->vy = 0.;
+      _27->last = p;
+      _27->lastTeam = p->team;
+      _27->target = und<Ref<Ent>>();
+      _27;
     });
     b->kick++;
     p->cd = .35;
@@ -203,12 +213,12 @@ void Match::skill(Ref<Ent> p, Num x, Num z, Str mod) {
     this->pathAge = 0.;
     this->tick = 0.;
     this->on(s_skill, ({
-               auto _o28 = mk<Ev>();
-               _o28->p = p;
-               _o28->k = K->k;
-               _o28->win = Bool(false);
-               _o28->fail = Bool(true);
-               _o28;
+               auto _o29 = mk<Ev>();
+               _o29->p = p;
+               _o29->k = K->k;
+               _o29->win = Bool(false);
+               _o29->fail = Bool(true);
+               _o29;
              }));
     return;
   }
@@ -216,21 +226,21 @@ void Match::skill(Ref<Ent> p, Num x, Num z, Str mod) {
     Num v = ((mv == 12.) ? max_(3.4, p->sp * .9) : max_(5.2, p->sp + .8));
     this->free();
     ({
-      auto _29 = b;
-      _29->kind = s_loose;
-      _29->passBy = und<Ref<Ent>>();
-      _29->flags = und<SetK<Num>>();
-      _29->vx = S * v;
-      _29->vz = C * v;
-      _29->vy = ((mv == 12.) ? 6.3 : 6.1);
-      _29->y = .3;
-      _29->wx = 0.;
-      _29->wy = 0.;
-      _29->wz = 0.;
-      _29->last = p;
-      _29->lastTeam = p->team;
-      _29->target = p;
-      _29;
+      auto _30 = b;
+      _30->kind = s_loose;
+      _30->passBy = und<Ref<Ent>>();
+      _30->flags = und<SetK<Num>>();
+      _30->vx = S * v;
+      _30->vz = C * v;
+      _30->vy = ((mv == 12.) ? 6.3 : 6.1);
+      _30->y = .3;
+      _30->wx = 0.;
+      _30->wy = 0.;
+      _30->wz = 0.;
+      _30->last = p;
+      _30->lastTeam = p->team;
+      _30->target = p;
+      _30;
     });
     b->kick++;
     b->touchBy = p;
@@ -261,29 +271,29 @@ void Match::skill(Ref<Ent> p, Num x, Num z, Str mod) {
     Num v = max_(6.4, p->sp + 2.6);
     if (!tr(win)) {
       this->on(s_skill, ({
-                 auto _o31 = mk<Ev>();
-                 _o31->p = p;
-                 _o31->k = K->k;
-                 _o31->win = win;
-                 _o31;
+                 auto _o32 = mk<Ev>();
+                 _o32->p = p;
+                 _o32->k = K->k;
+                 _o32->win = win;
+                 _o32;
                }));
       this->steal(o, p, .6);
       return;
     }
     this->free();
     ({
-      auto _32 = b;
-      _32->kind = s_loose;
-      _32->passBy = und<Ref<Ent>>();
-      _32->flags = und<SetK<Num>>();
-      _32->vx = sin_(a) * v;
-      _32->vz = cos_(a) * v;
-      _32->vy = 0.;
-      _32->last = p;
-      _32->lastTeam = p->team;
-      _32->target = p;
-      if (auto _m = spinOf(sin_(a), cos_(a), v / BR, 0.)) _32->merge(*_m);
-      _32;
+      auto _33 = b;
+      _33->kind = s_loose;
+      _33->passBy = und<Ref<Ent>>();
+      _33->flags = und<SetK<Num>>();
+      _33->vx = sin_(a) * v;
+      _33->vz = cos_(a) * v;
+      _33->vy = 0.;
+      _33->last = p;
+      _33->lastTeam = p->team;
+      _33->target = p;
+      if (auto _m = spinOf(sin_(a), cos_(a), v / BR, 0.)) _33->merge(*_m);
+      _33;
     });
     b->kick++;
     b->touchBy = p;
@@ -297,20 +307,20 @@ void Match::skill(Ref<Ent> p, Num x, Num z, Str mod) {
   if ((((((((!tr(win) && tr(o)) && (d < 2.8)) && (mv != 6.)) && (mv != 9.)) && (mv != 12.)) && !tr(this->hum(p->team))) && (p->combo < COMBO->max)) &&
       (rand_() < (p->dri - .74) * 1.6)) {
     p->nextSkill = ({
-      auto _o33 = mk<NextSkill>();
-      _o33->x = sin_(p->rot - p->side * .8);
-      _o33->z = cos_(p->rot - p->side * .8);
-      _o33->mod = sE;
-      _o33;
+      auto _o34 = mk<NextSkill>();
+      _o34->x = sin_(p->rot - p->side * .8);
+      _o34->z = cos_(p->rot - p->side * .8);
+      _o34->mod = sE;
+      _o34;
     });
   }
   this->on(s_skill, ({
-             auto _o35 = mk<Ev>();
-             _o35->p = p;
-             _o35->k = K->k;
-             _o35->win = win;
-             _o35->n = p->combo;
-             _o35;
+             auto _o36 = mk<Ev>();
+             _o36->p = p;
+             _o36->k = K->k;
+             _o36->win = win;
+             _o36->n = p->combo;
+             _o36;
            }));
 }
 void init_DribblingAI() {

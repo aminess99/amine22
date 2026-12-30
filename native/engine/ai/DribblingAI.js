@@ -11,7 +11,8 @@ extend(class {
   /* الجسم بين الخصم والكرة، بخطوات صغيرة */
   /* من يترك العصا يحمي الكرة: خطوة أو خطوتان بعيداً عن خصمه ثم يثبت في مكانه، ولا يتراجع إلى مرماه. وكلما طالت الوقفة ضعفت الحماية */
   shield(p, o, d) {
-    const a = Math.atan2(p.x - o.x, p.z - o.z); let k = 1, turn = true;
+    let a = Math.atan2(p.x - o.x, p.z - o.z), k = 1, turn = true;
+    /* قرب مرماه لا يدير وجهه إلى الشبكة ولا يتراجع إليها: ينحرف بمحاذاة خط المرمى بعيداً عن الخصم */ { const g = this.dir[p.team]; if (p.x * g < -PL + 16 && Math.abs(p.z) < 20 && Math.sin(a) * g < .15) { const e = Math.abs(p.z) > 2.5 ? Math.sign(p.z) : Math.sign(p.z - o.z) || 1; a = Math.atan2(g * .25, e); } }
     if (this.hum(p.team)) { if (this.t - (p.shAt || 0) > .5 || this.t < (p.shAt || 0)) p.sh0 = this.t; p.shAt = this.t; const w = this.t - (p.sh0 || 0); k = clamp(1.3 - w * 1.6, 0, 1); if (w > 1.6) { p.shield = 0; turn = w < 2; } } if (turn) { p.face = p.rot + clamp(angd(a, p.rot), -2.4, 2.4); p.faceT = .12; }
     if (d < 1.9 && k > 0) this.setv(p, Math.sin(a), Math.cos(a), (1.5 + p.str * .8) * k); else p.ws = 0;
   }

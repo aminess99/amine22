@@ -1782,15 +1782,15 @@ struct LoadBody : Obj {
 };
 struct MmWish : Obj {
   Num mf = NaN_, mm = NaN_, mt = NaN_, mc = NaN_, t = NaN_, ph = NaN_, sp = NaN_, vx = NaN_, vz = NaN_, ax = NaN_, az = NaN_, yaw = NaN_, y = NaN_,
-      fy = NaN_, look = NaN_, ex = NaN_, exo = NaN_, exv = NaN_, dr = NaN_, ask = NaN_, w = NaN_, yr = NaN_, mir = NaN_, x = NaN_, z = NaN_,
-      gx = NaN_, gy2 = NaN_, gz = NaN_, gh = NaN_, gm = NaN_, gq = NaN_, gc = NaN_, gX = NaN_, gY = NaN_, gZ = NaN_, rc = NaN_, dt = NaN_, pL = NaN_,
-      pR = NaN_, kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, rt = NaN_, rf = NaN_, rx = NaN_, rz = NaN_, ry = NaN_, vl = NaN_, vf = NaN_,
-      want = NaN_, cold = NaN_, me = NaN_, va = NaN_, vc = NaN_, back = NaN_, bk = NaN_, bu = NaN_, jk = NaN_, rd = NaN_, sd = NaN_, ln = NaN_,
-      pul = NaN_, shd = NaN_, gs = NaN_, lm = NaN_, gw = NaN_, glo = NaN_, gup = NaN_, gsd = NaN_, at = NaN_, gd = NaN_, yo = NaN_, yk = NaN_,
-      yl = NaN_, tw = NaN_;
-  Arr<Num> tf, tv, tl, off, src, sv, ov, cl;
+      fy = NaN_, look = NaN_, lq = NaN_, ex = NaN_, exo = NaN_, exv = NaN_, dr = NaN_, ask = NaN_, w = NaN_, yr = NaN_, mir = NaN_, x = NaN_,
+      z = NaN_, gx = NaN_, gy2 = NaN_, gz = NaN_, gh = NaN_, gm = NaN_, gq = NaN_, gc = NaN_, gX = NaN_, gY = NaN_, gZ = NaN_, rc = NaN_, dt = NaN_,
+      pL = NaN_, pR = NaN_, kl = NaN_, ks = NaN_, kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, rt = NaN_, rf = NaN_, rx = NaN_, rz = NaN_,
+      ry = NaN_, vl = NaN_, vf = NaN_, want = NaN_, cold = NaN_, me = NaN_, va = NaN_, vc = NaN_, back = NaN_, bk = NaN_, bu = NaN_, jk = NaN_,
+      rd = NaN_, sd = NaN_, ln = NaN_, pul = NaN_, shd = NaN_, gs = NaN_, lm = NaN_, gw = NaN_, glo = NaN_, gup = NaN_, gsd = NaN_, al = NaN_,
+      at = NaN_, k0t = NaN_, k0 = NaN_, kd = NaN_, gd = NaN_, yo = NaN_, yk = NaN_, yl = NaN_, tw = NaN_;
+  Arr<Num> tf, tv, tl, off, src, sv, ov, ld, cl;
   Arr<Ref<Lk>> lk;
-  Str key, rh, vb, vn, k2;
+  Str key, rh, kn, vb, vn, k2, k0k;
   Arr<float> fc;
   Bool g2, gT;
 };

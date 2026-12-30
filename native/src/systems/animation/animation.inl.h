@@ -53,6 +53,10 @@ inline Ref<LoadBody> loadBody(Str js, Str mvj, Arr<int16_t> mv, Str moj, Arr<int
   if (tr(D->ok)) { h->motion = D; }
   return h;
 }
+inline Num s01(Num v) {
+  v = max_(0., min_(1., v));
+  return v * v * (3. - 2. * v);
+}
 inline Str vary(Str name, Num i, Ref<MmWish2> s, Ref<MmWish> S, Bool own) {
   if (!tr(VARY[name])) {
     S->vb = sE;

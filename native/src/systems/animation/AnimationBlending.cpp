@@ -256,6 +256,8 @@ void Animator::ctor(Ref<LoadBody> h) {
       _o24->src = arrN<Num>(ND, 0);
       _o24->sv = arrN<Num>(ND, 0);
       _o24->ov = arrN<Num>(ND, 0);
+      _o24->ld = arrN<Num>(ND, 0);
+      _o24->lq = 0.;
       _o24->fc = arrN<float>(8., 0);
       _o24->cl = arrN<Num>(6., 0);
       _o24->ex = 0.;
@@ -1055,11 +1057,16 @@ void Animator::meet(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scal
   Num dz = b->z - s->z;
   Num d = hypot_(dx, dz);
   if (((s->an == 1.) && tr(name)) && !isU(s->i)) {
+    if ((S->kn != name) || (s->at < ({ Num _57 = S->kl; tr(_57) ? _57 : 0.; }) - .02)) {
+      S->ks = s->at - .02;
+    }
+    S->kn = name;
+    S->kl = s->at;
     Num e = s->at - HIT[(Num)i32(s->mv)];
     if ((e < -.001) || tr(own)) { S->kr = max_(0., e); }
     e = (tr(own) ? min_(0., e) : e - ({
-                                   Num _57 = S->kr;
-                                   tr(_57) ? _57 : 0.;
+                                   Num _58 = S->kr;
+                                   tr(_58) ? _58 : 0.;
                                  }));
     if ((e < -.001) || tr(own)) {
       if ((d < 1.5) && (b->y < ((s->mv == 6.) ? 1.45 : 1.2))) {
@@ -1071,9 +1078,13 @@ void Animator::meet(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scal
         S->kt = 0.;
       }
     }
-    if ((tr(S->kt) && (e > -.14)) && (e < .12)) {
-      Num q = ((e < -.02) ? 1. + (e + .02) / .12 : ((e < .045) ? 1. : 1. - (e - .045) / .075));
-      q *= q * (3. - 2. * q);
+    if ((tr(S->kt) && (e > -.14)) && (e < .12)) { /* تتجه إلى الكرة بعد أن تبلغ أقصى رجوعها، ولا تبدأ فجأة */
+      Num q = ((e < -.02) ? 1. + (e + .02) / .085 : ((e < .045) ? 1. : 1. - (e - .045) / .075));
+      q = s01(q) * s01((s->at - ({
+                          Num _59 = S->ks;
+                          tr(_59) ? _59 : 0.;
+                        })) /
+                       .05);
       Str h = ((s->side < 0.) ? s_L : s_R);
       Num g = (((s->mv == 3.) || (s->mv == 13.)) ? -.13 : .16);
       S->rh = ((q > .2) ? h : sE);
@@ -1082,7 +1093,8 @@ void Animator::meet(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scal
     }
     return;
   }
-  S->kt = 0.; /* الاستلام: أين ستكون الكرة عند أقرب نقطة مني خلال ربع ثانية؟ */
+  S->kt = 0.;
+  S->kn = sE; /* الاستلام: أين ستكون الكرة عند أقرب نقطة مني خلال ربع ثانية؟ */
   Num q = 0.;
   Num X = dx;
   Num Z = dz;
@@ -1113,21 +1125,21 @@ void Animator::meet(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scal
     q = 1.;
   }
   S->rt = (tr(own) ? ({
-                       Num _58 = S->rt;
-                       tr(_58) ? _58 : 0.;
+                       Num _60 = S->rt;
+                       tr(_60) ? _60 : 0.;
                      }) + dt
                    : 0.);
   S->rc = ({
-            Num _59 = S->rc;
-            tr(_59) ? _59 : 0.;
+            Num _61 = S->rc;
+            tr(_61) ? _61 : 0.;
           }) +
           (q - ({
-             Num _60 = S->rc;
-             tr(_60) ? _60 : 0.;
+             Num _62 = S->rc;
+             tr(_62) ? _62 : 0.;
            })) *
               k(((q > ({
-                    Num _61 = S->rc;
-                    tr(_61) ? _61 : 0.;
+                    Num _63 = S->rc;
+                    tr(_63) ? _63 : 0.;
                   }))
                      ? 26.
                      : 9.));
@@ -1143,14 +1155,14 @@ void Animator::meet(Ref<MmWish> S, Ref<MmWish2> s, Arr<Num> o, Num yaw, Num scal
   if (!tr(S->rf)) {
     Num l = cos_(yaw) * X - sin_(yaw) * Z;
     S->rf = ((fabs(l) > .12) ? ((l > 0.) ? -1. : 1.) : ({
-      Num _62 = s->foot;
-      tr(_62) ? _62 : 1.;
+      Num _64 = s->foot;
+      tr(_64) ? _64 : 1.;
     }));
   }
   Str h = ((S->rf < 0.) ? s_L : s_R);
   Num l = ({
-    Num _63 = hypot_(S->rx, S->rz);
-    tr(_63) ? _63 : 1.;
+    Num _65 = hypot_(S->rx, S->rz);
+    tr(_65) ? _65 : 1.;
   });
   Num g = .15;
   S->rh = ((S->rc > .25) ? h : sE);
@@ -1205,11 +1217,11 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
   Num back = (S->back = (tr(jump) ? (vf < -.3) : (tr(S->back) ? ((vf < -.12 * fabs(vl) - .05) ? (sp > .2) : 0.) : (vf < -.62 * fabs(vl) - .3))));
   S->bk = (tr(jump) ? back
                     : ({
-                        Num _64 = S->bk;
-                        tr(_64) ? _64 : 0.;
+                        Num _66 = S->bk;
+                        tr(_66) ? _66 : 0.;
                       }) + (back - ({
-                              Num _65 = S->bk;
-                              tr(_65) ? _65 : 0.;
+                              Num _67 = S->bk;
+                              tr(_67) ? _67 : 0.;
                             })) *
                                k(7.));
   S->vf = vf;
@@ -1238,8 +1250,8 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
   Num mv = (Num)i32(s->mv);
   Arr<Str> cn = CLIPN[an];
   Str name = (tr(cn) ? ({
-    Str _66 = cn[mv];
-    tr(_66) ? _66 : cn[0];
+    Str _68 = cn[mv];
+    tr(_68) ? _68 : cn[0];
   })
                      : sE);
   Num extra = 0.;
@@ -1258,11 +1270,11 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
   Bool rec = Bool((tr(use) && !tr(name)) && (S->mf >= 0.));
   Num bu = (S->bu = (((tr(jump) || tr(back)) || tr(name)) ? 0.
                                                           : ({
-                                                              Num _67 = S->bu;
-                                                              tr(_67) ? _67 : 0.;
+                                                              Num _69 = S->bu;
+                                                              tr(_69) ? _69 : 0.;
                                                             }) + (max_(0., min_(1., (af - 1.4) / 3.)) - ({
-                                                                    Num _68 = S->bu;
-                                                                    tr(_68) ? _68 : 0.;
+                                                                    Num _70 = S->bu;
+                                                                    tr(_70) ? _70 : 0.;
                                                                   })) *
                                                                      k(7.)));
   Num stepIn = min_(1.1, fabs(S->yr) * .3) * max_(0., min_(1., 1.6 - sp * 1.25));
@@ -1276,12 +1288,12 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
   }
   Num jk = ((tr(s->look) && (sp < 5.)) ? 1. : 0.);
   S->jk = ({
-            Num _69 = S->jk;
-            tr(_69) ? _69 : 0.;
+            Num _71 = S->jk;
+            tr(_71) ? _71 : 0.;
           }) +
           (jk - ({
-             Num _70 = S->jk;
-             tr(_70) ? _70 : 0.;
+             Num _72 = S->jk;
+             tr(_72) ? _72 : 0.;
            })) *
               k(6.);
   Ref<CapAct2> idle = this->act[(((i == 0.) || (i == 11.)) ? s_gk : s_idle)];
@@ -1297,11 +1309,11 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
                   : 0.);
     S->rd = (tr(jump) ? rd
                       : ({
-                          Num _71 = S->rd;
-                          tr(_71) ? _71 : 0.;
+                          Num _73 = S->rd;
+                          tr(_73) ? _73 : 0.;
                         }) + (rd - ({
-                                Num _72 = S->rd;
-                                tr(_72) ? _72 : 0.;
+                                Num _74 = S->rd;
+                                tr(_74) ? _74 : 0.;
                               })) *
                                  k(2.2));
     for (Num d = 0.; d < ND; d++) { o.w(d) += (this->b[d] - o[d]) * q; }
@@ -1326,9 +1338,9 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     auto add = [&](Arr<Num> l, Num q) -> void {
       if (q > .004) {
         {
-          auto _73 = LAYD;
-          for (size_t _74 = 0; _74 < _73.n(); _74++) {
-            Num d = _73.v()[_74];
+          auto _75 = LAYD;
+          for (size_t _76 = 0; _76 < _75.n(); _76++) {
+            Num d = _75.v()[_76];
             o.w(d) += l[d] * q;
           }
         }
@@ -1364,9 +1376,9 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
   o.w(14.) += 16. * j + 14. * br;
   if (tr(Y) && (j > .01)) {
     {
-      auto _75 = GRDD;
-      for (size_t _76 = 0; _76 < _75.n(); _76++) {
-        Num d = _75.v()[_76];
+      auto _77 = GRDD;
+      for (size_t _78 = 0; _78 < _77.n(); _78++) {
+        Num d = _77.v()[_78];
         o.w(d) += Y->guard[d] * .5 * j;
       }
     }
@@ -1378,9 +1390,9 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     Num t = (tr(Y) ? 0. : ((u < .24) ? sin_(u / .24 * M_PI) : 0.));
     if (tr(Y) && tr(Y->drib)) {
       {
-        auto _77 = LAYD;
-        for (size_t _78 = 0; _78 < _77.n(); _78++) {
-          Num d = _77.v()[_78];
+        auto _79 = LAYD;
+        for (size_t _80 = 0; _80 < _79.n(); _80++) {
+          Num d = _79.v()[_80];
           o.w(d) += Y->drib[d] * q * .8;
         }
       }
@@ -1398,12 +1410,12 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     if (!tr(Y)) { o.w(27.) += 5. * q; }
   } /* جري سريع بالكرة: الجذع يرتفع والرأس يصعد ثم ينزل إلى الكرة، والذراعان أوسع وأقوى، والقدم التي تدفع تلتف إلى الداخل */
   S->sd = ({
-            Num _79 = S->sd;
-            tr(_79) ? _79 : 0.;
+            Num _81 = S->sd;
+            tr(_81) ? _81 : 0.;
           }) +
           ((((tr(own) && !tr(name)) && !tr(back)) ? u01((sp - 5.4) / 1.6) : 0.) - ({
-             Num _80 = S->sd;
-             tr(_80) ? _80 : 0.;
+             Num _82 = S->sd;
+             tr(_82) ? _82 : 0.;
            })) *
               k(6.);
   if (S->sd > .01) {
@@ -1427,16 +1439,16 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     }
   } /* كتف بكتف: الجذع يميل نحو الخصم والذراع القريبة مرفوعة تزاحمه */
   S->ln = ({
-            Num _81 = S->ln;
-            tr(_81) ? _81 : 0.;
+            Num _83 = S->ln;
+            tr(_83) ? _83 : 0.;
           }) +
           ((tr(name) ? 0. : ({
-             Num _82 = s->lean;
-             tr(_82) ? _82 : 0.;
+             Num _84 = s->lean;
+             tr(_84) ? _84 : 0.;
            })) -
            ({
-             Num _83 = S->ln;
-             tr(_83) ? _83 : 0.;
+             Num _85 = S->ln;
+             tr(_85) ? _85 : 0.;
            })) *
               k(9.);
   if (fabs(S->ln) > .02) {
@@ -1447,61 +1459,61 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     o.w(8.) += g * 7. * q;
     o.w(6.) += 5. * q;
     {
-      auto _84 = (tr(fmod(i, 2.)) ? Arr<Tup<Str, Num>>({({
-                                                          auto _86 = mk<TupO<Str, Num>>();
-                                                          _86->_0 = cat(s_aB, h);
-                                                          _86->_1 = 66.;
-                                                          _86;
-                                                        }),
-                                                        ({
-                                                          auto _87 = mk<TupO<Str, Num>>();
-                                                          _87->_0 = cat(s_aF, h);
-                                                          _87->_1 = 34.;
-                                                          _87;
-                                                        }),
-                                                        ({
+      auto _86 = (tr(fmod(i, 2.)) ? Arr<Tup<Str, Num>>({({
                                                           auto _88 = mk<TupO<Str, Num>>();
-                                                          _88->_0 = cat(s_e, h);
-                                                          _88->_1 = 16.;
+                                                          _88->_0 = cat(s_aB, h);
+                                                          _88->_1 = 66.;
                                                           _88;
-                                                        })})
-                                  : Arr<Tup<Str, Num>>({({
+                                                        }),
+                                                        ({
                                                           auto _89 = mk<TupO<Str, Num>>();
-                                                          _89->_0 = cat(s_aB, h);
-                                                          _89->_1 = 48.;
+                                                          _89->_0 = cat(s_aF, h);
+                                                          _89->_1 = 34.;
                                                           _89;
                                                         }),
                                                         ({
                                                           auto _90 = mk<TupO<Str, Num>>();
-                                                          _90->_0 = cat(s_aF, h);
-                                                          _90->_1 = 14.;
+                                                          _90->_0 = cat(s_e, h);
+                                                          _90->_1 = 16.;
                                                           _90;
+                                                        })})
+                                  : Arr<Tup<Str, Num>>({({
+                                                          auto _91 = mk<TupO<Str, Num>>();
+                                                          _91->_0 = cat(s_aB, h);
+                                                          _91->_1 = 48.;
+                                                          _91;
                                                         }),
                                                         ({
-                                                          auto _91 = mk<TupO<Str, Num>>();
-                                                          _91->_0 = cat(s_e, h);
-                                                          _91->_1 = 72.;
-                                                          _91;
+                                                          auto _92 = mk<TupO<Str, Num>>();
+                                                          _92->_0 = cat(s_aF, h);
+                                                          _92->_1 = 14.;
+                                                          _92;
+                                                        }),
+                                                        ({
+                                                          auto _93 = mk<TupO<Str, Num>>();
+                                                          _93->_0 = cat(s_e, h);
+                                                          _93->_1 = 72.;
+                                                          _93;
                                                         })}));
-      for (size_t _85 = 0; _85 < _84.n(); _85++) {
-        auto _92 = _84.v()[_85];
-        Str d = _92->_0;
-        Num v = _92->_1;
+      for (size_t _87 = 0; _87 < _86.n(); _87++) {
+        auto _94 = _86.v()[_87];
+        Str d = _94->_0;
+        Num v = _94->_1;
         o.w(DI[d]) += (v - o[DI[d]]) * q * .8;
       }
     }
   } /* نصفهم بالساعد ونصفهم يدفع بيده */ /* يحمي الكرة بظهره: وقفة أوسع وأخفض، وذراعه تتحسس الخصم خلفه */
   S->pul = ({
-             Num _93 = S->pul;
-             tr(_93) ? _93 : 0.;
+             Num _95 = S->pul;
+             tr(_95) ? _95 : 0.;
            }) +
            (((tr(name) || tr(own)) ? 0. : ({
-              Num _94 = s->gd;
-              tr(_94) ? _94 : 0.;
+              Num _96 = s->gd;
+              tr(_96) ? _96 : 0.;
             })) -
             ({
-              Num _95 = S->pul;
-              tr(_95) ? _95 : 0.;
+              Num _97 = S->pul;
+              tr(_97) ? _97 : 0.;
             })) *
                k(13.);
   if (fabs(S->pul) > .02) { /* يشد قميص من أمامه: ذراعه ممدودة وجذعه إلى الخلف */
@@ -1511,49 +1523,49 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     o.w(6.) -= 6. * q;
     o.w(7.) += ((h == s_L) ? -16. : 16.) * q;
     {
-      auto _96 = Arr<Tup<Str, Num>>({({
-                                       auto _98 = mk<TupO<Str, Num>>();
-                                       _98->_0 = cat(s_aF, h);
-                                       _98->_1 = 78.;
-                                       _98;
-                                     }),
-                                     ({
-                                       auto _99 = mk<TupO<Str, Num>>();
-                                       _99->_0 = cat(s_aB, h);
-                                       _99->_1 = 12.;
-                                       _99;
-                                     }),
-                                     ({
+      auto _98 = Arr<Tup<Str, Num>>({({
                                        auto _100 = mk<TupO<Str, Num>>();
-                                       _100->_0 = cat(s_aT, h);
-                                       _100->_1 = 0.;
+                                       _100->_0 = cat(s_aF, h);
+                                       _100->_1 = 78.;
                                        _100;
                                      }),
                                      ({
                                        auto _101 = mk<TupO<Str, Num>>();
-                                       _101->_0 = cat(s_e, h);
-                                       _101->_1 = 14.;
+                                       _101->_0 = cat(s_aB, h);
+                                       _101->_1 = 12.;
                                        _101;
+                                     }),
+                                     ({
+                                       auto _102 = mk<TupO<Str, Num>>();
+                                       _102->_0 = cat(s_aT, h);
+                                       _102->_1 = 0.;
+                                       _102;
+                                     }),
+                                     ({
+                                       auto _103 = mk<TupO<Str, Num>>();
+                                       _103->_0 = cat(s_e, h);
+                                       _103->_1 = 14.;
+                                       _103;
                                      })});
-      for (size_t _97 = 0; _97 < _96.n(); _97++) {
-        auto _102 = _96.v()[_97];
-        Str d = _102->_0;
-        Num v = _102->_1;
+      for (size_t _99 = 0; _99 < _98.n(); _99++) {
+        auto _104 = _98.v()[_99];
+        Str d = _104->_0;
+        Num v = _104->_1;
         o.w(DI[d]) += (v - o[DI[d]]) * q;
       }
     }
   }
   S->shd = ({
-             Num _103 = S->shd;
-             tr(_103) ? _103 : 0.;
+             Num _105 = S->shd;
+             tr(_105) ? _105 : 0.;
            }) +
            (((tr(name) || !tr(own)) ? 0. : ({
-              Num _104 = s->gd;
-              tr(_104) ? _104 : 0.;
+              Num _106 = s->gd;
+              tr(_106) ? _106 : 0.;
             })) -
             ({
-              Num _105 = S->shd;
-              tr(_105) ? _105 : 0.;
+              Num _107 = S->shd;
+              tr(_107) ? _107 : 0.;
             })) *
                k(8.);
   if (fabs(S->shd) > .02) {
@@ -1564,102 +1576,114 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     o.w(6.) += 12. * q;
     o.w(7.) += ((S->shd > 0.) ? 12. : -12.) * q;
     {
-      auto _106 = Arr<Str>({s_L, s_R});
-      for (size_t _107 = 0; _107 < _106.n(); _107++) {
-        Str e = _106.v()[_107];
+      auto _108 = Arr<Str>({s_L, s_R});
+      for (size_t _109 = 0; _109 < _108.n(); _109++) {
+        Str e = _108.v()[_109];
         o.w(DI[cat(s_k, e)]) += 16. * q;
         o.w(DI[cat(s_f, e)]) += 12. * q;
         o.w(DI[cat(s_b, e)]) += 7. * q;
       }
     }
     {
-      auto _108 = Arr<Tup<Str, Num>>({({
-                                        auto _110 = mk<TupO<Str, Num>>();
-                                        _110->_0 = cat(s_aB, h);
-                                        _110->_1 = 80.;
-                                        _110;
-                                      }),
-                                      ({
-                                        auto _111 = mk<TupO<Str, Num>>();
-                                        _111->_0 = cat(s_aF, h);
-                                        _111->_1 = -46.;
-                                        _111;
-                                      }),
-                                      ({
+      auto _110 = Arr<Tup<Str, Num>>({({
                                         auto _112 = mk<TupO<Str, Num>>();
-                                        _112->_0 = cat(s_e, h);
-                                        _112->_1 = 22.;
+                                        _112->_0 = cat(s_aB, h);
+                                        _112->_1 = 80.;
                                         _112;
                                       }),
                                       ({
                                         auto _113 = mk<TupO<Str, Num>>();
-                                        _113->_0 = cat(s_aB, f);
-                                        _113->_1 = 46.;
+                                        _113->_0 = cat(s_aF, h);
+                                        _113->_1 = -46.;
                                         _113;
                                       }),
                                       ({
                                         auto _114 = mk<TupO<Str, Num>>();
-                                        _114->_0 = cat(s_aF, f);
-                                        _114->_1 = 12.;
+                                        _114->_0 = cat(s_e, h);
+                                        _114->_1 = 22.;
                                         _114;
                                       }),
                                       ({
                                         auto _115 = mk<TupO<Str, Num>>();
-                                        _115->_0 = cat(s_e, f);
-                                        _115->_1 = 60.;
+                                        _115->_0 = cat(s_aB, f);
+                                        _115->_1 = 46.;
                                         _115;
+                                      }),
+                                      ({
+                                        auto _116 = mk<TupO<Str, Num>>();
+                                        _116->_0 = cat(s_aF, f);
+                                        _116->_1 = 12.;
+                                        _116;
+                                      }),
+                                      ({
+                                        auto _117 = mk<TupO<Str, Num>>();
+                                        _117->_0 = cat(s_e, f);
+                                        _117->_1 = 60.;
+                                        _117;
                                       })});
-      for (size_t _109 = 0; _109 < _108.n(); _109++) {
-        auto _116 = _108.v()[_109];
-        Str d = _116->_0;
-        Num v = _116->_1;
+      for (size_t _111 = 0; _111 < _110.n(); _111++) {
+        auto _118 = _110.v()[_111];
+        Str d = _118->_0;
+        Num v = _118->_1;
         o.w(DI[d]) += (v - o[DI[d]]) * q;
       }
     }
   } /* الحارس قبل التسديدة: يتجمع على قدميه ويفتح ذراعيه */
   if (s->i == 0.) {
+    Num inc = 0.;
+    {
+      Ref<Ent> b = this->ball;
+      if ((tr(b) && !tr(b->owner)) && !tr(name)) {
+        Num sn = sin_(S->yaw);
+        Num cs = cos_(S->yaw);
+        Num v = b->vx * sn + b->vz * cs;
+        Num d = (b->x - s->x) * sn + (b->z - s->z) * cs;
+        if (((v < -9.) && (d > 0.)) && (d < -v * .9)) { inc = 1.; }
+      }
+    }
     S->gs = ({
-              Num _117 = S->gs;
-              tr(_117) ? _117 : 0.;
+              Num _119 = S->gs;
+              tr(_119) ? _119 : 0.;
             }) +
-            ((((s->call > 0.) && !tr(name)) ? 1. : 0.) - ({
-               Num _118 = S->gs;
-               tr(_118) ? _118 : 0.;
+            (((((s->call > 0.) && !tr(name)) || tr(inc)) ? 1. : 0.) - ({
+               Num _120 = S->gs;
+               tr(_120) ? _120 : 0.;
              })) *
                 k(16.);
     if (S->gs > .01) {
       Num q = S->gs;
-      o.w(0.) += 6. * q;
+      o.w(0.) += 9. * q;
       {
-        auto _119 = Arr<Str>({s_L, s_R});
-        for (size_t _120 = 0; _120 < _119.n(); _120++) {
-          Str e = _119.v()[_120];
-          o.w(DI[cat(s_k, e)]) += 20. * q;
-          o.w(DI[cat(s_f, e)]) += 14. * q;
+        auto _121 = Arr<Str>({s_L, s_R});
+        for (size_t _122 = 0; _122 < _121.n(); _122++) {
+          Str e = _121.v()[_122];
+          o.w(DI[cat(s_k, e)]) += 36. * q;
+          o.w(DI[cat(s_f, e)]) += 25. * q;
+          o.w(DI[cat(s_n, e)]) += 8. * q;
           o.w(DI[cat(s_b, e)]) += 6. * q;
           {
-            auto _121 = Arr<Tup<Str, Num>>({({
-                                              auto _123 = mk<TupO<Str, Num>>();
-                                              _123->_0 = cat(s_aB, e);
-                                              _123->_1 = 46.;
-                                              _123;
-                                            }),
-                                            ({
-                                              auto _124 = mk<TupO<Str, Num>>();
-                                              _124->_0 = cat(s_aF, e);
-                                              _124->_1 = 26.;
-                                              _124;
-                                            }),
-                                            ({
+            auto _123 = Arr<Tup<Str, Num>>({({
                                               auto _125 = mk<TupO<Str, Num>>();
-                                              _125->_0 = cat(s_e, e);
-                                              _125->_1 = 42.;
+                                              _125->_0 = cat(s_aB, e);
+                                              _125->_1 = 46.;
                                               _125;
+                                            }),
+                                            ({
+                                              auto _126 = mk<TupO<Str, Num>>();
+                                              _126->_0 = cat(s_aF, e);
+                                              _126->_1 = 26.;
+                                              _126;
+                                            }),
+                                            ({
+                                              auto _127 = mk<TupO<Str, Num>>();
+                                              _127->_0 = cat(s_e, e);
+                                              _127->_1 = 42.;
+                                              _127;
                                             })});
-            for (size_t _122 = 0; _122 < _121.n(); _122++) {
-              auto _126 = _121.v()[_122];
-              Str d = _126->_0;
-              Num v = _126->_1;
+            for (size_t _124 = 0; _124 < _123.n(); _124++) {
+              auto _128 = _123.v()[_124];
+              Str d = _128->_0;
+              Num v = _128->_1;
               o.w(DI[d]) += (v - o[DI[d]]) * q;
             }
           }
@@ -1668,12 +1692,12 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     }
   } /* العرج: وقفة قصيرة على الساق المصابة والجذع يميل عنها، وفي الوقوف ينحني ويده على فخذه */
   S->lm = ({
-            Num _127 = S->lm;
-            tr(_127) ? _127 : 0.;
+            Num _129 = S->lm;
+            tr(_129) ? _129 : 0.;
           }) +
           (((tr(s->hurt) && !tr(name)) ? ((s->hurt > 1.) ? 1. : .45) : 0.) - ({
-             Num _128 = S->lm;
-             tr(_128) ? _128 : 0.;
+             Num _130 = S->lm;
+             tr(_130) ? _130 : 0.;
            })) *
               k(4.);
   if (S->lm > .01) {
@@ -1700,40 +1724,40 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
       o.w(DI[cat(s_k, h)]) += 12. * r;
       o.w(DI[cat(s_f, h)]) += 8. * r;
       {
-        auto _129 = Arr<Tup<Str, Num>>({({
-                                          auto _131 = mk<TupO<Str, Num>>();
-                                          _131->_0 = cat(s_aF, h);
-                                          _131->_1 = 46.;
-                                          _131;
-                                        }),
-                                        ({
-                                          auto _132 = mk<TupO<Str, Num>>();
-                                          _132->_0 = cat(s_aB, h);
-                                          _132->_1 = 6.;
-                                          _132;
-                                        }),
-                                        ({
+        auto _131 = Arr<Tup<Str, Num>>({({
                                           auto _133 = mk<TupO<Str, Num>>();
-                                          _133->_0 = cat(s_e, h);
-                                          _133->_1 = 22.;
+                                          _133->_0 = cat(s_aF, h);
+                                          _133->_1 = 46.;
                                           _133;
                                         }),
                                         ({
                                           auto _134 = mk<TupO<Str, Num>>();
-                                          _134->_0 = cat(s_aF, (tr(L) ? s_R : s_L));
-                                          _134->_1 = 40.;
+                                          _134->_0 = cat(s_aB, h);
+                                          _134->_1 = 6.;
                                           _134;
                                         }),
                                         ({
                                           auto _135 = mk<TupO<Str, Num>>();
-                                          _135->_0 = cat(s_e, (tr(L) ? s_R : s_L));
-                                          _135->_1 = 26.;
+                                          _135->_0 = cat(s_e, h);
+                                          _135->_1 = 22.;
                                           _135;
+                                        }),
+                                        ({
+                                          auto _136 = mk<TupO<Str, Num>>();
+                                          _136->_0 = cat(s_aF, (tr(L) ? s_R : s_L));
+                                          _136->_1 = 40.;
+                                          _136;
+                                        }),
+                                        ({
+                                          auto _137 = mk<TupO<Str, Num>>();
+                                          _137->_0 = cat(s_e, (tr(L) ? s_R : s_L));
+                                          _137->_1 = 26.;
+                                          _137;
                                         })});
-        for (size_t _130 = 0; _130 < _129.n(); _130++) {
-          auto _136 = _129.v()[_130];
-          Str d = _136->_0;
-          Num v = _136->_1;
+        for (size_t _132 = 0; _132 < _131.n(); _132++) {
+          auto _138 = _131.v()[_132];
+          Str d = _138->_0;
+          Num v = _138->_1;
           o.w(DI[d]) += (v - o[DI[d]]) * r;
         }
       }
@@ -1745,34 +1769,34 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     Str R = (tr(fmod(i, 2.)) ? s_R : s_L);
     Num wv = sin_(time * 9. + i) * 9.;
     {
-      auto _137 = Arr<Tup<Str, Num>>({({
-                                        auto _139 = mk<TupO<Str, Num>>();
-                                        _139->_0 = cat(s_aF, R);
-                                        _139->_1 = 122. + wv;
-                                        _139;
-                                      }),
-                                      ({
-                                        auto _140 = mk<TupO<Str, Num>>();
-                                        _140->_0 = cat(s_aB, R);
-                                        _140->_1 = 26.;
-                                        _140;
-                                      }),
-                                      ({
+      auto _139 = Arr<Tup<Str, Num>>({({
                                         auto _141 = mk<TupO<Str, Num>>();
-                                        _141->_0 = cat(s_e, R);
-                                        _141->_1 = 16.;
+                                        _141->_0 = cat(s_aF, R);
+                                        _141->_1 = 122. + wv;
                                         _141;
                                       }),
                                       ({
                                         auto _142 = mk<TupO<Str, Num>>();
-                                        _142->_0 = cat(s_aT, R);
-                                        _142->_1 = 0.;
+                                        _142->_0 = cat(s_aB, R);
+                                        _142->_1 = 26.;
                                         _142;
+                                      }),
+                                      ({
+                                        auto _143 = mk<TupO<Str, Num>>();
+                                        _143->_0 = cat(s_e, R);
+                                        _143->_1 = 16.;
+                                        _143;
+                                      }),
+                                      ({
+                                        auto _144 = mk<TupO<Str, Num>>();
+                                        _144->_0 = cat(s_aT, R);
+                                        _144->_1 = 0.;
+                                        _144;
                                       })});
-      for (size_t _138 = 0; _138 < _137.n(); _138++) {
-        auto _143 = _137.v()[_138];
-        Str d = _143->_0;
-        Num v = _143->_1;
+      for (size_t _140 = 0; _140 < _139.n(); _140++) {
+        auto _145 = _139.v()[_140];
+        Str d = _145->_0;
+        Num v = _145->_1;
         o.w(DI[d]) += (v - o[DI[d]]) * q;
       }
     }
@@ -1795,8 +1819,8 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     if (tr(mir)) { q = mirrorPose(q); }
     if (name == s_dive) {
       Num y = ({
-        Num _144 = s->dy;
-        tr(_144) ? _144 : 1.;
+        Num _146 = s->dy;
+        tr(_146) ? _146 : 1.;
       });
       q.w(5.) *= max_(.12, min_(1.35, y / 1.15)); /* كرة عالية: الجسم مائل إلى أعلى، ثم يستلقي عند الهبوط */
       Num up = max_(0., min_(1., (y - 1.) / 1.05)) * max_(0., min_(1., (.72 - at) / .24));
@@ -1810,9 +1834,9 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     S->mir = mir;
     if (tr(A->used)) {
       {
-        auto _145 = A->used.arr();
-        for (size_t _146 = 0; _146 < _145.n(); _146++) {
-          Num d = _145.v()[_146];
+        auto _147 = A->used.arr();
+        for (size_t _148 = 0; _148 < _147.n(); _148++) {
+          Num d = _147.v()[_148];
           o.w(d) = q[d];
         }
       }
@@ -1852,8 +1876,8 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
       }
     }
     if (((((S->gw = ({
-                      Num _147 = S->gw;
-                      tr(_147) ? _147 : 0.;
+                      Num _149 = S->gw;
+                      tr(_149) ? _149 : 0.;
                     }) -
                     dt) > 0.) &&
           !tr(lo)) &&
@@ -1865,46 +1889,46 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     }
     Num r = k(30.);
     S->glo = ({
-               Num _148 = S->glo;
-               tr(_148) ? _148 : 0.;
+               Num _150 = S->glo;
+               tr(_150) ? _150 : 0.;
              }) +
              (lo - ({
-                Num _149 = S->glo;
-                tr(_149) ? _149 : 0.;
+                Num _151 = S->glo;
+                tr(_151) ? _151 : 0.;
               })) *
                  (tr(lo) ? r : k(8.));
     S->gup = ({
-               Num _150 = S->gup;
-               tr(_150) ? _150 : 0.;
+               Num _152 = S->gup;
+               tr(_152) ? _152 : 0.;
              }) +
              (up - ({
-                Num _151 = S->gup;
-                tr(_151) ? _151 : 0.;
+                Num _153 = S->gup;
+                tr(_153) ? _153 : 0.;
               })) *
                  (tr(up) ? r : k(8.));
     S->gsd = ({
-               Num _152 = S->gsd;
-               tr(_152) ? _152 : 0.;
+               Num _154 = S->gsd;
+               tr(_154) ? _154 : 0.;
              }) +
              (sd - ({
-                Num _153 = S->gsd;
-                tr(_153) ? _153 : 0.;
+                Num _155 = S->gsd;
+                tr(_155) ? _155 : 0.;
               })) *
                  (tr(sd) ? r : k(8.));
     if (S->glo > .01) {
       {
-        auto _154 = GKLOW.keys();
-        for (size_t _155 = 0; _155 < _154.n(); _155++) {
-          Str d = _154.v()[_155];
+        auto _156 = GKLOW.keys();
+        for (size_t _157 = 0; _157 < _156.n(); _157++) {
+          Str d = _156.v()[_157];
           { o.w(DI[d]) += (GKLOW[d] - o[DI[d]]) * S->glo; }
         }
       }
     }
     if (S->gup > .01) {
       {
-        auto _156 = GKUP.keys();
-        for (size_t _157 = 0; _157 < _156.n(); _157++) {
-          Str d = _156.v()[_157];
+        auto _158 = GKUP.keys();
+        for (size_t _159 = 0; _159 < _158.n(); _159++) {
+          Str d = _158.v()[_159];
           { o.w(DI[d]) += (GKUP[d] - o[DI[d]]) * S->gup; }
         }
       }
@@ -1913,6 +1937,29 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
       o.w(2.) += S->gsd * 14.;
       o.w(8.) += S->gsd * 10.;
       o.w(DI[((S->gsd > 0.) ? s_bL : s_bR)]) += fabs(S->gsd) * 16.;
+    }
+  } /* لا أحد يقف كالتمثال: التنفس ونقل الوزن وحركات صغيرة */
+  {
+    Ref<Ent> bl = this->ball;
+    Bool sd = Bool(((an == 11.) && (mv != 9.)) && (mv != 10.));
+    Num tg = (tr(sd) ? 1.
+                     : ((tr(name) || ((s->i == 0.) && (({
+                                                         Num _160 = S->gs;
+                                                         tr(_160) ? _160 : 0.;
+                                                       }) > .1)))
+                            ? 0.
+                            : w * w * (3. - 2. * w) * (1. - .6 * S->jk)));
+    S->al = (tr(jump) ? tg
+                      : ({
+                          Num _161 = S->al;
+                          tr(_161) ? _161 : 0.;
+                        }) + (tg - ({
+                                Num _162 = S->al;
+                                tr(_162) ? _162 : 0.;
+                              })) *
+                                 k(5.));
+    if (S->al > .02) {
+      alive(o, time, i, S->al, ((((tr(bl) && (i < 22.)) && !tr(sd)) && (hypot_(bl->x - s->x, bl->z - s->z) < 13.)) ? 1. : 0.), (tr(sd) ? 1. : 0.));
     }
   } /* النظر إلى الكرة */
   Bool free = Bool((!tr(name) || (name == s_hold)) || (an == 11.));
@@ -1928,8 +1975,8 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
   if (!tr(name)) {
     Num lim = UPR->base + UPR->acc * u01((af - 1.) / 6.) + UPR->brake * u01((-af - 2.) / 6.) + UPR->jock * S->jk + UPR->ball * S->dr +
               (fabs(S->shd) + S->lm) * 24. + ({
-                                               Num _158 = S->gs;
-                                               tr(_158) ? _158 : 0.;
+                                               Num _163 = S->gs;
+                                               tr(_163) ? _163 : 0.;
                                              }) * 14.;
     Num tot = o[0.] + o[6.];
     Num over = tot - lim;
@@ -1945,15 +1992,22 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     }
   } /* انتقال ناعم: عند تغيّر الحركة نحفظ فرق الوضعية وفرق السرعة معاً، ثم يتلاشيان كنابض مخمّد؛ فلا قفزة ولا انكسار حتى لو تتابعت الحركات */
   Str key = ({
-    Str _159 = name;
-    tr(_159) ? _159 : cat(s_move, S->mc);
+    Str _164 = name;
+    tr(_164) ? _164 : cat(s_move, S->mc);
   });
   Num SP = 700.;
+  Bool snap = Bool(false);
+  if ((!tr(jump) && (key == S->key)) && (key == S->k2)) {
+    Num lim = 34. * max_(1., dt * 60.);
+    for (Num d = 0.; d < ND; d++) {
+      if ((d != 5.) && (fabs(o[d] - S->src[d] - S->sv[d] * dt) > lim)) { snap = Bool(true); }
+    }
+  }
   if (tr(jump)) {
     S->off.fill(0.);
     S->ov.fill(0.);
     S->exo = (S->exv = 0.);
-  } else if ((key != S->key) || (tr(name) && (at < S->at - .05))) {
+  } else if (((key != S->key) || tr(snap)) || (tr(name) && (at < S->at - .05))) {
     for (Num d = 0.; d < ND; d++) {
       S->off.w(d) += S->src[d] + S->sv[d] * dt - o[d];
       S->ov.w(d) = max_(-SP, min_(SP, S->ov[d] + S->sv[d]));
@@ -1964,7 +2018,7 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
   S->at = at;
   if (!tr(jump)) {
     for (Num d = 0.; d < ND; d++) {
-      S->sv.w(d) = ((key == S->k2) ? (o[d] - S->src[d]) / dt : 0.);
+      S->sv.w(d) = (((key == S->k2) && !tr(snap)) ? (o[d] - S->src[d]) / dt : 0.);
       S->src.w(d) = o[d];
     }
   } else {
@@ -1974,8 +2028,8 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
   S->k2 = key;
   S->ex = extra;
   Num y0 = ({
-    Num _160 = FAST[name];
-    tr(_160) ? _160 : (tr(name) ? 17. : 11.);
+    Num _165 = FAST[name];
+    tr(_165) ? _165 : (tr(name) ? 17. : 11.);
   });
   Num dc = (tr(jump) ? 0. : exp_(-y0 * dt));
   for (Num d = 0.; d < ND; d++) {
@@ -1986,6 +2040,55 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     S->ov.w(d) = dc * (S->ov[d] - j * y0 * dt);
     if ((fabs(S->off[d]) < .02) && (fabs(S->ov[d]) < .5)) { S->off.w(d) = (S->ov.w(d) = 0.); }
     o.w(d) += S->off[d];
+  } /* الركلة: الساق ترجع كاملة قبل الكرة وتكمل بعدها. فوق المزج مباشرة فلا تتأخر، وإن قُطعت الحركة تتلاشى */
+  if ((((an == 1.) && tr(name)) && tr(HIT[mv])) && !tr(jump)) {
+    Num e = at - HIT[mv];
+    if ((S->k0k != name) || (at < S->k0t - .02)) { S->k0 = max_(0., -e); }
+    S->k0k = name;
+    S->k0t = at;
+    for (Num d = 0.; d < ND; d++) { S->ld.w(d) = o[d]; }
+    swing(o, mv, ({
+            Num _166 = s->side;
+            tr(_166) ? _166 : 1.;
+          }),
+          e, ({
+            Num _167 = S->k0;
+            tr(_167) ? _167 : 0.;
+          }));
+    for (Num d = 0.; d < ND; d++) { S->ld.w(d) = o[d] - S->ld[d]; }
+    S->lq = 1.;
+  } else if (((((an == 3.) && tr(name)) && (mv < 6.)) && (mv != 5.)) && !tr(jump)) {
+    if ((S->k0k != name) || (at < S->k0t - .02)) {
+      S->k0 = at;
+      S->kd = 0.;
+    }
+    S->kd = ({
+              Num _168 = S->kd;
+              tr(_168) ? _168 : 0.;
+            }) +
+            dt;
+    S->k0k = name;
+    S->k0t = at;
+    for (Num d = 0.; d < ND; d++) { S->ld.w(d) = o[d]; }
+    loadUp(o, ({
+             Num _169 = S->kd;
+             tr(_169) ? _169 : 0.;
+           }),
+           ({
+             Num _170 = S->k0;
+             tr(_170) ? _170 : 0.;
+           }),
+           (tr(mir) ? -1. : 1.));
+    for (Num d = 0.; d < ND; d++) { S->ld.w(d) = o[d] - S->ld[d]; }
+    S->lq = 1.;
+  } else {
+    S->k0k = sE;
+    if ((S->lq > .02) && !tr(jump)) {
+      S->lq *= exp_(-16. * dt);
+      for (Num d = 0.; d < ND; d++) { o.w(d) += S->ld[d] * S->lq; }
+    } else {
+      S->lq = 0.;
+    }
   }
   o.w(27.) = max_(1., o[27.]);
   o.w(28.) = max_(1., o[28.]);
@@ -1999,8 +2102,8 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
   o.w(10.) -= S->fy / RAD * .15;
   Num lo = this->sk->solve(o, S->yaw + extra, und<Num>());
   Bool full = ({
-    Bool _161 = rec;
-    tr(_161) ? _161 : Bool(tr(name) && !tr(this->act[name]->used));
+    Bool _171 = rec;
+    tr(_171) ? _171 : Bool(tr(name) && !tr(this->act[name]->used));
   });
   Num iq = w * w * (3. - 2. * w);
   Num y = (tr(full) ? o[5.] - lo
@@ -2010,8 +2113,8 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     S->gd = 1.;
   } else {
     S->gd = ({
-              Num _162 = S->gd;
-              tr(_162) ? _162 : 0.;
+              Num _172 = S->gd;
+              tr(_172) ? _172 : 0.;
             }) *
             exp_(-5. * dt);
     if (tr(jump)) { S->gd = 0.; }
@@ -2022,16 +2125,16 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     S->yo = 0.;
   } else if (yk != S->yk) {
     S->yo = ({
-              Num _163 = S->yo;
-              tr(_163) ? _163 : 0.;
+              Num _173 = S->yo;
+              tr(_173) ? _173 : 0.;
             }) +
             S->yl - y;
   }
   S->yk = yk;
   S->yl = y;
   S->yo = ({
-            Num _164 = S->yo;
-            tr(_164) ? _164 : 0.;
+            Num _174 = S->yo;
+            tr(_174) ? _174 : 0.;
           }) *
           exp_(-11. * dt);
   y += S->yo;
@@ -2060,9 +2163,9 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     } else if (tr(name)) {
       Arr<Arr<Arr<Num>>> c = this->act[name]->con;
       if (tr(c)) {
-        auto _165 = (tr(mir) ? Arr<Arr<Arr<Num>>>({c[1], c[0]}) : c);
-        Arr<Arr<Num>> a = _165[0];
-        Arr<Arr<Num>> b = _165[1];
+        auto _175 = (tr(mir) ? Arr<Arr<Arr<Num>>>({c[1], c[0]}) : c);
+        Arr<Arr<Num>> a = _175[0];
+        Arr<Arr<Num>> b = _175[1];
         auto on = [&](Arr<Arr<Num>> L) -> Num {
           return (tr(L) ? L.some([&](Arr<Num> x) -> Bool { return Bool((at >= x[0]) && (at < x[1])); }) : 0.);
         };
@@ -2076,12 +2179,12 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
       while ((g < GMAX) && (GAITS[g + 1.]->v < gs)) { g++; }
       Num u = max_(0., min_(1., (gs - GAITS[g]->v) / (GAITS[g + 1.]->v - GAITS[g]->v)));
       Num con = ({
-                  Num _166 = this->g[g]->con;
-                  isU(_166) ? GAITS[g]->con : _166;
+                  Num _176 = this->g[g]->con;
+                  isU(_176) ? GAITS[g]->con : _176;
                 }) * (1. - u) +
                 ({
-                  Num _167 = this->g[g + 1.]->con;
-                  isU(_167) ? GAITS[g + 1.]->con : _167;
+                  Num _177 = this->g[g + 1.]->con;
+                  isU(_177) ? GAITS[g + 1.]->con : _177;
                 }) * u;
       Num p = fmod((fmod(S->ph, 1.)) + 1., 1.);
       Num r = fmod(p + .5, 1.);
@@ -2091,8 +2194,8 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     if (S->rh == s_L) { cL = 0.; }
     if (S->rh == s_R) { cR = 0.; }
     this->feet(S, s, S->y, scale, dt, ({
-                 Num _168 = jump;
-                 tr(_168) ? _168 : S->cold;
+                 Num _178 = jump;
+                 tr(_178) ? _178 : S->cold;
                }),
                cL, cR);
     S->cold = 0.;

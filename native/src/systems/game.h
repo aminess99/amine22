@@ -55,6 +55,7 @@ void init_PlayerSwitchingAI();
 void init__link();
 void init_MotionController();
 void init__human();
+void init_BodyLayers();
 void init_MotionMatching();
 void init_AnimationBlending();
 void init_faces();
@@ -100,6 +101,7 @@ inline void initAll() {
   init__link();
   init_MotionController();
   init__human();
+  init_BodyLayers();
   init_MotionMatching();
   init_AnimationBlending();
   init_faces();
