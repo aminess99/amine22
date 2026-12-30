@@ -2262,7 +2262,7 @@ struct Turn : Obj {
   Num normal = NaN_, fast = NaN_, gain = NaN_;
 };
 struct Reaction : Obj {
-  Num shy = NaN_, last = NaN_, come = NaN_, turn = NaN_, near = NaN_, step = NaN_, slow = NaN_, fast = NaN_;
+  Num shy = NaN_, last = NaN_, come = NaN_, side = NaN_, pull = NaN_, turn = NaN_, near = NaN_, step = NaN_, slow = NaN_, fast = NaN_;
 };
 struct Control : Obj {
   Num reach = NaN_, stretch = NaN_, toe = NaN_, graze = NaN_, ready = NaN_, steal = NaN_, front = NaN_, meet = NaN_, closing = NaN_, body = NaN_,

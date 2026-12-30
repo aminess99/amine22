@@ -653,9 +653,11 @@ void init_config() {
       });
       _o57->reaction = ({
         auto _o69 = mk<Reaction>();
-        _o69->shy = 3.2;
-        _o69->last = .18;
-        _o69->come = 4.2;
+        _o69->shy = 3.5;
+        _o69->last = .1;
+        _o69->come = 6.6;
+        _o69->side = 1.3;
+        _o69->pull = 1.;
         _o69->turn = .3;
         _o69->near = .45;
         _o69->step = 2.6;
