@@ -29,6 +29,12 @@ Num Match::worth(Num lx, Num z) {
 }
 /* احتمال نجاح التمريرة: هل يصل مدافع إلى خطها قبل الكرة؟ وكم حول المستلم من مساحة؟ وهل هو مستعد؟ ودقة الممرر والضغط عليه.
      الأرضية تُقطع على طول الطريق، والعالية عند هبوطها فقط*/
+/* بأي سرعة يجب أن تصل التمريرة؟ قريبة هادئة، وبعيدة قوية. ومن حوله خصم يحتاجها أسرع، والحر يأخذها على راحته، والمنطلق تسبقه*/
+Num Match::weigh(Ref<Ent> m, Num d, Num near) {
+  Ref<Weight> W = CFG->ball->pass->weight;
+  return W->near + (W->far - W->near) * smooth01((d - W->from) / W->over) +
+         ((near < W->tight) ? W->press * (1. - near / W->tight) : ((near > W->open) ? -W->calm : 0.)) + ((tr(m) && (m->sp > 4.5)) ? W->run : 0.);
+}
 Num Match::passChance(Ref<Ent> p, Ref<Ent> m, Num x, Num z, Bool high, Arr<Ref<Ent>> foes, Num press) {
   Ref<Ent> b = this->ball;
   Num dx = x - b->x;
@@ -38,8 +44,9 @@ Num Match::passChance(Ref<Ent> p, Ref<Ent> m, Num x, Num z, Bool high, Arr<Ref<E
     tr(_4) ? _4 : 1.;
   });
   Ref<Pass> B = CFG->ball->pass;
-  Num v0 = (tr(high) ? B->air : min_(B->max, rollV(L, B->arrive)));
-  Num v1 = (tr(high) ? B->air - 2. : B->arrive);
+  Num ar = this->weigh(m, L, 4.);
+  Num v0 = (tr(high) ? B->air : min_(B->max, rollV(L, ar)));
+  Num v1 = (tr(high) ? B->air - 2. : ar);
   Num worst = 9.;
   Num open = 9.;
   Num crowd = 0.;
@@ -57,6 +64,9 @@ Num Match::passChance(Ref<Ent> p, Ref<Ent> m, Num x, Num z, Bool high, Arr<Ref<E
       Num pz = b->z + dz * u;
       Num l = hypot_(o->x + o->vx * .25 - px, o->z + o->vz * .25 - pz);
       if (l > 9.) { continue; }
+      if ((!tr(high) && (u * L < 2.8)) && (l < .75)) {
+        worst = min_(worst, (l - .75) * .8);
+      } /* واقف في وجه الكرة عند خروجها: جسمه يسدّها ولا يحتاج رد فعل */
       Num tb = u * L / (v0 - (v0 - v1) * u * .5);
       Num to = max_(0., l - (tr(o->i) ? .85 : 1.3)) / 7. + (.34 - o->rea * .18);
       Num g = to - tb;
@@ -251,10 +261,12 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
   Ref<Ent> b = this->ball;
   Num tx = und<Num>();
   Num tz = und<Num>();
+  Num soon = CFG->ball->pass->arrive;
   Bool thr = Bool((this->state == s_set) && (this->sp->type == s_throw));
   if (tr(m) && !tr(free)) { /* نقطة اللقاء: زمن وصول الكرة يحدد مكان الزميل، ومكانه يحدد زمن الوصول. ثلاث جولات تكفي */
     Num d0 = hypot_(m->x - b->x, m->z - b->z);
-    Num arr = ((type == s_through) ? CFG->ball->pass->through : CFG->ball->pass->arrive);
+    Num arr = ((type == s_through) ? CFG->ball->pass->through : this->weigh(m, d0, this->pressure(m)));
+    soon = arr;
     tx = m->x;
     tz = m->z;
     for (Num k = 0.; k < 3.; k++) {
@@ -332,14 +344,16 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
   Num tw = (((this->state == s_play) && tr(p->i))
                 ? max_(0., fabs(angd(atan2_(dx, dz), p->rot)) - B->free) * ((p->sty == s_heel) ? .35 : ((p->sty == s_out) ? .3 : 1.))
                 : 0.);
-  Num soft = 1. - min_(.3, tw * B->soft);
-  Num e = gauss() * (1.12 - p->pas) * ((type == s_lob) ? .22 : .16) * ((this->pressure(p) < 1.6) ? 1. + (1.55 - p->com) * .75 : 1.) *
-          (1. + CFG->player->fatigue->pass * (1. - p->stam)) * CFG->ball->pass->err *
-          (tr(this->hum(p->team)) ? AST(this->U[p->team]->help)->passErr : 1.) *
-          (tr(p->weak) ? 1. + (TUNE->foot->pass - 1.) * (1.7 - p->wf) / .9 : 1.) * (tr(spot) ? .7 : 1.) * (1. + tw * B->err) * ({
-            Num _27 = Dict<Num>::make().put(s_heel, 1.45).put(s_out, 1.15).put(s_drive, 1.05)[p->sty];
-            tr(_27) ? _27 : 1.;
-          });
+  Num soft = 1. - min_(.3, tw * B->soft); /* الخطأ في الجهة وفي القوة معاً: يكبر مع الضغط والتعب والجري السريع واختلال التوازن */
+  Num er = (1.12 - p->pas) * ((this->pressure(p) < 1.6) ? 1. + (1.55 - p->com) * .75 : 1.) * (1. + CFG->player->fatigue->pass * (1. - p->stam)) *
+           CFG->ball->pass->err * (tr(this->hum(p->team)) ? AST(this->U[p->team]->help)->passErr : 1.) *
+           (tr(p->weak) ? 1. + (TUNE->foot->pass - 1.) * (1.7 - p->wf) / .9 : 1.) * (tr(spot) ? .7 : 1.) * (1. + tw * B->err) * ({
+             Num _27 = Dict<Num>::make().put(s_heel, 1.45).put(s_out, 1.15).put(s_drive, 1.05)[p->sty];
+             tr(_27) ? _27 : 1.;
+           }) *
+           (1. + (((this->state == s_play) && tr(p->i)) ? this->offBal(p, sE) * CFG->ball->pass->weight->bal + max_(0., p->sp - 5.5) * .07 : 0.));
+  Num e = gauss() * er * ((type == s_lob) ? .22 : .16);
+  Num hvy = 1. + clamp(gauss() * er * ((type == s_lob) ? .16 : CFG->ball->pass->weight->err), -.22, .22);
   Num c = cos_(e);
   Num n = sin_(e);
   {
@@ -378,7 +392,7 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
     return;
   }
   if (type == s_lob) {
-    d = clamp(d, 8., 55.);
+    d = clamp(d * hvy, 8., 55.);
     Bool box = Bool((tr(m) && (PL - tx * s < 16.)) && (fabs(tz) < 14.));
     auto _32 = loftBall(b, b->x + dx * d, ((tr(box) && (d > 13.)) ? 1.75 : BR), b->z + dz * d,
                         clamp(d / (tr(wing) ? CFG->ball->cross->air : CFG->ball->pass->air), .85, 2.9), -22., (tr(wing) ? X->curl * p->side : 0.));
@@ -390,12 +404,11 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
     return;
   } /* شبه مساعدة: القوة التي ضغطتها تسرّع التمريرة أو تبطئها حول القوة المناسبة */
   Num mix = ((((!tr(free) && tr(m)) && tr(ideal)) && tr(this->hum(p->team))) ? AST(this->U[p->team]->help)->powMix : 0.);
-  Num v = min_(CFG->ball->pass->max,
-               rollV(d, (tr(spot) ? spot->arr : ((type == s_through) ? CFG->ball->pass->through : (tr(free) ? 6.5 : CFG->ball->pass->arrive)))) *
-                   soft * ((mod == s_power) ? TUNE->passHard : 1.) *
-                   (((mix > 0.) && (mix < 1.)) ? 1. + mix * clamp((ideal - d) / d, -.4, .6) * .45
-                                               : 1.)); /* النوع نفسه يغيّر الكرة: الكعب قصير وهادئ، والقوية تنزلق فوق العشب، وخارج القدم والملتفة
-                                                          تنحنيان، والرفعة تعبر فوق الساق ثم تتدحرج */
+  Num v = min_(CFG->ball->pass->max, rollV(d, (tr(spot) ? spot->arr : ((type == s_through) ? CFG->ball->pass->through : (tr(free) ? 6.5 : soon)))) *
+                                         soft * hvy * ((mod == s_power) ? TUNE->passHard : 1.) *
+                                         (((mix > 0.) && (mix < 1.)) ? 1. + mix * clamp((ideal - d) / d, -.4, .6) * .45
+                                                                     : 1.)); /* النوع نفسه يغيّر الكرة: الكعب قصير وهادئ، والقوية تنزلق فوق العشب،
+                                                                                وخارج القدم والملتفة تنحنيان، والرفعة تعبر فوق الساق ثم تتدحرج */
   Ref<Style> ST = CFG->ball->pass->style;
   Str k = p->sty;
   if (((this->state == s_play) && tr(p->i)) && (type == s_pass)) {

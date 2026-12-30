@@ -46,6 +46,7 @@ extern Dict<Arr<Num>> LIFTY;
 extern Dict<Num> PREG;
 inline constexpr Num RETR = 2.;
 extern Arr<Num> PUSHCAP;
+inline constexpr Num PUSHW = 48.;
 extern Arr<Num> KICKCAP;
 extern Dict<Num> TRAPS;
 extern Arr<Num> LEGD;

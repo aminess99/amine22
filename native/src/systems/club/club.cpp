@@ -122,7 +122,7 @@ Ref<Nation> myTeam() {
 }
 /* السوق: يتجدد كل يوم وبعد كل جولة*/
 Arr<Ref<TraitsOf>> market() {
-  Str key = cat(dayOf(), s415_, club->st->p);
+  Str key = cat(dayOf(), s416_, club->st->p);
   if (tr(club->mk_) && (club->mk_->key == key)) { return club->mk_->l; }
   Fun<Num()> r = seeded(hash(cat(club->seed, key)));
   SetK<Str> used = SetK<Str>::of(club->men.template map<Str>([&](Ref<TraitsOf> p) -> Str { return p->name; }));
