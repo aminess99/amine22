@@ -290,6 +290,7 @@ struct Match : Obj {
   Num rootWarp(Str name, Num dist, Num t, Num from);
   Bool rootCarry(Ref<Ent> p, Num h);
   Arr<Num> rootAim(Ref<Ent> p, Num tx, Num tz);
+  void aroundKeeper(Ref<Ent> k, Num h);
   void bodies(Num h);
   void battle(Ref<Ent> p, Ref<Ent> q, Num nx, Num nz, Num d, Num h);
   void grab(Ref<Ent> c, Ref<Ent> a, Num h);
@@ -1720,7 +1721,7 @@ struct ACTT : Obj {
 };
 struct CapAct : Obj {
   Arr<Arr<Num>> T;
-  Num fps = NaN_, loop = NaN_, lf = NaN_, n = NaN_, off = NaN_, len = NaN_, cg = NaN_;
+  Num fps = NaN_, loop = NaN_, lf = NaN_, pre = NaN_, full = NaN_, n = NaN_, off = NaN_, len = NaN_, cg = NaN_;
   Arr<Arr<Arr<Num>>> con;
   Arr<Num> mean;
   void copy(const CapAct& o) {
@@ -1729,6 +1730,8 @@ struct CapAct : Obj {
     loop = o.loop;
     lf = o.lf;
     con = o.con;
+    pre = o.pre;
+    full = o.full;
     mean = o.mean;
     n = o.n;
     off = o.off;
@@ -1741,6 +1744,8 @@ struct CapAct : Obj {
     if (!isU(o.loop)) loop = o.loop;
     if (!isU(o.lf)) lf = o.lf;
     if (!isU(o.con)) con = o.con;
+    if (!isU(o.pre)) pre = o.pre;
+    if (!isU(o.full)) full = o.full;
     if (!isU(o.mean)) mean = o.mean;
     if (!isU(o.n)) n = o.n;
     if (!isU(o.off)) off = o.off;
@@ -1753,6 +1758,8 @@ struct CapAct : Obj {
     f_("fps", fps);
     f_("loop", loop);
     f_("lf", lf);
+    f_("pre", pre);
+    f_("full", full);
     f_("n", n);
     f_("off", off);
     f_("len", len);
@@ -1762,7 +1769,7 @@ struct CapAct : Obj {
   }
 };
 struct CapAct2 : Obj {
-  Num len = NaN_, loop = NaN_, cap = NaN_;
+  Num len = NaN_, loop = NaN_, cap = NaN_, full = NaN_;
   Arr<Arr<Arr<Num>>> con;
   SetK<Num> used;
   Fun<Arr<Num>(Num, Arr<Num>)> smp;
@@ -1783,21 +1790,22 @@ struct LoadBody : Obj {
 struct MmWish : Obj {
   Num mf = NaN_, mm = NaN_, mt = NaN_, mc = NaN_, t = NaN_, ph = NaN_, sp = NaN_, vx = NaN_, vz = NaN_, ax = NaN_, az = NaN_, yaw = NaN_, y = NaN_,
       fy = NaN_, look = NaN_, lq = NaN_, ex = NaN_, exo = NaN_, exv = NaN_, dr = NaN_, ask = NaN_, w = NaN_, yr = NaN_, mir = NaN_, x = NaN_,
-      z = NaN_, gx = NaN_, gy2 = NaN_, gz = NaN_, gh = NaN_, gm = NaN_, gq = NaN_, gc = NaN_, gX = NaN_, gY = NaN_, gZ = NaN_, rc = NaN_, dt = NaN_,
-      pL = NaN_, pR = NaN_, kl = NaN_, ks = NaN_, kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, rt = NaN_, rf = NaN_, rx = NaN_, rz = NaN_,
-      ry = NaN_, vl = NaN_, vf = NaN_, want = NaN_, cold = NaN_, me = NaN_, va = NaN_, vc = NaN_, back = NaN_, bk = NaN_, bu = NaN_, jk = NaN_,
-      rd = NaN_, sd = NaN_, ln = NaN_, pul = NaN_, shd = NaN_, gs = NaN_, lm = NaN_, gw = NaN_, glo = NaN_, gup = NaN_, gsd = NaN_, al = NaN_,
-      at = NaN_, k0t = NaN_, k0 = NaN_, kd = NaN_, gd = NaN_, yo = NaN_, yk = NaN_, yl = NaN_, tw = NaN_;
+      z = NaN_, gc2 = NaN_, gY = NaN_, gx = NaN_, gy2 = NaN_, gz = NaN_, gh = NaN_, gm = NaN_, gq = NaN_, gc = NaN_, gX = NaN_, gZ = NaN_, rc = NaN_,
+      dt = NaN_, pL = NaN_, pR = NaN_, kl = NaN_, ks = NaN_, kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, rt = NaN_, rf = NaN_, rx = NaN_,
+      rz = NaN_, ry = NaN_, vl = NaN_, vf = NaN_, want = NaN_, cold = NaN_, me = NaN_, va = NaN_, vc = NaN_, back = NaN_, bk = NaN_, pw = NaN_,
+      pt = NaN_, bu = NaN_, jk = NaN_, rd = NaN_, sd = NaN_, ln = NaN_, pul = NaN_, shd = NaN_, gs = NaN_, lm = NaN_, jmp = NaN_, gw = NaN_,
+      glo = NaN_, gup = NaN_, gsd = NaN_, al = NaN_, at = NaN_, k0t = NaN_, k0 = NaN_, kd = NaN_, gd = NaN_, yo = NaN_, yk = NaN_, yl = NaN_,
+      tw = NaN_;
   Arr<Num> tf, tv, tl, off, src, sv, ov, ld, cl;
   Arr<Ref<Lk>> lk;
-  Str key, rh, kn, vb, vn, k2, k0k;
+  Str key, dv, rh, kn, vb, vn, pn, k2, k0k;
   Arr<float> fc;
   Bool g2, gT;
 };
 struct MmWish2 : Obj {
-  Num sp = NaN_, ws = NaN_, wx = NaN_, wz = NaN_, x = NaN_, z = NaN_, tf = NaN_, ph = NaN_, id = NaN_, an = NaN_, mv = NaN_, at = NaN_, vx = NaN_,
-      vz = NaN_, i = NaN_, side = NaN_, cd = NaN_, dive = NaN_, stun = NaN_, foot = NaN_, rot = NaN_, lean = NaN_, gd = NaN_, call = NaN_,
-      hurt = NaN_, dy = NaN_, team = NaN_;
+  Num sp = NaN_, i = NaN_, dy = NaN_, ws = NaN_, wx = NaN_, wz = NaN_, x = NaN_, z = NaN_, tf = NaN_, ph = NaN_, id = NaN_, an = NaN_, mv = NaN_,
+      at = NaN_, vx = NaN_, vz = NaN_, side = NaN_, cd = NaN_, dive = NaN_, stun = NaN_, foot = NaN_, rot = NaN_, lean = NaN_, gd = NaN_, call = NaN_,
+      hurt = NaN_, team = NaN_;
   Ref<Roll> roll;
   Bool look, off, ref;
 };

@@ -41,6 +41,8 @@ extern Dict<Num> FAST;
 extern Dict<Num> LAND;
 extern Dict<Num> GKLOW;
 extern Dict<Num> GKUP;
+extern Dict<Arr<Num>> LIFTY;
+extern Dict<Num> PREG;
 inline constexpr Num RETR = 2.;
 extern Arr<Num> PUSHCAP;
 extern Arr<Num> KICKCAP;

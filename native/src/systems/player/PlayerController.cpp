@@ -363,12 +363,12 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far)
   Ref<Turn2> T = CFG->ball->pass->turn; /* التحضير: وقت يكفي لترجع الساق ثم تضرب */
   Num d = ({
             Arr<Num> _15({});
-            _15.push(.15);
+            _15.push(.19);
+            _15.push(.26);
             _15.push(.24);
-            _15.push(.22);
             _15.push(.1);
-            _15.push(.13);
-            _15.push(.18);
+            _15.push(.14);
+            _15.push(.2);
             _15.push(und<Num>());
             _15.push(und<Num>());
             _15.push(und<Num>());
@@ -378,7 +378,7 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far)
             _15.push(.2);
             _15.push(.1);
             _15.push(.2);
-            _15.push(.16);
+            _15.push(.18);
             _15;
           })[mv] +
           ((tr(p->i) && !tr(back)) ? clamp((fabs(angd(dir, p->rot)) - T->free) * T->wait, 0., T->max) : 0.);

@@ -208,10 +208,15 @@ void Match::keeper(Ref<Ent> p, Num h) {
     Ref<Again> A = CFG->keeper->again;
     if ((((p->mv < 6.) && (p->at > (((p->mv == 3.) || (p->mv == 4.)) ? .36 : .66))) && !(tr(own) && (own->team == p->team))) &&
         (hypot_(b->x - gx, b->z) < A->near)) {
-      p->mv = 7.;
       p->at = 0.;
       p->dive = und<Ref<Dive>>();
       p->slow = 1.;
+      if (((p->mv == 1.) || (p->mv == 2.)) || (p->mv == 5.)) {
+        p->an = 0.;
+        p->mv = 0.;
+        return;
+      } /* صدّها وهو على قدميه: لا يحتاج إلى النهوض */
+      p->mv = 7.;
       p->vx *= .3;
       p->vz *= .3;
       this->on(s_again, ({
@@ -526,7 +531,7 @@ void Match::hold(Ref<Ent> p, Num how) {
   p->feet = Bool(false);
   p->holdT = 0.;
   Bool fly = Bool(p->an == 3.);
-  p->fell = ((((tr(fly) && (p->mv == 0.)) && (p->at > .2)) && (b->y < 1.35)) ? 0. : 1.);
+  p->fell = (((tr(fly) && (p->mv == 0.)) && (p->at > .2)) ? 0. : 1.);
   p->dive = und<Ref<Dive>>();
   p->rel = und<Ref<Rel>>();
   p->an = 7.;
@@ -535,7 +540,7 @@ void Match::hold(Ref<Ent> p, Num how) {
   p->fell = 1.;
   if (tr(how)) { p->mv = how; }
   Num fr = ((p->mv == 7.) ? .76 : .34);
-  if ((p->mv == 3.) || (p->mv == 7.)) { p->wait = rnd(1.6, 2.4); }
+  if ((p->mv == 3.) || (p->mv == 7.)) { p->wait = ((p->mv == 3.) ? rnd(2.2, 2.9) : rnd(1.6, 2.4)); }
   p->how = s_catch;
   p->grab = ({
     auto _o46 = mk<Grab>();

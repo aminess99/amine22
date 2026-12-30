@@ -6,7 +6,8 @@ from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); P = H + '/../build/pak'; A = H + '/../../public/football/a/'; os.makedirs(P, exist_ok=True)
 for f in ('match.bin', 'moves.dat', 'players.dat', 'kit.tex', 'screen.tex', 'ui.tex', 'stadium.dat', 'plight.tex', *(f for f in (os.listdir(P)) if f.startswith('st_'))):
     if os.path.exists(f'{P}/{f}'): os.remove(f'{P}/{f}')
-for f in ('human.bin', 'moves.bin', 'motion.bin', 'sfx.bin', 'voice-en.bin'): shutil.copyfile(A + f, f'{P}/{f}')
+for f in ('human.bin', 'motion.bin', 'sfx.bin', 'voice-en.bin'): shutil.copyfile(A + f, f'{P}/{f}')
+shutil.copyfile(H + '/../anim/moves.bin', f'{P}/moves.bin')  # حركات هذه النسخة: tools/moves.cjs
 shutil.copyfile(H + '/../voice/ar.bin', f'{P}/voice-ar.bin')  # تعليق هذه النسخة وحدها: voice/make.py ثم bake.py
 for f in os.listdir(H + '/../settings'):
     if f.endswith('.json'): shutil.copyfile(f'{H}/../settings/{f}', f'{P}/{f}')

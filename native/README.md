@@ -21,3 +21,4 @@
 - بعد تغيير `settings/`: ‏`python3 tools/data.py && python3 -I tools/tex.py` ثم `./build.sh`
 - الفحص على الحاسوب: `./run.sh out/ 1600 720 act:play act:start bot:20 shot:a` (الأوامر في `src/main_desktop.cpp`)
 - المطابقة مع نسخة جافاسكربت: `test/build.sh && test/all.sh`
+- الحركات: `anim/moves.bin` خاص بهذه النسخة (زوايا مفاصل اللعبة فقط). يُصنع بـ `node tools/moves.cjs` من تسجيلات Mixamo ‏(56 حركة) محوّلة بـ `tools/mixamo.mjs`؛ ملفات FBX الأصلية لا تُرفع إلى المستودع
