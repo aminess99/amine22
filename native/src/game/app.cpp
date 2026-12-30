@@ -7,6 +7,7 @@
 #include "../hud/hud.h"
 #include "../render/render.h"
 #include "../ui/menu.h"
+#include "../audio/sound.h"
 #include "career.h"
 #include "flow.h"
 #include "store.h"
@@ -24,12 +25,12 @@ bool gameInit(const uint8_t *p, size_t n, std::string &err) {
 #ifndef SEEDED
     rand_ = rnd;
 #endif
-    initAll(); Game::loadSettings(); if (!pakErr.empty() || !Squad::init(err)) { if (err.empty()) err = pakErr; return false; } ready = true; Flow::load(); } else Squad::dress(true);
+    initAll(); Game::loadSettings(); if (!pakErr.empty() || !Squad::init(err)) { if (err.empty()) err = pakErr; return false; } ready = true; Sound::init(); Kit::click = [] { Sound::ui(); }; Flow::load(); } else Squad::dress(true);
   boardT = 0; Lens::snap(); return true;
 }
 void gameSize(int w, int h, float d, int l, int r) { Ui::SL = l / d; Ui::SR = r / d; pw = w; ph = h; dens = d; R::size(w, h); Lens::aspect = (float)w / h; Ui::W = w / d; Ui::H = h / d; }
 void gameFrame(double dt, unsigned target) {
-  float h = (float)std::min(.05, dt); Game::time += h; g::time = Game::time; bool play = Game::playing && !Game::paused;
+  float h = (float)std::min(.05, dt); Game::time += h; g::time = Game::time; bool play = Game::playing && !Game::paused; Sound::tick(h);
   /* شاشة تغطي كل شيء: لا محاكاة ولا رسم خلفها، فترتاح البطارية */
   if (Menu::open() && Kit::solid) { Career::sync(); if (gameDraw) { Ui::begin(pw, ph, dens); Menu::draw(h); Ui::end(target); } return; }
   if (play && !Cinema::on()) { Ctl::pads(); Ctl::input(h); } if (!Game::paused && !Cinema::on()) sim->run(h, Fun<Bool(Num)>([](Num) { return Bool(!Game::paused); })); Flow::step(h); if (Game::playing) Hud::frame(Game::paused ? 0 : h);
@@ -42,4 +43,4 @@ void gameTouch(int a, int id, float x, float y) {
   x /= dens; y /= dens; if (id < 0) { if (a != T_DOWN) { Ctl::release(); Kit::cancel(); } return; } if (Menu::open()) { if (Ctl::editTouch(a, id, x, y)) return; if (a == T_DOWN) Kit::down(id, x, y); else if (a == T_MOVE) Kit::move(id, x, y); else if (a == T_UP) Kit::up(id, x, y); else Kit::cancel(); return; }
   if (a == T_DOWN && Cinema::tap()) return; if (a == T_DOWN) { if (Hud::pauseHit(x, y)) Flow::pause(); else Ctl::down(id, x, y); } else if (a == T_MOVE) Ctl::move(id, x, y); else Ctl::up(id, a == T_CANCEL);
 }
-bool gameBack() { return Menu::back(); } void gameHide() { if (ready) Flow::hide(); } void gameFree() { Ui::quit(); R::quit(); }
+bool gameBack() { return Menu::back(); } void gameHide() { if (ready) Flow::hide(); } void gameSound(bool on) { if (ready) Sound::active(on); } void gameStop() { Sound::quit(); } void gameBuzz(void (*f)(int)) { Sound::buzz = f; } void gameFree() { Ui::quit(); R::quit(); }

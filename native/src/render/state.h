@@ -18,14 +18,14 @@ inline std::vector<Mat> mats;
 struct Grp { int m, roof, i0, n; };
 inline std::vector<Grp> grps;
 inline float roofH[4];
-inline int pat;
+inline int pat; inline V3 fan[5]; /* ألوان مشجعي الفريقين */
 struct Lamp { float x, y, z, k; };
 inline std::vector<Lamp> lamps;
 inline int nCrowd;
 inline int pr[12];
 enum { POST, STAY, NET, FLAG, BOARD, BALL };
 inline Prog pBody, pHead, pBodyD, pTurf, pSta, pGlow, pCrowd, pObj, pObjD, pSky, pBlob, pPick, pBlur, pLast, pMark;
-inline GLuint vSta, vCrowd, vObj, vBlob, vNone, bPid, bBlob, vMark, bMark, ubo, btT[3], tMt, tWhite, tNoise, tHead, tHeadN, tKit, tDig, tDet, tDetN, tTurf, tTurfN, tPl, tCon, tMet, tCr, tBall, tBallN, tNet, tLed, tScr, fbScr, tSky[3], shT, shF;
+inline GLuint vSta, vCrowd, vObj, vBlob, vNone, bPid, bBlob, vMark, bMark, ubo, btT[3], tMt, tWhite, tNoise, tHead, tHeadN, tKit, tDig, tDet, tDetN, tTurf, tTurfN, tPl, tCon, tMet, tCr, tBall, tBallN, tNet, tLed, tScr, fbScr, tSky[6], shT, shF;
 inline GLuint fbo = 0, fboR = 0, scT = 0, rbC = 0, rbD = 0, blF[2], blT[2];
 inline int SW = 0, SH = 0, RW = 0, RH = 0;
 inline bool dirty = true, implicitMS = false;
@@ -44,5 +44,5 @@ constexpr int MAXI = NP; inline float bones[NP * TW * 4]; inline V3 at[NP]; inli
 inline const M4 ID{{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}}; inline const float LAMP[3] = {0, .8f, 1}, STAND[3] = {1.1f, 1.05f, .92f * 1.28f};
 inline void put4(float *d, V3 c, float w = 0) { d[0] = c.x; d[1] = c.y; d[2] = c.z; d[3] = w; }
 inline void tri(int n) { st.tris += n; st.draws++; }
-void light(); void targets(); void post(GLuint target); void loadPlayers(); void loadStadium(); void loadProps(); void loadMarks(); void sortPlayers(); void uploadPlayers(); void drawPlayers(); void drawPlayerShadows(); void drawStadium(const float *ro); void loadTargets(); void drawMarks(bool top); void clearMarks(); void drawProp(int k); void drawTurf(); void drawGoals(); void drawNets(); void drawBlobs(const float *ro); void drawHalos(); void m4(const Prog &p, const char *n, const M4 &m); M4 ballM(); float now(); struct Hit { int s = 0; float y = 0, z = 0, a = 0, t = 9; }; inline Hit hit;
+void light(); void targets(); void post(GLuint target); void loadPlayers(); void loadStadium(); void loadProps(); void loadMarks(); void sortPlayers(); void uploadPlayers(); void drawPlayers(); void drawPlayerShadows(); void drawStadium(const float *ro); void loadTargets(); void drawMarks(bool top); void clearMarks(); void drawProp(int k); void drawTurf(); void drawGoals(); void drawNets(); void drawBlobs(const float *ro); void drawHalos(); void loadRain(); void drawRain(); void m4(const Prog &p, const char *n, const M4 &m); M4 ballM(); float now(); struct Hit { int s = 0; float y = 0, z = 0, a = 0, t = 9; }; inline Hit hit;
 }

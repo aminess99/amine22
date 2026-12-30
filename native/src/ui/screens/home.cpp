@@ -1,5 +1,6 @@
 /* البداية، المباراة السريعة، ركلات الترجيح، الإعدادات، طريقة اللعب، ضبط الكاميرا، أماكن الأزرار */
 #include "../menu.h"
+#include "../../audio/sound.h"
 #include "../../camera/camera.h"
 #include "../../controls/controls.h"
 #include "../../game/career.h"
@@ -42,7 +43,7 @@ static void opts() {
   cell(g, "المساعدة", pick<Num>(opt->assist, {{"كاملة", 0}, {"متوسطة", 1}, {"يدوي", 2}}), "assist", [](int i) { opt->assist = i; if (Game::playing) m->set_help(i); }); cell(g, "تبديل اللاعب في الدفاع", pick<Str>(opt->asw, {{"حسب المساعدة", "lvl"}, {"تلقائي", "on"}, {"أقل", "half"}, {"يدوي", "off"}}), "asw", [](int i) { const char *K[] = {"lvl", "on", "half", "off"}; opt->asw = K[i]; if (Game::playing) m->get_mine()->asw = opt->asw; });
   cell(g, "حساسية العصا", pick<Num>(opt->sens, {{"هادئة", 0}, {"عادية", 1}, {"سريعة", 2}}), "sens", [](int i) { opt->sens = i; }); cell(g, "عصا الحركة", pick<Str>(opt->stick, {{"تتبع إصبعك", "float"}, {"ثابتة", "fixed"}}), "stick", [](int i) { opt->stick = i ? "fixed" : "float"; }); cell(g, "حجم الأزرار", pick<Num>(opt->bsize, {{"صغير", 0}, {"عادي", 1}, {"كبير", 2}}), "bsize", [](int i) { opt->bsize = i; }); cell(g, "لغة الأزرار", pick<Str>(opt->blang, {{"عربي", "ar"}, {"English", "en"}}), "blang", [](int i) { opt->blang = i ? "en" : "ar"; });
   cell(g, "أزرار إضافية: عالية ومهارة وانطلاقة", pick<Num>(opt->more, {{"لا", 0}, {"نعم", 1}}), "more", [](int i) { opt->more = i; }); cell(g, "أماكن الأزرار", {{"رتّبها بنفسك", false}}, "pad", [](int) { show("pad"); }); cell(g, "الكاميرا", camList(), "cam", camPick); cell(g, "أرقام الكاميرا", {{"الارتفاع والبعد والزاوية والتكبير", false}}, "camset", [](int) { show("camset"); });
-  cell(g, "الحركة المسجلة (إيقافها أخف)", on(opt->mm), "mm", [](int i) { opt->mm = !i; }); cell(g, "جودة الرسوم", pick<Num>(opt->high, {{"خفيفة", 0}, {"عالية", 1}}), "high", [](int i) { opt->high = i; R::ql.high = i; }); cell(g, "الإطارات في الثانية (30 توفر البطارية)", pick<Num>(opt->fps, {{"30", 30}, {"60", 60}, {"أقصى", 0}}), "fps", [](int i) { opt->fps = i == 0 ? 30 : i == 1 ? 60 : 0; }); if (!Game::playing) { Menu::env(g); Menu::tactics(g); } Kit::scrollEnd(g.bottom() + 16);
+  cell(g, "أصوات اللعبة", on(Bool(!tr(opt->mute))), "mute", [](int i) { opt->mute = i == 1; Sound::settings(); }); cell(g, "المعلق", pick<Str>(opt->voice, {{"عربي", "ar"}, {"English", "en"}, {"بلا", "off"}}), "voice", [](int i) { const char *K[] = {"ar", "en", "off"}; opt->voice = K[i]; Sound::settings(); }); cell(g, "موسيقى القوائم", on(opt->music), "music", [](int i) { opt->music = !i; }); cell(g, "الحركة المسجلة (إيقافها أخف)", on(opt->mm), "mm", [](int i) { opt->mm = !i; }); cell(g, "جودة الرسوم", pick<Num>(opt->high, {{"خفيفة", 0}, {"عالية", 1}}), "high", [](int i) { opt->high = i; R::ql.high = i; }); cell(g, "الإطارات في الثانية (30 توفر البطارية)", pick<Num>(opt->fps, {{"30", 30}, {"60", 60}, {"أقصى", 0}}), "fps", [](int i) { opt->fps = i == 0 ? 30 : i == 1 ? 60 : 0; }); if (!Game::playing) { Menu::env(g); Menu::tactics(g); } Kit::scrollEnd(g.bottom() + 16);
 }
 static Menu::Reg r4("opts", opts);
 static void how() {

@@ -8,7 +8,7 @@ G = lambda n: f'{A}/{n}.webp'
 I = lambda n: f'{B}/img/{n}.png'
 # اسم: ملف، sRGB، كتلة، أكبر عرض
 L = {'heads': (G('heads'), 1, 5, 4096), 'heads_n': (G('heads_n'), 0, 5, 2048), 'body': (G('body'), 0, 5, 1024), 'body_n': (G('body_n'), 0, 5, 1024), 'turf': (G('turf'), 0, 6, 2048), 'turf_n': (G('turf_n'), 0, 6, 2048), 'ball': (G('ball'), 1, 5, 1024), 'ball_n': (G('ball_n'), 0, 5, 1024), 'conc_n': (G('conc_n'), 0, 6, 1024), 'metal_n': (G('metal_n'), 0, 6, 1024), 'crowd': (G('crowd'), 1, 5, 1024), 'faces': (G('faces'), 1, 5, 1280),
-     'dig': (I('dig'), 0, 4, 1024), 'led': (I('led'), 1, 4, 4096), 'net': (I('net'), 1, 5, 512), 'sky_day': (I('sky_day'), 1, 4, 512), 'sky_dusk': (I('sky_dusk'), 1, 4, 512), 'sky_night': (I('sky_night'), 1, 4, 512), 'plight': (I('pitch_light'), 0, 4, 1024)}
+     'dig': (I('dig'), 0, 4, 1024), 'led': (I('led'), 1, 4, 4096), 'net': (I('net'), 1, 5, 512), 'sky_day': (I('sky_day'), 1, 4, 512), 'sky_dusk': (I('sky_dusk'), 1, 4, 512), 'sky_night': (I('sky_night'), 1, 4, 512), **{f'sky_{l}_r': (I(f'sky_{l}_r'), 1, 4, 512) for l in ('day', 'dusk', 'night')}, **{f'plight{i}': (I(f'plight{i}'), 0, 4, 1024) for i in range(1, 5) if os.path.exists(I(f'plight{i}'))}}
 for n, f, b, mx in (('hero', 'hero.webp', 5, 2560), ('bg', 'bg.webp', 6, 2560), ('load', 'load.webp', 6, 2560), ('tiles', 'tiles.webp', 5, 1536), ('cards', 'cards.webp', 4, 1024), ('icons', 'icons.png', 4, 512)): L['art_' + n] = (f'{HERE}/../art/{f}', 1, b, mx)
 for n in json.load(open(B + '/texs.json')): L[n] = (I(n), 1, 6, 2048)
 def one(n):

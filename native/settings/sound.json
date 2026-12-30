@@ -1,0 +1,5 @@
+{
+  "master": 0.72, "sfx": 1.0, "voice": 1.6, "music": 0.5, "duck": 0.42,
+  "crowdCalm": 1.6, "crowdHot": 1.4, "reverb": 0.5,
+  "chantEvery": [22, 48]
+}

@@ -7,13 +7,13 @@ namespace R {
 constexpr int NP = 23;
 struct Stat { float gpu = 0; int tris = 0, draws = 0, players = 0; }; inline Stat st;
 struct Quality { int high = 1, lod = 130; }; inline Quality ql;
-bool init(std::string &err); void size(int w, int h); void frame(float dt, unsigned target); void quit();
+bool init(std::string &err); void stadium(int id); /* 1..4 */ void fans(const std::string &a, const std::string &a2, const std::string &b, const std::string &b2); void size(int w, int h); void frame(float dt, unsigned target); void quit();
 /* الكاميرا: موضع ومحاور (يمين، أعلى، خلف) وزاوية بالدرجات */
 struct View { V3 p{0, 15, 36}, x{1, 0, 0}, y{0, 1, 0}, z{0, 0, 1}; float fov = 31; }; inline View cam;
 /* نقطة من الملعب إلى الشاشة (0..1)؛ وتعيد هل هي أمام العدسة */
 bool project(V3 w, float &x, float &y); inline V3 focusAt{0, 0, 0}; inline float shadowX = 34, shadowY = 27; inline bool faces = false;
 /* الضوء: 0 نهار، 1 غروب، 2 ليل. joy: فرحة المدرج */
-inline int lightMode = 1; inline float joy = 0;
+inline int lightMode = 1; inline float rain = 0; /* 0 جاف، 1 مطر */ inline float joy = 0;
 /* اللاعبون: أوصاف اللاعب (الرأس والرقم والألوان)، ثم وضعيته كل لقطة */
 struct Look { int head = 0, kit = 0, num = 0; bool gk = false; float skin[3], id[3], tone = 1, boot[3], shirt[3], build = 0, scale = 1; };
 int heads(); const float *headSkin(int h); void dress(int i, const Look &l); void hide(int i);

@@ -18,7 +18,9 @@ bool back() {
 /* ---------- أجزاء مشتركة ---------- */
 void cell(Grid &g, const std::string &t, const std::vector<O> &o, const std::string &id, std::function<void(int)> f) { float X, Y, w; w = g.cw(); g.at(segH(w, o), X, Y, w); seg(X, Y, w, t, o, id, [f](int i) { f(i); Game::saveOpt(); }); }
 void diffHalf(Grid &g, bool half) { cell(g, "الصعوبة", pick<Num>(opt->diff, {{"سهل", 0}, {"عادي", 1}, {"صعب", 2}, {"أسطوري", 3}}), "diff", [](int i) { opt->diff = i; }); if (half) cell(g, "مدة المباراة", pick<Num>(opt->half, {{"4 دقائق", 120}, {"6 دقائق", 180}, {"10 دقائق", 300}}), "half", [](int i) { opt->half = i == 0 ? 120 : i == 1 ? 180 : 300; }); }
-void env(Grid &g) { cell(g, "وقت المباراة", pick<Num>(opt->light, {{"متنوع", -1}, {"نهار", 0}, {"غروب", 1}, {"ليل", 2}}), "light", [](int i) { opt->light = i - 1; if (!Game::playing && i) R::lightMode = i - 1; }); }
+void env(Grid &g) { cell(g, "وقت المباراة", pick<Num>(opt->light, {{"متنوع", -1}, {"نهار", 0}, {"غروب", 1}, {"ليل", 2}}), "light", [](int i) { opt->light = i - 1; if (!Game::playing && i) R::lightMode = i - 1; });
+  cell(g, "الطقس", pick<Str>(opt->wx, {{"متنوع", "auto"}, {"صافٍ", "clear"}, {"مطر", "rain"}}), "wx", [](int i) { const char *K[] = {"auto", "clear", "rain"}; opt->wx = K[i]; if (!Game::playing) R::rain = i == 2; });
+  cell(g, "الملعب", pick<Str>(opt->stad, {{"ملعب المضيف", "auto"}, {"الملعب الكبير", "1"}, {"الحي القديم", "2"}, {"ملعب الساحل", "3"}, {"الليلة الزرقاء", "4"}}), "stad", [](int i) { opt->stad = i ? std::to_string(i) : std::string("auto"); if (!Game::playing && i) R::stadium(i); }); }
 static void tac(std::function<void(const Ref<TAC0T> &)> f) { if (!Game::playing || !m->tac) return; auto o = mk<TAC0T>(); f(o); m->setTac(0, o); }
 float tactics(Grid &g) {
   { auto ks = FORMS.keys(); std::vector<O> o; for (Str k : ks.v()) o.push_back({k.s(), k == opt->form}); cell(g, "خطتك", o, "form", [ks](int i) { opt->form = ks[i]; opt->who = NDict<Str>::make(); if (Game::playing) { m->setForm(0, opt->form); tac([](auto &t) { t->who = NDict<Str>::make(); }); } }); }

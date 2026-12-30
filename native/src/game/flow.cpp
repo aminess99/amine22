@@ -2,6 +2,7 @@
 #include "career.h"
 #include "squad.h"
 #include "store.h"
+#include "../audio/sound.h"
 #include "../camera/camera.h"
 #include "../cinema/cinema.h"
 #include "../cinema/recorder.h"
@@ -25,23 +26,26 @@ Ref<TK> kitOf(int s) { static KitSet K; static Num a = -1, b = -1; if (a != opt-
 /* أسلوب الخصم حسب نقاط قوته وقوة فريقك */
 static Num ov(const Ref<Nation> &t) { return std::round((t->att + t->mid + t->def) / 3.); }
 static Ref<TAC0T> rival(const Ref<Nation> &me, const Ref<Nation> &t) { auto T = mk<TAC0T>(); Num d = ov(t) - ov(me); if (d < -5) { T->style = rand_() < .5 ? "counter" : "deep"; T->press = T->line = T->mark = 0; return T; } std::pair<Num, const char *> o[] = {{t->mid - t->att + 2, "keep"}, {t->att - t->mid + 1, "wings"}, {t->def - t->mid + 1, "counter"}, {t->att - t->def, "high"}, {t->def - t->att, "long"}, {2, "balanced"}}; Num best = -1e9; for (auto &q : o) { Num v = q.first + rand_() * 4; if (v > best) { best = v; T->style = q.second; } } T->press = d > 4 ? 2 : 1; T->line = d > 4 ? 2 : 1; T->mark = std::floor(rand_() * 3); return T; }
+/* ملعب المضيف: لكل فريق ملعبه */
+static int ground(const Ref<Nation> &t) { std::string o = opt->stad.s(); if (o.size() == 1 && o[0] >= '1' && o[0] <= '4') return o[0] - '0'; uint32_t h = 7; for (unsigned char c : isU(t->id) || t->id.s().empty() ? t->n.s() : t->id.s()) h = h * 31 + c; return h % 4 + 1; }
+static bool wetDay() { return opt->wx == Str("rain") || (opt->wx == Str("auto") && rand_() < .22); }
 /* ---------- الأحداث ---------- */
 static void onEvent(Str ev, Ref<Ev> d) {
   const std::string &e = ev.s(); Hud::event(ev, d);
   if (e == "net") R::netHit(d->sd > 0 ? 1 : -1, d->y, d->z, std::min(1.1, d->vel / 22)); else if (e == "goal") joy = d->e_goal->team == 0 ? 1 : .5; else if (e == "penRes") joy = d->out == Str("goal") ? .7 : .2; else if (e == "sub") { Squad::dress(false); if (playing) Cinema::sub(d->e_sub); }
-  if (!playing) return;
+  if (!playing) return; Sound::event(ev, d);
   if (e == "second") kick = {true, 0}; else if (e == "set") { if (!tr(d->e_set->quick)) Lens::snap(); } else if (e == "pen") Lens::snap();
   else if (e == "half") after(.9f, [] { if (m->state == Str("half")) { paused = true; Menu::show("half"); Ctl::release(); } });
   else if (e == "pensNext") after(2.1f, [] { m->startShootout(); }); else if (e == "end") { joy = m->get_winner() == 0 ? 1 : 0; after(1.5f, [] { Ctl::release(); Cinema::ending([] { paused = true; Career::done(false); mark(false); Menu::show("end"); Ctl::release(); }); }); }
 }
 static bool seen = false; /* هذا الهدف أُعيد أو تُعدّ إعادته */
 static void build(const Ref<Nation> &A, const Ref<Nation> &B, const Ref<MatchCfg> &C) {
-  if (m) { /* المباراة السابقة: سجلاتها تشير إلى بعضها، ففكّها يحرر ذاكرتها */ for (auto &p : m->pl.v()) { p->owner = p->passBy = p->last = p->target = p->assist = p->touchBy = p->mp = p->gave = nullptr; } m->on = nullptr; } auto side = [](const Ref<Nation> &t) { auto q = new Nation(*t); q->refs_ = 0; Ref<Nation> n(q); n->squad = rosterOf(t); return n; }; C->teams = Arr<Ref<Nation>>({side(A), side(B)}); C->on = onEvent; C->lazy = true; m = Match::make(C); kitsFor(A, B, kits); Squad::dress(true); todo.clear(); Cinema::reset(); seen = false; Hud::reset(); Ctl::release(); R::snapCloth = true; joy = 0; R::lightMode = !playing ? 1 : opt->light >= 0 ? (int)opt->light : (int)(rand_() * 3); R::ql.high = opt->high > 0; Lens::snap();
+  if (m) { /* المباراة السابقة: سجلاتها تشير إلى بعضها، ففكّها يحرر ذاكرتها */ for (auto &p : m->pl.v()) { p->owner = p->passBy = p->last = p->target = p->assist = p->touchBy = p->mp = p->gave = nullptr; } m->on = nullptr; } auto side = [](const Ref<Nation> &t) { auto q = new Nation(*t); q->refs_ = 0; Ref<Nation> n(q); n->squad = rosterOf(t); return n; }; C->teams = Arr<Ref<Nation>>({side(A), side(B)}); C->on = onEvent; C->lazy = true; R::rain = playing && wetDay() ? 1 : 0; C->wet = R::rain > 0; m = Match::make(C); kitsFor(A, B, kits); R::stadium(ground(A)); R::fans(kits.k[0]->a.s(), kits.k[0]->b.s(), kits.k[1]->a.s(), kits.k[1]->b.s()); Squad::dress(true); todo.clear(); Cinema::reset(); seen = false; Hud::reset(); Ctl::release(); R::snapCloth = true; joy = 0; R::lightMode = !playing ? 1 : opt->light >= 0 ? (int)opt->light : (int)(rand_() * 3); R::ql.high = opt->high > 0; Lens::snap();
 }
 void demo() { playing = false; paused = false; Num a = std::floor(rand_() * 16), b; do b = std::floor(rand_() * 16); while (b == a); auto C = mk<MatchCfg>(); C->human = -1; C->half = 300; C->diff = 2; C->forms = Arr<Str>({"4-3-3", "4-4-2"}); build(TEAMS[a], TEAMS[b], C); g::mode = "demo"; m->begin(); }
 void begin(const Ref<Nation> &A, const Ref<Nation> &B, Extra x) {
   auto ff = FORMS.keys(); auto C = mk<MatchCfg>(); C->human = 0; C->two = false; C->solo = x.solo; C->shoot = x.shoot; C->cup = x.cup; C->diff = opt->diff; C->half = opt->half; C->forms = Arr<Str>({opt->form, ff[std::floor(rand_() * ff.len())]}); C->assist = opt->assist; C->asw = opt->asw; auto T = mk<TAC0T>(); T->style = opt->style; T->press = opt->press; T->line = opt->line; T->mark = opt->mark; T->who = opt->who; C->tac = Arr<Ref<TAC0T>>({T, rival(A, B)}); C->hand = opt->hand; C->injuries = opt->injuries;
-  lastA = A; lastB = B; ex = x; Career::award = nullptr; playing = true; paused = false; build(A, B, C); g::mode = "play"; m->begin(); Menu::show(""); mark(true); bool big = !x.solo && !x.shoot; kick = {big && !tr(opt->intro), 0}; if (big && tr(opt->intro)) Cinema::intro([] { kick = {true, 0}; }); Hud::toast(x.solo ? "تدريب حر: تحرّك وسدّد" : x.shoot ? "ركلات الترجيح" : m->teams[0]->n.s() + " ضد " + m->teams[1]->n.s(), 2.2f);
+  lastA = A; lastB = B; ex = x; Career::award = nullptr; playing = true; paused = false; build(A, B, C); g::mode = "play"; bool big = !x.solo && !x.shoot; Sound::begin(big && tr(opt->intro)); m->begin(); Menu::show(""); mark(true); kick = {big && !tr(opt->intro), 0}; if (big && tr(opt->intro)) Cinema::intro([] { kick = {true, 0}; Sound::kickoff(); }); Hud::toast(x.solo ? "تدريب حر: تحرّك وسدّد" : x.shoot ? "ركلات الترجيح" : m->teams[0]->n.s() + " ضد " + m->teams[1]->n.s(), 2.2f);
 }
 void again() { auto A = lastA, B = lastB; begin(A, B, ex); } void menu() { mark(false); crashed = false; demo(); Menu::show("home"); }
 void quit() { using namespace Career; bool cup = cupGame; std::string k = kind; if (k == "league") done(true); kind = ""; if (cup) cupResult(0, 3); cupGame = false; menu(); if (cup) Menu::show("cup"); else if (!k.empty()) Menu::show("club"); }

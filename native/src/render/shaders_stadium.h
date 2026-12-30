@@ -13,10 +13,12 @@ gc*=.40+.74*g1+.46*g2;gc*=.80+.40*g3;gc=mix(gc,gc*vec3(1.22,1.02,.8),g4*.22);gc=
 float f1=texture(gl2,P*vec2(.34,1.35)+.13).r,f2=texture(gl2,P*vec2(.83,2.7)+.61).r,f3=texture(gl2,P.yx*vec2(.23,.31)+.29).r;gc*=.90+.20*f3;gc+=vec3(.016,.028,.004)*(smoothstep(.62,.95,f1*.5+f2*.55)*(.3+.8*g1));gc*=1.-.13*smoothstep(.55,.9,1.-(f1*.4+f2*.6));
 vec2 q=abs(P)-vec2(49.6,0.);float w=exp(-dot(q*vec2(.42,.24),q*vec2(.42,.24)))*(.35+.65*g4);q=abs(P)-vec2(41.5,0.);w+=exp(-dot(q,q)*.5)*.5*g4;w+=exp(-dot(P,P)*.16)*.3*g4;w+=exp(-pow((abs(P.y)-35.1)*2.2,2.))*step(abs(P.x),53.)*.32*g3;gc=mix(gc,vec3(.105,.098,.034)*(.6+.7*g1),min(w,1.)*.42);if(abs(P.x)>54.5||abs(P.y)>36.)gc*=.82;
 float ld=lines(P),aa=max(fwidth(P.x)+fwidth(P.y),.004)*.55;ld+=(g1-.5)*.013*(1.-smoothstep(.004,.02,aa));float ln=clamp((.062-ld)/aa+.5,0.,1.)*min(1.,.124/aa);gc=mix(gc,vec3(.74,.78,.72)*(.72+.42*g1),ln*.93);
+gc*=1.-.2*opt.z;
 vec4 pl=texture(plight,vec2(P.x/120.+.5,P.y/82.+.5));float e=max(ledge(P),0.);gc*=mix(1.,.5+.5*pl.r,SHADE)*(.72+.28*pl.g);gc*=1.-.42*exp(-e*2.6);if(NIGHT>.5){vec2 k=(abs(P)-vec2(27.,17.))*vec2(.036,.05);gc*=.90+.24*exp(-dot(k,k));gc+=led.rgb*exp(-e*.85)*(.35+gc*4.);}
 vec3 gN=texture(tn,P*.72).xyz;gc*=mix(1.,.42+.72*gN.b,.75);vec3 N=normalize(vec3((gN.x*2.-1.)*.75,1.,(gN.y*2.-1.)*.75)),W=vec3(P.x,0.,P.y);
 float sh=shadow(W,vec3(0.,1.,0.)),nl=max(dot(N,sunD.xyz),0.);vec3 c=gc/PI*(sunC.rgb*nl*sh+filC.rgb*max(dot(N,filD.xyz),0.)+hemi(N));
-vec3 H=normalize(sunD.xyz+V);float sp=pow(max(dot(N,H),0.),22.)*(.25+g1),gz=pow(1.-max(V.y,0.),3.);c+=sunC.rgb*vec3(.75,.92,.6)*(sp*.014+gz*.006*g1)*mix(1.,pl.r,SHADE)*mix(.35,1.,sh);O=fin(c,W,1.,1.);})";
+vec3 H=normalize(sunD.xyz+V);float sp=pow(max(dot(N,H),0.),22.)*(.25+g1),gz=pow(1.-max(V.y,0.),3.);c+=sunC.rgb*vec3(.75,.92,.6)*(sp*.014+gz*.006*g1)*mix(1.,pl.r,SHADE)*mix(.35,1.,sh);
+if(opt.z>.5){vec3 sh2=vec3(.625,.708,.791)*sel.x+vec3(.584,.397,.352)*sel.y+vec3(.397,.485,.745)*sel.z;c+=sh2*vec3(.7,1.,.62)*pow(1.-max(V.y,0.),4.)*(.11+.12*texture(gl2,P*.043+.2).r)*(.5+.7*texture(gt,P*.42).r);}O=fin(c,W,1.,1.);})";
 /* ---------- الملعب ---------- */
 static const char *S_SV = R"(layout(location=0) in vec3 pos;layout(location=1) in vec2 uv;layout(location=2) in vec4 lit;uniform vec4 uvt;out vec2 vU;out vec2 vL;out vec3 vR;void main(){vU=uv*uvt.xy+uvt.zw;vL=vec2(dot(lit.rgb,sel.rgb),lit.a);vR=pos-cam.xyz;gl_Position=VP*vec4(pos,1.);})";
 static const char *S_SF = R"(in vec2 vU,vL;in vec3 vR;uniform sampler2D map,dtl;uniform vec4 col,mat,dk;uniform float cut;/* mat: خشونة، معدنية، لمعة، ارتداد */
@@ -33,9 +35,9 @@ c+=(sunC.rgb*nl*ggx(sunD.xyz,V,N,f0,r)*vL.x+envc(reflect(-V,N),r)*envb(f0,r,nv)*
 #endif
 })";
 /* ---------- المتفرجون ---------- */
-static const char *S_CV = R"(layout(location=0) in vec3 at;layout(location=1) in vec4 ang;layout(location=2) in vec4 lit;layout(location=3) in vec4 tint;out vec2 vU,vL;out vec3 vT,vR;out vec3 vN;
+static const char *S_CV = R"(layout(location=0) in vec3 at;layout(location=1) in vec4 ang;layout(location=2) in vec4 lit;layout(location=3) in vec4 tint;out vec2 vU,vL;out vec3 vT,vR;out vec3 vN;uniform vec3 fan[5];
 void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);float s1=ang.z,joy=sel.w,js=max(joy,step(.95,s1)*.5),tw=sin(TIME*(3.+s1*3.)+s1*50.),up=step(1.-js*1.25,fract(s1*7.3+floor(TIME*.6+s1*9.)*.37))*step(-.55,tw);vU=vec2((ang.w+q.x)/8.,1.-(1.-up+q.y)*.5);
-vec3 p=vec3((q.x-.5)*1.12,(q.y-.5)*1.68+.46,0.);p.y+=up*abs(sin(TIME*(5.+s1*3.)+s1*40.))*.22*js;p.x+=sin(TIME*1.1+s1*50.)*.025;p*=ang.y;float c=cos(ang.x),s=sin(ang.x);vec3 w=at+vec3(p.x*c,p.y,-p.x*s);vN=vec3(s,0.,c);vL=vec2(dot(lit.rgb,sel.rgb),lit.a);vT=tint.rgb*tint.rgb;vR=w-cam.xyz;gl_Position=VP*vec4(w,1.);})";
+vec3 p=vec3((q.x-.5)*1.12,(q.y-.5)*1.68+.46,0.);p.y+=up*abs(sin(TIME*(5.+s1*3.)+s1*40.))*.22*js;p.x+=sin(TIME*1.1+s1*50.)*.025;p*=ang.y;float c=cos(ang.x),s=sin(ang.x);vec3 w=at+vec3(p.x*c,p.y,-p.x*s);vN=vec3(s,0.,c);vL=vec2(dot(lit.rgb,sel.rgb),lit.a);int fk=int(tint.a*5.1+.5);vT=tint.rgb*tint.rgb*(fk>0?fan[min(fk,4)]:vec3(1.));vR=w-cam.xyz;gl_Position=VP*vec4(w,1.);})";
 static const char *S_CF = R"(in vec2 vU,vL;in vec3 vT,vR,vN;uniform sampler2D map;uniform float amb;void main(){vec4 b=texture(map,vU);if(b.a<.45)discard;vec3 al=b.rgb;float mx=max(al.r,max(al.g,al.b)),mn=min(al.r,min(al.g,al.b)),gy=(1.-smoothstep(.05,.16,(mx-mn)/(mx+.001)))*smoothstep(.12,.3,mx);al*=mix(vec3(1.),vT*1.25,gy)*1.15*amb;vec3 N=normalize(vN);vec3 c=al/PI*((sunC.rgb*max(dot(N,sunD.xyz),0.)+filC.rgb*max(dot(N,filD.xyz),0.))*vL.x+hemi(N)*vL.y);O=fin(c,vR+cam.xyz,1.,1.);})";
 /* ---------- القوائم والشباك والأعلام واللوحات والكرة ---------- */
 static const char *S_OV = R"(layout(location=0) in vec3 pos;layout(location=1) in vec3 nor;layout(location=2) in vec2 uv;uniform mat4 M;uniform vec4 uvt;uniform float wav;uniform vec4 nh;uniform vec3 nd;out vec3 vN,vR;out vec2 vU;

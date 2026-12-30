@@ -33,6 +33,6 @@ void bar(float x, float y, float w, float h, float frac, unsigned c, unsigned bg
 void shirt(float cx, float y, float size, const Ref<g::TK> &k); void face(const Ref<g::TraitsOf> &p, float x, float y, float size, Col bg); bool init();
 /* حقل كتابة: لوحة حروف داخل اللعبة */
 void input(float x, float y, float w, float h, string &v, const string &hint, int max, const string &id); bool typing(); void typingEnd();
-void msg(const string &s); /* رسالة قصيرة أعلى الشاشة */
+extern void (*click)(); void msg(const string &s); /* رسالة قصيرة أعلى الشاشة */
 void down(int id, float x, float y); void move(int id, float x, float y); void up(int id, float x, float y); void cancel(); bool act(const string &id);
 }
