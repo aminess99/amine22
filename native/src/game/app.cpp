@@ -6,12 +6,14 @@
 #include "../controls/controls.h"
 #include "../hud/hud.h"
 #include "../render/render.h"
+#include "../render/show.h"
 #include "../ui/menu.h"
 #include "../audio/sound.h"
 #include "career.h"
 #include "flow.h"
 #include "store.h"
 #include "squad.h"
+#include "crew.h"
 #include <GLES3/gl3.h>
 #include <random>
 using namespace g;
@@ -37,9 +39,9 @@ void gameFrame(double dt, unsigned target) {
   /* شاشة تغطي كل شيء: لا محاكاة ولا رسم خلفها، فترتاح البطارية */
   if (Menu::open() && Kit::solid) { Career::sync(); if (gameDraw) { Ui::begin(pw, ph, dens); Menu::draw(h); Ui::end(target); } return; }
   if (play && !Cinema::on()) { Ctl::pads(); Ctl::input(h); } if (!Game::paused && !Cinema::on()) sim->run(h, Fun<Bool(Num)>([](Num) { return Bool(!Game::paused); })); Flow::step(h); if (Game::playing) Hud::frame(Game::paused ? 0 : h);
-  if (!Game::paused) Cinema::step(h); Squad::frame(Game::paused ? 0 : h); if (!Lens::hand.on) Hud::marks(); Lens::frame(h, Squad::ball()); R::joy = (float)std::max(Game::joy, m->excite * .22);
-  if (!gameDraw) return;
-  if ((boardT -= h) <= 0) { boardT = .5f; Hud::board(); }
+  if (!Game::paused) Cinema::step(h); Squad::frame(Game::paused ? 0 : h); Crew::frame(Game::paused ? 0 : h); if (!Lens::hand.on) Hud::marks(); Lens::frame(h, Squad::ball()); R::joy = (float)std::max(Game::joy, m->excite * .22);
+  if (!Game::paused) R::showStep(h); if (!gameDraw) return;
+  if ((boardT -= h) <= 0) { boardT = .5f; Hud::board(); } Hud::ledGoal();
   R::frame(h, target); Ui::begin(pw, ph, dens); if (Game::playing && !Menu::open()) { if (!Lens::hand.on) Hud::draw(); Cinema::draw(h); } Menu::draw(h); Ui::end(target);
 }
 void gameTouch(int a, int id, float x, float y) {

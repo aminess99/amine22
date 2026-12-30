@@ -179,8 +179,13 @@ extend(class {
           const mv = on ? pile ? p.i % 3 < 2 ? 11 : 5 : 10 : p.i % 2 ? 6 : 2; if (T > .5 + (p.id % 5) * .13 && (p.an !== AN.party || p.mv !== mv && p.mv !== 11)) { this.anim(p, AN.party); p.mv = mv; } }
         else { this.go(p, g.p.x - s * 1.5 + Math.sin(p.id * 1.9) * 1.7, g.p.z + Math.cos(p.id * 1.9) * 1.7, 6.6, .9); if (T > .5 + (p.id % 5) * .13 && (p.an !== AN.party || (p.mv === 2 || p.mv === 6) && d < 3 && p.sp < 1.5)) { this.anim(p, AN.party); p.mv = d > 3 ? p.id % 2 ? 6 : 2 : p.id % 3 ? 0 : p.id % 2 ? 5 : 7; if (d < 3) { p.face = Math.atan2(g.p.x - p.x, g.p.z - p.z); p.faceT = 2; } } }
       }
-      else { p.ws = 0; if (p.team !== g.team && this.st > .8 && p.an === 0) { this.anim(p, AN.sad); p.mv = [1, 0, 4, 5, 0, 4][(p.id + this.goals.length) % 6]; } } this.move(p, h); }
-    if (this.st > (g.style > 8 ? 5.6 : 4.2)) { this.setState('goaldone'); b.inNet = false; this.on('goalDone', g); }
+      else if (p.team !== g.team) { /* الفريق الذي تلقى الهدف: صدمة بحركة واحدة، ثم يمشي ببطء عائداً إلى نصفه */
+        const T = this.st, w = .45 + (p.id * 7 % 5) * .16, e = w + 1.9 + (p.id * 3 % 4) * .45, u = -this.dir[p.team]; p.ws = 0;
+        if (p.i === 2 + this.goals.length % 3) { /* هذا تقترب منه الكاميرا: لا يصدّق، ثم يداه على رأسه، ثم على خصره */ if (T > .7 && T < 3.7 && p.an === 0) { this.anim(p, AN.sad); p.mv = 0; } else if (T > 3.7 && T < 5.5 && p.mv !== 1) { this.anim(p, AN.sad); p.mv = 1; } else if (T > 5.5 && p.an === 0) { this.anim(p, AN.sad); p.mv = 4; } this.move(p, h); continue; }
+        if (T > w && T < w + .7 && p.an === 0) { this.anim(p, AN.sad); p.mv = [1, 4, 1, 5, 0, 4][(p.id + this.goals.length) % 6]; }
+        if (T > e && p.i && (p.an === AN.sad || p.an === 0)) { if (p.an === AN.sad && p.at < 90) { p.an = 0; p.at = 0; } this.go(p, u * -(6 + (p.id * 5 % 7) * 3), p.z * .8, 1.25 + (p.id % 3) * .15, 1); } }
+      else p.ws = 0;  this.move(p, h); }
+    if (this.st > 6) { this.setState('goaldone'); b.inNet = false; this.on('goalDone', g); }
   }
   afterGoal() { this.ball.inNet = false; if (this.t >= this.len + this.extra) this.endHalf(); else this.kickoff(1 - this.gl.team); }
   doSet(h) {

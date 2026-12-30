@@ -1,4 +1,4 @@
-/* دهّان الأقمصة: يرسم أقمصة الفريقين والحارسين والحكم في صورة واحدة بألوان أي فريق */
+/* دهّان الأقمصة: يرسم أقمصة الفريقين والحارسين والحكم والمصورين في صورة واحدة بألوان أي فريق */
 #include "state.h"
 #include <cstdlib>
 namespace R {
@@ -21,8 +21,8 @@ static void row(uint8_t *px, const Kit &k, const uint8_t *S) {
   auto strip = [&](float A, float B, const std::string &c, float t0, float t1) { rect(0, H0 * A, w, std::min((float)H0, H0 * B + 1), rgb(c)); rect(0, H0 * t0, w, H0 * t1, c == k.b ? a : b); }; strip(.805f, .912f, k.sh, .893f, .912f); strip(.912f, 1, k.so, .926f, .933f); rect(X(.972f), 0, w, SH_, rgb(k.num));
   for (int i = 0; i < W0 * H0; i++) { px[i * 4] = (uint8_t)(clampf(q[i].x, 0, 1) * 255 + .5f); px[i * 4 + 1] = (uint8_t)(clampf(q[i].y, 0, 1) * 255 + .5f); px[i * 4 + 2] = (uint8_t)(clampf(q[i].z, 0, 1) * 255 + .5f); px[i * 4 + 3] = 255; }
 }
-void paintKits(const Kit k[5]) {
-  File f = pakFile("shirt.raw"); if (f.n < W0 * SH_ * 2) return; std::vector<uint8_t> px(W0 * H0 * 5 * 4); for (int i = 0; i < 5; i++) row(&px[i * W0 * H0 * 4], k[i], f.p);
-  bindT(6, tKit); glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, W0, H0 * 5, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); glGenerateMipmap(GL_TEXTURE_2D);
+void paintKits(const Kit k[KITS]) {
+  File f = pakFile("shirt.raw"); if (f.n < W0 * SH_ * 2) return; std::vector<uint8_t> px(W0 * H0 * KITS * 4); for (int i = 0; i < KITS; i++) row(&px[i * W0 * H0 * 4], k[i], f.p);
+  bindT(6, tKit); glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, W0, H0 * KITS, GL_RGBA, GL_UNSIGNED_BYTE, px.data()); glGenerateMipmap(GL_TEXTURE_2D);
 }
 }

@@ -1,6 +1,7 @@
 #include "flow.h"
 #include "career.h"
 #include "squad.h"
+#include "crew.h"
 #include "store.h"
 #include "../audio/sound.h"
 #include "../camera/camera.h"
@@ -9,6 +10,7 @@
 #include "../controls/controls.h"
 #include "../hud/hud.h"
 #include "../render/render.h"
+#include "../render/show.h"
 #include "../ui/menu.h"
 #include <functional>
 using namespace g;
@@ -31,8 +33,8 @@ static int ground(const Ref<Nation> &t) { std::string o = opt->stad.s(); if (o.s
 static bool wetDay() { return opt->wx == Str("rain") || (opt->wx == Str("auto") && rand_() < .22); }
 /* ---------- الأحداث ---------- */
 static void onEvent(Str ev, Ref<Ev> d) {
-  const std::string &e = ev.s(); Hud::event(ev, d);
-  if (e == "net") R::netHit(d->sd > 0 ? 1 : -1, d->y, d->z, std::min(1.1, d->vel / 22)); else if (e == "goal") joy = d->e_goal->team == 0 ? 1 : .5; else if (e == "penRes") joy = d->out == Str("goal") ? .7 : .2; else if (e == "sub") { Squad::dress(false); if (playing) Cinema::sub(d->e_sub); }
+  const std::string &e = ev.s(); Hud::event(ev, d); Crew::event(e, d);
+  if (e == "net") R::netHit(d->sd > 0 ? 1 : -1, d->y, d->z, std::min(1.1, d->vel / 22)); else if (e == "goal") { auto q = d->e_goal; joy = q->team == 0 ? 1 : .5; auto &K = kits.k[(int)q->team]; R::celebrate((int)m->dir[(int)q->team], K->a.s(), K->b.s(), q->team == 0 || !playing); } else if (e == "penRes") joy = d->out == Str("goal") ? .7 : .2; else if (e == "sub") { Squad::dress(false); if (playing) Cinema::sub(d->e_sub); }
   if (!playing) return; Sound::event(ev, d);
   if (e == "second") kick = {true, 0}; else if (e == "set") { if (!tr(d->e_set->quick)) Lens::snap(); } else if (e == "pen") Lens::snap();
   else if (e == "half") after(.9f, [] { if (m->state == Str("half")) { paused = true; Menu::show("half"); Ctl::release(); } });
@@ -45,7 +47,7 @@ static void build(const Ref<Nation> &A, const Ref<Nation> &B, const Ref<MatchCfg
 void demo() { playing = false; paused = false; Num a = std::floor(rand_() * 16), b; do b = std::floor(rand_() * 16); while (b == a); auto C = mk<MatchCfg>(); C->human = -1; C->half = 300; C->diff = 2; C->forms = Arr<Str>({"4-3-3", "4-4-2"}); build(TEAMS[a], TEAMS[b], C); g::mode = "demo"; m->begin(); }
 void begin(const Ref<Nation> &A, const Ref<Nation> &B, Extra x) {
   auto ff = FORMS.keys(); auto C = mk<MatchCfg>(); C->human = 0; C->two = false; C->solo = x.solo; C->shoot = x.shoot; C->cup = x.cup; C->diff = opt->diff; C->half = opt->half; C->forms = Arr<Str>({opt->form, ff[std::floor(rand_() * ff.len())]}); C->assist = opt->assist; C->asw = opt->asw; auto T = mk<TAC0T>(); T->style = opt->style; T->press = opt->press; T->line = opt->line; T->mark = opt->mark; T->who = opt->who; C->tac = Arr<Ref<TAC0T>>({T, rival(A, B)}); C->hand = opt->hand; C->injuries = opt->injuries;
-  lastA = A; lastB = B; ex = x; Career::award = nullptr; playing = true; paused = false; build(A, B, C); g::mode = "play"; bool big = !x.solo && !x.shoot; Sound::begin(big && tr(opt->intro)); m->begin(); Menu::show(""); mark(true); kick = {big && !tr(opt->intro), 0}; if (big && tr(opt->intro)) Cinema::intro([] { kick = {true, 0}; Sound::kickoff(); }); Hud::toast(x.solo ? "تدريب حر: تحرّك وسدّد" : x.shoot ? "ركلات الترجيح" : m->teams[0]->n.s() + " ضد " + m->teams[1]->n.s(), 2.2f);
+  lastA = A; lastB = B; ex = x; Career::award = nullptr; playing = true; paused = false; R::calm(); build(A, B, C); g::mode = "play"; bool big = !x.solo && !x.shoot; Sound::begin(big && tr(opt->intro)); m->begin(); Menu::show(""); mark(true); kick = {big && !tr(opt->intro), 0}; if (big && tr(opt->intro)) Cinema::intro([] { kick = {true, 0}; Sound::kickoff(); }); Hud::toast(x.solo ? "تدريب حر: تحرّك وسدّد" : x.shoot ? "ركلات الترجيح" : m->teams[0]->n.s() + " ضد " + m->teams[1]->n.s(), 2.2f);
 }
 void again() { auto A = lastA, B = lastB; begin(A, B, ex); } void menu() { mark(false); crashed = false; demo(); Menu::show("home"); }
 void quit() { using namespace Career; bool cup = cupGame; std::string k = kind; if (k == "league") done(true); kind = ""; if (cup) cupResult(0, 3); cupGame = false; menu(); if (cup) Menu::show("cup"); else if (!k.empty()) Menu::show("club"); }
@@ -56,6 +58,6 @@ void hide() { Ctl::release(); if (Cinema::on() && playing && view.empty()) { pau
 void step(float h) {
   Career::sync();
   if (!paused) for (size_t i = 0; i < todo.size();) { if ((todo[i].first -= h) <= 0) { auto f = todo[i].second; todo.erase(todo.begin() + i); f(); } else i++; }
-  Str s = m->state; auto after = [] { if (m->state == Str("goaldone")) m->afterGoal(); Lens::snap(); Tape::clear(); seen = false; }; if (s == Str("goaldone") && !paused && !seen) { if (playing && !tr(m->cfg->solo) && !tr(m->cfg->shoot)) { seen = true; Cinema::replay(after); } else after(); } if (!playing) { if (s == Str("half")) m->secondHalf(); if (s == Str("end") && m->st > 2) demo(); } joy = std::max(0., joy - h * .16);
+  Str s = m->state; auto after = [] { if (m->state == Str("goaldone")) m->afterGoal(); Lens::snap(); Tape::clear(); seen = false; R::calm(); }; if (s == Str("goaldone") && !paused && !seen) { if (playing && !tr(m->cfg->solo) && !tr(m->cfg->shoot)) { seen = true; Cinema::replay(after); } else after(); } if (!playing) { if (s == Str("half")) m->secondHalf(); if (s == Str("end") && m->st > 2) demo(); } joy = std::max(0., joy - h * .16);
 }
 }

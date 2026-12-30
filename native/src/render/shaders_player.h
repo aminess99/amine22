@@ -23,9 +23,9 @@ if(part<5.5)mp+=nor*e8.w;if(P==2&&e1.w>.5)mp+=nor*(.0035+.0025*uv.y);
 if(cl>.01){vec3 sw=vec3(e5.x,0.,e5.y)*cl*cl;float d=dot(sw,N);if(d<0.)sw-=N*d*.85;float f=e5.w+position.y*31.+position.x*17.+position.z*13.;cw=sw+N*(cl*e5.z*(.55+.45*sin(f)));cw.y+=length(sw)*.22;N=normalize(N-vec3(.35,1.,.3)*(cl*e5.z*16.*cos(f)));}
 float A=mix(.5,1.,ao);vC=vec4(e1.rgb*A,1.);vL=vec2(-1.);vNum=vec3(e0.w,0.,0.);vD=u2;vU=uv;
 if(e1.w>.5&&P<3){if(P==1)vC.rgb=e4.rgb*A;else vC.rgb=mix(vec3(.9),e3.rgb,step(uv.x,.16)+step(uv.y,.42)*(1.-step(uv.x,.16)))*A;}
-if(P==4){vC=vec4(vec3(A),2.);vL=uv;vU=vec2(uv.x,(e0.z+uv.y*.8)*.2);}
-if(P==5){vC=vec4(vec3(A),2.);vU=vec2(uv.x,(e0.z+.82+uv.y*.08)*.2);}
-if(P==6){vC=vec4(vec3(A),2.);vU=vec2(.5,(e0.z+.92+uv.y*.07)*.2);}
+if(P==4){vC=vec4(vec3(A),2.);vL=uv;vU=vec2(uv.x,(e0.z+uv.y*.8)/6.);}
+if(P==5){vC=vec4(vec3(A),2.);vU=vec2(uv.x,(e0.z+.82+uv.y*.08)/6.);}
+if(P==6){vC=vec4(vec3(A),2.);vU=vec2(.5,(e0.z+.92+uv.y*.07)/6.);}
 if(P==7)vC=vec4(e3.rgb*A,1.);
 #endif
 vec3 w=(SM*vec4(mp,1.)).xyz+cw;vN=N;vR=w-cam.xyz;gl_Position=VP*vec4(w,1.);})";

@@ -3,7 +3,7 @@
 #include "../render/render.h"
 #include <vector>
 namespace Tape {
-struct Bone { int16_t q[4], p[3]; }; struct Man { bool on = false; uint8_t mood = 0; float look = 0; V3 at; Bone b[21]; }; struct Fr { float t = 0; Man m[R::NP]; V3 ball; Q4 spin; bool net = false; int kick = 0, last = -1; };
+struct Bone { int16_t q[4], p[3]; }; struct Man { bool on = false; uint8_t mood = 0; float look = 0; V3 at; Bone b[21]; }; struct Fr { float t = 0; Man m[R::TEAM]; V3 ball; Q4 spin; bool net = false; int kick = 0, last = -1; };
 constexpr int CAP = 600; constexpr float STEP = 1 / 62.f; /* نحو عشر ثوانٍ */ static std::vector<Fr> ring; static int head = 0, n = 0; static float clk = 0, due = 0; static Fr cur;
 static Fr &at(int i) { return ring[(head + i) % CAP]; }
 void clear() { head = n = 0; clk = due = 0; } bool any() { return n > 30; } float first() { return n ? at(0).t : 0; } float last() { return n ? at(n - 1).t : 0; }
@@ -22,7 +22,7 @@ V3 ball(float t) { int a, b; float k = find(t, a, b); return mix(at(a).ball, at(
 bool body(float t, int i, V3 &p) { int a, b; float k = find(t, a, b); const Man &A = at(a).m[i], &B = at(b).m[i]; if (!A.on || !B.on) return false; auto c = [](const Man &m) { return m.at + V3{m.b[0].p[0] / 8000.f, m.b[0].p[1] / 8000.f, m.b[0].p[2] / 8000.f}; }; p = mix(c(A), c(B), k); return true; }
 void show(float t, float h) {
   int a, b; float k = find(t, a, b); const Fr &A = at(a), &B = at(b);
-  for (int i = 0; i < R::NP; i++) { const Man &x = A.m[i], &y = B.m[i]; if (!x.on || !y.on) { R::hide(i); continue; } double Rm[21][9], P[21][3];
+  for (int i = 0; i < R::TEAM; i++) { const Man &x = A.m[i], &y = B.m[i]; if (!x.on || !y.on) { R::hide(i); continue; } double Rm[21][9], P[21][3];
     for (int j = 0; j < 21; j++) { auto q = [](const Bone &o) { return Q4{o.q[0] / 32000.f, o.q[1] / 32000.f, o.q[2] / 32000.f, o.q[3] / 32000.f}; }; M3 r = toM3(nlerp(q(x.b[j]), q(y.b[j]), k)); for (int e = 0; e < 9; e++) Rm[j][e] = r.m[e]; for (int e = 0; e < 3; e++) P[j][e] = (x.b[j].p[e] + (y.b[j].p[e] - x.b[j].p[e]) * k) / 8000.; }
     bool far = len(x.at - y.at) > 1.5f; Squad::draw(i, Rm, P, far ? y.at : mix(x.at, y.at, k), y.mood, mixf(x.look, y.look, k), h); }
   R::ballTurn(toM3(nlerp(A.spin, B.spin, k))); R::ball = mix(A.ball, B.ball, k); R::netBall(R::ball, B.net, h); R::snapCloth = false;

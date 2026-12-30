@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 namespace R {
-constexpr int NP = 23;
+constexpr int NP = 33, TEAM = 23; /* 22 لاعباً وحكم، ثم حكما الراية والمصورون */
 struct Stat { float gpu = 0; int tris = 0, draws = 0, players = 0; }; inline Stat st;
 struct Quality { int high = 1, lod = 130; }; inline Quality ql;
 bool init(std::string &err); void stadium(int id); /* 1..4 */ void fans(const std::string &a, const std::string &a2, const std::string &b, const std::string &b2); void size(int w, int h); void frame(float dt, unsigned target); void quit();
@@ -23,8 +23,8 @@ void pose(int i, const double (*Rm)[9], const double (*P)[3], const M3 *bR, cons
 inline V3 ball{0, .11f, 0}; void spinBall(V3 axis, float ang); const M3 &ballTurn(); void ballTurn(const M3 &m); void netHit(int side, float y, float z, float amount);
 /* الشبكة تتبع الكرة وهي داخلها: تتمدد حيث تضغط الكرة، ثم تعود متذبذبة */
 void netBall(V3 b, bool in, float dt);
-/* الأقمصة: خمسة صفوف بألوانها */
-struct Kit { std::string a, b, pat, sh, so, num; }; void paintKits(const Kit k[5]); V3 rgb(const std::string &hex); V3 lin(const std::string &hex);
+/* الأقمصة: ستة صفوف بألوانها */
+struct Kit { std::string a, b, pat, sh, so, num; }; constexpr int KITS = 6; void paintKits(const Kit k[KITS]); V3 rgb(const std::string &hex); V3 lin(const std::string &hex);
 /* العلامات فوق العشب وفوق اللاعبين: مثلثات بألوان. top: لا يحجبها شيء */
 struct Mark { float p[3], c[4]; }; void markTri(bool top, V3 a, V3 b, V3 c, V3 col, float al); void markRing(bool top, V3 at, V3 u, V3 v, float r0, float r1, V3 col, float al, int seg = 40);
 /* لوحة النتيجة في الملعب: صورة يرسمها نظام الواجهة */

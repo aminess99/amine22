@@ -1,4 +1,5 @@
 #include "squad.h"
+#include "crew.h"
 #include "../assets/body.h"
 #include "../assets/pak.h"
 #include "../camera/camera.h"
@@ -15,9 +16,14 @@ bool init(std::string &err) {
 static int gs = -1; static Ref<Ent> gp;
 void draw(int i, const double (*Rm)[9], const double (*P)[3], V3 root, int mood, float look, float h) { R::pose(i, Rm, P, bR.data(), bP.data(), root, mood, look, h); } void cut() { for (auto &s : an->st.v()) s->t = -9; R::snapCloth = true; } void guest(int s, const Ref<Ent> &p) { gs = s; gp = p; dress(false); }
 void dress(bool all) {
-  auto kit = [](const Ref<TK> &k) { return R::Kit{k->a.s(), k->b.s(), k->pat.s(), k->sh.s(), k->so.s(), k->num.s()}; }; auto &K = Game::kits; R::Kit q[5] = {kit(K.k[0]), kit(K.gk[0]), kit(K.k[1]), kit(K.gk[1]), {"#1c1c22", "#e8e14a", "side", "#18181c", "#18181c", "#fff"}}; if (all) R::paintKits(q);
-  for (int i = 0; i < R::NP; i++) { auto p = i < 22 ? i == gs ? gp : m->pl[i] : Ref<Ent>(); auto fill = [&](auto L) { R::Look o; o.head = (int)L->head % R::heads(); o.kit = p ? (int)p->team * 2 + (p->i ? 0 : 1) : 4; o.num = p ? (int)p->num : 0; o.gk = p && !p->i; const float *s = R::headSkin(o.head); V3 b = R::lin(L->boot.s()), a = R::lin(q[o.kit].a); o.tone = L->tone; for (int k = 0; k < 3; k++) { o.skin[k] = s[k] * o.tone; o.id[k] = 1 + (float)L->id[4 + k] * (k == 0 ? .035f : k == 1 ? .03f : .025f); o.boot[k] = (&b.x)[k]; o.shirt[k] = (&a.x)[k]; } o.build = L->build * .009; o.scale = L->h / 171.7; R::dress(i, o); }; if (p) fill(p->look3); else fill(REFEREE); }
-  for (auto &s : an->st.v()) s->t = -9; ft = 0;
+  auto kit = [](const Ref<TK> &k) { return R::Kit{k->a.s(), k->b.s(), k->pat.s(), k->sh.s(), k->so.s(), k->num.s()}; }; auto &K = Game::kits; R::Kit q[R::KITS] = {kit(K.k[0]), kit(K.gk[0]), kit(K.k[1]), kit(K.gk[1]), {"#1c1c22", "#e8e14a", "side", "#18181c", "#18181c", "#fff"}, {"#f0761c", "#262b36", "half", "#262b36", "#1b1f28", "#fff"}}; if (all) R::paintKits(q);
+  for (int i = 0; i < R::TEAM; i++) { auto p = i < 22 ? i == gs ? gp : m->pl[i] : Ref<Ent>(); auto fill = [&](auto L) { R::Look o; o.head = (int)L->head % R::heads(); o.kit = p ? (int)p->team * 2 + (p->i ? 0 : 1) : 4; o.num = p ? (int)p->num : 0; o.gk = p && !p->i; const float *s = R::headSkin(o.head); V3 b = R::lin(L->boot.s()), a = R::lin(q[o.kit].a); o.tone = L->tone; for (int k = 0; k < 3; k++) { o.skin[k] = s[k] * o.tone; o.id[k] = 1 + (float)L->id[4 + k] * (k == 0 ? .035f : k == 1 ? .03f : .025f); o.boot[k] = (&b.x)[k]; o.shirt[k] = (&a.x)[k]; } o.build = L->build * .009; o.scale = L->h / 171.7; R::dress(i, o); }; if (p) fill(p->look3); else fill(REFEREE); }
+  Crew::dress(); for (auto &s : an->st.v()) s->t = -9; ft = 0;
+}
+static V3 headAt[R::NP]; V3 head(int s) { return headAt[s]; }
+void extra(int i, const Ref<MmWish2> &v, float k, float h, V3 &hand, V3 &dir) {
+  an->hot.w(i) = 0; float y = an->pose(i, v, Game::time, k); double Rm[21][9], P[21][3]; auto s = an->sk; for (int b = 0; b < 21; b++) { memcpy(Rm[b], s->R[b].v().data(), 72); memcpy(P[b], s->P[b].v().data(), 24); } V3 at{(float)v->x, y, (float)v->z}; draw(i, Rm, P, at, 0, 0, h);
+  auto J = [&](const char *n) { int b = s->ix[Str(n)]; return at + V3{(float)P[b][0], (float)P[b][1], (float)P[b][2]} * k; }; hand = J("handR"); dir = norm(hand - J("foreR")); hand = hand + dir * .07f; headAt[i] = J("head");
 }
 /* من يستعمل مطابقة الحركات الآن: اللاعب الذي تتحكم به، ثم الأقرب إلى الكرة */
 static void focus(int own, int n) { if (Game::time < ft && Game::time > ft - 1) return; ft = Game::time + .25f; std::vector<std::pair<float, int>> d; for (int i = 0; i < 23; i++) { auto v = sim->vw[i]; d.push_back({i == own ? -1 : tr(v->off) ? 1e9f : (float)(std::pow(v->x - bv->x, 2) + std::pow(v->z - bv->z, 2)), i}); an->hot.w(i) = 0; } std::sort(d.begin(), d.end()); for (int k = 0; k < std::min(n, 23); k++) an->hot.w(d[k].second) = 1; }

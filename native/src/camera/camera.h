@@ -9,5 +9,5 @@ struct Pre : Obj { Str n, view; Num h = 15.5, d = 31, a = 7, fov = 31, zoom = 1,
 extern Dict<Ref<Pre>> presets; const Pre &cfg(); bool behind(); /* الكاميرا خلف الهجوم: العصا تدور معها */
 void snap(); void frame(float h, const Ref<g::Ent> &ball); /* تكتب R::cam */ float focusDist(); extern float aspect;
 /* عدسة يدوية للفحص والإعادة: إن كانت on حلّت محل المخرج */
-struct Manual { bool on = false; V3 P, L; float fov = 32; }; extern Manual hand;
+struct Manual { bool on = false; V3 P, L; float fov = 32; }; extern Manual hand; extern float goalAt, lossAt; /* متى تقترب بعد الهدف من المسجل، ثم من الفريق الآخر */
 }

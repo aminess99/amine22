@@ -47,12 +47,14 @@ static void playShot(float h, const Ref<Ent> &b, bool snap) {
 static bool snap_ = true, has_ = false; static bool party = false; static Sp partyS;
 static struct { std::string key; float t = 1, dur = 0, fov = 32; V3 tp, tl, vp; Q4 q; struct { V3 p, v, c; Q4 q; float fov = 32, d = 30, a0 = 0, R0 = 0, turn = 0; } F; } rig; static V3 cp, cL;
 void snap() { snap_ = true; } float focusDist() { return dist(cp, cL); }
-Manual hand;
+Manual hand; float goalAt = 2, lossAt = 4.1f;
 static Shot shotOf(float h, const Ref<Ent> &b) {
   if (hand.on) return {"hand", hand.P, hand.L, hand.fov, 0};
   if (!Game::playing) { float a = Game::time * .05f + 1; V3 P{std::sin(a) * 36, 9 + std::sin(Game::time * .07f) * 3, std::cos(a) * 25}, L{(float)b->x * .55f, 1, (float)b->z * .5f}, f = norm(L - P); L = L + norm({-f.z, 0, f.x}) * -9.f; return {"demo", P, L, 40, 1.2f}; }
   const Str st = m->state; if (st == Str("pen") || (m->pens && st != Str("end"))) if (auto Q = m->pen) { float s = Q->s, u = 41.5f * s; return {"pen", tr(Q->keep) ? V3{u - 7.5f * s, 2.6f, 0} : V3{u - 6.6f * s, 2.3f, -.5f * s}, {52.5f * s, 1.35f, 0}, 36, 8}; }
-  if ((st == Str("goal") && m->st > .9) || (st == Str("goaldone") && !rig.key.compare(0, 4, "goal"))) { /* أمام وجه المسجل، ثم تبتعد لترى الفريق والمدرج */
+  /* الفريق الذي تلقى الهدف: وجه من لا يصدّق ما رآه */
+  if ((st == Str("goal") && m->st > lossAt && m->gl) || (st == Str("goaldone") && rig.key == "loss")) { int t = 1 - (int)m->gl->team, k = t * 11 + 2 + (int)m->goals.len() % 3; if (!tr(m->pl[k]->off)) { auto p = seen(m->pl[k]); float u = std::max(0.f, (float)m->st - lossAt), a = (float)p->rot + .42f - u * .1f, r = 4.1f - u * .35f; return {"loss", {(float)p->x + std::sin(a) * r, 1.62f, (float)p->z + std::cos(a) * r}, {(float)p->x, 1.38f, (float)p->z}, 33, 7}; } }
+  if ((st == Str("goal") && m->st > goalAt) || (st == Str("goaldone") && !rig.key.compare(0, 4, "goal"))) { /* أمام وجه المسجل، ثم تبتعد لترى الفريق والمدرج */
     auto v = m->gl->p; auto p = seen(v); float to = 1.2f * std::sin((float)p->rot); if (!party) { partyS = {to}; party = true; } float A = spring(partyS, to, .5f, h), px = p->x, pz = p->z; if (m->st < TUNE->cine->goalB && st == Str("goal")) { float a = A + .32f, r = 5.6f; return {"goalA", {px + std::sin(a) * r + (float)v->vx * .25f, 1.75f, pz + std::cos(a) * r + (float)v->vz * .25f}, {px, 1.42f, pz}, 34, 6}; } float a = A - .35f - (float)m->st * .06f, r = 8.4f; return {"goalB", {px + std::sin(a) * r, 2.7f, pz + std::cos(a) * r}, {px, 1.5f, pz}, 38, 4}; } party = false;
   if (m->ref->an == AN->card) { auto r = m->ref; float a = r->rot + .75, q = 4.6f, x = r->x, z = r->z, o = r->rot; return {"card", {x + std::sin(a) * q, 1.7f, z + std::cos(a) * q}, {x + std::sin(o) * .7f, 1.35f, z + std::cos(o) * .7f}, 34, 6}; }
   if (Game::kick.on) { if (st == Str("set") && m->sp && m->sp->type == Str("kickoff")) { Game::kick.t += h; if (Game::kick.t <= TUNE->cine->kick) { float s = m->dir[m->sp->team], t = Game::kick.t; return {"kick", {(-6.2f + t * .35f) * s, 1.9f + t * .12f, 4.4f}, {3 * s, 1.1f, -1.2f}, 38, 9}; } Game::kick.on = false; } else if (st == Str("play")) Game::kick.on = false; }

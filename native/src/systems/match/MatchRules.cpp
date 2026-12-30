@@ -990,17 +990,44 @@ void Match::party(Num h) {
             }
           }
         }
+      } else if (p->team != g->team) { /* الفريق الذي تلقى الهدف: صدمة بحركة واحدة، ثم يمشي ببطء عائداً إلى نصفه */
+        Num T = this->st;
+        Num w = .45 + (fmod(p->id * 7., 5.)) * .16;
+        Num e = w + 1.9 + (fmod(p->id * 3., 4.)) * .45;
+        Num u = -this->dir[p->team];
+        p->ws = 0.;
+        if (p->i == 2. + (fmod(this->goals.len(), 3.))) { /* هذا تقترب منه الكاميرا: لا يصدّق، ثم يداه على رأسه، ثم على خصره */
+          if (((T > .7) && (T < 3.7)) && (p->an == 0.)) {
+            this->anim(p, 11., und<Num>());
+            p->mv = 0.;
+          } else if (((T > 3.7) && (T < 5.5)) && (p->mv != 1.)) {
+            this->anim(p, 11., und<Num>());
+            p->mv = 1.;
+          } else if ((T > 5.5) && (p->an == 0.)) {
+            this->anim(p, 11., und<Num>());
+            p->mv = 4.;
+          }
+          this->move(p, h);
+          continue;
+        }
+        if (((T > w) && (T < w + .7)) && (p->an == 0.)) {
+          this->anim(p, 11., und<Num>());
+          p->mv = Arr<Num>({1., 4., 1., 5., 0., 4.})[fmod(p->id + this->goals.len(), 6.)];
+        }
+        if (((T > e) && tr(p->i)) && ((p->an == 11.) || (p->an == 0.))) {
+          if ((p->an == 11.) && (p->at < 90.)) {
+            p->an = 0.;
+            p->at = 0.;
+          }
+          this->go(p, u * (-(6. + (fmod(p->id * 5., 7.)) * 3.)), p->z * .8, 1.25 + (fmod(p->id, 3.)) * .15, 1.);
+        }
       } else {
         p->ws = 0.;
-        if (((p->team != g->team) && (this->st > .8)) && (p->an == 0.)) {
-          this->anim(p, 11., und<Num>());
-          p->mv = Arr<Num>({1., 0., 4., 5., 0., 4.})[fmod(p->id + this->goals.len(), 6.)];
-        }
       }
       this->move(p, h);
     }
   }
-  if (this->st > ((g->style > 8.) ? 5.6 : 4.2)) {
+  if (this->st > 6.) {
     this->setState(s_goaldone);
     b->inNet = Bool(false);
     this->on(s_goalDone, ({

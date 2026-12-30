@@ -237,7 +237,7 @@ void Animator::ctor(Ref<LoadBody> h) {
     _o23;
   })
                       : und<Ref<Lay>>());
-  this->st = gen<Ref<MmWish>>(N, [&]() -> Ref<MmWish> {
+  this->st = gen<Ref<MmWish>>(N + EXTRA, [&]() -> Ref<MmWish> {
     return ({
       auto _o24 = mk<MmWish>();
       _o24->t = -9.;
@@ -282,7 +282,7 @@ void Animator::ctor(Ref<LoadBody> h) {
     tr(_25) ? _25 : und<Ref<MotionDB>>();
   });
   this->lock = Bool(true);
-  this->hot = arrN<uint8_t>(N, 0).fill(1.);
+  this->hot = arrN<uint8_t>(N + EXTRA, 0).fill(1.);
   this->q = arrN<Num>(MMF, 0);
   this->tv = Arr<Num>({0., 0.});
   this->st.each([&](Ref<MmWish> S) -> Ref<MmWish> {
@@ -1455,9 +1455,15 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     Num q = fabs(S->ln);
     Str h = ((S->ln > 0.) ? s_L : s_R);
     Num g = ((S->ln > 0.) ? 1. : -1.);
-    o.w(2.) += g * 6. * q;
-    o.w(8.) += g * 7. * q;
-    o.w(6.) += 5. * q;
+    Num wb = sin_(time * 11. + i) * 2.5;
+    Str x = ((S->ln > 0.) ? s_R : s_L);
+    o.w(2.) += g * (10. + wb) * q;
+    o.w(8.) += g * (10. + wb) * q;
+    o.w(6.) += 3. * q;
+    o.w(DI[cat(s_b, x)]) += 13. * q;
+    o.w(DI[cat(s_k, x)]) += 6. * q;
+    o.w(DI[cat(s_k, h)]) += 8. * q;
+    o.w(DI[cat(s_f, h)]) += 5. * q;
     {
       auto _86 = (tr(fmod(i, 2.)) ? Arr<Tup<Str, Num>>({({
                                                           auto _88 = mk<TupO<Str, Num>>();
@@ -1572,16 +1578,22 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
     Num q = fabs(S->shd);
     Str h = ((S->shd > 0.) ? s_L : s_R);
     Str f = ((h == s_L) ? s_R : s_L);
-    o.w(0.) += 9. * q;
-    o.w(6.) += 12. * q;
-    o.w(7.) += ((S->shd > 0.) ? 12. : -12.) * q;
+    Num g = ((S->shd > 0.) ? 1. : -1.);
+    Num lo = 1. - u01((sp - 1.5) / 2.5);
+    Num ps = sin_(time * 7. + i) * 2.5 * lo;
+    o.w(0.) += 9. * q * lo;
+    o.w(6.) += 10. * q * lo;
+    o.w(2.) += g * (7. * lo + ps) * q;
+    o.w(8.) += g * (4. + ps) * q;
+    o.w(7.) += g * 16. * q;
+    o.w(10.) += g * 20. * q * lo;
     {
       auto _108 = Arr<Str>({s_L, s_R});
       for (size_t _109 = 0; _109 < _108.n(); _109++) {
         Str e = _108.v()[_109];
-        o.w(DI[cat(s_k, e)]) += 16. * q;
-        o.w(DI[cat(s_f, e)]) += 12. * q;
-        o.w(DI[cat(s_b, e)]) += 7. * q;
+        o.w(DI[cat(s_k, e)]) += (10. + 18. * lo) * q;
+        o.w(DI[cat(s_f, e)]) += (7. + 13. * lo) * q;
+        o.w(DI[cat(s_b, e)]) += (4. + 10. * lo) * q;
       }
     }
     {
@@ -1973,11 +1985,11 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
   o.w(7.) += S->look * .28; /* قامة الجري: مجموع ميل الحوض والجذع إلى الأمام له حد طبيعي، يزيد مع التسارع والكبح فقط. الزائد يُرفع من الصدر أولاً ثم من
                                الحوض، والساقان في مكانهما، والرأس يبقى إلى الأمام */
   if (!tr(name)) {
-    Num lim = UPR->base + UPR->acc * u01((af - 1.) / 6.) + UPR->brake * u01((-af - 2.) / 6.) + UPR->jock * S->jk + UPR->ball * S->dr +
-              (fabs(S->shd) + S->lm) * 24. + ({
-                                               Num _163 = S->gs;
-                                               tr(_163) ? _163 : 0.;
-                                             }) * 14.;
+    Num lim = UPR->base + UPR->acc * u01((af - 1.) / 6.) * (1. - .6 * S->dr) + UPR->brake * u01((-af - 2.) / 6.) + UPR->jock * S->jk +
+              UPR->ball * S->dr + (fabs(S->shd) * (1. - u01((sp - 1.5) / 2.5)) + S->lm) * 24. + ({
+                                                                                                  Num _163 = S->gs;
+                                                                                                  tr(_163) ? _163 : 0.;
+                                                                                                }) * 14.;
     Num tot = o[0.] + o[6.];
     Num over = tot - lim;
     if (over > 0.) {
@@ -2208,16 +2220,14 @@ Num Animator::pose(Num i, Ref<MmWish2> s, Num time, Num scale) {
   return S->y * scale;
 }
 void init_AnimationBlending() {
-  /* ---------- الحركة: سرعة + فعل + قصور ذاتي بين الحركات ----------*/
-  /* قامة اللاعب وهو يتحرك (بالدرجات): base في الجري العادي، acc مع الانطلاق، jock في المواجهة، ball مع الكرة، k كم يُصحَّح من الزائد*/
   UPR = ({
     auto _o20 = mk<UPRT>();
     _o20->base = 8.;
     _o20->acc = 13.;
     _o20->brake = 3.;
-    _o20->jock = 7.;
-    _o20->ball = 5.;
-    _o20->k = .9;
+    _o20->jock = 3.;
+    _o20->ball = 1.;
+    _o20->k = .95;
     _o20;
   });
   CLIPN = NDict<Arr<Str>>::make()
@@ -2227,7 +2237,7 @@ void init_AnimationBlending() {
               .put(3., Arr<Str>({s_dive, s_savehi, s_savelo, s_legsave, s_star, s_tip, s_smother, s_gkup, s_tipback}))
               .put(4., Arr<Str>({s_head, s_nod, s_dhead, s_clearh, s_bike, s_duel}))
               .put(5., Arr<Str>({s_party0,  s_party1,  s_party2, s_party3, s_party4, s_party5, s_party6, s_party7, s_party8, s_party9, s_party10,
-                                 s_party11, s_party12, s_line0,  s_line1,  s_line2,  s_line3,  s_line4,  s_line5,  s_line6,  s_line7}))
+                                 s_party11, s_party12, s_line0,  s_line1,  s_line2,  s_line3,  s_line4,  s_line5,  s_line6,  s_line7,  s_photo}))
               .put(6., Arr<Str>({s_throwin}))
               .put(7., Arr<Str>({s_hold, s_scoop, s_claim, s_cradle, s_groll, s_gthrow, s_punt, s_gather}))
               .put(8., Arr<Str>({s_poke, s_block, s_stretch}))

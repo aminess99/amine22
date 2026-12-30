@@ -8,13 +8,13 @@
   "charge": {"shoot": [0.12, 0.95], "pass": [0, 0.7]},
   /* مكان كل زر: من يمين الشاشة ومن أسفلها، ثم قطره وحجم خطه. more: زر إضافي يظهر من الإعدادات */
   "buttons": {
-    "shoot": { "right": 17, "bottom": 136, "size": 82, "font": 18 },
-    "pass": { "right": 137, "bottom": 16, "size": 82, "font": 18 },
-    "through": { "right": 113, "bottom": 112, "size": 82, "font": 18 },
-    "lob": { "right": 218, "bottom": 82, "size": 64, "font": 15 },
-    "sprint": { "right": 16, "bottom": 16, "size": 98, "font": 21 },
-    "skill": { "right": 80, "bottom": 206, "size": 56, "font": 13 },
-    "dash": { "right": 160, "bottom": 202, "size": 56, "font": 13 }
+    "shoot": { "right": 17, "bottom": 120, "size": 72, "font": 16 },
+    "pass": { "right": 120, "bottom": 16, "size": 72, "font": 16 },
+    "through": { "right": 100, "bottom": 100, "size": 72, "font": 16 },
+    "lob": { "right": 192, "bottom": 74, "size": 58, "font": 14 },
+    "sprint": { "right": 16, "bottom": 16, "size": 86, "font": 19 },
+    "skill": { "right": 72, "bottom": 184, "size": 50, "font": 12 },
+    "dash": { "right": 142, "bottom": 178, "size": 50, "font": 12 }
   },
   "area": { "right": 10, "bottom": 8 }
 }
