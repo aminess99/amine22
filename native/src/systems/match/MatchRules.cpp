@@ -530,10 +530,8 @@ void Match::foul(Ref<Ent> p, Ref<Ent> v) {
                _o55->v = v;
                _o55;
              }));
-  if (((((v->an == 9.) && (v->mv != 5.)) && (v->at < .1)) && (this->state == s_dead)) && (rand_() < CFG->duel->rise->foul)) {
-    v->mv = 4.;
-    this->pend->slow = Bool(true);
-  }
+  if (((((v->an == 9.) && (v->mv != 5.)) && (v->at < .1)) && (this->state == s_dead)) && (rand_() < CFG->duel->rise->foul)) { v->mv = 4.; }
+  if (((v->an == 9.) && (v->mv == 4.)) && (this->state == s_dead)) { this->pend->slow = Bool(true); }
   if ((card == s_red) && (this->act(p->team).len() > 7.)) { p->sent = Bool(true); }
 }
 /* إتاحة الفرصة: زميل المخطأ عليه سيصل إلى الكرة أولاً والهجوم واعد؟ يستمر اللعب، ويعود الحكم إلى الخطأ إن ضاعت الكرة سريعاً*/

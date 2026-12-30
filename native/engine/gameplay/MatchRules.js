@@ -111,7 +111,7 @@ extend(class {
     if (straight) { card = 'red'; this.stats[p.team].red++; }
     else if (last || Math.random() < (behind ? .6 : .22)) { p.yel++; card = 'yel'; this.stats[p.team].yel++; if (p.yel > 1) { card = 'red'; this.stats[p.team].red++; } }
     const pen = pen0; if (!pen && card !== 'red' && this.advantage(p, v, card)) return;
-    this.dead(pen ? 'pen' : 'freekick', o, clamp(v.x, -51, 51), clamp(v.z, -33, 33), { foul: true, card, p, v }); if (v.an === AN.fall && v.mv !== 5 && v.at < .1 && this.state === 'dead' && Math.random() < CFG.duel.rise.foul) { v.mv = 4; this.pend.slow = true; }
+    this.dead(pen ? 'pen' : 'freekick', o, clamp(v.x, -51, 51), clamp(v.z, -33, 33), { foul: true, card, p, v }); if (v.an === AN.fall && v.mv !== 5 && v.at < .1 && this.state === 'dead' && Math.random() < CFG.duel.rise.foul) v.mv = 4; if (v.an === AN.fall && v.mv === 4 && this.state === 'dead') this.pend.slow = true;
     if (card === 'red' && this.act(p.team).length > 7) p.sent = true;
   }
   /* إتاحة الفرصة: زميل المخطأ عليه سيصل إلى الكرة أولاً والهجوم واعد؟ يستمر اللعب، ويعود الحكم إلى الخطأ إن ضاعت الكرة سريعاً */

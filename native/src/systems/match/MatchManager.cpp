@@ -515,8 +515,9 @@ void Match::step(Num h) {
     Num L = ((this->pend->type == s_throw) ? .9 : (((this->pend->type == s_freekick) || (this->pend->type == s_pen)) ? 1.9 : 1.3)) +
             ((tr(this->pend->p) && (tr(this->pend->card) || (this->ref->an == 17.))) ? ((tr(this->pend->p->sent) || tr(this->ref->mv)) ? 2.7 : 1.7)
                                                                                      : 0.) +
-            (tr(this->pend->hurt) ? 1.2 : (tr(this->pend->slow) ? .5 : 0.)); /* slow: نراه يقوم قبل ترتيب الركلة */
-    if (tr(this->pend->card) && (this->st > .9)) { this->showCard(); }
+            (tr(this->pend->slow) ? ((tr(this->pend->card) || (this->ref->an == 17.)) ? 1.3 : .5) : 0.) +
+            (tr(this->pend->hurt) ? 1.2 : 0.); /* slow: نراه يقوم قبل البطاقة وقبل ترتيب الركلة */
+    if (tr(this->pend->card) && (this->st > (tr(this->pend->slow) ? 2.2 : .9))) { this->showCard(); }
     Bool go = Bool(tr(this->pend->want) && tr(this->hurry(h)));
     if (this->state != s_dead) { return; }
     stepBall(this->ball, h, ({

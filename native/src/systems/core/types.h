@@ -1379,7 +1379,7 @@ struct Pens : Obj {
 struct Pend : Obj {
   Str type, card;
   Ref<Ent> p, by;
-  Bool hurt, slow, want, quick;
+  Bool slow, hurt, want, quick;
   Arr<Tup<Ref<Ent>, Num, Num>> re;
   Num team = NaN_, x = NaN_, z = NaN_;
 };
