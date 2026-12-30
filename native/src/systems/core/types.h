@@ -2239,7 +2239,7 @@ struct Dribble : Obj {
   Ref<Still> still;
 };
 struct Contact : Obj {
-  Num gap = NaN_, push = NaN_, ahead = NaN_, room = NaN_, steer = NaN_;
+  Num keeper = NaN_, gap = NaN_, push = NaN_, ahead = NaN_, room = NaN_, steer = NaN_;
   Ref<Idle> idle;
 };
 struct Touch3 : Obj {

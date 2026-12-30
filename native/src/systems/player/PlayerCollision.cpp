@@ -3,7 +3,34 @@
 namespace g {
 /* حركة الأجسام وتصادمها*/
 /* حارس مستلقٍ على العشب: جسمه طويل، لا نقطة. من يصل إليه يلتف حوله ولا يدوس عليه*/
-void Match::aroundKeeper(Ref<Ent> k, Num h) {
+void Match::aroundKeeper(Ref<Ent> k, Num h) { /* الحارس والكرة في يديه: الخصم يتراجع عنه ولا يلتصق به */
+  if (((!tr(k->off) && (k->an == 7.)) && (this->ball->owner == k)) && (k->holdT > .2)) {
+    Num W = CFG->player->contact->keeper;
+    {
+      auto _1 = this->pl;
+      for (size_t _2 = 0; _2 < _1.n(); _2++) {
+        Ref<Ent> q = _1.v()[_2];
+        if ((((q->team == k->team) || tr(q->off)) || (q->an == 9.)) || (q->an == 2.)) { continue; }
+        Num dx = q->x - k->x;
+        Num dz = q->z - k->z;
+        Num d = ({
+          Num _3 = hypot_(dx, dz);
+          tr(_3) ? _3 : .01;
+        });
+        if (d >= W) { continue; }
+        Num nx = dx / d;
+        Num nz = dz / d;
+        Num out = min_(W - d, 2.4 * h);
+        Num vn = q->vx * nx + q->vz * nz;
+        q->x += nx * out;
+        q->z += nz * out;
+        if (vn < 0.) {
+          q->vx -= nx * vn;
+          q->vz -= nz * vn;
+        }
+      }
+    }
+  }
   if (tr(k->off) || !((((k->an == 7.) && (k->mv == 3.)) && (k->at < 1.8)) ||
                       (((k->an == 3.) && (((k->mv == 0.) || (k->mv == 3.)) || (k->mv == 6.))) && (k->at > .45)))) {
     return;
@@ -13,9 +40,9 @@ void Match::aroundKeeper(Ref<Ent> k, Num h) {
   Num lz = -sin_(k->rot) * s;
   Num R = .66;
   {
-    auto _1 = this->pl;
-    for (size_t _2 = 0; _2 < _1.n(); _2++) {
-      Ref<Ent> q = _1.v()[_2];
+    auto _4 = this->pl;
+    for (size_t _5 = 0; _5 < _4.n(); _5++) {
+      Ref<Ent> q = _4.v()[_5];
       if (((q == k) || tr(q->off)) || (q->an == 3.)) { continue; }
       Num dx = q->x - k->x;
       Num dz = q->z - k->z;
@@ -24,8 +51,8 @@ void Match::aroundKeeper(Ref<Ent> k, Num h) {
       Num ex = dx - lx * u;
       Num ez = dz - lz * u;
       Num d = ({
-        Num _3 = hypot_(ex, ez);
-        tr(_3) ? _3 : .01;
+        Num _6 = hypot_(ex, ez);
+        tr(_6) ? _6 : .01;
       });
       if (d >= R) { continue; }
       Num nx = ex / d;
@@ -57,8 +84,8 @@ void Match::bodies(Num h) {
       Num dz = q->z - p->z;
       if ((((dx > 2.4) || (dx < -2.4)) || (dz > 2.4)) || (dz < -2.4)) { continue; }
       Num d = ({
-        Num _4 = hypot_(dx, dz);
-        tr(_4) ? _4 : .01;
+        Num _7 = hypot_(dx, dz);
+        tr(_7) ? _7 : .01;
       });
       if ((d < CFG->duel->battle->reach) && (p->team != q->team)) { this->battle(p, q, dx / d, dz / d, d, h); }
       if (d > CFG->player->contact->gap) {
@@ -89,31 +116,31 @@ void Match::bodies(Num h) {
       if ((vn > -3.4) || (p->team == q->team)) { continue; }
       if (vn < -4.6) {
         this->on(s_bump, ({
-                   auto _5 = mk<Ev>();
-                   _5->e_bump = -vn;
-                   _5;
+                   auto _8 = mk<Ev>();
+                   _8->e_bump = -vn;
+                   _8;
                  }));
       }
       {
-        auto _6 = Arr<Tup<Ref<Ent>, Ref<Ent>, Num>>({({
-                                                       auto _8 = mk<TupO<Ref<Ent>, Ref<Ent>, Num>>();
-                                                       _8->_0 = p;
-                                                       _8->_1 = q;
-                                                       _8->_2 = 1.;
-                                                       _8;
+        auto _9 = Arr<Tup<Ref<Ent>, Ref<Ent>, Num>>({({
+                                                       auto _11 = mk<TupO<Ref<Ent>, Ref<Ent>, Num>>();
+                                                       _11->_0 = p;
+                                                       _11->_1 = q;
+                                                       _11->_2 = 1.;
+                                                       _11;
                                                      }),
                                                      ({
-                                                       auto _9 = mk<TupO<Ref<Ent>, Ref<Ent>, Num>>();
-                                                       _9->_0 = q;
-                                                       _9->_1 = p;
-                                                       _9->_2 = -1.;
-                                                       _9;
+                                                       auto _12 = mk<TupO<Ref<Ent>, Ref<Ent>, Num>>();
+                                                       _12->_0 = q;
+                                                       _12->_1 = p;
+                                                       _12->_2 = -1.;
+                                                       _12;
                                                      })});
-        for (size_t _7 = 0; _7 < _6.n(); _7++) {
-          auto _10 = _6.v()[_7];
-          Ref<Ent> a = _10->_0;
-          Ref<Ent> o = _10->_1;
-          Num sg = _10->_2;
+        for (size_t _10 = 0; _10 < _9.n(); _10++) {
+          auto _13 = _9.v()[_10];
+          Ref<Ent> a = _13->_0;
+          Ref<Ent> o = _13->_1;
+          Num sg = _13->_2;
           if (((tr(a->an) || (a->stun > 0.)) || !tr(a->i)) || tr(o->tk)) { continue; } /* من يتدخل على الكرة يُحكم على تدخله وحده، لا على دفعته */
           Num hit = -vn * o->mass / a->mass * (1. + (o->str - a->str) * CFG->duel->shoulder->str + (o->bal - a->bal) * .4) *
                     ((b->owner == a) ? .85 : 1.) * ((a->shield > 0.) ? .8 : 1.) * rnd(.7, 1.2);
@@ -123,8 +150,8 @@ void Match::bodies(Num h) {
           } /* دفعة عادية: يهتز. أقوى من توازنه: يتعثر ويحاول اللحاق بنفسه. أقوى بكثير: يسقط بلا خطأ */
           Ref<Stumble> U = CFG->duel->stumble;
           Num side = ({
-            Num _11 = sign_(cos_(a->rot) * nx * sg - sin_(a->rot) * nz * sg);
-            tr(_11) ? _11 : 1.;
+            Num _14 = sign_(cos_(a->rot) * nx * sg - sin_(a->rot) * nz * sg);
+            tr(_14) ? _14 : 1.;
           });
           Num firm = hit - (a->bal - .75) * U->bal + (1. - a->stam) * .8;
           Bool down = Bool((firm > U->fall) && (a->sp > 1.5));
@@ -133,10 +160,10 @@ void Match::bodies(Num h) {
             this->downed(a, 1.);
             this->knock(a, CFG->rules->injury->fall);
             this->on(s_stumble, ({
-                       auto _o13 = mk<Ev>();
-                       _o13->p = a;
-                       _o13->down = down;
-                       _o13;
+                       auto _o16 = mk<Ev>();
+                       _o16->p = a;
+                       _o16->down = down;
+                       _o16;
                      }));
           } else {
             this->anim(a, 14., side);
@@ -145,10 +172,10 @@ void Match::bodies(Num h) {
               a->mv = 5.;
               a->stun = U->stun;
               this->on(s_stumble, ({
-                         auto _o15 = mk<Ev>();
-                         _o15->p = a;
-                         _o15->down = down;
-                         _o15;
+                         auto _o18 = mk<Ev>();
+                         _o18->p = a;
+                         _o18->down = down;
+                         _o18;
                        }));
             }
           }
@@ -214,29 +241,29 @@ void Match::battle(Ref<Ent> p, Ref<Ent> q, Num nx, Num nz, Num d, Num h) {
   lo->vx *= sl;
   lo->vz *= sl;
   {
-    auto _16 = Arr<Tup<Ref<Ent>, Num>>({({
-                                          auto _18 = mk<TupO<Ref<Ent>, Num>>();
-                                          _18->_0 = p;
-                                          _18->_1 = 1.;
-                                          _18;
+    auto _19 = Arr<Tup<Ref<Ent>, Num>>({({
+                                          auto _21 = mk<TupO<Ref<Ent>, Num>>();
+                                          _21->_0 = p;
+                                          _21->_1 = 1.;
+                                          _21;
                                         }),
                                         ({
-                                          auto _19 = mk<TupO<Ref<Ent>, Num>>();
-                                          _19->_0 = q;
-                                          _19->_1 = -1.;
-                                          _19;
+                                          auto _22 = mk<TupO<Ref<Ent>, Num>>();
+                                          _22->_0 = q;
+                                          _22->_1 = -1.;
+                                          _22;
                                         })});
-    for (size_t _17 = 0; _17 < _16.n(); _17++) {
-      auto _20 = _16.v()[_17];
-      Ref<Ent> a = _20->_0;
-      Num g = _20->_1;
+    for (size_t _20 = 0; _20 < _19.n(); _20++) {
+      auto _23 = _19.v()[_20];
+      Ref<Ent> a = _23->_0;
+      Num g = _23->_1;
       Num L = ({
-        Num _21 = sign_(cos_(a->rot) * nx * g - sin_(a->rot) * nz * g);
-        tr(_21) ? _21 : 1.;
+        Num _24 = sign_(cos_(a->rot) * nx * g - sin_(a->rot) * nz * g);
+        tr(_24) ? _24 : 1.;
       });
       a->lean = clamp(({
-                        Num _22 = a->lean;
-                        tr(_22) ? _22 : 0.;
+                        Num _25 = a->lean;
+                        tr(_25) ? _25 : 0.;
                       }) + L * h * 7.,
                       -1., 1.);
       a->leanT = this->t;
@@ -251,8 +278,8 @@ void Match::grab(Ref<Ent> c, Ref<Ent> a, Num h) {
   if ((f > -.25) || (a->sp < P->from)) { return; }
   if (!(c->pull > this->t)) {
     if ((({
-           Num _23 = c->pullN;
-           tr(_23) ? _23 : 0.;
+           Num _26 = c->pullN;
+           tr(_26) ? _26 : 0.;
          }) > this->t) ||
         (rand_() > h * P->rate * (.4 + c->agg))) {
       return;
@@ -300,25 +327,25 @@ void Match::avoid(Ref<Ent> p, Ref<Ent> q, Num dx, Num dz, Num h) {
   }
   Num k = C->steer * (1. - miss / C->room * .6) * (1. - t / C->ahead * .5) * h;
   {
-    auto _24 = Arr<Tup<Ref<Ent>, Ref<Ent>, Num>>({({
-                                                    auto _26 = mk<TupO<Ref<Ent>, Ref<Ent>, Num>>();
-                                                    _26->_0 = p;
-                                                    _26->_1 = q;
-                                                    _26->_2 = -1.;
-                                                    _26;
+    auto _27 = Arr<Tup<Ref<Ent>, Ref<Ent>, Num>>({({
+                                                    auto _29 = mk<TupO<Ref<Ent>, Ref<Ent>, Num>>();
+                                                    _29->_0 = p;
+                                                    _29->_1 = q;
+                                                    _29->_2 = -1.;
+                                                    _29;
                                                   }),
                                                   ({
-                                                    auto _27 = mk<TupO<Ref<Ent>, Ref<Ent>, Num>>();
-                                                    _27->_0 = q;
-                                                    _27->_1 = p;
-                                                    _27->_2 = 1.;
-                                                    _27;
+                                                    auto _30 = mk<TupO<Ref<Ent>, Ref<Ent>, Num>>();
+                                                    _30->_0 = q;
+                                                    _30->_1 = p;
+                                                    _30->_2 = 1.;
+                                                    _30;
                                                   })});
-    for (size_t _25 = 0; _25 < _24.n(); _25++) {
-      auto _28 = _24.v()[_25];
-      Ref<Ent> a = _28->_0;
-      Ref<Ent> c = _28->_1;
-      Num g = _28->_2;
+    for (size_t _28 = 0; _28 < _27.n(); _28++) {
+      auto _31 = _27.v()[_28];
+      Ref<Ent> a = _31->_0;
+      Ref<Ent> c = _31->_1;
+      Num g = _31->_2;
       if ((((((tr(a->an) || (a->stun > 0.)) || tr(a->tk)) || !tr(a->i)) || (a == o)) || ((a == this->U[a->team]->ctl) && tr(this->hum(a->team)))) ||
           (a->sp < 1.)) {
         continue;
@@ -334,11 +361,11 @@ void Match::apart(Num h) {
   Ref<Idle> G = CFG->player->contact->idle;
   auto still = [&](Ref<Ent> p) -> Bool {
     return ({
-      Bool _29 = ({
-        Bool _30 = Bool(((((p->an == 9.) || (p->an == 15.)) || (p->an == 3.)) || (p->an == 7.)) || tr(p->wall));
-        tr(_30) ? _30 : Bool((p->an == 11.) && (p->mv == 9.));
+      Bool _32 = ({
+        Bool _33 = Bool(((((p->an == 9.) || (p->an == 15.)) || (p->an == 3.)) || (p->an == 7.)) || tr(p->wall));
+        tr(_33) ? _33 : Bool((p->an == 11.) && (p->mv == 9.));
       });
-      tr(_29) ? _29 : Bool(tr(this->sp) && (p == this->sp->taker));
+      tr(_32) ? _32 : Bool(tr(this->sp) && (p == this->sp->taker));
     });
   };
   auto low = [&](Ref<Ent> p) -> Bool { return Bool(((p->an == 9.) || (p->an == 15.)) || (p->an == 3.)); };
@@ -445,8 +472,8 @@ void Match::move(Ref<Ent> p, Num h) {
     }
   }
   p->cutCd = ({
-               Num _31 = p->cutCd;
-               tr(_31) ? _31 : 0.;
+               Num _34 = p->cutCd;
+               tr(_34) ? _34 : 0.;
              }) -
              h;
   Num tx = p->wx * p->ws;
@@ -524,8 +551,8 @@ void Match::move(Ref<Ent> p, Num h) {
                           (1. - CFG->player->fatigue->acc * (1. - p->stam)));
     }
     p->tu = ((turn > 1.45) ? ({
-                               Num _32 = p->tu;
-                               tr(_32) ? _32 : 0.;
+                               Num _35 = p->tu;
+                               tr(_35) ? _35 : 0.;
                              }) + h
                            : 0.);
     if (((((p->tu > (tr(user) ? .02 : .09)) && (v0 > (tr(user) ? 4.1 : 4.7))) && (p->ws > 2.8)) && !tr(p->an)) && (p->cutCd <= 0.)) {
@@ -537,8 +564,8 @@ void Match::move(Ref<Ent> p, Num h) {
   Num dz = tz - p->vz;
   Num d = hypot_(dx, dz);
   Num k = min_(1., acc * h / ({
-                     Num _33 = d;
-                     tr(_33) ? _33 : 1.;
+                     Num _36 = d;
+                     tr(_36) ? _36 : 1.;
                    }));
   p->vx += dx * k;
   p->vz += dz * k;
@@ -552,8 +579,8 @@ void Match::move(Ref<Ent> p, Num h) {
     Ref<Ent> b = this->ball;
     Num tb = atan2_(b->x - p->x, b->z - p->z);
     p->faceT = ({
-                 Num _34 = p->faceT;
-                 tr(_34) ? _34 : 0.;
+                 Num _37 = p->faceT;
+                 tr(_37) ? _37 : 0.;
                }) -
                h;
     Num a = ((p->faceT > 0.) ? p->face

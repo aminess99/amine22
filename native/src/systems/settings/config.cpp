@@ -669,6 +669,7 @@ void init_config() {
       });
       _o55->contact = ({
         auto _o68 = mk<Contact>();
+        _o68->keeper = 1.6;
         _o68->gap = .8;
         _o68->idle = ({
           auto _o69 = mk<Idle>();

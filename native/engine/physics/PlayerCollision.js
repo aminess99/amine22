@@ -2,6 +2,7 @@
 extend(class {
   /* حارس مستلقٍ على العشب: جسمه طويل، لا نقطة. من يصل إليه يلتف حوله ولا يدوس عليه */
   aroundKeeper(k, h) {
+    /* الحارس والكرة في يديه: الخصم يتراجع عنه ولا يلتصق به */ if (!k.off && k.an === AN.hold && this.ball.owner === k && k.holdT > .2) { const W = CFG.player.contact.keeper; for (const q of this.pl) { if (q.team === k.team || q.off || q.an === AN.fall || q.an === AN.slide) continue; const dx = q.x - k.x, dz = q.z - k.z, d = hyp(dx, dz) || .01; if (d >= W) continue; const nx = dx / d, nz = dz / d, out = Math.min(W - d, 2.4 * h), vn = q.vx * nx + q.vz * nz; q.x += nx * out; q.z += nz * out; if (vn < 0) { q.vx -= nx * vn; q.vz -= nz * vn; } } }
     if (k.off || !(k.an === AN.hold && k.mv === 3 && k.at < 1.8 || k.an === AN.dive && (k.mv === 0 || k.mv === 3 || k.mv === 6) && k.at > .45)) return; const s = k.side > 0 ? -1 : 1, lx = Math.cos(k.rot) * s, lz = -Math.sin(k.rot) * s, R = .66;
     for (const q of this.pl) { if (q === k || q.off || q.an === AN.dive) continue; const dx = q.x - k.x, dz = q.z - k.z; if (dx * dx + dz * dz > 5) continue; const u = clamp(dx * lx + dz * lz, -.7, .85), ex = dx - lx * u, ez = dz - lz * u, d = hyp(ex, ez) || .01; if (d >= R) continue;
       const nx = ex / d, nz = ez / d, out = Math.min(R - d, 6 * h), vn = q.vx * nx + q.vz * nz; q.x += nx * out; q.z += nz * out; if (vn < 0) { q.vx -= nx * vn; q.vz -= nz * vn; } }
