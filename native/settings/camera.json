@@ -15,9 +15,9 @@
   },
   /* lead: كم تسبق حامل الكرة، lift: كم ترتفع إن حجب لاعب الكرة، swoop: أقصى سرعة انتقال بين لقطتين */
   "cam": {"lead": 4.5, "ballLead": 0.28, "toward": 0.5, "rush": 1.6, "seen": 0.74, "crowd": 7, "zoomOut": 0.75, "zoomIn": 1.25, "maxOut": 1.32, "boxFrom": 20, "boxFull": 40, "tilt": 0.145, "lift": 3.5, "swoop": 27},
-  /* مدة الانتقال الناعم إلى كل لقطة */
-  "blend": {"goalA": 1.4, "goalB": 1.3, "card": 0.8, "play": 0.9, "kick": 0, "end": 0, "pen": 0.8},
+  /* مدة الانتقال الناعم إلى كل لقطة. free: الضربة الحرة. dip: تعتيم قصير قبل لقطة الفريق الآخر والبطاقة */
+  "blend": {"goalA": 1.4, "goalB": 1.3, "card": 0.8, "play": 0.9, "kick": 0, "end": 0, "pen": 0.8, "free": 0.9, "dip": 0.16},
   /* kick: مدة لقطة ركلة البداية، kickRise: صعودها، goalA: كم تبقى الكاميرا على الملعب بعد الهدف قبل أن تقترب من المسجل، loss: لقطة الفريق الذي تلقى الهدف، goalB: متى تبتعد،
      free: الضربة الحرة القريبة: كم متراً خلف الكرة، والارتفاع، والعدسة، وكم تبقى بعد التسديد */
-  "cine": {"kick": 0.9, "kickRise": 2, "goalA": 2, "goalB": 9, "loss": 4.1, "freeBack": 7.6, "freeUp": 3.2, "freeFov": 43, "freeStay": 1.1}
+  "cine": {"kick": 0.9, "kickRise": 2, "goalA": 1.2, "goalB": 9, "loss": 5, "freeBack": 7.6, "freeUp": 3.2, "freeFov": 43, "freeStay": 1.1}
 }

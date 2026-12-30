@@ -31,6 +31,7 @@ void init_PossessionManager();
 void init_AnimationController();
 void init_RootMotion();
 void init_PlayerCollision();
+void init_ContactReactions();
 void init_InteractionSystem();
 void init_BallController();
 void init_PlayerController();
@@ -77,6 +78,7 @@ inline void initAll() {
   init_AnimationController();
   init_RootMotion();
   init_PlayerCollision();
+  init_ContactReactions();
   init_InteractionSystem();
   init_BallController();
   init_PlayerController();

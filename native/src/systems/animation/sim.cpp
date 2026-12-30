@@ -77,6 +77,11 @@ Ref<Ent> Sim::view(Bool raw) {
     v->dy = (tr(p->dive) ? p->dive->y : 1.);
     v->x = p->x;
     v->z = p->z;
+    v->vx = p->vx;
+    v->vz = p->vz;
+    v->cd = p->cd;
+    v->stun = p->stun;
+    v->foot = p->foot;
     v->ph = p->ph;
     v->sp = p->sp;
     v->rot = p->rot;

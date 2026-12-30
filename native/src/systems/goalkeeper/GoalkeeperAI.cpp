@@ -538,8 +538,16 @@ void Match::spill(Ref<Ent> p, Num v) {
   this->free();
   ({
     auto _47 = b;
-    _47->vx = s * rnd(1.5, 3.6);
-    _47->vz = rnd(-2.6, 2.6);
+    _47->vx = s * rnd(1.2, 2.8);
+    _47->vz = ((rand_() < .7) ? sign_(({
+                Num _48 = b->z;
+                tr(_48) ? _48 : 1.;
+              }))
+                              : -sign_(({
+                                  Num _49 = b->z;
+                                  tr(_49) ? _49 : 1.;
+                                }))) *
+              rnd(.8, 3.4);
     _47->vy = rnd(.4, 1.8);
     _47->wx = 0.;
     _47->wy = 0.;
@@ -554,11 +562,12 @@ void Match::spill(Ref<Ent> p, Num v) {
   });
   b->kick++;
   p->cd = .75;
+  b->reb = this->t;
   this->path = this->predict();
   this->on(s_spill, ({
-             auto _48 = mk<Ev>();
-             _48->e_spill = p;
-             _48;
+             auto _50 = mk<Ev>();
+             _50->e_spill = p;
+             _50;
            }));
 }
 Bool Match::slip(Ref<Ent> p, Num v) {
@@ -591,21 +600,21 @@ void Match::hold(Ref<Ent> p, Num how) {
   if ((p->mv == 3.) || (p->mv == 7.)) { p->wait = ((p->mv == 3.) ? rnd(2.2, 2.9) : rnd(1.6, 2.4)); }
   p->how = s_catch;
   p->grab = ({
-    auto _o49 = mk<Grab>();
-    _o49->t = 0.;
-    _o49->x = b->x - p->x - sin_(p->rot) * fr;
-    _o49->y = b->y - ({
-                Num _50 = Arr<Num>({1.12, .3, 1.95, .3})[p->mv];
-                isU(_50) ? .18 : _50;
+    auto _o51 = mk<Grab>();
+    _o51->t = 0.;
+    _o51->x = b->x - p->x - sin_(p->rot) * fr;
+    _o51->y = b->y - ({
+                Num _52 = Arr<Num>({1.12, .3, 1.95, .3})[p->mv];
+                isU(_52) ? .18 : _52;
               });
-    _o49->z = b->z - p->z - cos_(p->rot) * fr;
-    _o49;
+    _o51->z = b->z - p->z - cos_(p->rot) * fr;
+    _o51;
   });
   if (tr(this->hum(p->team))) { this->U[p->team]->ctl = p; }
   this->on(s_catch, ({
-             auto _51 = mk<Ev>();
-             _51->e_catch = p;
-             _51;
+             auto _53 = mk<Ev>();
+             _53->e_catch = p;
+             _53;
            }));
 }
 Bool Match::save(Ref<Ent> p, Num dx, Num dz, Num d, Num v) {
@@ -627,9 +636,9 @@ Bool Match::save(Ref<Ent> p, Num dx, Num dz, Num d, Num v) {
         (b->passBy = und<Ref<Ent>>()), b->flags = und<SetK<Num>>();
         if (tr(this->hum(p->team))) { this->take(p->team, p); }
         this->on(s_feet, ({
-                   auto _52 = mk<Ev>();
-                   _52->e_feet = p;
-                   _52;
+                   auto _54 = mk<Ev>();
+                   _54->e_feet = p;
+                   _54;
                  }));
       } else {
         this->hold(p, und<Num>());
@@ -662,9 +671,9 @@ Bool Match::save(Ref<Ent> p, Num dx, Num dz, Num d, Num v) {
   this->stats[p->team]->save++;
   if (tr(this->shotBy)) { this->shotBy->saved = Bool(true); }
   this->on(s_save, ({
-             auto _53 = mk<Ev>();
-             _53->e_save = p;
-             _53;
+             auto _55 = mk<Ev>();
+             _55->e_save = p;
+             _55;
            })); /* يمسكها إن أتته أمام يديه وبسرعة مقبولة. وبالساق أو بأطراف الأصابع يصدها فقط */
   Bool both = (tr(D) ? Bool((p->mv < 3.) && (az < .12)) : Bool(az < .8));
   if (tr(both) && (rand_() < (tr(D) ? Q->grip->fly : 1.) * clamp(1. - (v - Q->grip->v) * Q->grip->k, .08, 1.))) {
@@ -677,8 +686,8 @@ Bool Match::save(Ref<Ent> p, Num dx, Num dz, Num d, Num v) {
   } /* يدفعها بعيداً عن المرمى: إلى الجانب، أو حول القائم إلى ركنية حين يكفي الوقت لتتجاوزه */
   Num s = this->dir[p->team];
   Num e = ({
-    Num _54 = sign_(dz);
-    tr(_54) ? _54 : 1.;
+    Num _56 = sign_(dz);
+    tr(_56) ? _56 : 1.;
   });
   Num far = max_(.3, b->x * s + PL);
   Bool tips = Bool(tr(D) && ((((az > .1) || (p->mv == 5.)) || (p->mv == 8.)) || (p->mv == 0.)));
@@ -696,10 +705,16 @@ Bool Match::save(Ref<Ent> p, Num dx, Num dz, Num d, Num v) {
     b->vz = e * max_(4., need + .8);
     b->vy = rnd(.5, 3.);
     p->how = s_round;
-  } else { /* بأطراف أصابعه حول القائم */
+  } else { /* بأطراف أصابعه حول القائم */ /* إلى الجناح بعيداً عن المهاجمين، وبزاوية تتبع مهارته. قوية أو قليل المهارة: قد تفلت إلى الوسط */
     Num k = (((p->mv == 3.) && tr(D)) ? 1.25 : 1.);
-    b->vx = s * clamp(v * rnd(.14, .34) * k, 1.5, 9.);
-    b->vz = e * clamp(v * rnd(.16, .4) * k, 2.5, 10.);
+    Ref<Block> B = Q->block;
+    Bool bad = Bool(rand_() < clamp(B->bad + (.85 - p->gk) * B->gk + (v - 24.) * B->fast, .05, .5));
+    Num a = (tr(bad) ? rnd(.1, .7) : rnd(B->a0, B->a1));
+    Num w = clamp(v * rnd(B->v0, B->v1) * k, 5., 13.);
+    Num g = (((!tr(bad) && (b->z * e < -1.5)) && (fabs(dz) < .35)) ? -e : e);
+    b->vx = s * cos_(a) * w;
+    b->vz = g * sin_(a) * w;
+    b->reb = this->t;
     b->vy = ((tr(D) && (p->mv == 3.)) ? rnd(.2, 1.6) : rnd(.8, 3.6));
     p->how = ((tr(D) && (p->mv == 3.)) ? s_leg : s_block);
   } /* ترتد بقدر قوتها */

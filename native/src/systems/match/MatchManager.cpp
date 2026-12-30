@@ -245,6 +245,10 @@ Ref<Ent> Match::makePlayer(Num t, Num i, Num who, Str ln) {
     _o16->tall = man->look->h - 181.;
     _o16->runK = sE;
     _o16->win = 0.;
+    _o16->tripAt = -9.;
+    _o16->lowT = -1.;
+    _o16->lowAt = -9.;
+    _o16->lowHit = -9.;
     _o16->puff = 1.;
     _o16->stam = 1.;
     _o16->fit = 1.;
@@ -618,7 +622,7 @@ void Match::secondHalf() { /* يبدأ الشوط التالي أياً كان �
   this->added = 0.;
   this->lost = 0.;
   this->adv = und<Ref<Adv>>();
-  this->ball->bt = -9.;
+  this->ball->bt = (this->ball->reb = -9.);
   this->ball->safe = und<Num>();
   this->shotBy =
       und<Ref<ShotBy>>(); /* الساعة تعود إلى الصفر: كل وقت محفوظ من الشوط السابق يُمحى، وإلا بقي من دُفع في الشوط الأول مختل التوازن فتطير تسديداته */
@@ -626,7 +630,7 @@ void Match::secondHalf() { /* يبدأ الشوط التالي أياً كان �
     auto _46 = this->pl;
     for (size_t _47 = 0; _47 < _46.n(); _47++) {
       Ref<Ent> p = _46.v()[_47];
-      p->jolt = (p->tapT = (p->leanT = (p->pull = (p->pullN = (p->roleT = (p->rushT = -9.))))));
+      p->tripAt = (p->lowAt = (p->lowHit = (p->jolt = (p->tapT = (p->leanT = (p->pull = (p->pullN = (p->roleT = (p->rushT = -9.)))))))));
     }
   }
   Num s = (tr(fmod(this->half, 2.)) ? 1. : -1.);

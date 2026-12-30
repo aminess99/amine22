@@ -42,7 +42,7 @@ void gameFrame(double dt, unsigned target) {
   if (!Game::paused) Cinema::step(h); Squad::frame(Game::paused ? 0 : h); Crew::frame(Game::paused ? 0 : h); if (!Lens::hand.on) Hud::marks(); Lens::frame(h, Squad::ball()); R::joy = (float)std::max(Game::joy, m->excite * .22);
   if (!Game::paused) R::showStep(h); if (!gameDraw) { R::clearMarks(); return; } /* لقطة لا تُرسم: علاماتها لا تتراكم */
   if ((boardT -= h) <= 0) { boardT = .5f; Hud::board(); } Hud::ledGoal();
-  R::frame(h, target); Ui::begin(pw, ph, dens); if (Game::playing && !Menu::open()) { if (!Lens::hand.on) Hud::draw(); Cinema::draw(h); } Menu::draw(h); Ui::end(target);
+  R::frame(h, target); Ui::begin(pw, ph, dens); if (Game::playing && !Menu::open()) { if (float d = Lens::dip(); d > .004f && !Lens::hand.on) Ui::rect(0, 0, Ui::W, Ui::H, Ui::rgba(0, d)); if (!Lens::hand.on) Hud::draw(); Cinema::draw(h); } Menu::draw(h); Ui::end(target);
 }
 void gameTouch(int a, int id, float x, float y) {
   x /= dens; y /= dens; if (id < 0) { if (a != T_DOWN) { Ctl::release(); Kit::cancel(); } return; } if (Menu::open()) { if (Ctl::editTouch(a, id, x, y)) return; if (a == T_DOWN) Kit::down(id, x, y); else if (a == T_MOVE) Kit::move(id, x, y); else if (a == T_UP) Kit::up(id, x, y); else Kit::cancel(); return; }

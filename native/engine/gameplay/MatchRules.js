@@ -181,11 +181,12 @@ extend(class {
       }
       else if (p.team !== g.team) { /* الفريق الذي تلقى الهدف: صدمة بحركة واحدة، ثم يمشي ببطء عائداً إلى نصفه */
         const T = this.st, w = .45 + (p.id * 7 % 5) * .16, e = w + 1.9 + (p.id * 3 % 4) * .45, u = -this.dir[p.team]; p.ws = 0;
+        /* لا يقف وسط من يحتفلون: يبتعد عن الهدّاف */ const hx = p.x - g.p.x, hz = p.z - g.p.z, hd = hyp(hx, hz) || 1; if (p.i && hd < 8 && T > .4 && p.an !== AN.fall && p.an !== AN.slide) { if (p.an === AN.sad) { p.an = 0; p.at = 0; } this.go(p, p.x + hx / hd * 4 + u * 1.5, p.z + hz / hd * 4, 2.4, .3); this.move(p, h); continue; }
         if (p.i === 2 + this.goals.length % 3) { /* هذا تقترب منه الكاميرا: لا يصدّق، ثم يداه على رأسه، ثم على خصره */ if (T > .7 && T < 3.7 && p.an === 0) { this.anim(p, AN.sad); p.mv = 0; } else if (T > 3.7 && T < 5.5 && p.mv !== 1) { this.anim(p, AN.sad); p.mv = 1; } else if (T > 5.5 && p.an === 0) { this.anim(p, AN.sad); p.mv = 4; } this.move(p, h); continue; }
         if (T > w && T < w + .7 && p.an === 0) { this.anim(p, AN.sad); p.mv = [1, 4, 1, 5, 0, 4][(p.id + this.goals.length) % 6]; }
         if (T > e && p.i && (p.an === AN.sad || p.an === 0)) { if (p.an === AN.sad && p.at < 90) { p.an = 0; p.at = 0; } this.go(p, u * -(6 + (p.id * 5 % 7) * 3), p.z * .8, 1.25 + (p.id % 3) * .15, 1); } }
       else p.ws = 0;  this.move(p, h); }
-    if (!(g.style > 8)) this.apart(h); if (this.st > 6) { this.setState('goaldone'); b.inNet = false; this.on('goalDone', g); }
+    if (!(g.style > 8)) this.apart(h); if (this.st > 6.8) { this.setState('goaldone'); b.inNet = false; this.on('goalDone', g); }
   }
   afterGoal() { this.ball.inNet = false; if (this.t >= this.len + this.extra) this.endHalf(); else this.kickoff(1 - this.gl.team); }
   doSet(h) {

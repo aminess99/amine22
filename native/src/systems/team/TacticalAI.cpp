@@ -350,9 +350,9 @@ void init_TacticalAI() {
     for (auto& _e : _l.v()) _1.w(_e[0]) = _e[1];
     _1;
   });
-  MARKS = Arr<Str>({s417_, s418_, s419_});
-  PRESS = Arr<Str>({s420_, s218_, s421_});
-  LINES = Arr<Str>({s422_, s218_, s423_});
+  MARKS = Arr<Str>({s418_, s419_, s420_});
+  PRESS = Arr<Str>({s421_, s218_, s422_});
+  LINES = Arr<Str>({s423_, s218_, s424_});
   TAC0 = ({
     auto _o2 = mk<TAC0T>();
     _o2->style = s_balanced;
@@ -362,12 +362,12 @@ void init_TacticalAI() {
     _o2;
   });
   ORDERS = Dict<Arr<Str>>::make()
-               .put(s_stay, Arr<Str>({s425_, s426_}))
-               .put(s_up, Arr<Str>({s428_, s426_}))
-               .put(s_wide, Arr<Str>({s430_, s431_}))
-               .put(s_press, Arr<Str>({s432_, s433_}))
-               .put(s_wait, Arr<Str>({s435_, s433_}))
-               .put(s_man, Arr<Str>({s437_, s426_}));
+               .put(s_stay, Arr<Str>({s426_, s427_}))
+               .put(s_up, Arr<Str>({s429_, s427_}))
+               .put(s_wide, Arr<Str>({s431_, s432_}))
+               .put(s_press, Arr<Str>({s433_, s434_}))
+               .put(s_wait, Arr<Str>({s436_, s434_}))
+               .put(s_man, Arr<Str>({s438_, s427_}));
   BENCH = Arr<Str>({s_gk, s_df, s_df, s_mf, s_mf, s_fw, s_fw});
 }
 }  // namespace g

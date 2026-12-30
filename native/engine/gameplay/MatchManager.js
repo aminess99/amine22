@@ -24,7 +24,7 @@ class Match {
     return {
       id: t * 11 + i, team: t, i, ln, base: f, who, man, look3: man.look, name: man.name, num: man.num || (who < 11 ? NUMBERS[who] : who + 1),
       x: 0, y: 0, z: 0, vx: 0, vz: 0, rot: 0, ph: rnd(0, 6), sp: 0, an: 0, at: 0, side: 1, foot: who % 4 === 1 ? -1 : 1, weak: false, spr: 0,
-      pace: q('pace'), sho: q('sho'), pas: q('pas'), dri: q('dri'), def: q('def'), gk: q('gk'), sta: q('sta'), acc: x('acc'), str: x('str'), bal: x('bal'), agg: x('agg'), pos: x('pos'), rea: x('rea'), com: x('com'), wf: x('wf'), awr: x('awr'), vis: x('vis'), tall: man.look.h - 181, runK: '', win: 0, puff: 1, stam: 1, fit: 1, cd: 0, stun: 0, think: 0, run: 0, wx: 0, wz: 0, ws: 0, dd: 0, yel: 0, off: false, dive: null, holdT: 0, tried: -1,
+      pace: q('pace'), sho: q('sho'), pas: q('pas'), dri: q('dri'), def: q('def'), gk: q('gk'), sta: q('sta'), acc: x('acc'), str: x('str'), bal: x('bal'), agg: x('agg'), pos: x('pos'), rea: x('rea'), com: x('com'), wf: x('wf'), awr: x('awr'), vis: x('vis'), tall: man.look.h - 181, runK: '', win: 0, tripAt: -9, lowT: -1, lowAt: -9, lowHit: -9, puff: 1, stam: 1, fit: 1, cd: 0, stun: 0, think: 0, run: 0, wx: 0, wz: 0, ws: 0, dd: 0, yel: 0, off: false, dive: null, holdT: 0, tried: -1,
       mass: 74 + (man.look.h - 180) * .75 + man.look.build * 7, mv: 0, call: 0, look: false, tx: 0, tz: 0, tv: 1, role: '', mark: null,
     };
   }
@@ -88,7 +88,7 @@ class Match {
     else { this.setState('end'); this.on('end'); }
   }
   secondHalf() { /* يبدأ الشوط التالي أياً كان رقمه */
-    this.on('second');    this.half++; this.t = 0; this.added = 0; this.lost = 0; this.adv = null; this.ball.bt = -9; this.ball.safe = null; this.shotBy = null; /* الساعة تعود إلى الصفر: كل وقت محفوظ من الشوط السابق يُمحى، وإلا بقي من دُفع في الشوط الأول مختل التوازن فتطير تسديداته */ for (const p of this.pl) { p.jolt = p.tapT = p.leanT = p.pull = p.pullN = p.roleT = p.rushT = -9; }
+    this.on('second');    this.half++; this.t = 0; this.added = 0; this.lost = 0; this.adv = null; this.ball.bt = this.ball.reb = -9; this.ball.safe = null; this.shotBy = null; /* الساعة تعود إلى الصفر: كل وقت محفوظ من الشوط السابق يُمحى، وإلا بقي من دُفع في الشوط الأول مختل التوازن فتطير تسديداته */ for (const p of this.pl) { p.tripAt = p.lowAt = p.lowHit = p.jolt = p.tapT = p.leanT = p.pull = p.pullN = p.roleT = p.rushT = -9; }
     const s = this.half % 2 ? 1 : -1; this.dir = [s, -s]; if (this.half === 3) this.first = Math.random() < .5 ? 0 : 1;
     for (const p of this.pl) { p.fit = Math.min(1, p.fit + (this.half === 2 ? .06 : .02)); p.stam = Math.min(p.fit, p.stam + (this.half === 2 ? .3 : .12)); } this.kickoff(this.half % 2 ? this.first : 1 - this.first);
   }

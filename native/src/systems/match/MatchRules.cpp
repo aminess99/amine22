@@ -1004,7 +1004,22 @@ void Match::party(Num h) {
         Num w = .45 + (fmod(p->id * 7., 5.)) * .16;
         Num e = w + 1.9 + (fmod(p->id * 3., 4.)) * .45;
         Num u = -this->dir[p->team];
-        p->ws = 0.;
+        p->ws = 0.; /* لا يقف وسط من يحتفلون: يبتعد عن الهدّاف */
+        Num hx = p->x - g->p->x;
+        Num hz = p->z - g->p->z;
+        Num hd = ({
+          Num _84 = hypot_(hx, hz);
+          tr(_84) ? _84 : 1.;
+        });
+        if ((((tr(p->i) && (hd < 8.)) && (T > .4)) && (p->an != 9.)) && (p->an != 2.)) {
+          if (p->an == 11.) {
+            p->an = 0.;
+            p->at = 0.;
+          }
+          this->go(p, p->x + hx / hd * 4. + u * 1.5, p->z + hz / hd * 4., 2.4, .3);
+          this->move(p, h);
+          continue;
+        }
         if (p->i == 2. + (fmod(this->goals.len(), 3.))) { /* هذا تقترب منه الكاميرا: لا يصدّق، ثم يداه على رأسه، ثم على خصره */
           if (((T > .7) && (T < 3.7)) && (p->an == 0.)) {
             this->anim(p, 11., und<Num>());
@@ -1037,13 +1052,13 @@ void Match::party(Num h) {
     }
   }
   if (!(g->style > 8.)) { this->apart(h); }
-  if (this->st > 6.) {
+  if (this->st > 6.8) {
     this->setState(s_goaldone);
     b->inNet = Bool(false);
     this->on(s_goalDone, ({
-               auto _84 = mk<Ev>();
-               _84->e_goalDone = g;
-               _84;
+               auto _85 = mk<Ev>();
+               _85->e_goalDone = g;
+               _85;
              }));
   }
 }
@@ -1060,14 +1075,14 @@ void Match::doSet(Num h) {
   Ref<Ent> p = S->taker;
   Ref<Ent> b = this->ball;
   {
-    auto _85 = this->pl;
-    for (size_t _86 = 0; _86 < _85.n(); _86++) {
-      Ref<Ent> q = _85.v()[_86];
+    auto _86 = this->pl;
+    for (size_t _87 = 0; _87 < _86.n(); _87++) {
+      Ref<Ent> q = _86.v()[_87];
       if (!tr(q->off) && (q != p)) {
         if (tr(S->quick)) {
-          auto _87 = this->anchor(q, Bool(q->team == S->team));
-          Num ax = _87[0];
-          Num az = _87[1];
+          auto _88 = this->anchor(q, Bool(q->team == S->team));
+          Num ax = _88[0];
+          Num az = _88[1];
           q->look = Bool(q->team != S->team);
           this->go(q, (tr(q->i) ? ax : -this->dir[q->team] * 50.), (tr(q->i) ? az : 0.), 5.2, 1.5);
         } else {
@@ -1145,8 +1160,8 @@ void Match::doSet(Num h) {
         2.,
         [=, this]() mutable -> Num {
           this->passTo(p, ({
-                         Ref<Ent> _88 = q;
-                         tr(_88) ? _88 : und<Ref<Ent>>();
+                         Ref<Ent> _89 = q;
+                         tr(_89) ? _89 : und<Ref<Ent>>();
                        }),
                        s_lob, s, 0., 25., und<Bool>(), und<Str>(), und<Ref<PassTo>>());
           return und<Num>();
@@ -1182,10 +1197,10 @@ void Match::doSet(Num h) {
           })
           .template map<Tup<Ref<Ent>, Num>>([&](Ref<Ent> q) -> Tup<Ref<Ent>, Num> {
             return ({
-              auto _89 = mk<TupO<Ref<Ent>, Num>>();
-              _89->_0 = q;
-              _89->_1 = this->near(q->x, q->z, foes, und<Ref<Ent>>())->_1 - fabs(hypot_(q->x - b->x, q->z - b->z) - 12.) * .25 + rnd(0., 2.);
-              _89;
+              auto _90 = mk<TupO<Ref<Ent>, Num>>();
+              _90->_0 = q;
+              _90->_1 = this->near(q->x, q->z, foes, und<Ref<Ent>>())->_1 - fabs(hypot_(q->x - b->x, q->z - b->z) - 12.) * .25 + rnd(0., 2.);
+              _90;
             });
           })
           .sort([&](Tup<Ref<Ent>, Num> a, Tup<Ref<Ent>, Num> z) -> Num { return z->_1 - a->_1; });
@@ -1206,8 +1221,8 @@ Bool Match::throwIn(Ref<SetPiece> S, Ref<Ent> p, Num h) {
   Ref<Throw> T = CFG->rules->throw_;
   Ref<Go> G = S->go;
   Num s = ({
-    Num _90 = sign_(b->z);
-    tr(_90) ? _90 : 1.;
+    Num _91 = sign_(b->z);
+    tr(_91) ? _91 : 1.;
   });
   Num t = (tr(G) ? G->t : 0.);
   if (isU(S->x0)) { S->x0 = p->x; }
@@ -1228,9 +1243,9 @@ Bool Match::throwIn(Ref<SetPiece> S, Ref<Ent> p, Num h) {
   p->ph += p->sp * h * 6.2832 / STRIDE(p->sp);
   p->an = 6.;
   p->at = (!tr(G) ? 0. : ((t < T->run) ? 90. + t : 98. + t - T->run));
-  auto _91 = throwPath((!tr(G) ? 0. : ((t < T->run) ? u : 1. + (t - T->run) / T->whip)));
-  Num f = _91[0];
-  Num y = _91[1];
+  auto _92 = throwPath((!tr(G) ? 0. : ((t < T->run) ? u : 1. + (t - T->run) / T->whip)));
+  Num f = _92[0];
+  Num y = _92[1];
   Num in0 = clamp((t - T->run) / T->whip, 0., 1.);
   b->x = p->x + sn * f;
   b->z = p->z + cs * f;
@@ -1251,23 +1266,23 @@ void Match::runUp(Num mv, Fun<Num()> fn, Num dir) {
   }
   if (!tr(S->go)) {
     S->go = ({
-      auto _o92 = mk<Go>();
-      _o92->t = 0.;
-      _o92->mv = mv;
-      _o92->fn = fn;
-      _o92->dir = dir;
-      _o92;
+      auto _o93 = mk<Go>();
+      _o93->t = 0.;
+      _o93->mv = mv;
+      _o93->fn = fn;
+      _o93->dir = dir;
+      _o93;
     });
   }
 }
 void Match::startShootout() {
   this->pens = ({
-    auto _o93 = mk<Pens>();
-    _o93->r = Arr<Arr<Num>>({Arr<Num>({}), Arr<Num>({})});
-    _o93->turn = ((rand_() < .5) ? 0. : 1.);
-    _o93->n = Arr<Num>({0., 0.});
-    _o93->over = Bool(false);
-    _o93;
+    auto _o94 = mk<Pens>();
+    _o94->r = Arr<Arr<Num>>({Arr<Num>({}), Arr<Num>({})});
+    _o94->turn = ((rand_() < .5) ? 0. : 1.);
+    _o94->n = Arr<Num>({0., 0.});
+    _o94->over = Bool(false);
+    _o94;
   });
   this->dir = Arr<Num>({1., 1.});
   this->nextPen();
@@ -1290,9 +1305,9 @@ void Match::startPen(Num team, Bool so) {
   this->resetBall((PL - 11.) * s, 0.);
   Num i = 0.;
   {
-    auto _94 = this->pl;
-    for (size_t _95 = 0; _95 < _94.n(); _95++) {
-      Ref<Ent> p = _94.v()[_95];
+    auto _95 = this->pl;
+    for (size_t _96 = 0; _96 < _95.n(); _96++) {
+      Ref<Ent> p = _95.v()[_96];
       if ((!tr(p->off) && (p != k)) && (p != gk)) {
         if (tr(so)) {
           this->place(p, 2. + (fmod(p->i, 3.)) * .4, (tr(p->team) ? 1. : -1.) * (2. + p->i * 1.05), M_PI / 2.);
@@ -1309,30 +1324,30 @@ void Match::startPen(Num team, Bool so) {
   this->place(k, (PL - 11. - 3.2) * s, .9, M_PI / 2. * s);
   this->place(gk, (PL - .25) * s, 0., -M_PI / 2. * s);
   this->pen = ({
-    auto _o96 = mk<Pen>();
-    _o96->team = team;
-    _o96->so = so;
-    _o96->k = k;
-    _o96->gk = gk;
-    _o96->s = s;
-    _o96->ph = s_aim;
-    _o96->t = 0.;
-    _o96->az = 0.;
-    _o96->ay = .8;
-    _o96->wait = rnd(1.3, 2.4);
-    _o96->human = this->hum(team);
-    _o96->keep = this->hum(o);
-    _o96->res = und<Str>();
-    _o96;
+    auto _o97 = mk<Pen>();
+    _o97->team = team;
+    _o97->so = so;
+    _o97->k = k;
+    _o97->gk = gk;
+    _o97->s = s;
+    _o97->ph = s_aim;
+    _o97->t = 0.;
+    _o97->az = 0.;
+    _o97->ay = .8;
+    _o97->wait = rnd(1.3, 2.4);
+    _o97->human = this->hum(team);
+    _o97->keep = this->hum(o);
+    _o97->res = und<Str>();
+    _o97;
   });
   if (tr(this->hum(team))) { this->U[team]->ctl = k; }
   if (tr(this->hum(o))) { this->U[o]->ctl = gk; }
   this->ball->lastTeam = team;
   this->setState(s_pen);
   this->on(s_pen, ({
-             auto _97 = mk<Ev>();
-             _97->e_pen = this->pen;
-             _97;
+             auto _98 = mk<Ev>();
+             _98->e_pen = this->pen;
+             _98;
            }));
 }
 void Match::penCmd(Str a, Num pow, Num t, Str mod) {
@@ -1380,10 +1395,10 @@ void Match::doPen(Num h) {
       this->penFly(h);
     } else {
       stepBall(b, h, ({
-                 auto _o98 = mk<StepBall>();
-                 _o98->bounce = [=, this]() mutable -> void {};
-                 _o98->sub = [=, this](Num k) mutable -> Num { return this->net(k); };
-                 _o98;
+                 auto _o99 = mk<StepBall>();
+                 _o99->bounce = [=, this]() mutable -> void {};
+                 _o99->sub = [=, this](Num k) mutable -> Num { return this->net(k); };
+                 _o99;
                }));
     }
     k->ws = 0.;
@@ -1394,9 +1409,9 @@ void Match::doPen(Num h) {
   } /* في المباراة: penOpen أعادت اللعب، حتى لو ارتدت الكرة من القائم */
   if (this->state != s_pen) { return; }
   {
-    auto _99 = this->pl;
-    for (size_t _100 = 0; _100 < _99.n(); _100++) {
-      Ref<Ent> p = _99.v()[_100];
+    auto _100 = this->pl;
+    for (size_t _101 = 0; _101 < _100.n(); _101++) {
+      Ref<Ent> p = _100.v()[_101];
       if (!tr(p->off)) {
         if (p != k) { p->ws = 0.; }
         Num r = p->rot;
@@ -1423,15 +1438,15 @@ void Match::penKick() {
   Num d = hypot_(11., z);
   this->anim(k, 1., und<Num>());
   {
-    auto _101 = ((P->mod == s_chip) ? loftBall(b, PL * s, y, z, 1.05, 6., und<Num>()) : aimBall(b, PL * s, y, z, v, 6., 0.));
-    b->vx = _101[0];
-    b->vy = _101[1];
-    b->vz = _101[2];
+    auto _102 = ((P->mod == s_chip) ? loftBall(b, PL * s, y, z, 1.05, 6., und<Num>()) : aimBall(b, PL * s, y, z, v, 6., 0.));
+    b->vx = _102[0];
+    b->vy = _102[1];
+    b->vz = _102[2];
   }
   ({
-    auto _102 = b;
-    if (auto _m = spinOf(b->vx, b->vz, 6., 0.)) _102->merge(*_m);
-    _102;
+    auto _103 = b;
+    if (auto _m = spinOf(b->vx, b->vz, 6., 0.)) _103->merge(*_m);
+    _103;
   });
   b->knuck = 0.;
   b->last = k;
@@ -1443,19 +1458,19 @@ void Match::penKick() {
   k->assist = und<Ref<Ent>>();
   this->stats[k->team]->shots++;
   this->shotBy = ({
-    auto _o103 = mk<ShotBy>();
-    _o103->p = k;
-    _o103->on = Bool((fabs(z) < GW) && (y < GH));
-    _o103->t = this->t;
-    _o103;
+    auto _o104 = mk<ShotBy>();
+    _o104->p = k;
+    _o104->on = Bool((fabs(z) < GW) && (y < GH));
+    _o104->t = this->t;
+    _o104;
   });
   if (tr(this->shotBy->on)) { this->stats[k->team]->on++; }
   this->on(s_kick, ({
-             auto _o105 = mk<Ev>();
-             _o105->p = k;
-             _o105->kind = s_shot;
-             _o105->pow = v;
-             _o105;
+             auto _o106 = mk<Ev>();
+             _o106->p = k;
+             _o106->kind = s_shot;
+             _o106->pow = v;
+             _o106;
            }));
   Num dz = und<Num>();
   Num dy = und<Num>();
@@ -1480,9 +1495,9 @@ void Match::penFly(Num h) {
   Num s = P->s;
   Str out = und<Str>();
   stepBall(b, h, ({
-             auto _o106 = mk<StepBall>();
-             _o106->bounce = [&]() -> void {};
-             _o106->sub = [&](Num) -> Num {
+             auto _o107 = mk<StepBall>();
+             _o107->bounce = [&]() -> void {};
+             _o107->sub = [&](Num) -> Num {
                this->frame();
                Num dx = b->x - gk->x;
                Num sp = hypot_(b->vx, b->vz);
@@ -1495,8 +1510,8 @@ void Match::penFly(Num h) {
                    out = s_save;
                    b->vx = -s * rnd(3., 6.);
                    b->vz = sign_(({
-                             Num _107 = b->z - gk->z;
-                             tr(_107) ? _107 : 1.;
+                             Num _108 = b->z - gk->z;
+                             tr(_108) ? _108 : 1.;
                            })) *
                            rnd(3., 7.);
                    b->vy = rnd(1., 3.);
@@ -1511,7 +1526,7 @@ void Match::penFly(Num h) {
                }
                return false;
              };
-             _o106;
+             _o107;
            }));
   if (!tr(out) && (P->t > 2.2)) { out = s_miss; }
   if (!tr(out)) {
@@ -1527,9 +1542,9 @@ void Match::penFly(Num h) {
   if (out == s_save) {
     this->stats[gk->team]->save++;
     this->on(s_save, ({
-               auto _108 = mk<Ev>();
-               _108->e_save = gk;
-               _108;
+               auto _109 = mk<Ev>();
+               _109->e_save = gk;
+               _109;
              }));
   }
   if (tr(P->so)) {
@@ -1537,10 +1552,10 @@ void Match::penFly(Num h) {
     this->pens->r[P->team].push(((out == s_goal) ? 1. : 0.));
     this->pens->n.w(P->team)++;
     this->on(s_penRes, ({
-               auto _o110 = mk<Ev>();
-               _o110->out = out;
-               _o110->team = P->team;
-               _o110;
+               auto _o111 = mk<Ev>();
+               _o111->out = out;
+               _o111->team = P->team;
+               _o111;
              }));
     this->anim(P->k, ((out == s_goal) ? 5. : 11.), und<Num>());
     if (out != s_goal) { P->k->mv = 1.; }
@@ -1566,9 +1581,9 @@ void Match::penOpen() {
 void Match::penNext() {
   this->ball->inNet = Bool(false);
   Ref<Pens> P = this->pens;
-  auto _111 = P->r;
-  Arr<Num> a = _111[0];
-  Arr<Num> c = _111[1];
+  auto _112 = P->r;
+  Arr<Num> a = _112[0];
+  Arr<Num> c = _112[1];
   Num sa = a.template reduce<Num>([&](Num x, Num y) -> Num { return x + y; }, 0.);
   Num sc = c.template reduce<Num>([&](Num x, Num y) -> Num { return x + y; }, 0.);
   Num la = max_(0., 5. - a.len());

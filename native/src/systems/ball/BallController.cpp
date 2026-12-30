@@ -673,22 +673,49 @@ void Match::carry(Num h) {
     Num v = hypot_(b->vx, b->vz);
     Num q = ((v > .01) ? max_(0., v - D->drag * h) / v : 0.);
     Num t = max_(.04, p->wind->t);
-    b->vx *= q;
-    b->vz *= q;
-    b->x += b->vx * h;
-    b->z += b->vz * h;
+    if (hypot_(b->vx - p->vx, b->vz - p->vz) > G->wait->v) { p->wind->c = 1.; }
+    if (!tr(p->wind->c)) {
+      b->vx *= q;
+      b->vz *= q;
+      b->x += b->vx * h;
+      b->z += b->vz * h;
+    }
     p->cush = und<Ref<Cush>>();
     p->fst = und<Ref<Fst>>();
-    p->roll = und<Ref<Soon>>();
-    Num ex = b->x + b->vx * t * .8 - X - p->vx * t;
-    Num ez = b->z + b->vz * t * .8 - Z - p->vz * t;
+    p->roll = und<Ref<Soon>>(); /* مكان الوقوف حسب الاتجاه الذي سيواجهه لحظة الضرب */
+    Num fr = ((p->faceT > 0.) ? p->rot + clamp(angd(p->face, p->rot), -G->plantTurn * t, G->plantTurn * t) : p->rot);
+    Num fs = sin_(fr);
+    Num fc = cos_(fr);
+    Num ex = b->x + b->vx * t * .8 - p->x - fs * r - fc * sd - p->vx * t;
+    Num ez = b->z + b->vz * t * .8 - p->z - fc * r + fs * sd - p->vz * t;
     Num e = ({
       Num _41 = hypot_(ex, ez);
       tr(_41) ? _41 : 1.;
     });
-    Num s = min_(e / t, G->adjust) * h;
+    Num s = (tr(p->wind->c) ? 0. : min_(e / t, G->adjust) * h);
     p->x += ex / e * s;
-    p->z += ez / e * s;
+    p->z += ez / e * s; /* لعب من لمسة واحدة والكرة قادمة بسرعتها: تستقبلها القدم لحظة ثم تضربها، ولا تعبر من تحته */
+    if (tr(p->wind->c)) {
+      Num w = G->wait->absorb;
+      Num E = exp_(-w * h);
+      Num tx = p->x + fs * r + fc * sd;
+      Num tz = p->z + fc * r - fs * sd;
+      Num ax = b->x - tx;
+      Num az = b->z - tz;
+      Num cx = b->vx - p->vx + w * ax;
+      Num cz = b->vz - p->vz + w * az;
+      b->x = tx + (ax + cx * h) * E;
+      b->z = tz + (az + cz * h) * E;
+      b->vx = p->vx + (cx * (1. - w * h) - w * ax) * E;
+      b->vz = p->vz + (cz * (1. - w * h) - w * az) * E;
+    } /* لن يصل في وقته؟ تتأخر الضربة قليلاً حتى تصير الكرة في مدى ساقه */
+    Num ow = e - G->adjust * t - G->wait->near;
+    if ((!tr(p->wind->c) && (ow > 0.)) && (p->wind->w < G->wait->max)) {
+      Num q = h * clamp(ow * G->wait->k, 0., G->wait->slow);
+      p->wind->w += q;
+      p->wind->t += q;
+      p->at -= q;
+    }
   } else if ((((tr(U) && tr(h)) && (U->t < G->cushion)) && !tr(p->wind)) && (sk < 0.)) {
     Num w = G->absorb;
     Num E = exp_(-w * h);
