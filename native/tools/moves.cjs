@@ -70,6 +70,17 @@ const chain = (name, L, turn = 0, old = '') => {
 /* يطير فوق ساق خصمه ثم يقوم */ chain('falls', [[Z + 'soccer_tackle_3', [[0, .28], [.45, .83], [1, 1.2], [2.1, 2.3]]]]); M.falls.T.forEach(p => { p[DI.lift] *= .5; });
 /* يتعثر بساق خصمه، ينقلب على كتفه، ويقوم من جلسته */ chain('fallu', [[Z + 'soccer_trip', [[0, .28], [.45, .72], [1.1, 1.5]]], [Z + 'standing_up', [[.98, .12], [1.3, .62], [2.1, 1.62]]]]);
 /* مصاب: يتعثر، يجلس ممسكاً ساقه، ثم يقوم ببطء */ chain('hurt', [[Z + 'soccer_trip', [[0, .28], [.45, .72], [1.15, 1.5]]], [Z + 'fallen_idle', [[1, 0], [2.2, 1.2]]], [Z + 'standing_up', [[2.05, 0], [3.2, .7], [4.4, 1.64]]]]);
+/* ---- دفعة C9: الدوران، التعثر، الساقطة، والعرج ---- */
+const N = 'mixamo/n_', LC = 'mixamo/l_';
+/* الدوران للخلف أثناء الجري: يكبح أولاً ثم يدور. الجسم هنا بلا دورانه، ومقدار الدوران لكل لقطة في yaw (من 0 إلى 1) يتبعه المحرك في العرض. المسجّل إلى اليمين يُعكس */
+const pivot = (name, f, L, mir) => { const C = get(f), Q = K.qm, w = warp(L), n = Math.round(L.at(-1)[0] * 60) + 1, ts = Array.from({ length: n }, (_, i) => w(i / 60)), dir = (o, b) => { const v = K.qr(Q(o.Q[b], K.qi(C.rest.Q[b])), [0, 0, 1]); return Math.atan2(v[0], v[2]); }; let prev = 0;
+  let fa = Array.from({ length: Math.ceil(C.dur * 60) }, (_, i) => { const o = C.solve(Math.min(C.dur - 1e-3, i / 60)), h = dir(o, C.M.hips), c = dir(o, C.M.chest), v = h + Math.atan2(Math.sin(c - h), Math.cos(c - h)) * .4; prev = i ? prev + Math.atan2(Math.sin(v - prev), Math.cos(v - prev)) : v; return prev; }); for (let k = 0; k < 14; k++) fa = fa.map((v, i) => (fa[Math.max(0, i - 1)] + 2 * v + fa[Math.min(fa.length - 1, i + 1)]) / 4);
+  const at = t => { const x = Math.max(0, Math.min(fa.length - 1.001, t * 60)), i = Math.floor(x); return fa[i] + (fa[i + 1] - fa[i]) * (x - i); }, a = at(ts[0]), b = at(ts.at(-1)); take(name, f, L, { yaw: t => -at(t), mir, /* النقل يزيد ميل الجذع نحو 12 درجة على التسجيل: يُرفع، والساقان في مكانهما */ fix: p => { p[DI.sx] -= 7; p[DI.hx] -= 5; p[DI.fL] -= 5; p[DI.fR] -= 5; p[DI.nx] += 5; } }); /* أثناء المزج لا تُثبَّت القدم */ if (M[name].con) M[name].con = M[name].con.map(R => R.map(([a, b]) => [Math.max(.13, a), b]).filter(([a, b]) => b > a + .03)); let m = 0; M[name].yaw = ts.map(t => { m = Math.max(m, Math.min(1, at(t) / b)); return m; }).map((v, i, u) => +(v / u.at(-1)).toFixed(3)); console.log(name, 'دوران', (a * 57.3).toFixed(0), (b * 57.3).toFixed(0), M[name].yaw.filter((_, i) => i % 6 === 0).join(' ')); };
+pivot('cutr', N + 'running_turn_180', [[0, .07], [.05, .09], [.2, .26], [.5, .62]], 1); /* change_direction ينحني كثيراً: لم يُستعمل */
+/* تعثر وهو يجري ثم يستعيد توازنه */ take('stumbleb', N + 'jogging_stumble', [[0, .3], [.25, .58], [.8, 1.15]], { fix: p => { p[DI.sx] -= 7; p[DI.hx] -= 5; p[DI.fL] -= 5; p[DI.fR] -= 5; p[DI.nx] += 5; } });
+/* كرة ساقطة من فوق الحارس أو المدافع */ kick('loftc', N + 'chip', .47, .18, .62, 1, 1.05);
+/* يتعثر ويسقط على صدره ثم يقوم */ chain('fallv', [[N + 'tripping', [[0, .72], [.42, 1.15], [.85, 1.62]]], [Z + 'soccer_tackle_3', [[.74, .92], [1.15, 1.32], [2.1, 2.3]]]]);
+/* قفزة الحائط */ take('wallj', LC + 'jump', [[0, .62], [.3, 1.09], [.72, 1.62]]);
 /* ---- رمية التماس: الخطوة ورفع الكرة خلف الرأس، ثم الرمي بالجسم كله. تفلت عند .17 ---- */
 take('throwup', Z + 'throw_in', [[0, .52], [.36, 1.04], [.62, 1.34]]); take('throwgo', Z + 'throw_in', [[0, 1.34], [.17, 1.58], [.45, 1.92], [.8, 2.4]]);
 /* ---- لمسات في الهواء بالقدم والفخذ ---- */
@@ -77,13 +88,14 @@ take('trapk', Z + 'kick_soccerball_2', [[0, .19], [.46, .5]]); take('trapj', Z +
 /* ---- الحارس: خطوات جانبية، ووقفة ترقّب، وتوجيه الدفاع ---- */
 const cyc = (name, f, a, b, fps, n, o = {}) => { const C = get(f), T = track(C, Array.from({ length: Math.round((b - a) * fps) }, (_, i) => a + i / fps), 0, name), R = K.loopify(T, n); M[name] = { src: f.split('/').pop(), fps, loop: 1, T: o.sm ? smooth(R, o.sm) : R, ...(o.con && CON[name] ? { con: CON[name] } : {}) }; M[name].n = M[name].T.length; };
 cyc('gksl', G + 'sidestep_1', 0, .533, 60, 3, { con: 1 }); cyc('gksr', G + 'sidestep', 0, .517, 60, 3, { con: 1 }); cyc('gkc', G + 'idle_1', 0, 3.33, 15, 8, { sm: 1 }); cyc('idleo', Z + 'offensive_idle', .1, 4.6, 15, 10, { sm: 1 });
+cyc('limp', N + 'injured_walking', 0, 1.0, 60, 4, { con: 1 });
 take('gkwallb', G + 'directing', [[0, 2.45], [2.5, 4.95]]); take('gkwallc', G + 'directing_1', [[0, .1], [2.5, 2.75]]); take('gkcalla', G + 'directing', [[0, 4.75], [2.4, 7.3]]); take('gkcallb', G + 'directing', [[0, .1], [2.4, 2.4]]);
 
 /* ---- الكتابة: القديم ثم الجديد ---- */
 const m = {}, buf = []; let off = 0; const add = (n, r, rows) => { m[n] = { ...r, off, n: rows.length }; for (const p of rows) for (const v of p) buf.push(v); off += rows.length; };
 for (const n in H0.m) if (!M[n]) { const { off: o, ...r } = H0.m[n]; add(n, r, Array.from({ length: r.n }, (_, i) => V0.subarray((o + i) * ND, (o + i + 1) * ND))); }
 /* في التسجيل يميل الجسم بعيداً فتضرب القدم على بعد نصف متر من جانب الحوض، والكرة في اللعبة أمام اللاعب: ننقل الحوض إلى جهة قدم الارتكاز بهذا القدر، قبل أن تثبت، ويعود فوقها بعد الضربة */
-{ const HIT = { pass: .13, passb: .13, passc: .13, passd: .13, drive: .15, loft: .18, loftb: .18, gkick: .18, clearb: .15, shot: .2, shotb: .2, shotc: .2, shotd: .2, shote: .2, shotf: .2, shotg: .2, shoth: .2 }, SK = K.SK, toe = SK.ix.toeR, ss = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+{ const HIT = { pass: .13, passb: .13, passc: .13, passd: .13, drive: .15, loft: .18, loftb: .18, loftc: .18, gkick: .18, clearb: .15, shot: .2, shotb: .2, shotc: .2, shotd: .2, shote: .2, shotf: .2, shotg: .2, shoth: .2 }, SK = K.SK, toe = SK.ix.toeR, ss = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   for (const n in HIT) { const m = M[n], h = HIT[n], P = m.pre || 0, at = t => { SK.solve(m.T[Math.max(0, Math.min(m.T.length - 1, Math.round((t + P) * 60)))], 0); return SK.P[toe]; }, a = at(h), X = Math.max(-.32, Math.min(.32, -.17 - a[0])), Z = Math.max(-.1, Math.min(.2, .3 - a[2])), L = m.T.length / 60 - P; m.T.forEach((p, i) => { const t = i / 60 - P, w = ss((t + P) / (h - .04 + P)) * (1 - ss((t - h - .1) / Math.max(.25, L - h - .12))); p[DI.px] += X * w * 100; p[DI.pz] += Z * w * 100; }); console.log(n, 'إزاحة الحوض', X.toFixed(2), Z.toFixed(2)); } }
 for (const n in M) { const { T, ...r } = M[n]; add(n, r, T.map(p => p.map((v, d) => Math.max(-32767, Math.min(32767, Math.round(v * (d === DI.lift ? 1000 : 10))))))); }
 let js = JSON.stringify({ nd: ND, m }); js += ' '.repeat((4 - Buffer.byteLength(js) % 4) % 4); const h = Buffer.alloc(4); h.writeUInt32LE(Buffer.byteLength(js)); fs.writeFileSync(OUT, Buffer.concat([h, Buffer.from(js), Buffer.from(Int16Array.from(buf).buffer)]));

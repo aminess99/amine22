@@ -50,6 +50,7 @@ extern Arr<Num> KICKCAP;
 extern Dict<Num> TRAPS;
 extern Arr<Num> LEGD;
 extern Arr<Num> RETZ;
+inline constexpr Num LEADC = -1.;
 extern Num GMAX;
 extern Arr<Num> LAYD;
 extern Arr<Num> GRDD;
