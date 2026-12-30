@@ -45,6 +45,7 @@ static void playShot(float h, const Ref<Ent> &b, bool snap) {
   { V3 q{fx, 0, L.z}; float D0 = dist(P, q); P = clearOf(P); f = 2 * std::atan(std::tan(f / 2) * std::pow(std::max(1.f, D0 / dist(P, q)), .6f)); } float hid = m->state == Str("play") && hidden(P, b) ? 1 : 0; spring(fo.l, hid * U->lift, .55f, h); if (fo.l.x > .01f) P.y += fo.l.x; play_ = {"play", P, L, f / RAD_, 0};
 }
 static std::string dipK; static float dipT = 0, dip_ = 0; float dipIn = .16f, freeIn = .9f; float dip() { return dip_ * dip_ * (3 - 2 * dip_); }
+/* قبل ترتيب اللاعبين لضربة ثابتة بلحظة: تعتيم يكتمل عند الترتيب ثم ينفتح على اللقطة الجديدة */ static float cover_ = 0; void cover() { cover_ = .7f; }
 static bool snap_ = true, has_ = false; static bool party = false; static Sp partyS;
 static struct { std::string key; float t = 1, dur = 0, fov = 32; V3 tp, tl, vp; Q4 q; struct { V3 p, v, c; Q4 q; float fov = 32, d = 30, a0 = 0, R0 = 0, turn = 0; } F; } rig; static V3 cp, cL;
 void snap() { snap_ = true; } float focusDist() { return dist(cp, cL); }
@@ -71,7 +72,7 @@ static Shot shotOf(float h, const Ref<Ent> &b) {
 void frame(float h, const Ref<Ent> &b) {
   if (Game::playing) playShot(h, b, snap_ || !has_); Shot s = shotOf(h, b); auto &r = rig; auto &F = r.F; auto blend = [](const std::string &k) { auto B = TUNE->cam->blend; return (float)(k == "goalA" ? B->goalA : k == "goalB" ? B->goalB : k == "card" ? B->card : k == "play" ? B->play : k == "pen" ? B->pen : k == "free" ? freeIn : 0.); };
   /* لقطة بعيدة لا يصلها طيران ناعم (الفريق الآخر، البطاقة): تعتيم قصير ثم اللقطة الجديدة، بدل قطع مفاجئ */
-  bool soft = has_ && !snap_ && s.key != r.key && (s.key == "loss" || s.key == "card" || (r.key == "card" && s.key == "play")); if (soft) { if (dipK != s.key) { dipK = s.key; dipT = 0; } dipT += h; dip_ = clampf(dipT / dipIn, 0, 1); if (dipT < dipIn) { s = {r.key, r.tp, r.tl, r.fov, 0}; } } else { dipK = ""; dip_ = snap_ ? 0 : std::max(0.f, dip_ - h / (dipIn * 1.5f)); }
+  bool soft = has_ && !snap_ && s.key != r.key && (s.key == "loss" || s.key == "card" || (r.key == "card" && s.key == "play")); if (soft) { if (dipK != s.key) { dipK = s.key; dipT = 0; } dipT += h; dip_ = clampf(dipT / dipIn, 0, 1); if (dipT < dipIn) { s = {r.key, r.tp, r.tl, r.fov, 0}; } } else { dipK = ""; if (cover_ > 0 && snap_) { cover_ = 0; dip_ = 1; } else if (cover_ > 0) { cover_ -= h; dip_ = std::min(1.f, dip_ + h / .27f); } else dip_ = snap_ ? 0 : std::max(0.f, dip_ - h / (dipIn * 1.8f)); }
   /* لقطة جديدة: قطع إذا كان المشهد قد تغيّر، وإلا انتقال ناعم من حيث نحن */
   if (s.key != r.key || snap_) {
     float bl = blend(s.key), dur = snap_ || !has_ || s.key == "card" || r.key == "card" /* البطاقة قطع مباشر، لا طيران فوق عشب فارغ */ ? 0 : r.key == "kick" && s.key == "play" ? (float)TUNE->cine->kickRise : bl > 0 ? cl(dist(cp, s.P) / TUNE->cam->swoop, bl, 1.8f) : 0; if (r.key == "demo" || s.key == "demo") dur = 0; r.tp = s.P; r.tl = s.L;

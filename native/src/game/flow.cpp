@@ -36,7 +36,7 @@ static void onEvent(Str ev, Ref<Ev> d) {
   const std::string &e = ev.s(); Hud::event(ev, d); Crew::event(e, d);
   if (e == "net") R::netHit(d->sd > 0 ? 1 : -1, d->y, d->z, std::min(1.1, d->vel / 22)); else if (e == "goal") { auto q = d->e_goal; joy = q->team == 0 ? 1 : .5; auto &K = kits.k[(int)q->team]; R::celebrate((int)m->dir[(int)q->team], K->a.s(), K->b.s(), q->team == 0 || !playing); } else if (e == "penRes") joy = d->out == Str("goal") ? .7 : .2; else if (e == "sub") { Squad::dress(false); if (playing) Cinema::sub(d->e_sub); }
   if (!playing) return; Sound::event(ev, d);
-  if (e == "second") kick = {true, 0}; else if (e == "set") { if (!tr(d->e_set->quick)) Lens::snap(); } else if (e == "pen") Lens::snap();
+  if (e == "cut" && playing && !Cinema::on()) Lens::cover(); if (e == "second") kick = {true, 0}; else if (e == "set") { if (!tr(d->e_set->quick)) Lens::snap(); } else if (e == "pen") Lens::snap();
   else if (e == "half") after(.9f, [] { if (m->state == Str("half")) { paused = true; Menu::show("half"); Ctl::release(); } });
   else if (e == "pensNext") after(2.1f, [] { m->startShootout(); }); else if (e == "end") { joy = m->get_winner() == 0 ? 1 : 0; after(1.5f, [] { Ctl::release(); Cinema::ending([] { paused = true; Career::done(false); mark(false); Menu::show("end"); Ctl::release(); }); }); }
 }
