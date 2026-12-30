@@ -26,7 +26,13 @@ void Match::aiOff(Ref<Ent> p, Num h) {
           tr(_1) ? _1 : 1.;
         });
         if ((((v2 > 9.) && (t > 0.)) && (t < R->turn)) && (hypot_(dx + b->vx * t, dz + b->vz * t) < R->near)) {
-          Num near = this->pressure(p);
+          Num near = this->pressure(p); /* خصم قربه: يذهب إلى الكرة ويسبقه إليها بدل أن ينتظرها واقفاً */
+          if ((near < R->shy) && (t > R->last)) {
+            Num w = sqrt(v2);
+            this->setv(p, -b->vx / w + (dx + b->vx * t) * .8, -b->vz / w + (dz + b->vz * t) * .8, min_(top, R->come));
+            p->look = Bool(true);
+            return;
+          }
           Num a = this->nextWay(p, Bool(false), near);
           this->setv(p, sin_(a), cos_(a), R->step * ((near < 2.5) ? 1.3 : 1.));
           return;

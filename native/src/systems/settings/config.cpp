@@ -507,7 +507,7 @@ void init_config() {
         auto _o53 = mk<Reflex>();
         _o53->last = .2;
         _o53->beat = 2.6;
-        _o53->weak = .8;
+        _o53->weak = .35;
         _o53->far = 14.;
         _o53->t = .36;
         _o53->base = .3;
@@ -653,6 +653,9 @@ void init_config() {
       });
       _o57->reaction = ({
         auto _o69 = mk<Reaction>();
+        _o69->shy = 3.2;
+        _o69->last = .18;
+        _o69->come = 4.2;
         _o69->turn = .3;
         _o69->near = .45;
         _o69->step = 2.6;
