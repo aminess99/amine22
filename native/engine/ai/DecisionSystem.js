@@ -5,10 +5,14 @@ extend(class {
   aiBall(p, h) {
     if (p.wind) { this.setv(p, Math.sin(p.dd), Math.cos(p.dd), p.sp); return; }
     const T = p.team, s = this.dir[T], foes = this.act(1 - T), dg = hyp(PL * s - p.x, p.z), [no, nd] = this.near(p.x, p.z, foes), top = this.top(p) * .97; p.think -= h; p.hold = (p.hold || 0) + h;
+    /* خصم يقترب بسرعة: ينظر الآن ويقرر قبل أن يصل إليه، لا بعد أن يلتصق به */
+    const S = CFG.ball.decide.soon; if (p.think > S.react && p.hold > S.settle && nd < S.from && this.t - (p.soonT ?? -9) > S.every && this.closing(p, no, nd) > S.v) { p.think = S.react; p.soonT = this.t; }
     if (p.think <= 0) { const D = this.human < 0 ? DIFF[2] : this.D; p.think = rnd(.16, .32) * D.think * (1.5 - p.rea * .6) * (1 + CFG.player.fatigue.react * (1 - p.stam)); if (this.decide(p, T, s, foes, dg, no, nd, D)) return; }
     if (p.shield > 0) { p.shield -= h; this.shield(p, no, nd); return; }
     this.setv(p, Math.sin(p.dd), Math.cos(p.dd), p.boost > 0 ? top * 1.1 : nd > 2.2 || Math.cos(angd(Math.atan2(no.x - p.x, no.z - p.z), p.dd)) < .1 ? top * (this.plan(T).hold > .4 && nd > 5 && dg > 30 ? .8 : 1) : 6.6);
   }
+  /* سرعة اقتراب الخصم منه، م/ث */
+  closing(p, o, d) { return -((o.x - p.x) * (o.vx - p.vx) + (o.z - p.z) * (o.vz - p.vz)) / Math.max(d, .3); }
   /* مرّر وتحرّك: يهرب من ظهر مدافعه إلى الجهة الخالية ويطلب الكرة ثانية */
   giveGo(p, m, chance) {
     const s = this.dir[p.team], lx = p.x * s; if (p.ln === 'df' || lx < -10 || lx > 42 || p.stam < .4 || this.order(p) === 'stay' || Math.random() > chance) return; const line = this.offLine(p.team), k = m.z > p.z ? -1 : 1, foes = this.field(1 - p.team), x = Math.min(lx + 13, 48); let z = p.z, bv = -9;
@@ -37,7 +41,7 @@ extend(class {
       v += noise(); if (v > bp) { bp = v; best = m; kind = k; }
     }
     /* لا يستعجل: من استلم بلا ضغط ينظر لحظة. والاستحواذ يمرر أسرع */
-    if (best) see(bp - (press ? 0 : Math.max(0, .055 - p.hold * .05) * (K.keep ? .4 : 1)) + (press > .5 ? C.early : 0) + CFG.player.puff.ai * this.gasp(p), 'pass');
+    const SN = C.soon, soon = clamp((SN.from - nd) / (SN.from - SN.to), 0, 1) * clamp(this.closing(p, no, nd) / SN.full, 0, 1); if (best) see(bp - (press ? 0 : Math.max(0, SN.wait - p.hold * .05) * (K.keep ? .4 : 1)) + Math.max(press > .5 ? C.early : 0, soon * SN.gain * (p.dri > .85 ? .6 : 1)) + Math.min(SN.most, Math.max(0, p.hold - SN.hold) * SN.late) + CFG.player.puff.ai * this.gasp(p), 'pass');
     /* التقدم بالكرة: أفضل اتجاه من تسعة، وفرصة أن يحافظ عليها */
     let ba = 0, bs = -99, fo = 9; const g = Math.atan2((PL - 3) * s - p.x, (dg < 30 ? 0 : p.z * .7) - p.z), back = this.field(1 - T);
     for (let k = -4; k <= 4; k++) { const a = g + k * .42, x = p.x + Math.sin(a) * 5, z = p.z + Math.cos(a) * 5, f = Math.min(6, this.near(x, z, foes)[1]); let v = Math.cos(k * .42) * 3.4 + f * .55 + Math.min(6, this.near(p.x + Math.sin(a) * 10, p.z + Math.cos(a) * 10, back)[1]) * .22; if (Math.abs(z) > PW - 1.5 || Math.abs(x) > PL - 1) v -= 6; v -= Math.abs(angd(a, p.rot)) * .25; if (v > bs) { bs = v; ba = a; fo = f; } }

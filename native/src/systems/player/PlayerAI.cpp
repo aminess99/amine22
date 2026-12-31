@@ -239,7 +239,8 @@ void Match::aiOff(Ref<Ent> p, Num h) {
   }
   Num d = hypot_(x - p->x, z - p->z);
   Bool sup = Bool((p->role == s_sup) || (p->role == s_back));
-  if (tr(p->rest) ? (d < (tr(sup) ? CFG->team->support->wake : 1.7)) : (d < (tr(sup) ? .5 : .7))) {
+  Ref<Effort> E = CFG->team->effort;
+  if (tr(p->rest) ? (d < (tr(sup) ? CFG->team->support->wake : E->wake)) : (d < (tr(sup) ? .5 : .7))) {
     p->rest = Bool(true);
     p->ws = 0.;
     return;
@@ -249,10 +250,24 @@ void Match::aiOff(Ref<Ent> p, Num h) {
     this->setv(p, x - p->x, z - p->z, min_(top * .92, 2. + d * 1.6));
     return;
   } /* قريب جداً من زميله: يبتعد بسرعة ويفتح له التمرير */
-  this->setv(
-      p, x - p->x, z - p->z,
-      min_(top * ((tr(run) || tr(stick)) ? 1. : p->tv),
-           1. + d * ((tr(run) || tr(stick)) ? 3. : ((p->tv > .9) ? 1.5 : ((p->ln == s_df) ? 1.9 : (tr(sup) ? CFG->team->support->pace : .85))))));
+  Num v = min_(
+      top * ((tr(run) || tr(stick)) ? 1. : p->tv),
+      1. + d * ((tr(run) || tr(stick))
+                    ? 3.
+                    : ((p->tv > .9)
+                           ? 1.5
+                           : ((p->ln == s_df)
+                                  ? 1.9
+                                  : (tr(sup) ? CFG->team->support->pace
+                                             : .85))))); /* الكرة تجاوزته نحو مرماه: يعود خلفها بأقصى سرعته. وما لم يكن مستعجلاً يمشي أو يهرول، ويسرع
+                                                            كلما ابتعد عن مكانه أو اقتربت الكرة. مقيس من مباريات حقيقية: اللاعب يمشي نصف الوقت */
+  if (((((tr(own) && (own->team != T)) && (p->ln != s_fw)) && ((p->x - b->x) * s > 1.)) && ((x - p->x) * s < -1.5)) && (b->x * s < E->back)) {
+    v = max_(v, min_(top, 1. + d * 2.));
+  } else if ((!tr(run) && !tr(stick)) && (p->tv < .95)) {
+    v = min_(v, clamp(E->walk + (d - E->free) * E->k, E->walk, E->run) +
+                    (1. - clamp((hypot_(p->x - b->x, p->z - b->z) - E->near) / (E->far - E->near), 0., 1.)) * E->plus);
+  }
+  this->setv(p, x - p->x, z - p->z, v);
 }
 void init_PlayerAI() {}
 }  // namespace g

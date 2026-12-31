@@ -54,6 +54,7 @@ extend(class {
       if (!o || !o.mp || q.t < o.mp.t + m || box && hyp(b.x - gx, b.z) < 7) { this.go(p, q.x, q.z, top, .1); return; }
     }
     const O = CFG.keeper.out, KP = this.plan(p.team); let out = clamp((hyp(b.x - gx, b.z) - 6) * O.k, O.min, O.max) + (Math.abs(b.x - gx) > 48 ? Math.max(0, KP.line) * .5 : 0); /* خط دفاع متقدم: يتقدم معه */
+    { /* الكرة بعيدة: يتقدم خلف دفاعه كما يفعل الحراس، فيلتقط الكرات الطويلة. وإن كانت مع الخصم تقدم أقل */ const F = O.far; out += clamp((hyp(b.x - gx, b.z) - F.from) * F.k, 0, F.max) * (this.has === p.team ? 1 : F.lose); }
     /* انفراد: يخرج بسرعة، ثم يرتمي على الكرة عند قدمي المهاجم */
     if (own && own.team !== p.team && this.inBox(own, p.team) && own.an !== AN.hold) { const q = hyp(p.x - b.x, p.z - b.z), gap = hyp(b.x - own.x, b.z - own.z); if (q < CFG.keeper.feet.far && p.an === 0 && (p.rushT ?? -1) < this.t && hyp(b.x - gx, b.z) < 15) { p.rushT = this.t + 2.2; this.smother(p, own, q, gap); return; } }
     if (own && own.team !== p.team && this.inBox(own, p.team)) { const dd = this.near(b.x, b.z, this.field(p.team))[1], d = hyp(b.x - gx, b.z); if (dd > 1.8 && d < 15) out = clamp(d * .55, 1, 8); else out = clamp(d * .22, .7, 3); if (hyp(p.x - b.x, p.z - b.z) < 2.6) { this.go(p, b.x, b.z, top, .1); return; } }

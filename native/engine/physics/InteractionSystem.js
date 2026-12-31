@@ -5,6 +5,7 @@ extend(class {
   /* الرأس فقط عند الالتحام أو للتسديد أو للإبعاد؛ غير ذلك ينتظر نزولها إلى صدره أو قدمه */
   wantsHead(p) {
     const s = this.dir[p.team], x = p.x * s, near = this.near(p.x, p.z, this.field(1 - p.team))[1]; if (p === this.U[p.team].ctl && this.U[p.team].buf) return true;
+    if (near < CFG.player.air.pass.press && this.ball.lastTeam === p.team && this.headTo(p)) return true; /* مضغوط وزميله حر: يلعبها له برأسه بدل أن ينتظرها */
     return near < 1.9 || this.ball.target === p && near > 3.2 && this.ball.y < 1.95 && this.ball.vy < 0 && (this.ball.kick + p.id) % 3 === 0 || x > 36 && Math.abs(p.z) < 11 || x < -36 && near < 5;
   }
   /* يقفز اللاعب قبل وصول الكرة، فيلتقيها رأسه في أعلى نقطة، ويقفز معه منافسه */

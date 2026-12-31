@@ -330,8 +330,12 @@ void Match::keeper(Ref<Ent> p, Num h) {
   }
   Ref<Out> O = CFG->keeper->out;
   Ref<Plan> KP = this->plan(p->team);
-  Num out = clamp((hypot_(b->x - gx, b->z) - 6.) * O->k, O->min, O->max) + ((fabs(b->x - gx) > 48.) ? max_(0., KP->line) * .5 : 0.);
-      /* خط دفاع متقدم: يتقدم معه */ /* انفراد: يخرج بسرعة، ثم يرتمي على الكرة عند قدمي المهاجم */
+  Num out = clamp((hypot_(b->x - gx, b->z) - 6.) * O->k, O->min, O->max) +
+            ((fabs(b->x - gx) > 48.) ? max_(0., KP->line) * .5 : 0.); /* خط دفاع متقدم: يتقدم معه */
+  { /* الكرة بعيدة: يتقدم خلف دفاعه كما يفعل الحراس، فيلتقط الكرات الطويلة. وإن كانت مع الخصم تقدم أقل */
+    Ref<Far> F = O->far;
+    out += clamp((hypot_(b->x - gx, b->z) - F->from) * F->k, 0., F->max) * ((this->has == p->team) ? 1. : F->lose);
+  } /* انفراد: يخرج بسرعة، ثم يرتمي على الكرة عند قدمي المهاجم */
   if (((tr(own) && (own->team != p->team)) && tr(this->inBox(own, p->team))) && (own->an != 7.)) {
     Num q = hypot_(p->x - b->x, p->z - b->z);
     Num gap = hypot_(b->x - own->x, b->z - own->z);

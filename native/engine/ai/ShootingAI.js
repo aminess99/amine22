@@ -42,8 +42,21 @@ extend(class {
     if (dg < 17 && (!human || !q || q.a === 'shoot')) { this.shoot(p, human && q ? clamp(q.pow, .3, .8) : rnd(.3, .7), human && I.mag > .25 ? I.z : rnd(-.9, .9), 'head'); return; }
     /* لا أحد قريب ولا أمر منتظر: يهدّئها برأسه لنفسه */
     if (!q && b.isShot !== b.kick && p.x * s > -30 && this.pressure(p) > 3 && hyp(b.vx, b.vz) < 17) { this.gain(p, b.passBy && b.passBy.team === p.team ? 'receive' : 'loose', 'head'); return; }
-    let ax = s, az = rnd(-.8, .8); if (human && I.mag > .25) { ax = I.x; az = I.z; }
-    const m = this.pickTarget(p, ax, az, 11), d = m ? hyp(m.x - b.x, m.z - b.z) : 13, l = hyp(ax, az), t = clamp(d / 12, .5, 1.3); if (m) { ax = (m.x - b.x) / d; az = (m.z - b.z) / d; } else { ax /= l; az /= l; }
-    this.kick(p, ax * d / t, (GRAV * t * t / 2 - b.y + .2) / t, az * d / t, 'head', m);
+    const H = CFG.player.air.pass, aim = human && I.mag > .25; let ax = s, az = rnd(-.8, .8); if (aim) { ax = I.x; az = I.z; }
+    /* رأسية إلى زميل: الأقرب إلى جهة العصا، وإلا فأفضل زميل حر. تنزل أمام قدمه وهو يجري. وبلا زميل: يبعدها بعيداً داخل الملعب */
+    const m = aim ? this.pickTarget(p, ax, az, 11) : this.headTo(p); if (m) {
+      const d0 = hyp(m.x - b.x, m.z - b.z), t = clamp(d0 / H.v, .5, 1.5), er = (1.15 - p.str * .3 - p.pas * .7) * H.turn, tx = clamp(m.x + m.vx * t * .9 + gauss() * er, 1 - PL, PL - 1), tz = clamp(m.z + m.vz * t * .9 + gauss() * er, 1 - PW, PW - 1);
+      this.kick(p, (tx - b.x) / t, (GRAV * t * t / 2 - b.y + .25) / t, (tz - b.z) / t, 'head', m); return; }
+    const l = hyp(ax, az) || 1, deep = p.x * s < H.deep, d = deep ? H.clear : 13, t = deep ? H.clearT : 1.1, tx = clamp(b.x + ax / l * d, 1 - PL, PL - 1), tz = clamp(b.z + az / l * d, 1.5 - PW, PW - 1.5);
+    this.kick(p, (tx - b.x) / t, (GRAV * t * t / 2 - b.y + .2) / t, (tz - b.z) / t, 'head', null);
+  }
+  /* أفضل زميل لرأسية: قريب وحر وطريق الكرة إليه مفتوح. قرب مرمانا لا يلعبها إلا لحر تماماً وليس إلى الخلف */
+  headTo(p) {
+    const H = CFG.player.air.pass, s = this.dir[p.team], foes = this.act(1 - p.team), line = this.offLine(p.team), deep = p.x * s < H.deep; let m = null, bv = H.min;
+    for (const q of this.act(p.team)) {
+      if (q === p || !q.i || q.stun > 0) continue; const d = hyp(q.x - p.x, q.z - p.z), f = (q.x - p.x) * s; if (d < H.near || d > H.far || q.x * s > line + .1) continue;
+      const o = this.near(q.x, q.z, foes)[1], ln = clamp(this.lane(p.x, p.z, q.x, q.z, foes), -1, 2.5); if (deep && (o < H.safe || f < 0)) continue;
+      const v = Math.min(H.open, o) * .5 + ln * H.lane * .5 + f * H.fwd + (q.call > 0 ? .4 : 0) - d * .03; if (v > bv) { bv = v; m = q; }
+    } return m;
   }
 });

@@ -251,24 +251,63 @@ void Match::header(Ref<Ent> p) {
     this->gain(p, ((tr(b->passBy) && (b->passBy->team == p->team)) ? s_receive : s_loose), s_head);
     return;
   }
+  Ref<Pass2> H = CFG->player->air->pass;
+  Bool aim = Bool(tr(human) && (I_->mag > .25));
   Num ax = s;
   Num az = rnd(-.8, .8);
-  if (tr(human) && (I_->mag > .25)) {
+  if (tr(aim)) {
     ax = I_->x;
     az = I_->z;
-  }
-  Ref<Ent> m = this->pickTarget(p, ax, az, 11., und<Bool>(), und<Num>());
-  Num d = (tr(m) ? hypot_(m->x - b->x, m->z - b->z) : 13.);
-  Num l = hypot_(ax, az);
-  Num t = clamp(d / 12., .5, 1.3);
+  } /* رأسية إلى زميل: الأقرب إلى جهة العصا، وإلا فأفضل زميل حر. تنزل أمام قدمه وهو يجري. وبلا زميل: يبعدها بعيداً داخل الملعب */
+  Ref<Ent> m = (tr(aim) ? this->pickTarget(p, ax, az, 11., und<Bool>(), und<Num>()) : this->headTo(p));
   if (tr(m)) {
-    ax = (m->x - b->x) / d;
-    az = (m->z - b->z) / d;
-  } else {
-    ax /= l;
-    az /= l;
+    Num d0 = hypot_(m->x - b->x, m->z - b->z);
+    Num t = clamp(d0 / H->v, .5, 1.5);
+    Num er = (1.15 - p->str * .3 - p->pas * .7) * H->turn;
+    Num tx = clamp(m->x + m->vx * t * .9 + gauss() * er, 1. - PL, PL - 1.);
+    Num tz = clamp(m->z + m->vz * t * .9 + gauss() * er, 1. - PW, PW - 1.);
+    this->kick(p, (tx - b->x) / t, (GRAV * t * t / 2. - b->y + .25) / t, (tz - b->z) / t, s_head, m, und<Num>(), und<Num>());
+    return;
   }
-  this->kick(p, ax * d / t, (GRAV * t * t / 2. - b->y + .2) / t, az * d / t, s_head, m, und<Num>(), und<Num>());
+  Num l = ({
+    Num _17 = hypot_(ax, az);
+    tr(_17) ? _17 : 1.;
+  });
+  Bool deep = Bool(p->x * s < H->deep);
+  Num d = (tr(deep) ? H->clear : 13.);
+  Num t = (tr(deep) ? H->clearT : 1.1);
+  Num tx = clamp(b->x + ax / l * d, 1. - PL, PL - 1.);
+  Num tz = clamp(b->z + az / l * d, 1.5 - PW, PW - 1.5);
+  this->kick(p, (tx - b->x) / t, (GRAV * t * t / 2. - b->y + .2) / t, (tz - b->z) / t, s_head, und<Ref<Ent>>(), und<Num>(), und<Num>());
+}
+/* أفضل زميل لرأسية: قريب وحر وطريق الكرة إليه مفتوح. قرب مرمانا لا يلعبها إلا لحر تماماً وليس إلى الخلف*/
+Ref<Ent> Match::headTo(Ref<Ent> p) {
+  Ref<Pass2> H = CFG->player->air->pass;
+  Num s = this->dir[p->team];
+  Arr<Ref<Ent>> foes = this->act(1. - p->team);
+  Num line = this->offLine(p->team);
+  Bool deep = Bool(p->x * s < H->deep);
+  Ref<Ent> m = und<Ref<Ent>>();
+  Num bv = H->min;
+  {
+    auto _18 = this->act(p->team);
+    for (size_t _19 = 0; _19 < _18.n(); _19++) {
+      Ref<Ent> q = _18.v()[_19];
+      if (((q == p) || !tr(q->i)) || (q->stun > 0.)) { continue; }
+      Num d = hypot_(q->x - p->x, q->z - p->z);
+      Num f = (q->x - p->x) * s;
+      if (((d < H->near) || (d > H->far)) || (q->x * s > line + .1)) { continue; }
+      Num o = this->near(q->x, q->z, foes, und<Ref<Ent>>())->_1;
+      Num ln = clamp(this->lane(p->x, p->z, q->x, q->z, foes, und<Num>()), -1., 2.5);
+      if (tr(deep) && ((o < H->safe) || (f < 0.))) { continue; }
+      Num v = min_(H->open, o) * .5 + ln * H->lane * .5 + f * H->fwd + ((q->call > 0.) ? .4 : 0.) - d * .03;
+      if (v > bv) {
+        bv = v;
+        m = q;
+      }
+    }
+  }
+  return m;
 }
 void init_ShootingAI() {}
 }  // namespace g

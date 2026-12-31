@@ -37,8 +37,12 @@ extend(class {
     p.look = own && own.team !== T || !own && !attacking;
     /* لا يزاحم حامل الكرة ولا من يجري إليها: يبقى على مسافة تفتح التمرير، والمدافع الزائد يحمي المساحة */
     const F = CFG.team.crowd, c = own || (ch[0] && ch[0] !== p ? ch[0] : null); if (c && c !== p && p.role !== 'cover' && p.role !== 'over' && p.role !== 'under' && !run && !(b.target === p)) { const R = own && own.team !== T ? p.role === 'mark' ? 0 : F.def : F.att, ex = x - c.x, ez = z - c.z, e = hyp(ex, ez); if (e < R) { const g = e > .3 ? [ex / e, ez / e] : hyp(p.x - c.x, p.z - c.z) > .3 ? [(p.x - c.x) / hyp(p.x - c.x, p.z - c.z), (p.z - c.z) / hyp(p.x - c.x, p.z - c.z)] : [-s, 0]; x = clamp(c.x + g[0] * R, -PL + 1, PL - 1); z = clamp(c.z + g[1] * R, -PW + 1, PW - 1); } }
-    const d = hyp(x - p.x, z - p.z); const sup = p.role === 'sup' || p.role === 'back'; if (p.rest ? d < (sup ? CFG.team.support.wake : 1.7) : d < (sup ? .5 : .7)) { p.rest = true; p.ws = 0; return; } p.rest = false;
+    const d = hyp(x - p.x, z - p.z); const sup = p.role === 'sup' || p.role === 'back', E = CFG.team.effort; if (p.rest ? d < (sup ? CFG.team.support.wake : E.wake) : d < (sup ? .5 : .7)) { p.rest = true; p.ws = 0; return; } p.rest = false;
     if (c && c !== p && c.team === T && hyp(p.x - c.x, p.z - c.z) < F.leave) { this.setv(p, x - p.x, z - p.z, Math.min(top * .92, 2 + d * 1.6)); return; } /* قريب جداً من زميله: يبتعد بسرعة ويفتح له التمرير */
-    this.setv(p, x - p.x, z - p.z, Math.min(top * (run || stick ? 1 : p.tv), 1 + d * (run || stick ? 3 : p.tv > .9 ? 1.5 : p.ln === 'df' ? 1.9 : sup ? CFG.team.support.pace : .85)));
+    let v = Math.min(top * (run || stick ? 1 : p.tv), 1 + d * (run || stick ? 3 : p.tv > .9 ? 1.5 : p.ln === 'df' ? 1.9 : sup ? CFG.team.support.pace : .85));
+    /* الكرة تجاوزته نحو مرماه: يعود خلفها بأقصى سرعته. وما لم يكن مستعجلاً يمشي أو يهرول، ويسرع كلما ابتعد عن مكانه أو اقتربت الكرة. مقيس من مباريات حقيقية: اللاعب يمشي نصف الوقت */
+    if (own && own.team !== T && p.ln !== 'fw' && (p.x - b.x) * s > 1 && (x - p.x) * s < -1.5 && b.x * s < E.back) v = Math.max(v, Math.min(top, 1 + d * 2));
+    else if (!run && !stick && p.tv < .95) v = Math.min(v, clamp(E.walk + (d - E.free) * E.k, E.walk, E.run) + (1 - clamp((hyp(p.x - b.x, p.z - b.z) - E.near) / (E.far - E.near), 0, 1)) * E.plus);
+    this.setv(p, x - p.x, z - p.z, v);
   }
 });

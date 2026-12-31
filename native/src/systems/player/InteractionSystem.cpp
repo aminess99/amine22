@@ -31,6 +31,9 @@ Bool Match::wantsHead(Ref<Ent> p) {
   Num x = p->x * s;
   Num near = this->near(p->x, p->z, this->field(1. - p->team), und<Ref<Ent>>())->_1;
   if ((p == this->U[p->team]->ctl) && tr(this->U[p->team]->buf)) { return Bool(true); }
+  if (((near < CFG->player->air->pass->press) && (this->ball->lastTeam == p->team)) && tr(this->headTo(p))) {
+    return Bool(true);
+  } /* مضغوط وزميله حر: يلعبها له برأسه بدل أن ينتظرها */
   return Bool((((near < 1.9) || (((((this->ball->target == p) && (near > 3.2)) && (this->ball->y < 1.95)) && (this->ball->vy < 0.)) &&
                                  (fmod(this->ball->kick + p->id, 3.) == 0.))) ||
                ((x > 36.) && (fabs(p->z) < 11.))) ||

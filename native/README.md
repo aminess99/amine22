@@ -23,6 +23,7 @@
 - الفحص على الحاسوب: `./run.sh out/ 1600 720 act:play act:start bot:20 shot:a` (الأوامر في `src/main_desktop.cpp`)
 - شكل الصورة: `settings/graphics.json` لكل وقت (نهار، غروب، ليل، مطر). الجودات ثلاث: خفيفة ومتوسطة وعالية (`R::quality`)
 - السماوات: صور HDRI حقيقية من polyhaven.com برخصة CC0، تُحضَّر بـ `tools/sky.py` إلى `art/sky_*.webp`
+- الجهد والعودة خلف الكرة: `team.effort` و`team.line.deep`، والتمرير قبل وصول الخصم: `ball.decide.soon`، ورأسية الزميل: `player.air.pass`، وتقدم الحارس: `keeper.out.far`، كلها في `engine/config.js`. الأرقام من بيانات Metrica Sports المفتوحة (github.com/metrica-sports/sample-data)
 - البينيات: النظام في `engine/ai/ThroughBallAI.js` وأرقامه في `CFG.ball.thru`. التجربة: `thru:0` أرضية، `thru:1` ملتفة، `thru:2` مرفوعة
 - سرعة الكرة وبقاؤها في الملعب: `GRIP` و`rollV` و`loftIn` في `engine/physics/BallPhysics.js`، والأرقام في `CFG.ball.pass`. الذهاب إلى الكرة القريبة: `stepIn` في `BallSeekingAI.js`
 - حركات C18: أمر `feel:0` إلى `feel:11` يعرض كل استلام أو تمريرة جديدة وحدها

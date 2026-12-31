@@ -32,7 +32,8 @@ void Match::defend(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> fo
     }
   } /* خط الدفاع يصعد إذا أدار حامل الكرة ظهره، ويتراجع إذا كان حراً ووجهه للمرمى */
   Num L = lx * G->k - G->back + ((tr(own) && !tr(facing)) ? G->step : 0.) - (((tr(own) && tr(facing)) && (nd > 4.5)) ? G->drop : 0.);
-  L = clamp(min_(L + K->line, lx - 1.5), G->min, G->max + K->line);
+  Num dp = clamp((G->deep->from - lx) / (G->deep->from - G->deep->to), 0., 1.); /* الكرة في ثلثنا: خط الدفاع والوسط ينزلان خلفها */
+  L = clamp(min_(L + K->line, lx - 1.5 - dp * G->deep->line), G->min, G->max + K->line);
   T->L += (L - T->L) * .4;
   L = T->L;
   Bool back3 = Bool(all.filter([&](Ref<Ent> p) -> Bool { return Bool(p->ln == s_df); }).len() < 4.);
@@ -44,7 +45,8 @@ void Match::defend(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> fo
       return Arr<Num>({L + ((fabs(bz) < .4) ? -.8 : 0.), clamp(bz * 20. + c->z * .42, -30., 30.)});
     }
     if (p->ln == s_mf) {
-      return Arr<Num>({min_(L + 11. + (bx + .25) * 13., max_(lx + 5., L + 7.)), clamp(bz * 21. + c->z * .45, -30., 30.)});
+      return Arr<Num>(
+          {min_(L + 11. + (bx + .25) * 13., max_(lx + 5. - dp * G->deep->mid, L + 7. - dp * G->deep->gap)), clamp(bz * 21. + c->z * .45, -30., 30.)});
     } /* الجناح يعود خلف الكرة ويغلق جهته، ورأس الحربة يبقى أعلى */
     Bool back = Bool(((fabs(bz) > .45) && !tr(K->counter)) && (lx < G->trackFrom + min_(0., K->press) * 14.));
     return Arr<Num>(
@@ -194,7 +196,8 @@ void Match::defend(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> fo
           x = max_(x, L + 3.);
         }
       }
-      Bool far = ((p->ln == s_fw) ? Bool((p->x * s > lx + 1.) && (x < lx + 1.)) : Bool((p->ln == s_df) && (fabs(p->x * s - x) > 2.)));
+      Bool far =
+          ((p->ln == s_fw) ? Bool((p->x * s > lx + 1.) && (x < lx + 1.)) : Bool((p->ln == s_df) && ((p->x * s - x > 2.) || (x - p->x * s > G->up))));
       put(p, x, z, (tr(far) ? G->hurry + min_(0., K->press) * .28 : ((p->ln == s_fw) ? .66 : .74) + K->press * ((lx > -15.) ? .18 : .06)), s_zone);
     }
   }

@@ -22,7 +22,17 @@ void Match::aiBall(Ref<Ent> p, Num h) {
               Num _2 = p->hold;
               tr(_2) ? _2 : 0.;
             }) +
-            h;
+            h; /* خصم يقترب بسرعة: ينظر الآن ويقرر قبل أن يصل إليه، لا بعد أن يلتصق به */
+  Ref<Soon2> S = CFG->ball->decide->soon;
+  if (((((p->think > S->react) && (p->hold > S->settle)) && (nd < S->from)) && (this->t - ({
+                                                                                  Num _3 = p->soonT;
+                                                                                  isU(_3) ? -9. : _3;
+                                                                                }) >
+                                                                                S->every)) &&
+      (this->closing(p, no, nd) > S->v)) {
+    p->think = S->react;
+    p->soonT = this->t;
+  }
   if (p->think <= 0.) {
     Ref<Diff> D = ((this->human < 0.) ? DIFF[2] : this->D);
     p->think = rnd(.16, .32) * D->think * (1.5 - p->rea * .6) * (1. + CFG->player->fatigue->react * (1. - p->stam));
@@ -39,6 +49,8 @@ void Match::aiBall(Ref<Ent> p, Num h) {
                                      ? top * ((((this->plan(T)->hold > .4) && (nd > 5.)) && (dg > 30.)) ? .8 : 1.)
                                      : 6.6)));
 }
+/* سرعة اقتراب الخصم منه، م/ث*/
+Num Match::closing(Ref<Ent> p, Ref<Ent> o, Num d) { return -((o->x - p->x) * (o->vx - p->vx) + (o->z - p->z) * (o->vz - p->vz)) / max_(d, .3); }
 /* مرّر وتحرّك: يهرب من ظهر مدافعه إلى الجهة الخالية ويطلب الكرة ثانية*/
 void Match::giveGo(Ref<Ent> p, Ref<Ent> m, Num chance) {
   Num s = this->dir[p->team];
@@ -51,9 +63,9 @@ void Match::giveGo(Ref<Ent> p, Ref<Ent> m, Num chance) {
   Num z = p->z;
   Num bv = -9.;
   {
-    auto _3 = Arr<Num>({-7., -3.5, 0., 3.5, 7.});
-    for (size_t _4 = 0; _4 < _3.n(); _4++) {
-      Num dz = _3.v()[_4];
+    auto _4 = Arr<Num>({-7., -3.5, 0., 3.5, 7.});
+    for (size_t _5 = 0; _5 < _4.n(); _5++) {
+      Num dz = _4.v()[_5];
       Num q = clamp(p->z + dz, -30., 30.);
       Num v = min_(8., this->near(x * s, q, foes, und<Ref<Ent>>())->_1) + ((sign_(dz) == k) ? .8 : 0.) - fabs(q) * .04;
       if (v > bv) {
@@ -101,9 +113,9 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
     Num bv = -9.;
     Num n = 0.;
     {
-      auto _5 = this->act(T);
-      for (size_t _6 = 0; _6 < _5.n(); _6++) {
-        Ref<Ent> q = _5.v()[_6];
+      auto _6 = this->act(T);
+      for (size_t _7 = 0; _7 < _6.n(); _7++) {
+        Ref<Ent> q = _6.v()[_7];
         if (((q == p) || (q->x * s < 36.)) || (fabs(q->z) > 13.)) { continue; }
         n++;
         Num o = this->near(q->x, q->z, foes, und<Ref<Ent>>())->_1;
@@ -112,10 +124,10 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
         if (v > bv) {
           bv = v;
           cross = ({
-            auto _o7 = mk<Rec>();
-            _o7->m = q;
-            _o7->t = (((low > .62) && (lx > 40.)) ? s_pass : s_lob);
-            _o7;
+            auto _o8 = mk<Rec>();
+            _o8->m = q;
+            _o8->t = (((low > .62) && (lx > 40.)) ? s_pass : s_lob);
+            _o8;
           });
         }
       }
@@ -124,9 +136,9 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
   } /* التمرير: احتمال النجاح × قيمة المكان الجديد - احتمال القطع × خطر فقدها هناك */
   Num crowd = 0.;
   {
-    auto _8 = foes;
-    for (size_t _9 = 0; _9 < _8.n(); _9++) {
-      Ref<Ent> o = _8.v()[_9];
+    auto _9 = foes;
+    for (size_t _10 = 0; _10 < _9.n(); _10++) {
+      Ref<Ent> o = _9.v()[_10];
       if (hypot_(o->x - p->x, o->z - p->z) < 13.) { crowd++; }
     }
   } /* كم خصماً في هذه الجهة؟ إن تجمعوا فالجهة الأخرى أفضل */
@@ -135,9 +147,9 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
   Str kind = s_pass;
   Num bp = -9.;
   {
-    auto _10 = this->act(T);
-    for (size_t _11 = 0; _11 < _10.n(); _11++) {
-      Ref<Ent> m = _10.v()[_11];
+    auto _11 = this->act(T);
+    for (size_t _12 = 0; _12 < _11.n(); _12++) {
+      Ref<Ent> m = _11.v()[_12];
       if (m == p) { continue; }
       Num d0 = hypot_(m->x - p->x, m->z - p->z);
       if (((d0 < 5.) || (d0 > 30. + p->vis * 18.)) || (m->x * s > line + .1 + (1. - p->vis) * 1.6)) { continue; }
@@ -158,8 +170,8 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
         Num q = this->passChance(p, m, fx, fz, Bool(true), foes, nd) * C->trust->lob;
         Num u = q * (W + extra - .015 + K->long_ * .06 +
                      ((((crowd > 3.) && (open > 6.)) && ((fz - p->z) * sign_(({
-                                                           Num _12 = p->z;
-                                                           tr(_12) ? _12 : 1.;
+                                                           Num _13 = p->z;
+                                                           tr(_13) ? _13 : 1.;
                                                          })) <
                                                          -22.))
                           ? C->swap
@@ -174,8 +186,8 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
         Num rx = m->runTo[0] - p->x;
         Num rz = m->runTo[1] - p->z;
         Num rl = ({
-          Num _13 = hypot_(rx, rz);
-          tr(_13) ? _13 : 1.;
+          Num _14 = hypot_(rx, rz);
+          tr(_14) ? _14 : 1.;
         });
         Ref<PassTo> S = this->throughSpot(p, m, rx / rl, rz / rl, rl, 0.);
         if (tr(S)) {
@@ -202,9 +214,12 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
       }
     }
   } /* لا يستعجل: من استلم بلا ضغط ينظر لحظة. والاستحواذ يمرر أسرع */
+  Ref<Soon2> SN = C->soon;
+  Num soon = clamp((SN->from - nd) / (SN->from - SN->to), 0., 1.) * clamp(this->closing(p, no, nd) / SN->full, 0., 1.);
   if (tr(best)) {
-    see(bp - (tr(press) ? 0. : max_(0., .055 - p->hold * .05) * (tr(K->keep) ? .4 : 1.)) + ((press > .5) ? C->early : 0.) +
-            CFG->player->puff->ai * this->gasp(p),
+    see(bp - (tr(press) ? 0. : max_(0., SN->wait - p->hold * .05) * (tr(K->keep) ? .4 : 1.)) +
+            max_(((press > .5) ? C->early : 0.), soon * SN->gain * ((p->dri > .85) ? .6 : 1.)) +
+            min_(SN->most, max_(0., p->hold - SN->hold) * SN->late) + CFG->player->puff->ai * this->gasp(p),
         s_pass);
   } /* التقدم بالكرة: أفضل اتجاه من تسعة، وفرصة أن يحافظ عليها */
   Num ba = 0.;
@@ -277,8 +292,8 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
     Num ax = ((k == s_through) ? ((tr(m->runTo) && (m->run > 0.)) ? m->runTo[0] : m->x + 9. * s) - p->x : m->x - p->x);
     Num az = ((k == s_through) ? ((tr(m->runTo) && (m->run > 0.)) ? m->runTo[1] : m->z) - p->z : m->z - p->z);
     Num l = ({
-      Num _14 = hypot_(ax, az);
-      tr(_14) ? _14 : 1.;
+      Num _15 = hypot_(ax, az);
+      tr(_15) ? _15 : 1.;
     });
     p->hold = 0.;
     Ref<Thru> Q = CFG->ball->thru;

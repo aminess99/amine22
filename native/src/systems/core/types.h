@@ -180,6 +180,7 @@ struct Support;
 struct Mark;
 struct Runs;
 struct Rest;
+struct Effort;
 struct Orders;
 struct Situation2;
 struct Presets;
@@ -205,9 +206,12 @@ struct First;
 struct Contact2;
 struct Trust;
 struct Rush;
+struct Soon2;
 struct Slide;
+struct Far;
 struct Late2;
 struct Eta;
+struct Pass2;
 struct Bike;
 struct Dive3;
 struct Wait;
@@ -217,6 +221,7 @@ struct Idle;
 struct Ways;
 struct Step;
 struct Catch;
+struct Deep;
 struct Fake;
 struct Styles;
 struct Wide;
@@ -441,6 +446,7 @@ struct Match : Obj {
   void coachOrders(Num t, Num d);
   void review();
   void aiBall(Ref<Ent> p, Num h);
+  Num closing(Ref<Ent> p, Ref<Ent> o, Num d);
   void giveGo(Ref<Ent> p, Ref<Ent> m, Num chance);
   Bool decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent> no, Num nd, Ref<Diff> D);
   void aiOff(Ref<Ent> p, Num h);
@@ -484,6 +490,7 @@ struct Match : Obj {
   Num xg(Ref<Ent> p);
   Ref<ShotPlan> shotPlan(Ref<Ent> p);
   void header(Ref<Ent> p);
+  Ref<Ent> headTo(Ref<Ent> p);
   void defend(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> foes);
   void pressing(Num t, Num s, Ref<Ent> c, Arr<Ref<Ent>> all, Arr<Ref<Ent>> foes, Fun<void(Ref<Ent>, Num, Num, Num, Str)> put, SetK<Ref<Ent>> left,
                 Num L);
@@ -847,9 +854,9 @@ struct Ent : Obj {
       flow = NaN_, tf = NaN_, com = NaN_, wf = NaN_, think = NaN_, keep = NaN_, hold = NaN_, safe = NaN_, dd = NaN_, stp = NaN_, taps = NaN_,
       ts = NaN_, sway = NaN_, swA = NaN_, wy = NaN_, knuck = NaN_, knuck2 = NaN_, kick = NaN_, reb = NaN_, bt = NaN_, t0 = NaN_, isShot = NaN_,
       thK = NaN_, duel = NaN_, thk = NaN_, who = NaN_, num = NaN_, def = NaN_, vis = NaN_, win = NaN_, tv = NaN_, setT = NaN_, stretch = NaN_,
-      netK = NaN_, hurtT = NaN_, util = NaN_, sx = NaN_, sz = NaN_, wait = NaN_, shAt = NaN_, sh0 = NaN_, fake = NaN_, slack = NaN_, cov = NaN_,
-      cross = NaN_, thX = NaN_, thZ = NaN_, combo = NaN_, sa = NaN_, hopT = NaN_, react = NaN_, reactKick = NaN_, reflex = NaN_, late = NaN_,
-      fell = NaN_, aim = NaN_;
+      netK = NaN_, hurtT = NaN_, soonT = NaN_, util = NaN_, sx = NaN_, sz = NaN_, wait = NaN_, shAt = NaN_, sh0 = NaN_, fake = NaN_, slack = NaN_,
+      cov = NaN_, cross = NaN_, thX = NaN_, thZ = NaN_, combo = NaN_, sa = NaN_, hopT = NaN_, react = NaN_, reactKick = NaN_, reflex = NaN_,
+      late = NaN_, fell = NaN_, aim = NaN_;
   Ref<Ent> owner, passBy, last, target, assist, thR, touchBy, mp, gave, cue;
   Bool off, wall, sent, ref, look, feet, slid, wound, hands, weak, inNet, shotOn, wset, gone, rest;
   Str ln, role, runK, kind, sty, name, act, last_pass, last_skill, mod, how;
@@ -1049,6 +1056,7 @@ struct Ent : Obj {
     netK = o.netK;
     hurtT = o.hurtT;
     gone = o.gone;
+    soonT = o.soonT;
     gave = o.gave;
     cue = o.cue;
     act = o.act;
@@ -1255,6 +1263,7 @@ struct Ent : Obj {
     if (!isU(o.netK)) netK = o.netK;
     if (!isU(o.hurtT)) hurtT = o.hurtT;
     if (!isU(o.gone)) gone = o.gone;
+    if (!isU(o.soonT)) soonT = o.soonT;
     if (!isU(o.gave)) gave = o.gave;
     if (!isU(o.cue)) cue = o.cue;
     if (!isU(o.act)) act = o.act;
@@ -1413,6 +1422,7 @@ struct Ent : Obj {
     f_("stretch", stretch);
     f_("netK", netK);
     f_("hurtT", hurtT);
+    f_("soonT", soonT);
     f_("util", util);
     f_("sx", sx);
     f_("sz", sz);
@@ -1697,6 +1707,7 @@ struct Team : Obj {
   Ref<Mark> mark;
   Ref<Runs> runs;
   Ref<Rest> rest;
+  Ref<Effort> effort;
   Ref<Orders> orders;
   Ref<Situation2> situation;
   Dict<Ref<Styles>> styles;
@@ -2266,6 +2277,7 @@ struct Decide : Obj {
       keep = NaN_, early = NaN_;
   Ref<Trust> trust;
   Ref<Rush> rush;
+  Ref<Soon2> soon;
 };
 struct Instinct : Obj {
   Num t = NaN_, body = NaN_, late = NaN_;
@@ -2326,6 +2338,7 @@ struct Touch2 : Obj {
 };
 struct Out : Obj {
   Num close = NaN_, gap = NaN_, most = NaN_, k = NaN_, min = NaN_, max = NaN_, shot = NaN_, near = NaN_, slope = NaN_;
+  Ref<Far> far;
 };
 struct Back : Obj {
   Num over = NaN_, line = NaN_, v = NaN_, from = NaN_;
@@ -2371,6 +2384,7 @@ struct Puff : Obj {
 };
 struct Air2 : Obj {
   Num from = NaN_, to = NaN_, acc = NaN_, land = NaN_, end = NaN_, nod = NaN_;
+  Ref<Pass2> pass;
   Ref<Bike> bike;
   Ref<Dive3> dive;
 };
@@ -2444,7 +2458,9 @@ struct Press : Obj {
       read = NaN_, tilt = NaN_;
 };
 struct Line : Obj {
-  Num k = NaN_, back = NaN_, min = NaN_, max = NaN_, drop = NaN_, step = NaN_, trackFrom = NaN_, track = NaN_, hurry = NaN_, flat = NaN_, out = NaN_;
+  Num k = NaN_, back = NaN_, min = NaN_, max = NaN_, drop = NaN_, step = NaN_, trackFrom = NaN_, track = NaN_, hurry = NaN_, flat = NaN_, out = NaN_,
+      up = NaN_;
+  Ref<Deep> deep;
 };
 struct Adapt : Obj {
   Num from = NaN_, learn = NaN_, need = NaN_, share = NaN_, shift = NaN_, tight = NaN_;
@@ -2463,6 +2479,9 @@ struct Runs : Obj {
 };
 struct Rest : Obj {
   Num min = NaN_;
+};
+struct Effort : Obj {
+  Num walk = NaN_, free = NaN_, k = NaN_, run = NaN_, near = NaN_, far = NaN_, plus = NaN_, wake = NaN_, back = NaN_;
 };
 struct Orders : Obj {
   Num max = NaN_, press = NaN_, up = NaN_, wait = NaN_, tight = NaN_;
@@ -2572,14 +2591,25 @@ struct Trust : Obj {
 struct Rush : Obj {
   Num time = NaN_, other = NaN_, trust = NaN_, far = NaN_, fwd = NaN_;
 };
+struct Soon2 : Obj {
+  Num from = NaN_, to = NaN_, v = NaN_, full = NaN_, gain = NaN_, react = NaN_, every = NaN_, settle = NaN_, hold = NaN_, late = NaN_, most = NaN_,
+      wait = NaN_;
+};
 struct Slide : Obj {
   Num try_ = NaN_, far = NaN_, max = NaN_, side = NaN_, v = NaN_;
+};
+struct Far : Obj {
+  Num from = NaN_, k = NaN_, lose = NaN_, max = NaN_;
 };
 struct Late2 : Obj {
   Num from = NaN_, to = NaN_, user = NaN_, ai = NaN_, skill = NaN_, boost = NaN_;
 };
 struct Eta : Obj {
   Num mid = NaN_, low = NaN_, high = NaN_;
+};
+struct Pass2 : Obj {
+  Num near = NaN_, far = NaN_, open = NaN_, lane = NaN_, fwd = NaN_, min = NaN_, deep = NaN_, safe = NaN_, press = NaN_, v = NaN_, clear = NaN_,
+      clearT = NaN_, turn = NaN_;
 };
 struct Bike : Obj {
   Num goal = NaN_, low = NaN_, high = NaN_, near = NaN_, back = NaN_, room = NaN_, try_ = NaN_;
@@ -2607,6 +2637,9 @@ struct Step : Obj {
 };
 struct Catch : Obj {
   Num v = NaN_, at = NaN_, near = NaN_, max = NaN_;
+};
+struct Deep : Obj {
+  Num from = NaN_, to = NaN_, line = NaN_, mid = NaN_, gap = NaN_;
 };
 struct Fake : Obj {
   Num near = NaN_, t = NaN_, v = NaN_, odds = NaN_;
