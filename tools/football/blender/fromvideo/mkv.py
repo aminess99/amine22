@@ -3,7 +3,7 @@ import sys,os,json,numpy as np
 sys.path.insert(0,'/home/user/amine22/tools/football/blender');os.environ.setdefault('BL','/tmp/work/bl')
 import retarget as rt,dive as d,saves as sv
 from dive import curve,nz,R
-K=rt.K;c=sys.argv[1];OUTN=dict(va='fly',vb='slide',vc='claw',vd='kick',ve='palm',parry='parry')[c]
+K=rt.K;c=sys.argv[1];OUTN=dict(va='fly',vb='slide',vc='claw',vd='kick',ve='palm',parry='parry')[c]+os.environ.get('SF','')
 # k صور الإعادة في الثانية الحقيقية، c0 صورة اللمس، off ترك القدمين للأرض، land هبوط الجسم، hand لمس اليدين للعشب (كلها أرقام صور، بعد العكس)
 CF=dict(va=dict(k=90,c0=75,cam='f',off=dict(L=64,R=82),last='R',land=109,hand=dict(L=106,R=121),grip=dict(L=.8,R=.8),vel=(2.7,-.35),slide=.14,yaw=0,lie=(.60,.78),T1=1.3),
  vb=dict(lead=.24,k=80,c0=52.5,cam='b',off=dict(L=36,R=41),last='R',land=46,hand=dict(L=57,R=66),grip=dict(L=.8,R=0),vel=(2.5,-.25),slide=.22,yaw=0,lie=(.58,.76),T1=1.4),
@@ -15,8 +15,8 @@ SW=[1,0,3,2,5,4,7,6,9,8,11,10,13,12,14,16,15]
 def cam2rig(X,cam):return np.stack([X[...,0],X[...,2],-X[...,1]],-1) if cam=='f' else np.stack([-X[...,0],-X[...,2],-X[...,1]],-1)
 def mirror(X):return (X*[-1,1,1])[:,SW]
 def load(c):
-    if c=='parry':q=np.load('parry_X.npz');return mirror(q['X']),q['f'].astype(float)
-    q=np.load(c+'_fit.npz');X=cam2rig(q['X'],CF[c]['cam'])
+    if c=='parry':q=np.load(os.environ.get('FD','')+'parry_X.npz');return mirror(q['X']),q['f'].astype(float)
+    q=np.load(os.environ.get('FD','')+c+'_fit.npz');X=cam2rig(q['X'],CF[c]['cam'])
     if CF[c]['cam']=='b' or CF[c].get('mir'):X=mirror(X)
     return X,q['f'].astype(float)
 def pts(P,Q=None):

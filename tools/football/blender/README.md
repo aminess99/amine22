@@ -21,6 +21,7 @@
 - `mk.py` + `../retarget.py` : التلبيس، وثبات القدم، والطيران والسقوط
 - `../cmp.py` + `join.py` : فيديو المقارنة
 - `pose3.py` `ann2.py` `fitv.py` : اللقطات الخمس الأخرى، كل واحدة من زاوية واحدة (المفاصل الناتجة في `five_joints.npz`)
+- `sam_run.py` `sam_fit.py` : قراءة أدق بنموذج SAM 3D Body (نسخة ONNX: `gok11/sam-3d-body-onnx` على Hugging Face، رخصة SAM تسمح بالاستعمال التجاري)، بلا تصحيح يدوي. منها جاءت التصديات الخمسة الموجودة في اللعبة، وبقي `dparry` من الدمج القديم لأنه أقرب إلى الفيديو. التشغيل: `FD=/tmp/work/sam/ python mkv.py va`
 - `mkv.py <va|vb|vc|vd|ve|parry>` : يلبّسها كلها إلى يسار الحارس ويكتب `b_<اسم>.json` للعبة
 
 في اللعبة يختارها الحارس من التسديدة (`diveLook` في `native/engine/ai/GoalkeeperAI.js`، والأرقام في `keeper.look`):
