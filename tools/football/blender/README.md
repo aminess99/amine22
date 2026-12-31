@@ -1,6 +1,6 @@
 # تجربة: حركة حارس مصنوعة بالكود في Blender
 
-التجربة الأولى (`film.py`) فيديو فقط. وتصديات `saves.py` الستة تدخل اللعبة عبر `native/tools/moves.cjs`. تحتاج `pip install bpy scipy pillow`، ومجلد عمل في المتغير `BL`
+التجربة الأولى (`film.py`) فيديو فقط. وتصديات `saves.py` الستة وتصديات `fromvideo` الستة تدخل اللعبة عبر `native/tools/moves.cjs`. تحتاج `pip install bpy scipy pillow`، ومجلد عمل في المتغير `BL`
 (انسخ إليه `ball.webp` و`crowd.webp` من `public/football/a` بصيغة png).
 
 - `rigdump.py` : يقرأ هيكل الحارس وأوزانه إلى `rig.npz`
@@ -20,4 +20,16 @@
 - `fit3.py` : المفاصل ثلاثية الأبعاد من ثلاث زوايا، ونسبة الإبطاء (الناتج `parry_joints.npz`)
 - `mk.py` + `../retarget.py` : التلبيس، وثبات القدم، والطيران والسقوط
 - `../cmp.py` + `join.py` : فيديو المقارنة
-لم تدخل اللعبة بعد.
+- `pose3.py` `ann2.py` `fitv.py` : اللقطات الخمس الأخرى، كل واحدة من زاوية واحدة (المفاصل الناتجة في `five_joints.npz`)
+- `mkv.py <va|vb|vc|vd|ve|parry>` : يلبّسها كلها إلى يسار الحارس ويكتب `b_<اسم>.json` للعبة
+
+في اللعبة يختارها الحارس من التسديدة (`diveLook` في `native/engine/ai/GoalkeeperAI.js`، والأرقام في `keeper.look`):
+
+| الحركة | متى |
+|---|---|
+| `dparry` | تسديدة من مسافة قريبة أو رآها متأخراً |
+| `dfly` | متوسطة الارتفاع بعيدة عنه |
+| `dkick` | فوق الكتف |
+| `dclaw` | الزاوية العليا، بيد واحدة |
+| `dslide` | أرضية بعيدة عنه |
+| `dpalm` | عالية فوقه مباشرة |

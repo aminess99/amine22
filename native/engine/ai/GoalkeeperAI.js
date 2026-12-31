@@ -71,9 +71,14 @@ extend(class {
   diveAt(p, dz, y) { const K = diveOf(this.diveKind(p, dz, y), y), v = CFG.keeper.dive.base + p.gk * CFG.keeper.dive.gk; return Math.max(K.at + .05, (Math.abs(dz) - K.ext) / v / .92 + .06); }
   /* بُعد الكرة عن متناول يديه الآن: صفر إن كانت بين جسمه وآخر ذراعه */
   gap(p, dz, y = 0) { if (p.an !== AN.dive || !p.dive) return Math.abs(dz); const A = DIVE[p.mv].at, top = 2.5 - 1.9 * clamp((p.at - A - .12) / .25, 0, 1); /* بعد أن يهبط لا يصل إلا إلى القريب من العشب */ if (y > top) return this.gap(p, dz) + (y - top); const e = p.dive.ext ?? .5, q = dz * Math.sign(p.side * this.dir[p.team]); if (!p.mv && p.at > .15 && q < -.25 && y < .6 + .5 * clamp((.45 - p.at) / .3, 0, 1)) return Math.max(0, -q - .85); /* ساقاه تمتدان خلفه وهو يرتمي */ return q > e ? q - e : q < -.25 ? -q + .2 : 0; }
+  /* شكل التصدي من التسديدة نفسها، للعرض وحده: ارتفاعها، وبعدها عنه، ومن أين سُددت، وكم بقي له من الوقت */
+  diveLook(p, mv, az, y, t) {
+    const L = CFG.keeper.look, by = this.shotBy, far = by ? hyp(by.p.x - p.x, by.p.z - p.z) : 20; if (mv === 1 || mv === 5) return y > L.palm ? 7 : 0; if (mv) return 0; const late = p.late === this.ball.kick || far < L.near || t < L.late;
+    if (y < L.low) return late || az < L.wide ? 2 : 1; if (y > L.top) return 6; if (late && y < L.high + .15) return 3; return y > L.high ? 5 : az < L.wide ? 3 : 4;
+  }
   dive(p, dz, y, t) {
     /* الجسم يقطع ما بقي بعد طول ذراعه، والحركة تبدأ من حيث تكتمل لحظة وصول الكرة */
-    const mv = this.diveKind(p, dz, y), K = diveOf(mv, y), az = Math.abs(dz), v = clamp(Math.max(.12, az - K.ext) / t, .3, CFG.keeper.dive.base + p.gk * CFG.keeper.dive.gk) * Math.sign(dz); this.anim(p, AN.dive); p.vx = mv === 8 ? p.vx * .8 : 0; p.dive = { y: clamp(y, .15, 2.4), ext: K.ext }; p.mv = mv; p.at = clamp(K.at - t, 0, K.at * .6); const run = K.at - p.at; p.slow = clamp(run / t, .55, 1); /* وقت أطول: يدفع بقدمه أبطأ، فيكتمل امتداده مع الكرة لا قبلها */ p.vz = this.rootWarp(this.rootName(p), v * t, run, p.at) * Math.min(1, run / t);
+    const mv = this.diveKind(p, dz, y), K = diveOf(mv, y), az = Math.abs(dz), v = clamp(Math.max(.12, az - K.ext) / t, .3, CFG.keeper.dive.base + p.gk * CFG.keeper.dive.gk) * Math.sign(dz); this.anim(p, AN.dive); p.vx = mv === 8 ? p.vx * .8 : 0; p.dive = { y: clamp(y, .15, 2.4), ext: K.ext, k: this.diveLook(p, mv, az, y, t) }; p.mv = mv; p.at = clamp(K.at - t, 0, K.at * .6); const run = K.at - p.at; p.slow = clamp(run / t, .55, 1); /* وقت أطول: يدفع بقدمه أبطأ، فيكتمل امتداده مع الكرة لا قبلها */ p.vz = this.rootWarp(this.rootName(p), v * t, run, p.at) * Math.min(1, run / t);
     p.rot = this.dir[p.team] > 0 ? Math.PI / 2 : -Math.PI / 2; p.side = Math.sign(dz) * this.dir[p.team];
   }
   /* لمسها ولم يمنعها: تنزلق من يده وتكمل أبطأ ومنحرفة */

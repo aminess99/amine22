@@ -408,6 +408,19 @@ Num Match::gap(Ref<Ent> p, Num dz, Num y) {
   } /* ساقاه تمتدان خلفه وهو يرتمي */
   return ((q > e) ? q - e : ((q < -.25) ? -q + .2 : 0.));
 }
+/* شكل التصدي من التسديدة نفسها، للعرض وحده: ارتفاعها، وبعدها عنه، ومن أين سُددت، وكم بقي له من الوقت*/
+Num Match::diveLook(Ref<Ent> p, Num mv, Num az, Num y, Num t) {
+  Ref<Look> L = CFG->keeper->look;
+  Ref<ShotBy> by = this->shotBy;
+  Num far = (tr(by) ? hypot_(by->p->x - p->x, by->p->z - p->z) : 20.);
+  if ((mv == 1.) || (mv == 5.)) { return ((y > L->palm) ? 7. : 0.); }
+  if (tr(mv)) { return 0.; }
+  Bool late = Bool(((p->late == this->ball->kick) || (far < L->near)) || (t < L->late));
+  if (y < L->low) { return ((tr(late) || (az < L->wide)) ? 2. : 1.); }
+  if (y > L->top) { return 6.; }
+  if (tr(late) && (y < L->high + .15)) { return 3.; }
+  return ((y > L->high) ? 5. : ((az < L->wide) ? 3. : 4.));
+}
 void Match::dive(Ref<Ent> p, Num dz, Num y, Num t) { /* الجسم يقطع ما بقي بعد طول ذراعه، والحركة تبدأ من حيث تكتمل لحظة وصول الكرة */
   Num mv = this->diveKind(p, dz, y);
   Ref<DIVET> K = diveOf(mv, y);
@@ -419,6 +432,7 @@ void Match::dive(Ref<Ent> p, Num dz, Num y, Num t) { /* الجسم يقطع ما
     auto _o38 = mk<Dive>();
     _o38->y = clamp(y, .15, 2.4);
     _o38->ext = K->ext;
+    _o38->k = this->diveLook(p, mv, az, y, t);
     _o38;
   });
   p->mv = mv;
