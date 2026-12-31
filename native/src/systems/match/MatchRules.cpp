@@ -73,6 +73,10 @@ void Match::beginSet(Str type, Num team, Ref<Ent> taker) {
            }));
 }
 void Match::dead(Str type, Num team, Num x, Num z, Ref<Info> info) {
+  if (tr(this->cfg->drill)) {
+    this->drillDead(team, info);
+    return;
+  }
   if (this->state != s_play) { return; } /* بطاقة تأجلت لأن اللعب استمر: تُرفع عند أول توقف */
   this->adv = und<Ref<Adv>>();
   Ref<Late> L = ((tr(this->late) && !(tr(info) && tr(info->card))) ? this->late.shift() : und<Ref<Late>>());
@@ -1147,7 +1151,7 @@ void Match::doSet(Num h) {
       return;
     }
   }
-  if (tr(user) && (this->st < 14.)) { return; }
+  if (tr(user) && ((this->st < 14.) || tr(this->cfg->drill))) { return; }
   if (this->st < S->wait) { return; }
   Num s = this->dir[p->team];
   Arr<Ref<Ent>> mine = this->act(p->team);
@@ -1372,7 +1376,7 @@ void Match::doPen(Num h) {
       Ref<Inp> I_ = this->U[P->team]->inp;
       P->az = clamp(P->az + I_->sx * 5.5 * h, -4., 4.);
       P->ay = clamp(P->ay - I_->sy * 3.2 * h, .15, 2.7);
-      if (P->t > 15.) {
+      if ((P->t > 15.) && !tr(this->cfg->drill)) {
         P->pow = .5;
         P->ph = s_run;
         P->t = 0.;
@@ -1558,6 +1562,7 @@ void Match::penFly(Num h) {
                _o111->team = P->team;
                _o111;
              }));
+    if (tr(this->cfg->drill)) { this->drillTally(out); }
     this->anim(P->k, ((out == s_goal) ? 5. : 11.), und<Num>());
     if (out != s_goal) { P->k->mv = 1.; }
   } else if (out == s_goal) {
@@ -1580,6 +1585,10 @@ void Match::penOpen() {
   this->tick = 0.;
 }
 void Match::penNext() {
+  if (tr(this->cfg->drill)) {
+    this->nextDrill();
+    return;
+  }
   this->ball->inNet = Bool(false);
   Ref<Pens> P = this->pens;
   auto _112 = P->r;

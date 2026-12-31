@@ -1404,6 +1404,40 @@ void init_config() {
                                }));
       _o101;
     });
+    _o1->drill = ({
+      auto _o123 = mk<Drill2>();
+      _o123->after = 2.1;
+      _o123->limit = 14.;
+      _o123->lost = .5;
+      _o123->away = -6.;
+      _o123->free = ({
+        auto _o124 = mk<Free>();
+        _o124->dist = Arr<Num>({19.5, 24., 28.5});
+        _o124->wide = Arr<Num>({9., 15.});
+        _o124->mid = 4.;
+        _o124->box = 17.4;
+        _o124;
+      });
+      _o123->duel = ({
+        auto _o125 = mk<OpenDrill>();
+        _o125->x = Arr<Num>({22., 29.});
+        _o125->z = 14.;
+        _o125->mates = 7.;
+        _o125->back = 4.5;
+        _o125->men = Arr<Num>({0., 0.});
+        _o125;
+      });
+      _o123->dribble = ({
+        auto _o126 = mk<OpenDrill>();
+        _o126->x = Arr<Num>({12., 18.});
+        _o126->z = 18.;
+        _o126->mates = 9.;
+        _o126->back = 10.;
+        _o126->men = Arr<Num>({9., 17.});
+        _o126;
+      });
+      _o123;
+    });
     _o1;
   });
   DIFF = CFG->difficulty;

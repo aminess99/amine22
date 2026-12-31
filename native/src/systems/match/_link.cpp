@@ -16,6 +16,9 @@ Ref<Match> linkMatch(Fun<void(Str, Ref<Ev>)> on) {
     _o1->two = Bool(false);
     _o1->lazy = Bool(false);
     _o1->solo = Bool(false);
+    _o1->drill = sE;
+    _o1->side = 0.;
+    _o1->far = 0.;
     _o1->wet = Bool(false);
     _o1->hand = Bool(false);
     _o1->adv = Bool(false);

@@ -221,7 +221,7 @@ void Match::fling(Ref<Ent> b) {
             q->vz = dz / d * v;
             q->sp = v;
             q->rot = atan2_(dx, dz);
-            this->on(s360_, ({
+            this->on(s362_, ({
                        auto _27 = mk<Ev>();
                        _27->e_dive_head = q;
                        _27;
@@ -470,7 +470,7 @@ Bool Match::volley(Ref<Ent> p, Num v) {
               (tr(hu) ? ((I_->mag > .25) ? I_->z : und<Num>()) : rnd(.5, .95) * ((rand_() < .5) ? 1. : -1.)), und<Str>(),
               (tr(half) ? s_half : s_volley), und<Num>());
   p->wound = Bool(false);
-  this->on((tr(half) ? s362_ : s_volley), ({
+  this->on((tr(half) ? s364_ : s_volley), ({
              auto _36 = mk<Ev>();
              _36->e_half_volley = p;
              _36;

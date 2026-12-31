@@ -15,8 +15,9 @@ const char *label(const char *n) { if (opt->blang == Str("en")) for (auto &e : E
 struct Hold { float t = -1, x = 0, y = 0, ox = 0, oy = 0; bool drag = false, used = false; char show = 0; }; static Hold hd[KEYS]; static std::map<int, int> pid; const Set *set = &NONE; static struct { int x = 0, y = 0; } kd; static float tapT = -9;
 static struct { int id = -1; float ox = 0, oy = 0, x = 0, y = 0; } st; static float sfx = 0, sfy = 0, rawX = 0, rawY = 0;
 const char *act(int k) { return set->b[k].cmd; } bool attackSet() { return set == &ATT || set == &OWN; } static bool shown(int k) { const Btn &b = set->b[k]; return b.name && (!b.more || opt->more); }
-static bool attacking() { auto b = m->ball; if (tr(m->cfg->solo)) return true; return b->owner ? b->owner->team == 0 : b->lastTeam == 0; }
-static bool ownThird() { if (tr(m->cfg->solo)) return false; Num x = m->ball->x * (m->dir[0] != 0 ? m->dir[0] : 1); return x < (set == &OWN ? -21 : -25); }
+static bool noDef() { return tr(m->cfg->solo) && !(m->cfg->drill == Str("defend")); } /* تدريب هجومي: أزرار الهجوم دائماً */
+static bool attacking() { auto b = m->ball; if (noDef()) return true; return b->owner ? b->owner->team == 0 : b->lastTeam == 0; }
+static bool ownThird() { if (noDef()) return false; Num x = m->ball->x * (m->dir[0] != 0 ? m->dir[0] : 1); return x < (set == &OWN ? -21 : -25); }
 static const Set *setPad(Str t, Num team) { if (team != 0) return &WAIT; if (t == Str("freekick")) return std::hypot(52.5 * m->dir[0] - m->ball->x, m->ball->z) > 38 ? &FAR_ : &FREE; return t == Str("corner") ? &CORNER : t == Str("throw") ? &THROW : &FAR_; }
 static const Set *padFor() {
   Str s = m->state; if (s == Str("pen")) { auto Q = m->pen; return !Q || Q->ph == Str("fly") || Q->ph == Str("done") ? &NONE : tr(Q->human) ? &PEN : tr(Q->keep) ? &KEEP : &NONE; }

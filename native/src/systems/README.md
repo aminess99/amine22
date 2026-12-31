@@ -9,7 +9,7 @@
 | `shooting/` Shooting System | التسديد ونوعه |
 | `goalkeeper/` Goalkeeper AI | التمركز والارتماء والتوزيع |
 | `team/` Team AI | التكتيك والقرار والضغط والدفاع والتحرك بلا كرة |
-| `match/` Match Manager | الوقت والحالات والقوانين والركلات الثابتة |
+| `match/` Match Manager | الوقت والحالات والقوانين والركلات الثابتة، وتمارين التدريب (`Training`) |
 | `multiplayer/` Multiplayer System | محجوز، موقوف الآن |
 | `settings/` | كل الأرقام القابلة للضبط (من `config/*.json` و`tune.js`) والفرق |
 | `core/` | السجلات المشتركة والنصوص |

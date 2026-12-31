@@ -36,6 +36,7 @@ void init_InteractionSystem();
 void init_BallController();
 void init_PlayerController();
 void init_MatchRules();
+void init_Training();
 void init_InjurySystem();
 void init_TeamAI();
 void init_TeamCoordinationAI();
@@ -83,6 +84,7 @@ inline void initAll() {
   init_BallController();
   init_PlayerController();
   init_MatchRules();
+  init_Training();
   init_InjurySystem();
   init_TeamAI();
   init_TeamCoordinationAI();

@@ -34,11 +34,11 @@ class Match {
   get inp() { return this.mine.inp; } get buf() { return this.mine.buf; } set buf(v) { this.mine.buf = v; } get ctl() { return this.mine.ctl; } set ctl(v) { this.mine.ctl = v; } get ctlT() { return this.mine.ctlT; } set ctlT(v) { this.mine.ctlT = v; } get help() { return this.mine.help; } set help(v) { this.mine.help = v; }
   /* تسليم التحكم: اللاعب الجديد يكمل حركته، ثم تأخذ عصاك القيادة خلال ربع ثانية */
   take(t, p) { const u = this.U[t]; if (u.ctl !== p) { p.hand = this.state === 'play' && this.ball.owner !== p ? TUNE.hand : 0; p.look = false; p.spr = clamp((p.sp - TUNE.sprint.jog) / 2.6, 0, 1); } u.ctl = p; u.ctlT = 0; }
-  begin() { if (this.cfg.solo) this.startSolo(); else if (this.cfg.shoot) this.startShootout(); else this.kickoff(this.first); }
+  begin() { if (this.cfg.drill) this.startDrill(); else if (this.cfg.solo) this.startSolo(); else if (this.cfg.shoot) this.startShootout(); else this.kickoff(this.first); }
   /* التدريب: لاعب واحد وكرة وملعب، بلا خصوم ولا وقت */
   startSolo() { for (const p of this.pl) if (p !== this.ctl) { p.off = true; p.x = 0; p.z = -60; } this.has = 0; this.place(this.ctl, 8, 0, Math.PI / 2); this.soloBall(); }
   soloBall() { const p = this.ctl; if (Math.abs(p.x) > PL - 4 || Math.abs(p.z) > PW - 3) this.place(p, clamp(p.x, 4 - PL, PL - 12), clamp(p.z, 4 - PW, PW - 4), Math.PI / 2); this.resetBall(p.x + Math.sin(p.rot) * .9, p.z + Math.cos(p.rot) * .9); Object.assign(this.ball, { last: p, lastTeam: 0, inNet: false, kind: 'loose' }); p.cd = 0; this.tick = 0; this.setState('play'); this.on('soloBall'); }
-  soloEnd(goal) { this.free(); this.ball.inNet = goal; if (goal) this.score[0]++; this.setState('solo'); this.on('soloEnd', goal); }
+  soloEnd(goal) { if (this.cfg.drill) { this.drillEnd(goal && this.ball.x * this.dir[this.dr.team] > 0 ? 'goal' : 'miss'); return; } this.free(); this.ball.inNet = goal; if (goal) this.score[0]++; this.setState('solo'); this.on('soloEnd', goal); }
   formOf(t) { return FORMATIONS[this.cfg.forms[t]] || FORMATIONS['4-3-3']; }
   /* لاعبو الفريق في الملعب. القائمة محفوظة ولا تُبنى من جديد إلا إذا تغيّر أحد، فلا قمامة في الذاكرة. لا تعدّلها: انسخها أولاً */
   act(t) { const C = this.alive || (this.alive = [[], []]), r = C[t], e = t * 11 + 11; let k = 0, i = t * 11; for (; i < e; i++) if (!this.pl[i].off && r[k++] !== this.pl[i]) break; if (i === e && k === r.length) return r; const n = []; for (i = t * 11; i < e; i++) if (!this.pl[i].off) n.push(this.pl[i]); return C[t] = n; }
@@ -65,7 +65,7 @@ class Match {
         if (!this.added) { this.added = clamp(Math.round(CFG.rules.lost.base + this.lost), 1, CFG.rules.lost.max); this.on('added', this.added); }
         const e = this.t - this.len - this.extra; if (e >= 0 && (Math.abs(this.ball.x) < 30 || e > this.len * .06)) { this.endHalf(); return; }
       } if (this.adv) { this.advStep(h); if (this.state !== 'play') return; }
-      this.think(h); this.play(h);
+      this.think(h); this.play(h); if (this.cfg.drill && this.state === 'play') this.drillStep(h);
     } else if (this.state === 'dead') {
       const L = (this.pend.type === 'throw' ? .9 : this.pend.type === 'freekick' || this.pend.type === 'pen' ? 1.9 : 1.3) + (this.pend.p && (this.pend.card || this.ref.an === AN.card) ? this.pend.p.sent || this.ref.mv ? 2.7 : 1.7 : 0) + (this.pend.slow ? this.pend.card || this.ref.an === AN.card ? 1.3 : .5 : 0) + (this.pend.hurt ? 1.2 : 0); /* slow: نراه يقوم قبل البطاقة وقبل ترتيب الركلة */
       if (this.pend.card && this.st > (this.pend.slow ? 2.2 : .9)) this.showCard(); const go = this.pend.want && this.hurry(h); if (this.state !== 'dead') return;
@@ -75,6 +75,7 @@ class Match {
     } else if (this.state === 'set') this.doSet(h);
     else if (this.state === 'goal') this.party(h);
     else if (this.state === 'solo') { stepBall(this.ball, h, { bounce() { }, sub: k => this.net(k) }); this.userMove(this.ctl, h); this.move(this.ctl, h); if (this.st > 1.5) this.soloBall(); }
+    else if (this.state === 'drill') this.drillRest(h);
     else if (this.state === 'pen') this.doPen(h);
     else { stepBall(this.ball, h, { bounce() { }, sub: k => this.net(k) }); this.idle(h); }
     this.refMove(h);

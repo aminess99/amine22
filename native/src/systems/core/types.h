@@ -30,6 +30,7 @@ struct Ent;
 struct Po;
 struct SetPiece;
 struct Pens;
+struct Drill;
 struct Pend;
 struct ShotBy;
 struct Goal;
@@ -46,6 +47,7 @@ struct Player;
 struct Root;
 struct Rules;
 struct Team;
+struct Drill2;
 struct StepBall;
 struct TraitsOf;
 struct FaceOf;
@@ -85,6 +87,7 @@ struct Inp;
 struct Buf;
 struct Rolls;
 struct Soon;
+struct OpenDrill;
 struct Situation;
 struct Plan;
 struct AimPass;
@@ -184,6 +187,7 @@ struct Rest;
 struct Effort;
 struct Orders;
 struct Situation2;
+struct Free;
 struct Presets;
 struct Sliders;
 struct Portrait;
@@ -258,6 +262,7 @@ struct Match : Obj {
   Str state;
   Ref<SetPiece> sp;
   Ref<Pens> pens;
+  Ref<Drill> dr;
   Arr<Ref<Field>> fields;
   Ref<Pend> pend;
   Ref<ShotBy> shotBy;
@@ -417,6 +422,17 @@ struct Match : Obj {
   void penFly(Num h);
   void penOpen();
   void penNext();
+  void startDrill();
+  void nextDrill();
+  Num sideOf();
+  Arr<Num> cornerSpot();
+  Arr<Num> freeSpot();
+  void openDrill(Num A, Ref<OpenDrill> C, Bool men);
+  void drillStep(Num h);
+  void drillDead(Num team, Ref<Info> info);
+  void drillEnd(Str res);
+  void drillTally(Str res);
+  void drillRest(Num h);
   Bool injuries();
   void knock(Ref<Ent> p, Num base);
   void strain(Ref<Ent> p, Num h);
@@ -650,7 +666,7 @@ struct Ev : Obj {
       vel = NaN_, lvl = NaN_, slot = NaN_, back = NaN_, n = NaN_;
   Ref<Ent> p, e_hop, q, e_bike, e_dive_head, e_half_volley, e_graze, e_touch, e_first, e_dash, e_quick, v, e_advBack, e_save, e_healed, e_clear,
       e_tackle, e_release, e_again, e_reflex, e_rush, e_punch, e_spill, e_catch, e_feet;
-  Str e_restart, kind, type, out, why, k;
+  Str e_restart, kind, type, out, e_drill, why, k;
   Ref<SetPiece> e_set;
   Ref<Info> info;
   Ref<Goal> e_goal, e_goalDone;
@@ -666,6 +682,7 @@ struct CFGT : Obj {
   Ref<Root> root;
   Ref<Rules> rules;
   Ref<Team> team;
+  Ref<Drill2> drill;
 };
 struct ANT : Obj {
   Num run = NaN_, kick = NaN_, slide = NaN_, dive = NaN_, head = NaN_, party = NaN_, throwin = NaN_, hold = NaN_, poke = NaN_, fall = NaN_,
@@ -785,11 +802,11 @@ struct Club : Obj {
   }
 };
 struct MatchCfg : Obj {
-  Num human = NaN_, diff = NaN_, half = NaN_, assist = NaN_;
+  Num human = NaN_, diff = NaN_, half = NaN_, assist = NaN_, side = NaN_, far = NaN_;
   Arr<Str> forms;
   Bool cup, shoot, two, lazy, solo, wet, hand, adv, injuries, coach;
   Fun<void(Str, Ref<Ev>)> on;
-  Str asw;
+  Str asw, drill;
   Arr<Ref<Nation>> teams;
   Arr<Ref<TAC0T>> tac;
   void copy(const MatchCfg& o) {
@@ -805,10 +822,13 @@ struct MatchCfg : Obj {
     asw = o.asw;
     teams = o.teams;
     lazy = o.lazy;
+    drill = o.drill;
     solo = o.solo;
     wet = o.wet;
     hand = o.hand;
     adv = o.adv;
+    side = o.side;
+    far = o.far;
     injuries = o.injuries;
     tac = o.tac;
     coach = o.coach;
@@ -826,10 +846,13 @@ struct MatchCfg : Obj {
     if (!isU(o.asw)) asw = o.asw;
     if (!isU(o.teams)) teams = o.teams;
     if (!isU(o.lazy)) lazy = o.lazy;
+    if (!isU(o.drill)) drill = o.drill;
     if (!isU(o.solo)) solo = o.solo;
     if (!isU(o.wet)) wet = o.wet;
     if (!isU(o.hand)) hand = o.hand;
     if (!isU(o.adv)) adv = o.adv;
+    if (!isU(o.side)) side = o.side;
+    if (!isU(o.far)) far = o.far;
     if (!isU(o.injuries)) injuries = o.injuries;
     if (!isU(o.tac)) tac = o.tac;
     if (!isU(o.coach)) coach = o.coach;
@@ -1521,6 +1544,11 @@ struct Pens : Obj {
   Arr<Arr<Num>> r;
   Arr<Num> n, s;
 };
+struct Drill : Obj {
+  Num team = NaN_, n = NaN_, ok = NaN_, run = NaN_, best = NaN_, t = NaN_, lost = NaN_;
+  Str kind, res;
+  Bool win;
+};
 struct Pend : Obj {
   Str type, card;
   Ref<Ent> p, by;
@@ -1714,6 +1742,11 @@ struct Team : Obj {
   Ref<Orders> orders;
   Ref<Situation2> situation;
   Dict<Ref<Styles>> styles;
+};
+struct Drill2 : Obj {
+  Num after = NaN_, limit = NaN_, lost = NaN_, away = NaN_;
+  Ref<Free> free;
+  Ref<OpenDrill> duel, dribble;
 };
 struct StepBall : Obj {
   Fun<void()> bounce;
@@ -2101,6 +2134,10 @@ struct Rolls : Obj {
 };
 struct Soon : Obj {
   Num due = NaN_, n = NaN_, t = NaN_, f = NaN_, s = NaN_, w = NaN_, a = NaN_, e = NaN_, k = NaN_;
+};
+struct OpenDrill : Obj {
+  Arr<Num> x, men;
+  Num z = NaN_, mates = NaN_, back = NaN_;
 };
 struct Situation : Obj {
   Str phase;
@@ -2494,6 +2531,10 @@ struct Orders : Obj {
 };
 struct Situation2 : Obj {
   Num final = NaN_, lead = NaN_, trail = NaN_, counter = NaN_, mates = NaN_;
+};
+struct Free : Obj {
+  Arr<Num> dist, wide;
+  Num mid = NaN_, box = NaN_;
 };
 struct Presets : Obj {
   Ref<Wide> wide;

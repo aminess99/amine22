@@ -301,7 +301,9 @@ void Match::take(Num t, Ref<Ent> p) {
   u->ctlT = 0.;
 }
 void Match::begin() {
-  if (tr(this->cfg->solo)) {
+  if (tr(this->cfg->drill)) {
+    this->startDrill();
+  } else if (tr(this->cfg->solo)) {
     this->startSolo();
   } else if (tr(this->cfg->shoot)) {
     this->startShootout();
@@ -344,6 +346,10 @@ void Match::soloBall() {
   this->on(s_soloBall, nullptr);
 }
 void Match::soloEnd(Bool goal) {
+  if (tr(this->cfg->drill)) {
+    this->drillEnd(((tr(goal) && (this->ball->x * this->dir[this->dr->team] > 0.)) ? s_goal : s_miss));
+    return;
+  }
   this->free();
   this->ball->inNet = goal;
   if (tr(goal)) { this->score.w(0)++; }
@@ -516,6 +522,7 @@ void Match::step(Num h) {
     }
     this->think(h);
     this->play(h);
+    if (tr(this->cfg->drill) && (this->state == s_play)) { this->drillStep(h); }
   } else if (this->state == s_dead) {
     Num L = ((this->pend->type == s_throw) ? .9 : (((this->pend->type == s_freekick) || (this->pend->type == s_pen)) ? 1.9 : 1.3)) +
             ((tr(this->pend->p) && (tr(this->pend->card) || (this->ref->an == 17.))) ? ((tr(this->pend->p->sent) || tr(this->ref->mv)) ? 2.7 : 1.7)
@@ -576,6 +583,8 @@ void Match::step(Num h) {
     this->userMove(this->get_ctl(), h);
     this->move(this->get_ctl(), h);
     if (this->st > 1.5) { this->soloBall(); }
+  } else if (this->state == s_drill) {
+    this->drillRest(h);
   } else if (this->state == s_pen) {
     this->doPen(h);
   } else {

@@ -24,7 +24,7 @@ extend(class {
     for (const t of [0, 1]) if (this.hum(t)) this.U[t].ctl = t === team ? taker : this.near(this.ball.x, this.ball.z, this.field(t))[0];
     this.on('set', this.sp);
   }
-  dead(type, team, x, z, info) {
+  dead(type, team, x, z, info) { if (this.cfg.drill) { this.drillDead(team, info); return; }
     if (this.state !== 'play') return;
     /* بطاقة تأجلت لأن اللعب استمر: تُرفع عند أول توقف */
     this.adv = null; const L = this.late && !(info && info.card) && this.late.shift(); if (L) info = { ...info, card: L.card, p: L.p, late: true }; const D = CFG.rules.lost; this.lost += (info && info.card ? D.card : 0) + (type === 'pen' ? D.pen : info && info.foul ? D.foul : 0);
@@ -200,7 +200,7 @@ extend(class {
       const R = CFG.rules.runUp, G = S.go, u = G ? Math.min(1, G.t / R.t) : 0, w = u * u * (1.6 - .6 * u), d = R.back + (R.near - R.back) * w; if (G && G.dir !== undefined) S.aim += clamp(angd(G.dir, S.aim), -5 * h, 5 * h);
       p.x = b.x - Math.sin(S.aim) * d - Math.cos(S.aim) * .12 * p.foot; p.z = b.z - Math.cos(S.aim) * d + Math.sin(S.aim) * .12 * p.foot; if (G) { G.t += h; p.sp = (R.back - R.near) / R.t * (3.2 * u - 1.8 * u * u); p.vx = Math.sin(S.aim) * p.sp; p.vz = Math.cos(S.aim) * p.sp; p.ph += p.sp * h * 6.2832 / STRIDE(p.sp); const left = R.t - G.t; if (left < HIT[G.mv] && p.an !== AN.kick) { this.anim(p, AN.kick, p.foot); p.mv = G.mv; p.at = HIT[G.mv] - left; } else if (p.an === AN.kick) p.at += h; if (left > 0) return; p.at = HIT[G.mv]; p.wound = true; S.go = null; G.fn(); p.wound = false; return; }
     }
-    if (user && this.st < 14) return; if (this.st < S.wait) return;
+    if (user && (this.st < 14 || this.cfg.drill)) return; if (this.st < S.wait) return;
     const s = this.dir[p.team], mine = this.act(p.team), foes = this.act(1 - p.team), dg = hyp(PL * s - b.x, b.z);
     if (S.type === 'corner') { const m = mine.filter(q => q !== p && q.x * s > 38), q = m[Math.random() * m.length | 0]; this.runUp(2, () => this.passTo(p, q || null, 'lob', s, 0, 25), q && Math.atan2(q.x - b.x, q.z - b.z)); return; }
     if (S.type === 'freekick' && dg < 30) { this.runUp(1, () => this.shoot(p, clamp(.5 + dg * .006 + rnd(-.06, .08), .4, .8), (Math.random() < .5 ? -1 : 1) * rnd(.6, .95)), Math.atan2(PL * s - b.x, -b.z)); return; }
@@ -234,7 +234,7 @@ extend(class {
   doPen(h) {
     const P = this.pen, b = this.ball, { k, gk, s } = P; P.t += h;
     if (P.ph === 'aim') {
-      if (P.human) { const I = this.U[P.team].inp; P.az = clamp(P.az + I.sx * 5.5 * h, -4, 4); P.ay = clamp(P.ay - I.sy * 3.2 * h, .15, 2.7); if (P.t > 15) { P.pow = .5; P.ph = 'run'; P.t = 0; } }
+      if (P.human) { const I = this.U[P.team].inp; P.az = clamp(P.az + I.sx * 5.5 * h, -4, 4); P.ay = clamp(P.ay - I.sy * 3.2 * h, .15, 2.7); if (P.t > 15 && !this.cfg.drill) { P.pow = .5; P.ph = 'run'; P.t = 0; } }
       else if (P.t > P.wait) { P.az = (Math.random() < .5 ? -1 : 1) * rnd(1.2, 3.3); P.ay = Math.random() < .6 ? rnd(.2, .7) : rnd(1, 2.1); P.pow = rnd(.45, .8); P.ph = 'run'; P.t = 0; }
     } else if (P.ph === 'run') {
       const tx = b.x - .45 * s; k.wx = s; k.wz = -.25 * Math.sign(k.z); this.setv(k, tx - k.x, .12 - k.z, 5.6);
@@ -262,11 +262,12 @@ extend(class {
     } });
     if (!out && P.t > 2.2) out = 'miss'; if (!out) { if (!P.so && P.t > .3 && b.vx * s < 0) { P.ph = 'done'; this.penOpen(); } return; }
     P.res = out; P.ph = 'done'; P.t = 0; if (out === 'save') { this.stats[gk.team].save++; this.on('save', gk); }
-    if (P.so) { if (out === 'goal') { b.inNet = true; } this.pens.r[P.team].push(out === 'goal' ? 1 : 0); this.pens.n[P.team]++; this.on('penRes', { out, team: P.team }); this.anim(P.k, out === 'goal' ? AN.party : AN.sad); if (out !== 'goal') P.k.mv = 1; }
+    if (P.so) { if (out === 'goal') { b.inNet = true; } this.pens.r[P.team].push(out === 'goal' ? 1 : 0); this.pens.n[P.team]++; this.on('penRes', { out, team: P.team }); if (this.cfg.drill) this.drillTally(out); this.anim(P.k, out === 'goal' ? AN.party : AN.sad); if (out !== 'goal') P.k.mv = 1; }
     else if (out === 'goal') { b.last = P.k; this.state = 'play'; this.goal(s); } else { b.kind = 'loose'; this.penOpen(); if (out === 'miss') this.lines(); }
   }
   penOpen() { this.ball.kind = 'loose'; this.ball.flags = null; this.ball.passBy = null; this.setState('play'); this.pen.k.cd = .4; this.path = this.predict(); this.tick = 0; }
   penNext() {
+    if (this.cfg.drill) { this.nextDrill(); return; }
     this.ball.inNet = false; const P = this.pens, [a, c] = P.r, sa = a.reduce((x, y) => x + y, 0), sc = c.reduce((x, y) => x + y, 0), la = Math.max(0, 5 - a.length), lc = Math.max(0, 5 - c.length); let w = -1;
     if (a.length < 5 || c.length < 5 || a.length !== c.length) { if (a.length <= 5 && c.length <= 5) { if (sa > sc + lc) w = 0; if (sc > sa + la) w = 1; } } else if (sa !== sc) w = sa > sc ? 0 : 1;
     if (w >= 0) { P.over = true; P.win = w; P.s = [sa, sc]; this.setState('end'); this.on('end'); return; } P.turn = 1 - P.turn; this.nextPen();

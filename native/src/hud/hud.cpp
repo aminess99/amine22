@@ -3,6 +3,7 @@
 #include "../render/render.h"
 #include "../camera/camera.h"
 #include "../render/show.h"
+#include "../game/drills.h"
 using namespace g; using Game::opt; using namespace Ui;
 namespace Hud {
 static const unsigned HOT = 0xe5322d, INK = 0x0b1026; constexpr float GOAL = 3; /* مدة شريط الهدف */
@@ -19,9 +20,10 @@ void event(Str ev, Ref<Ev> d) {
   else if (e == "dead") { dq = {tr(d->quick), false, (int)d->team}; auto i = d->info; bool pen = d->type == Str("pen"); char tone = i && tr(i->card) ? i->card == Str("red") ? 'r' : 'y' : 0;
     if (i && tr(i->late)) toast(std::string("بطاقة ") + (tone == 'r' ? "حمراء" : "صفراء") + " على الخطأ السابق: " + i->p->name.s(), 1.9f, tone); else if (i && tr(i->offside)) toast("تسلل"); else if (i && tr(i->foul)) toast(tone && i->p ? std::string(tone == 'r' ? "بطاقة حمراء: " : "بطاقة صفراء: ") + i->p->name.s() : tr(i->hand) ? std::string("لمسة يد") + (pen ? ": ركلة جزاء!" : "") : pen ? "ركلة جزاء!" : "خطأ", 1.9f, tone); else toast(std::string(setName(d->type)) + " " + li(m->teams[d->team]->n.s()), 1.2f); }
   else if (e == "injury") { std::string n = d->p->name.s(); int t = d->team, k = d->back == d->back ? (int)d->back : -1; if (d->lvl > 1) toast((d->why == Str("muscle") ? "شد عضلي: " : "إصابة: ") + n + (k >= 0 ? t ? "" : ". يدخل " + m->bench[0][k]->name.s() + " عند التوقف" : ". لا تبديلات متبقية"), 2.8f, 'y'); else if (!t) toast(n + " يتألم ويكمل"); }
+  else if (e == "drillEnd") { std::string t = Drills::result(m->cfg->drill.s(), d->out.s()); if (tr(d->win) && m->dr->run > 2) t += "  " + S(m->dr->run) + " متتالية"; toast(t, 1.7f, tr(d->win) ? 'y' : 0); }
   else if (e == "soloEnd") { if (tr(d->e_soloEnd)) toast("هدف!"); } else if (e == "sub") { auto q = d->e_sub; toast("تبديل " + m->teams[q->team]->n.s() + ": دخل " + q->on->name.s() + " بدل " + q->out->name.s(), 2.4f); }
   else if (e == "set") dq = {}; else if (e == "goal") { auto q = d->e_goal; ts.t = 0; big = {tr(q->og) ? "هدف عكسي" : "هدف!", q->p->name.s(), "الدقيقة " + S(q->min) + (q->plus > 0 ? "+" + S(q->plus) : "") + (q->assist ? "، صناعة " + q->assist->name.s() : ""), 0}; } else if (e == "goalDone") big.t = -1;
-  else if (e == "pensNext") toast("تعادل: إلى ركلات الترجيح", 2.5f); else if (e == "pen") { auto q = d->e_pen; pensOn = tr(q->so); toast(tr(q->human) ? "وجّه بالعصا، ثم اضغط تسديد" : tr(q->keep) ? "اختر جهة القفز بالأزرار أو بالعصا" : "", 2.6f); } else if (e == "penRes") { if (d->out != Str("save")) toast(d->out == Str("goal") ? "هدف!" : "ضاعت!"); }
+  else if (e == "pensNext") toast("تعادل: إلى ركلات الترجيح", 2.5f); else if (e == "pen") { auto q = d->e_pen; pensOn = tr(q->so) && !tr(m->cfg->drill); if (!tr(m->cfg->drill) || m->dr->n < 1) toast(tr(q->human) ? "وجّه بالعصا، ثم اضغط تسديد" : tr(q->keep) ? "اختر جهة القفز بالأزرار أو بالعصا" : "", 2.6f); } else if (e == "penRes") { if (d->out != Str("save")) toast(d->out == Str("goal") ? "هدف!" : "ضاعت!"); }
 }
 void frame(float h) { ts.t -= h; ts.a += ((ts.t > 0) - ts.a) * std::min(1.f, h * 14); if (big.t >= 0) big.t += h; }
 static bool card() { return m->ref->an == AN->card; } /* لقطة البطاقة: المشهد وحده، بلا أزرار ولا خريطة */
@@ -42,6 +44,8 @@ static void tags() {
 }
 bool pauseHit(float x, float y) { return x > W - SR - 60 && y < 56; }
 static void score() {
+  if (tr(m->cfg->drill)) { /* التمرين: اسمه، ثم الناجح من المحاولات، ثم آخر سلسلة وأفضلها */
+    auto D = m->dr; auto q = Drills::find(m->cfg->drill.s()); std::string a = q ? q->name : "", b = S(D->ok) + " / " + S(D->n), c = "متتالية " + S(D->run) + "، الأفضل " + S(D->best); float wa = textW(a, BOLD, 14) + 26, wb = textW(b, TITLE, 21) + 30, wc = textW(c, BOLD, 13) + 24, x = SL + 14, y = 10, h = 32; shadow(x, y + 3, wa + wb + wc, h, 4, 10, rgba(0, .45f)); skew(x, y, wa + wb + wc, h, 8, rgba(0x1a2350, .96f), rgba(INK, .96f), 3); skew(x + wc, y, wb, h, 8, rgba(0xf23b4c), rgba(0xb0122c)); text(c, x + wc / 2 + 1, y + h / 2, BOLD, 13, white()); text(b, x + wc + wb / 2, y + h / 2, TITLE, 21, white()); text(a, x + wc + wb + wa / 2 - 1, y + h / 2, BOLD, 14, white()); return; }
   if (tr(m->cfg->solo)) { auto p = m->get_ctl(); std::string t = "السرعة " + S(p ? std::round(p->sp * 3.6) : 0) + " كم/س، الأهداف " + S(m->score[0]); float w = textW(t, BOLD, 14) + 24; skew(SL + 12, 10, w, 32, 8, rgba(0x1a2350, .92f), rgba(INK, .92f), 3); text(t, SL + 12 + w / 2, 26, BOLD, 14, white()); return; } if (tr(m->cfg->shoot)) return;
   auto A = m->teams[0], B = m->teams[1]; std::string na = A->n.s(), nb = B->n.s(), sc = S(m->score[0]) + " - " + S(m->score[1]), ck = clock(); float wa = std::max(58.f, textW(na, BOLD, 14) + 20), wb = std::max(58.f, textW(nb, BOLD, 14) + 20), ws = textW(sc, TITLE, 21) + 30, wc = std::max(56.f, textW(ck, BOLD, 14) + 20), x = SL + 14, y = 10, h = 32, k = 8, T = wa + ws + wb + wc; (void)A; (void)B;
   shadow(x, y + 3, T, h, 4, 10, rgba(0, .45f)); skew(x, y, T, h, k, rgba(0x1a2350, .96f), rgba(0x0b1026, .96f), 3); skew(x + 1, y + h - 4, wa - 3, 4, 1, kc(0), kc(0)); skew(x + wa + ws, y + h - 4, wb - 2, 4, 1, kc(1), kc(1)); skew(x + wa, y, ws, h, k, rgba(0xf23b4c), rgba(0xb0122c)); skew(x + wa + ws + wb, y, wc, h, k, white(), rgba(0xd5daec), 3);

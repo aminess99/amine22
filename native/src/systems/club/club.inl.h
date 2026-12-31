@@ -129,9 +129,9 @@ inline Str buy(Num id) {
   Arr<Ref<TraitsOf>> l = market();
   Num i = l.findIndex([&](Ref<TraitsOf> p) -> Bool { return Bool(p->id == id); });
   Ref<TraitsOf> p = l[i];
-  if (!tr(p)) { return s786_; }
-  if (club->men.len() >= SQ_MAX) { return s787_; }
-  if (club->coins < price(p)) { return s788_; }
+  if (!tr(p)) { return s791_; }
+  if (club->men.len() >= SQ_MAX) { return s792_; }
+  if (club->coins < price(p)) { return s793_; }
   club->coins -= price(p);
   club->men.push(p);
   l.splice(i, 1.);
@@ -140,9 +140,9 @@ inline Str buy(Num id) {
 }
 inline Str sell(Num id) {
   Ref<TraitsOf> p = byId(id);
-  if (!tr(p)) { return s789_; }
-  if (tr(club->line.includes(id))) { return s790_; }
-  if (club->men.len() <= 18.) { return s791_; }
+  if (!tr(p)) { return s794_; }
+  if (tr(club->line.includes(id))) { return s795_; }
+  if (club->men.len() <= 18.) { return s796_; }
   club->coins += sellPrice(p);
   club->men = club->men.filter([&](Ref<TraitsOf> q) -> Bool { return Bool(q != p); });
   saveClub();
@@ -150,9 +150,9 @@ inline Str sell(Num id) {
 }
 inline Str train(Num id) {
   Ref<TraitsOf> p = byId(id);
-  if (!tr(p)) { return s789_; }
-  if (p->ovr >= p->pot) { return s792_; }
-  if (club->coins < trainCost(p)) { return s788_; }
+  if (!tr(p)) { return s794_; }
+  if (p->ovr >= p->pot) { return s797_; }
+  if (club->coins < trainCost(p)) { return s793_; }
   club->coins -= trainCost(p);
   levelUp(p);
   saveClub();
@@ -160,8 +160,8 @@ inline Str train(Num id) {
 }
 inline Str takeScout(Num id) {
   Ref<TraitsOf> p = club->lot.find([&](Ref<TraitsOf> p) -> Bool { return Bool(p->id == id); });
-  if (!tr(p)) { return s786_; }
-  if (club->men.len() >= SQ_MAX) { return s787_; }
+  if (!tr(p)) { return s791_; }
+  if (club->men.len() >= SQ_MAX) { return s792_; }
   club->men.push(p);
   club->lot = und<Arr<Ref<TraitsOf>>>();
   saveClub();

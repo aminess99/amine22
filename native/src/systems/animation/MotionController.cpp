@@ -22,7 +22,7 @@ Dict<Ref<CapAct2>> buildActs(Dict<Ref<CapAct>> mv) { Dict<Ref<CapAct2>> out = Di
 void init_MotionController() {
 /* حركات اللاعبين: منحنيات زوايا المفاصل (بالدرجات) + تثبيت القدم على الأرض.
    لا يعتمد على الرسم. كل وضعية مصفوفة أرقام مرتبة حسب DOF.*/
-  DOF = strSplit(s504_, s505_);
+  DOF = strSplit(s510_, s511_);
 /* h حوض، s جذع، n رقبة، aF/aB/aT كتف (أمام/جانب/لفّ)، e مرفق، w معصم، f/b/t فخذ (ثني/إبعاد/لفّ)، k ركبة، n كاحل، o أصابع*/
   DI = Dict<Num>::make().put(s_hx, 0.).put(s_hy, 1.).put(s_hz, 2.).put(s_px, 3.).put(s_pz, 4.).put(s_lift, 5.).put(s_sx, 6.).put(s_sy, 7.).put(s_sz, 8.).put(s_nx, 9.).put(s_ny, 10.).put(s_aFL, 11.).put(s_aFR, 12.).put(s_aBL, 13.).put(s_aBR, 14.).put(s_aTL, 15.).put(s_aTR, 16.).put(s_eL, 17.).put(s_eR, 18.).put(s_wL, 19.).put(s_wR, 20.).put(s_fL, 21.).put(s_fR, 22.).put(s_bL, 23.).put(s_bR, 24.).put(s_tL, 25.).put(s_tR, 26.).put(s_kL, 27.).put(s_kR, 28.).put(s_nL, 29.).put(s_nR, 30.).put(s_oL, 31.).put(s_oR, 32.);
 /* دورة الجري عند أربع سرعات؛ الطور 0 = ملامسة القدم اليسرى للأرض. المصدر: منحنيات الركض المعروفة في الميكانيكا الحيوية*/
