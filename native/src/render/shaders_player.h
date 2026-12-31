@@ -26,7 +26,7 @@ if(e1.w>.5&&P<3){if(P==1)vC.rgb=e4.rgb*A;else vC.rgb=mix(vec3(.9),e3.rgb,step(uv
 if(P==4){vC=vec4(vec3(A),2.);vL=uv;vU=vec2(uv.x,(e0.z+uv.y*.8)/6.);}
 if(P==5){vC=vec4(vec3(A),2.);vU=vec2(uv.x,(e0.z+.82+uv.y*.08)/6.);}
 if(P==6){vC=vec4(vec3(A),2.);vU=vec2(.5,(e0.z+.92+uv.y*.07)/6.);}
-if(P==7)vC=vec4(e3.rgb*A,1.);
+if(P==7){vC=vec4(e3.rgb*A,1.);vNum.y=1.;}
 #endif
 vec3 w=(SM*vec4(mp,1.)).xyz+cw;vN=N;vR=w-cam.xyz;gl_Position=VP*vec4(w,1.);})";
 static const char *S_PF = R"(
@@ -42,6 +42,10 @@ al=vC.rgb*pow(texture(det,vD).rgb*2.,vec3(1.6));if(vC.a>1.5)al*=texture(kit,vU).
 dU=dFdx(vL);dV=dFdy(vL);if(vL.x>=0.&&vNum.x>.5){float n=dg((vL-vec2(.108,.27))/vec2(.142,.34),vNum.x,vec2(.142,.34));n=max(n,dg((vL-vec2(.61,.29))/vec2(.055,.13),vNum.x,vec2(.055,.13)));al=mix(al,texture(kit,vec2(.985,vU.y)).rgb*vC.rgb,n);}
 NM=texture(detN,vD).rgb;N=bump(N,vD,(NM.xy*2.-1.)*.9);
 #endif
-vec3 w=vR+cam.xyz;/* ملامسة الأرض: نصال العشب أمام الحذاء، وظلمة خفيفة قربها */ if(w.y<.3){float u=(w.x*1.31+w.z*.93)*95.,i=floor(u),hh=fract(sin(i*12.9898)*43758.5),fw=fwidth(u),bl=(.014+.034*hh)*(1.-abs(fract(u)*2.-1.)*.8);bl=mix(bl,.016,smoothstep(.5,1.2,fw));al=mix(al,vec3(.036,.09,.016)*(.7+.8*hh),(1.-smoothstep(bl-.004,bl+.004,w.y))*.92);al*=mix(.62,1.,smoothstep(.0,.3,w.y));}float r=clamp(.86-NM.z*1.25,.34,.95);vec3 V=-normalize(vR);float nl=max(dot(N,sunD.xyz),0.),sh=nl>0.?shadow(w,normalize(vN)):1.;
-vec3 c=al/PI*(sunC.rgb*nl*sh+filC.rgb*max(dot(N,filD.xyz),0.)+hemi(N));c+=sunC.rgb*nl*sh*ggx(sunD.xyz,V,N,vec3(.04),r);O=fin(c,w,1.,1.);})";
+vec3 w=vR+cam.xyz;/* ملامسة الأرض: نصال العشب أمام الحذاء، وظلمة خفيفة قربها */ if(w.y<.3){float u=(w.x*1.31+w.z*.93)*95.,i=floor(u),hh=fract(sin(i*12.9898)*43758.5),fw=fwidth(u),bl=(.014+.034*hh)*(1.-abs(fract(u)*2.-1.)*.8);bl=mix(bl,.016,smoothstep(.5,1.2,fw));al=mix(al,vec3(.036,.09,.016)*(.7+.8*hh),(1.-smoothstep(bl-.004,bl+.004,w.y))*.92);al*=mix(.62,1.,smoothstep(.0,.3,w.y));}float r=clamp(.86-NM.z*1.25,.34,.95);
+#ifndef HEAD
+r=mix(r,.3,vNum.y);/* حذاء لامع */
+#endif
+r*=1.-.35*opt.z;al*=1.-.18*opt.z;/* مبلل: أغمق وألمع */vec3 V=-normalize(vR);float nl=max(dot(N,sunD.xyz),0.),sh=nl>0.?shadow(w,normalize(vN)):1.;
+vec3 c=al/PI*(sunC.rgb*nl*sh+filC.rgb*max(dot(N,filD.xyz),0.)+skyl(N));c+=sunC.rgb*nl*sh*ggx(sunD.xyz,V,N,vec3(.04),r);if(gfx.w>.5)c+=envc(reflect(-V,N),r)*envb(vec3(.04),r,max(dot(N,V),0.))*(.35+.4*clamp(N.y+.5,0.,1.));O=fin(c,w,1.,1.);O.a=0.;})";
 static const char *S_PDV = R"(void main(){mat4 SM=skin4();gl_Position=SMat*vec4((SM*vec4(pos*psc,1.)).xyz,1.);})";

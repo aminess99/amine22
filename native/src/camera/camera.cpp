@@ -98,6 +98,6 @@ void frame(float h, const Ref<Ent> &b) {
   else { cp = r.tp; cL = r.tl; r.q = q; r.fov = s.fov; }
   if (h > 1e-4f) r.vp = (cp - last) * (1 / h); M3 M = toM3(r.q); R::cam = {cp, {M.m[0], M.m[3], M.m[6]}, {M.m[1], M.m[4], M.m[7]}, {M.m[2], M.m[5], M.m[8]}, r.fov};
   /* خريطة الظل: في اللعب حول الكرة، وفي اللقطات القريبة حول المشهد */
-  bool wide = s.key == "play" || s.key == "demo"; R::lensGap = s.key == "goalA" || s.key == "goalB" || s.key == "loss" || s.key == "card" ? 1.35f : 0; R::focusAt = wide ? V3{cl(b->x, -44, 44), 0, cl(b->z, -28, 28)} : cL; R::shadowX = wide ? 34 : 22; R::shadowY = wide ? 27 : 18; R::faces = dist(cp, cL) * std::tan(r.fov * .00873f) < 6.5f;
+  bool wide = s.key == "play" || s.key == "demo"; R::lensGap = s.key == "goalA" || s.key == "goalB" || s.key == "loss" || s.key == "card" ? 1.35f : 0; R::cineBlur = !wide; R::focusAt = wide ? V3{cl(b->x, -44, 44), 0, cl(b->z, -28, 28)} : cL; R::shadowX = wide ? 34 : 22; R::shadowY = wide ? 27 : 18; R::faces = dist(cp, cL) * std::tan(r.fov * .00873f) < 6.5f;
 }
 }

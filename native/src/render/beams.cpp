@@ -1,0 +1,14 @@
+/* حزم ضوء الكشافات: هواء مضاء بين الكشاف والعشب. مخاريط خفيفة تواجه الكاميرا، بلا حساب حجمي ثقيل على الهاتف */
+#include "state.h"
+#include "shaders.h"
+namespace R {
+static Prog pBeam; static GLuint vBeam, bBeam; static std::vector<Lamp> src; static int srcOf = 0;
+static const char *S_MV = R"(layout(location=0) in vec4 at;out vec2 q;out float z;void main(){q=vec2(float(gl_VertexID&1)*2.-1.,float(gl_VertexID>>1));vec3 A=at.xyz,T=vec3(A.x*.32,2.,A.z*.28),D=normalize(T-A);float len=min(52.,distance(T,A));vec3 p=A+D*len*q.y,s=normalize(cross(D,p-cam.xyz));p+=s*q.x*(1.5+q.y*14.);float al=abs(dot(D,normalize(p-cam.xyz)));z=distance(p,cam.xyz)*(1.-smoothstep(.75,.97,al));gl_Position=VP*vec4(p,1.);})", *S_MF = R"(in vec2 q;in float z;uniform sampler2D gl2;uniform vec4 k;void main(){float x=1.-abs(q.x);x*=x;float y=q.y,f=(1.-y)/(1.+y*7.)*smoothstep(0.,.02,y),n=texture(gl2,vec2(q.x*.2+TIME*.006,y*.5-TIME*.012)).r;O=vec4(k.rgb*x*f*(.6+.8*n)*k.a*smoothstep(4.,16.,z),0.);})";
+void loadBeams() { pBeam = prog(std::string(S_HEAD) + S_MV, std::string(S_HEAD) + S_FRAG + S_MF, "beam"); units(pBeam); vBeam = vao(); bBeam = buffer(GL_ARRAY_BUFFER, 64, nullptr, GL_STREAM_DRAW); glEnableVertexAttribArray(0); glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 16, nullptr); glVertexAttribDivisor(0, 1); srcOf = 0; }
+/* الكشافات الكبيرة، أبعدها بعضها عن بعض */
+static void pick() { srcOf = stadiumNow; src.clear(); if (lamps.empty()) return; float mx = 0; for (const Lamp &l : lamps) mx = std::max(mx, l.k); for (const Lamp &l : lamps) if (l.k > mx * .8f) { src.push_back(l); break; } while (src.size() < 20) { float best = 0; const Lamp *b = nullptr; for (const Lamp &l : lamps) { if (l.k <= mx * .8f) continue; float d = 1e9f; for (const Lamp &s : src) d = std::min(d, (l.x - s.x) * (l.x - s.x) + (l.z - s.z) * (l.z - s.z)); if (d > best) { best = d; b = &l; } } if (!b || best < 36) break; src.push_back(*b); } }
+void drawBeams(const float *ro) {
+  float k = grades[lightMode].beam * (rain > 0 ? 1.5f : 1); if (k <= 0 || ql.level < 2) return; if (srcOf != stadiumNow) pick(); static std::vector<float> v; v.clear(); for (const Lamp &l : src) { int s = std::fabs(l.z) - 41 > std::fabs(l.x) - 60 ? (l.z < 0 ? 1 : 3) : l.x > 0 ? 2 : 4; if (l.k < 15 && ro[s] >= roofH[s - 1] - 1.5f) continue; v.insert(v.end(), {l.x, l.y, l.z, l.k}); } if (v.empty()) return;
+  glUseProgram(pBeam.id); glUniform4f(pBeam["k"], lightMode == 1 ? 1 : .86f, lightMode == 1 ? .9f : .93f, lightMode == 1 ? .74f : 1, k); bindT(12, tNoise); glBindVertexArray(vBeam); glBindBuffer(GL_ARRAY_BUFFER, bBeam); glBufferData(GL_ARRAY_BUFFER, v.size() * 4, v.data(), GL_STREAM_DRAW); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE); glDepthMask(GL_FALSE); int n = (int)v.size() / 4; glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, n); tri(n * 2); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+}
+}

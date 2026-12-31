@@ -18,7 +18,7 @@ Prog prog(const std::string &vs, const std::string &fs, const char *name) {
   glLinkProgram(p); GLint ok; glGetProgramiv(p, GL_LINK_STATUS, &ok); if (!ok && gerr.empty()) { char L[2048] = ""; glGetProgramInfoLog(p, sizeof L, nullptr, L); gerr = std::string("ربط ") + name + ": " + L; } GLuint u = glGetUniformBlockIndex(p, "Frame"); if (u != GL_INVALID_INDEX) glUniformBlockBinding(p, u, 0); return {p};
 }
 /* رقم وحدة الصورة ثابت لكل اسم */
-void units(const Prog &p) { static const char *N[] = {"shm", "map", "bt", "mt", "skin", "skinN", "kit", "dig", "det", "detN", "gt", "tn", "gl2", "plight", "dtl", "nmap"}; glUseProgram(p.id); for (int i = 0; i < 16; i++) { GLint l = p[N[i]]; if (l >= 0) glUniform1i(l, i); } }
+void units(const Prog &p) { static const char *N[] = {"shm", "map", "bt", "mt", "skin", "skinN", "kit", "dig", "det", "detN", "gt", "tn", "gl2", "plight", "dtl", "nmap", "env"}; glUseProgram(p.id); for (int i = 0; i < 17; i++) { GLint l = p[N[i]]; if (l >= 0) glUniform1i(l, i); } }
 void bindT(int u, GLuint t) { glActiveTexture(GL_TEXTURE0 + u); glBindTexture(GL_TEXTURE_2D, t); }
 float s2l(int v) { float c = v / 255.f; return c <= .04045f ? c / 12.92f : std::pow((c + .055f) / 1.055f, 2.4f); }
 V3 hex(unsigned h) { return {s2l(h >> 16 & 255), s2l(h >> 8 & 255), s2l(h & 255)}; }

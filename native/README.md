@@ -12,6 +12,7 @@
 | `src/systems/multiplayer` | مكان اللعب الجماعي (غير مبني في نسخة C++) |
 | `src/controls` · `src/camera` · `src/hud` | الأزرار والعصا · الكاميرا · شاشة المباراة |
 | `src/render` · `src/ui` | الرسم · الكتابة والقوائم |
+| `src/render/env.cpp` · `contact.cpp` · `beams.cpp` · `post.cpp` | خريطة الانعكاس · ظلال التلامس والكشافات · حزم الضوء · ألوان البث وتمويه الحركة |
 | `src/audio` | المازج، أصوات الملعب، المعلق بالعربية والإنجليزية، موسيقى القوائم |
 | `src/cinema` | التقديم، الإعادة، التبديل، نهاية المباراة |
 | `src/game` | سير المباراة وربط الأنظمة |
@@ -20,6 +21,8 @@
 - أول بناء: `./build_assets.sh` ثم `ANDROID_NDK=... ./build.sh` ← `build/safara-cpp.apk`
 - بعد تغيير `settings/`: ‏`python3 tools/data.py && python3 -I tools/tex.py` ثم `./build.sh`
 - الفحص على الحاسوب: `./run.sh out/ 1600 720 act:play act:start bot:20 shot:a` (الأوامر في `src/main_desktop.cpp`)
+- شكل الصورة: `settings/graphics.json` لكل وقت (نهار، غروب، ليل، مطر). الجودات ثلاث: خفيفة ومتوسطة وعالية (`R::quality`)
+- السماوات: صور HDRI حقيقية من polyhaven.com برخصة CC0، تُحضَّر بـ `tools/sky.py` إلى `art/sky_*.webp`
 - البينيات: النظام في `engine/ai/ThroughBallAI.js` وأرقامه في `CFG.ball.thru`. التجربة: `thru:0` أرضية، `thru:1` ملتفة، `thru:2` مرفوعة
 - سرعة الكرة وبقاؤها في الملعب: `GRIP` و`rollV` و`loftIn` في `engine/physics/BallPhysics.js`، والأرقام في `CFG.ball.pass`. الذهاب إلى الكرة القريبة: `stepIn` في `BallSeekingAI.js`
 - حركات C18: أمر `feel:0` إلى `feel:11` يعرض كل استلام أو تمريرة جديدة وحدها

@@ -39,10 +39,11 @@ inline GLuint tq[4];
 inline int tqi = 0, tqn = 0;
 typedef void (*FQ64)(GLuint, GLenum, uint64_t *);
 inline FQ64 q64 = nullptr;
-struct Uni { M4 VP, SM; float cam[4], sunD[4], sunC[4], hemS[4], hemG[4], filD[4], filC[4], fog[4], misc[4], sel[4], bnc[4], led[4], eS[4], eH[4], eG[4], opt[4]; }; inline Uni U;
+struct Uni { M4 VP, SM; float cam[4], sunD[4], sunC[4], hemS[4], hemG[4], filD[4], filC[4], fog[4], misc[4], sel[4], bnc[4], led[4], eS[4], eH[4], eG[4], opt[4], gfx[4], haz[4], wet[4]; }; inline Uni U;
 constexpr int MAXI = NP; inline float bones[NP * TW * 4]; inline V3 at[NP]; inline bool shown[NP]; inline float look3k[NP]; inline M3 ballR{{1, 0, 0, 0, 1, 0, 0, 0, 1}}; inline std::vector<float> skins; inline double W = 0;
 inline const M4 ID{{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}}; inline const float LAMP[3] = {0, .8f, 1}, STAND[3] = {1.1f, 1.05f, .92f * 1.28f};
 inline void put4(float *d, V3 c, float w = 0) { d[0] = c.x; d[1] = c.y; d[2] = c.z; d[3] = w; }
 inline void tri(int n) { st.tris += n; st.draws++; }
+inline GLuint tEnv = 0; void loadEnv(); void envStep(); void uniforms(); void loadContact(); void drawContact(); void loadBeams(); void drawBeams(const float *ro); extern int stadiumNow, fansNow;
 void light(); void targets(); void post(GLuint target); void loadPlayers(); void loadStadium(); void loadProps(); void loadMarks(); void sortPlayers(); void uploadPlayers(); void drawPlayers(); void drawPlayerShadows(); void drawStadium(const float *ro); void loadTargets(); void drawMarks(bool top); void clearMarks(); void drawProp(int k); void drawTurf(); void drawGoals(); void drawNets(); void drawBlobs(const float *ro); void drawHalos(); void loadRain(); void drawRain(); void loadShow(); void drawShow(); bool ledNow(GLuint &tex, float *k, float &u, float &scroll); void m4(const Prog &p, const char *n, const M4 &m); M4 ballM(); float now(); struct Hit { int s = 0; float y = 0, z = 0, a = 0, t = 9; }; inline Hit hit;
 }
