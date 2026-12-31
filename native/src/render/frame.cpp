@@ -30,10 +30,11 @@ bool init(std::string &err) {
   vNone = vao(); ubo = buffer(GL_UNIFORM_BUFFER, sizeof U, nullptr, GL_STREAM_DRAW); loadPlayers(); loadStadium(); loadProps(); loadMarks(); loadRain(); loadShow(); loadEnv(); loadContact(); loadBeams(); loadTargets(); glGenTextures(1, &tKit); texL.push_back(tKit); glBindTexture(GL_TEXTURE_2D, tKit); glTexStorage2D(GL_TEXTURE_2D, 9, GL_SRGB8_ALPHA8, 1024, 512 * KITS); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); if (aniso > 1) glTexParameterf(GL_TEXTURE_2D, 0x84FE, std::min(4.f, aniso)); glBindVertexArray(0);
   if (GLenum g = glGetError()) { char b[40]; snprintf(b, sizeof b, " GL 0x%x", g); gerr += b; } if (!pakErr.empty()) gerr += pakErr; err = gerr; return gerr.empty();
 }
-void quality(int o) { ql.high = o > 0; ql.level = o == 2 ? 1 : o ? 2 : 0; ql.res = 1; }
+static double slow = 0; /* ثواني البطء المتراكمة */
+void quality(int o) { slow = 0; ql.high = o > 0; ql.level = o == 2 ? 1 : o ? 2 : 0; ql.res = 1; }
 void adapt(double dt, int fps) {
-  static double slow = 0; double want = 1. / std::clamp(fps > 0 ? fps : 60, 30, 60); if (dt <= 0 || dt > .25) { slow = 0; return; } /* توقف أو عودة من الخلفية، ليس بطئاً */
-  slow = std::max(0., slow + (dt > want * 1.3 ? dt : -dt * 1.5)); if (slow > 3 && ql.res > .75f) { ql.res *= .86f; slow = 0; LOG("دقة الصورة %.2f", ql.res); }
+  double want = 1. / std::clamp(fps > 0 ? fps : 60, 30, 60); if (dt <= 0 || dt > .25) { slow = 0; return; } /* توقف أو عودة من الخلفية، ليس بطئاً */
+  slow = std::clamp(slow + (dt > want * 1.3 ? dt : -dt * 1.5), 0., 3.5); if (slow > 3 && ql.res > .75f) { ql.res *= .86f; slow = 0; LOG("دقة الصورة %.2f", ql.res); }
 }
 void size(int w, int h) { if (w != SW || h != SH) dirty = true; SW = std::max(1, w); SH = std::max(1, h); }
 void frame(float dt, GLuint target) {
