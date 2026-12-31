@@ -180,7 +180,7 @@ void Match::exec(Ref<Ent> p, Str a, Num pow, Str mod) {
           this->pass(p, x, z, pow, a, mod);
           return und<Num>();
         },
-        atan2_(x, z), ((((a == s_pass) && !tr(mod)) && !tr(set)) ? 9. + pow * 24. : 0.), a);
+        atan2_(x, z), (((((a == s_pass) && !tr(mod)) || (a == s_lob)) && !tr(set)) ? ((a == s_lob) ? 16. + pow * 28. : 9. + pow * 24.) : 0.), a);
   }
 }
 /* اندفاع: قفزة سرعة قصيرة. بالكرة تبتعد عن القدم فيسهل قطعها، وتكلف من اللياقة*/
@@ -303,6 +303,11 @@ void Match::drive(Ref<Ent> p, Num h) {
     }
     return;
   }
+  {
+    Num x = b->x - p->x;
+    Num z = b->z - p->z;
+    if (((I_->mag < .15) || (I_->x * x + I_->z * z > CFG->ball->pass->near->away * hypot_(x, z) * I_->mag)) && tr(this->stepIn(p))) { return; }
+  }
   Ref<Ent> q = this->meet(p);
   Num dx = q->x - p->x;
   Num dz = q->z - p->z;
@@ -333,11 +338,16 @@ void Match::drive(Ref<Ent> p, Num h) {
     }
     return;
   }
+  Ref<Near> N = CFG->ball->pass->near;
+  Bool near = Bool((b->y < 1.1) && (hypot_(b->x - p->x, b->z - p->z) < N->user));
   Num dot = (I_->x * dx + I_->z * dz) / d / ({
               Num _12 = hypot_(I_->x, I_->z);
               tr(_12) ? _12 : 1.;
             });
-  Num k = (tr(tgt) ? ((dot > -.5) ? .8 : .3) : ((dot > .3) ? .7 : 0.));
+  Num k =
+      (tr(tgt) ? ((dot > -.5) ? .8 : .3)
+               : ((dot > (tr(near) ? N->away : .3)) ? .7
+                                                    : 0.)); /* الكرة الحرة القريبة: يذهب إليها ولو كانت العصا في جهة أخرى، إلا إن أبعده اللاعب عمداً */
   this->setv(p, dx / d * k + I_->x * (1. - k), dz / d * k + I_->z * (1. - k), ((k > .6) ? max_(sp, min_(top, d * 3. + 2.)) : sp));
   {
     Ref<Ent> b = this->ball;
@@ -348,7 +358,7 @@ void Match::drive(Ref<Ent> p, Num h) {
       Num _13 = hypot_(ex, ez);
       tr(_13) ? _13 : 1.;
     });
-    if ((((k > .6) && (e < C->mine)) && (b->y < 1.)) && ((I_->x * ex + I_->z * ez) / e > .3)) { this->hunt(p, q, top); }
+    if ((((k > .6) && (e < C->mine)) && (b->y < 1.)) && ((I_->x * ex + I_->z * ez) / e > (tr(near) ? N->away : .3))) { this->hunt(p, q, top); }
   }
 }
 void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far, Str kd) {
@@ -418,7 +428,7 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far,
   p->mv = mv; /* نوع الضربة، للعرض وحده */
   p->kd = ({
     Num _17 = Dict<Num>::make().put(s_curve, 1.).put(s_low, 2.).put(s_power, 3.).put(s_through, 4.)[kd];
-    tr(_17) ? _17 : 0.;
+    tr(_17) ? _17 : this->passKind(p, mv, dir, far, kd);
   });
   if (tr(p->roll) && (this->ball->owner == p)) {
     d += clamp((hypot_(this->ball->x - p->x, this->ball->z - p->z) - T->near) * T->step, 0., T->stepMax) * ((mv == 2.) ? 1.5 : 1.);
@@ -431,6 +441,7 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far,
     Num vz = b->vz - p->vz;
     Num v = hypot_(vx, vz);
     if (((tr(p->i) && (b->owner == p)) && (v > G->wait->v)) && ((b->x - p->x) * vx + (b->z - p->z) * vz < -G->wait->in * v)) { come = 1.; }
+    if ((tr(come) && (mv == 0.)) && !tr(p->kd)) { p->kd = 5.; }
     if (tr(come)) { d = min_(d, (tr(shotMv(mv)) ? G->wait->shot : G->wait->pass)); }
   } /* الكرة قادمة بسرعتها: لمسة واحدة، تذهب القدم إليها مباشرة */
   p->at = HIT[mv] - d;
@@ -448,6 +459,16 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far,
     p->face = dir;
     p->faceT = d + .2;
   }
+}
+/* أي تمريرة طويلة؟ للعرض: عرضية من الطرف، تغيير الجهة إلى البعيد، منخفضة سريعة*/
+Num Match::passKind(Ref<Ent> p, Num mv, Num dir, Num far, Str kd) {
+  if ((this->state != s_play) || !tr(p->i)) { return 0.; }
+  Num s = this->dir[p->team];
+  Ref<Cross> X = CFG->ball->cross;
+  Num G = cos_(angd(dir, atan2_(0., -p->z)));
+  if (mv == 5.) { return ((far > CFG->ball->pass->style->low) ? 8. : 0.); }
+  if ((mv != 2.) || ((kd != s_lob) && (kd != s_cross))) { return 0.; }
+  return (((kd == s_cross) || (((fabs(p->z) > X->wide) && (p->x * s > X->deep)) && (G > .3))) ? 7. : ((far > CFG->ball->pass->style->far) ? 6. : 0.));
 }
 void Match::windUp(Ref<Ent> p, Num h) {
   Ref<Wind> w = p->wind;

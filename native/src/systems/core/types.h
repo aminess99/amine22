@@ -194,6 +194,9 @@ struct Prev;
 struct Hist;
 struct End;
 struct Queue;
+struct Stay;
+struct Inside;
+struct Near;
 struct Weight;
 struct Turn2;
 struct Style;
@@ -211,6 +214,7 @@ struct Wait;
 struct Still;
 struct Low;
 struct Idle;
+struct Ways;
 struct Step;
 struct Catch;
 struct Fake;
@@ -368,6 +372,7 @@ struct Match : Obj {
   void userMove(Ref<Ent> p, Num h);
   void drive(Ref<Ent> p, Num h);
   void strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far, Str kd);
+  Num passKind(Ref<Ent> p, Num mv, Num dir, Num far, Str kd);
   void windUp(Ref<Ent> p, Num h);
   Num finish(Ref<Ent> p, Num dir, Num mv);
   Num footFor(Ref<Ent> p, Num dir);
@@ -442,6 +447,7 @@ struct Match : Obj {
   Arr<Ref<Ent>> predict();
   Num eta(Ref<Ent> p, Num x, Num z);
   Ref<Ent> meet(Ref<Ent> p);
+  Bool stepIn(Ref<Ent> p);
   Num chance(Ref<Ent> p, Ref<Ent> foe);
   void seek();
   Bool blind(Ref<Ent> p);
@@ -453,6 +459,8 @@ struct Match : Obj {
   Ref<Ent> pickTarget(Ref<Ent> p, Num ax, Num az, Num ideal, Bool through, Num cone);
   void pass(Ref<Ent> p, Num ax, Num az, Num pow, Str type, Str mod);
   Ref<AimPass> aimPass(Ref<Ent> p, Num ax, Num az, Num pow, Str type, Str mod);
+  Num roomTo(Num x, Num z, Num dx, Num dz);
+  Num rollT(Num d, Num v0, Num v1);
   Str passStyle(Ref<Ent> p, Num dir, Num far, Num ft);
   Num bendSide(Ref<Ent> p, Num dx, Num dz, Num d);
   void passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, Bool free, Str mod, Ref<PassTo> spot);
@@ -2220,7 +2228,10 @@ struct Plant : Obj {
   Num air = NaN_, len = NaN_, con = NaN_;
 };
 struct Pass : Obj {
-  Num oneTouch = NaN_, err = NaN_, max = NaN_, arrive = NaN_, air = NaN_, through = NaN_, pressed = NaN_;
+  Num oneTouch = NaN_, err = NaN_, max = NaN_, arrive = NaN_, free = NaN_, lag = NaN_, air = NaN_, through = NaN_, pressed = NaN_;
+  Ref<Stay> stay;
+  Ref<Inside> inside;
+  Ref<Near> near;
   Ref<Weight> weight;
   Ref<Turn2> turn;
   Ref<Style> style;
@@ -2228,9 +2239,9 @@ struct Pass : Obj {
 struct Thru : Obj {
   Num tries = NaN_, look = NaN_, deep = NaN_, behind = NaN_, fast = NaN_, slow = NaN_, early = NaN_, curlMin = NaN_, curlSkill = NaN_, chipMin = NaN_,
       chipSkill = NaN_, curl = NaN_, wait = NaN_, away = NaN_, clear = NaN_, gap = NaN_, curlCost = NaN_, chipCost = NaN_, sweep = NaN_, flee = NaN_,
-      keep = NaN_, land = NaN_, bounce = NaN_, back = NaN_, over = NaN_, react = NaN_, air = NaN_, up = NaN_, soon = NaN_, turn = NaN_, idle = NaN_,
-      safe = NaN_, risk = NaN_, grab = NaN_, jog = NaN_, hold = NaN_, reach = NaN_, let = NaN_, near = NaN_, goal = NaN_, flow = NaN_, body = NaN_,
-      cueWorth = NaN_;
+      keep = NaN_, land = NaN_, bounce = NaN_, back = NaN_, over = NaN_, react = NaN_, air = NaN_, up = NaN_, soon = NaN_, save = NaN_, edge = NaN_,
+      out = NaN_, turn = NaN_, idle = NaN_, safe = NaN_, risk = NaN_, grab = NaN_, jog = NaN_, hold = NaN_, reach = NaN_, let = NaN_, near = NaN_,
+      goal = NaN_, flow = NaN_, body = NaN_, cueWorth = NaN_;
   Arr<Num> cue;
 };
 struct Shot : Obj {
@@ -2242,7 +2253,7 @@ struct Shot : Obj {
   Ref<Contact2> contact;
 };
 struct Cross : Obj {
-  Num air = NaN_, curl = NaN_, wide = NaN_, deep = NaN_, low = NaN_;
+  Num back = NaN_, air = NaN_, curl = NaN_, wide = NaN_, deep = NaN_, low = NaN_;
 };
 struct Clear : Obj {
   Num min = NaN_, max = NaN_, t = NaN_, near = NaN_;
@@ -2390,9 +2401,10 @@ struct Contact : Obj {
   Ref<Idle> idle;
 };
 struct Touch3 : Obj {
-  Num err = NaN_, mid = NaN_, skill = NaN_, fast = NaN_, absorb = NaN_, hold = NaN_, run = NaN_, settle = NaN_, ahead = NaN_, side = NaN_, pop = NaN_,
-      wild = NaN_, again = NaN_, steer = NaN_, turnIn = NaN_, near = NaN_, gain = NaN_, top = NaN_, heavy = NaN_, shaken = NaN_, running = NaN_,
-      pressed = NaN_, weak = NaN_, chest = NaN_, thigh = NaN_, head = NaN_, human = NaN_, time = NaN_;
+  Num body = NaN_, trap = NaN_, err = NaN_, mid = NaN_, skill = NaN_, fast = NaN_, absorb = NaN_, hold = NaN_, run = NaN_, settle = NaN_,
+      ahead = NaN_, side = NaN_, pop = NaN_, wild = NaN_, again = NaN_, steer = NaN_, turnIn = NaN_, near = NaN_, gain = NaN_, top = NaN_,
+      heavy = NaN_, shaken = NaN_, running = NaN_, pressed = NaN_, weak = NaN_, chest = NaN_, thigh = NaN_, head = NaN_, human = NaN_, time = NaN_;
+  Ref<Ways> ways;
   Ref<Step> step;
   Ref<Catch> catch_;
 };
@@ -2524,6 +2536,15 @@ struct End : Obj {
 struct Queue : Obj {
   Num slot = NaN_, k = NaN_;
 };
+struct Stay : Obj {
+  Num n = NaN_, spin = NaN_, back = NaN_, air = NaN_, short_ = NaN_, max = NaN_;
+};
+struct Inside : Obj {
+  Num goal = NaN_, side = NaN_, stop = NaN_, min = NaN_, k = NaN_, lob = NaN_;
+};
+struct Near : Obj {
+  Num t = NaN_, min = NaN_, max = NaN_, mate = NaN_, far = NaN_, from = NaN_, reach = NaN_, v = NaN_, user = NaN_, away = NaN_;
+};
 struct Weight : Obj {
   Num near = NaN_, far = NaN_, from = NaN_, over = NaN_, press = NaN_, tight = NaN_, open = NaN_, calm = NaN_, run = NaN_, err = NaN_, bal = NaN_,
       skill = NaN_, mid = NaN_, swing = NaN_;
@@ -2533,7 +2554,8 @@ struct Turn2 : Obj {
 };
 struct Style : Obj {
   Num skill = NaN_, heel = NaN_, heelOdds = NaN_, heelFar = NaN_, heelMax = NaN_, outFar = NaN_, outSpin = NaN_, dinkFar = NaN_, drive = NaN_,
-      curl = NaN_, curlMin = NaN_, curlMax = NaN_, curlNear = NaN_, curlSkill = NaN_;
+      low = NaN_, far = NaN_, lowAir = NaN_, lowLand = NaN_, lowBack = NaN_, dinkBack = NaN_, beyond = NaN_, curl = NaN_, curlMin = NaN_,
+      curlMax = NaN_, curlNear = NaN_, curlSkill = NaN_;
 };
 struct Bal : Obj {
   Num sway = NaN_, jolt = NaN_, time = NaN_, gap = NaN_;
@@ -2576,6 +2598,9 @@ struct Low : Obj {
 };
 struct Idle : Obj {
   Num room = NaN_, low = NaN_, v = NaN_;
+};
+struct Ways : Obj {
+  Num sp = NaN_, v = NaN_, open = NaN_, half = NaN_, side = NaN_, near = NaN_, calm = NaN_, sole = NaN_;
 };
 struct Step : Obj {
   Num at = NaN_, v = NaN_, k = NaN_, a = NaN_;

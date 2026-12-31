@@ -268,7 +268,7 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
           this->passTo(p, m, s_lob, und<Num>(), und<Num>(), und<Num>(), Bool(false), ((t == s_pass) ? s_low : sE), und<Ref<PassTo>>());
           return und<Num>();
         },
-        und<Num>(), und<Num>(), und<Str>());
+        und<Num>(), 0., ((t == s_lob) ? s_cross : sE));
     return Bool(true);
   }
   if (act == s_pass) {
@@ -301,7 +301,7 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
           this->giveGo(p, m, C->giveGo);
           return und<Num>();
         },
-        und<Num>(), ((k == s_pass) ? l : 0.), k);
+        und<Num>(), (((k == s_pass) || (k == s_lob)) ? l : 0.), k);
     return Bool(true);
   }
   if (act == s_clear) {

@@ -89,6 +89,7 @@ void Match::aiOff(Ref<Ent> p, Num h) {
       return;
     }
     if (((tr(this->thru()) && (b->lastTeam != T)) && (p->ln == s_df)) && tr(this->coverThru(p, top, Bool(ch[1] == p)))) { return; }
+    if (tr(this->stepIn(p))) { return; }
   } else if (own->team != T) {
     Bool userT = this->hum(T);
     Ref<Ent> ctl = this->U[T]->ctl;

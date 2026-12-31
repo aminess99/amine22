@@ -29,7 +29,8 @@ def pose(S,t):
         else:T,kp=A0*(1-w)+A1*w,nz(kp0*(1-w)+kp1*w);from scipy.spatial.transform import Slerp;qf_=Slerp([0,1],R.concatenate([fq,qf]))(w)
         l1,l2=d.LEN['l'+s];K,An,pp,o=d.ik(P[ia],T,l1,l2,kp);ov.append(o);f1,f2=d.limb_rest(ia,ib,ic,np.array([0,-1.,0]));Q[ia]=R.from_matrix(fr(K-P[ia],pp)@f1.T);Q[ib]=R.from_matrix(fr(An-K,pp)@f2.T);P[ib]=K;P[ic]=An;Q[ic]=qf_;P[it]=An+qf_.apply(H[it]-H[ic]);Q[it]=qf_*rx(-max(0,S['p'+s](t)[4])*.7*(1-w)) if w<1 else qf_
     return Q,P,ov
-from kicks import SPEC
+import kicks,touches
+SPEC=lambda n:(touches if n in touches.NAMES else kicks).SPEC(n)
 from scipy.optimize import least_squares
 def make(n):
     S=SPEC(n);TT=np.arange(S['t0'],S['t1']+1e-6,1/60)

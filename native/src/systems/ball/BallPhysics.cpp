@@ -3,6 +3,8 @@
 namespace g {
 Num ROLL;
 Num SKID;
+Num GRIP;
+Num WET;
 Ref<ANT> AN;
 Arr<Num> ANLEN;
 Arr<Num> SADLEN;
@@ -13,7 +15,8 @@ Arr<Num> SLEN;
 NDict<Str> SHOTK;
 Arr<Num> FALLEN;
 Arr<Num> DIVLEN;
-Num bendAim(Ref<Ent> b, Num vx, Num vz, Num wy, Num d) {
+Num bendAim(Ref<Ent> b, Num vx, Num vz, Num wy, Num d, Num top) {
+  if (isU(top)) top = .75;
   Ref<Ent> q = ({
     auto _o5 = mk<Ent>();
     _o5->x = 0.;
@@ -22,9 +25,9 @@ Num bendAim(Ref<Ent> b, Num vx, Num vz, Num wy, Num d) {
     _o5->vx = vx;
     _o5->vy = 0.;
     _o5->vz = vz;
-    _o5->wx = vz / BR * .75;
+    _o5->wx = vz / BR * top;
     _o5->wy = wy;
-    _o5->wz = -vx / BR * .75;
+    _o5->wz = -vx / BR * top;
     _o5;
   });
   for (Num i = 0.; ((i < 150.) && (hypot_(q->x, q->z) < d)) && (hypot_(q->vx, q->vz) > 1.); i++) { stepBall(q, 1. / 60., und<Ref<StepBall>>()); }
@@ -54,7 +57,11 @@ void stepBall(Ref<Ent> b, Num h, Ref<StepBall> hooks) {
         b->vz += vx * w;
       }
     }
-    if (tr(air)) { b->vy -= GRAV * k; }
+    if (tr(air)) {
+      b->vy -= GRAV * k;
+    } else {
+      b->y = BR;
+    } /* مرفوعة مليمترات: هي على العشب، وإلا انزلقت بلا احتكاك */
     b->wy *= 1. - .35 * k;
     b->x += b->vx * k;
     b->y += b->vy * k;
@@ -90,7 +97,7 @@ void stepBall(Ref<Ent> b, Num h, Ref<StepBall> hooks) {
           b->wx -= 1.5 * jz / BR;
         }
         Num q = hypot_(b->vx, b->vz);
-        Num d = max_(0., q - ROLL * k);
+        Num d = max_(0., q - (ROLL + ((q < SLOWV) ? (SLOWV - q) * GRIP : 0.)) * k);
         if (q > 0.) {
           b->vx *= d / q;
           b->vz *= d / q;
@@ -105,13 +112,77 @@ void stepBall(Ref<Ent> b, Num h, Ref<StepBall> hooks) {
     if (tr(hooks) && tr(hooks->sub(k))) { return; }
   }
 }
+Arr<Arr<Num>> ROLLT;
+void rollTab(Num id) {
+  Arr<Num> T = ROLLT[id];
+  Num top = ((id > 1.) ? PSPIN : .75);
+  Arr<Arr<Num>> S = Arr<Arr<Num>>({});
+  for (Num j = 0.; j < 58.; j++) {
+    Num v0 = 1.5 + j * .5;
+    Ref<Ent> q = ({
+      auto _o6 = mk<Ent>();
+      _o6->x = 0.;
+      _o6->y = BR;
+      _o6->z = 0.;
+      _o6->vx = 0.;
+      _o6->vy = 0.;
+      _o6->vz = v0;
+      _o6->wx = v0 / BR * top;
+      _o6->wy = 0.;
+      _o6->wz = 0.;
+      _o6;
+    });
+    Num at = 0.;
+    Arr<Num> L = Arr<Num>({});
+    for (Num n = 0.; (n < 1200.) && (at <= RD); n++) {
+      Num z0 = q->z;
+      Num w0 = q->vz;
+      stepBall(q, 1. / 60., und<Ref<StepBall>>());
+      while (((at <= RD) && (q->z >= at)) && (q->z > z0)) {
+        L.push(w0 + (q->vz - w0) * (at - z0) / (q->z - z0));
+        at++;
+      }
+      if (q->vz < .05) { break; }
+    }
+    while (L.len() <= RD) { L.push(0.); }
+    S.push(L);
+  }
+  for (Num d = 0.; d <= RD; d++) {
+    for (Num e = 0.; e < RV; e++) {
+      Num ve = e * .5;
+      Num v = 30.;
+      for (Num j = 0.; j < 58.; j++) {
+        if ((S[j][d] >= ve) && (S[j][d] > 0.)) {
+          Num a = (tr(j) ? S[j - 1.][d] : 0.);
+          v = 1.5 + (tr(j) ? j - 1. : 0.) * .5 + ((tr(j) && (S[j][d] > a)) ? (ve - a) / (S[j][d] - a) * .5 : 0.);
+          break;
+        }
+      }
+      T.push(v);
+    }
+  }
+}
+Num rollV(Num d, Num ve, Num pass) {
+  if (isU(pass)) pass = 0.;
+  Num id = WET + pass * 2.;
+  Arr<Num> T = ROLLT[id];
+  if (!tr(T.len())) { rollTab(id); }
+  Num a = min_(RD - .001, max_(0., d));
+  Num e = min_(RV - 1.001, max_(0., ve) * 2.);
+  Num i = floor(a);
+  Num j = floor(e);
+  Num u = a - i;
+  Num w = e - j;
+  Num k = i * RV + j;
+  return (T[k] * (1. - w) + T[k + 1.] * w) * (1. - u) + (T[k + RV] * (1. - w) + T[k + RV + 1.] * w) * u;
+}
 /* يحل اتجاه الركلة بالمحاكاة: كرة بسرعة أفقية v تمر بالنقطة (x, y, z) مع حساب السحب والدوران*/
 Arr<Num> aimBall(Ref<Ent> b0, Num x, Num y, Num z, Num v, Num top, Num side) {
   Num dx = x - b0->x;
   Num dz = z - b0->z;
   Num d = ({
-    Num _6 = hypot_(dx, dz);
-    tr(_6) ? _6 : .1;
+    Num _7 = hypot_(dx, dz);
+    tr(_7) ? _7 : .1;
   });
   Num fx = dx / d;
   Num fz = dz / d;
@@ -122,23 +193,23 @@ Arr<Num> aimBall(Ref<Ent> b0, Num x, Num y, Num z, Num v, Num top, Num side) {
     Num vx = fx * v - fz * lat;
     Num vz = fz * v + fx * lat;
     Ref<Ent> b = ({
-      auto _o7 = mk<Ent>();
-      _o7->x = b0->x;
-      _o7->y = b0->y;
-      _o7->z = b0->z;
-      _o7->vx = vx;
-      _o7->vy = vy;
-      _o7->vz = vz;
-      if (auto _m = spinOf(vx, vz, top, side)) _o7->merge(*_m);
-      _o7;
+      auto _o8 = mk<Ent>();
+      _o8->x = b0->x;
+      _o8->y = b0->y;
+      _o8->z = b0->z;
+      _o8->vx = vx;
+      _o8->vy = vy;
+      _o8->vz = vz;
+      if (auto _m = spinOf(vx, vz, top, side)) _o8->merge(*_m);
+      _o8;
     });
     Num T = 0.;
     Num B = 0.;
     Ref<StepBall> H = ({
-      auto _o8 = mk<StepBall>();
-      _o8->bounce = [&]() -> void { B = 1.; };
-      _o8->sub = [&](Num) -> Num { return 0.; };
-      _o8;
+      auto _o9 = mk<StepBall>();
+      _o9->bounce = [&]() -> void { B = 1.; };
+      _o9->sub = [&](Num) -> Num { return 0.; };
+      _o9;
     });
     while ((T < 4.) && ((b->x - b0->x) * fx + (b->z - b0->z) * fz < d)) {
       stepBall(b, 1. / 90., H);
@@ -161,8 +232,8 @@ Arr<Num> loftBall(Ref<Ent> b0, Num x, Num y, Num z, Num t, Num top, Num side) {
   Num dx = x - b0->x;
   Num dz = z - b0->z;
   Num d = ({
-    Num _9 = hypot_(dx, dz);
-    tr(_9) ? _9 : .1;
+    Num _10 = hypot_(dx, dz);
+    tr(_10) ? _10 : .1;
   });
   Num fx = dx / d;
   Num fz = dz / d;
@@ -171,23 +242,23 @@ Arr<Num> loftBall(Ref<Ent> b0, Num x, Num y, Num z, Num t, Num top, Num side) {
   Num lat = 0.;
   for (Num i = 0.; i < 8.; i++) {
     Ref<Ent> b = ({
-      auto _o10 = mk<Ent>();
-      _o10->x = b0->x;
-      _o10->y = b0->y;
-      _o10->z = b0->z;
-      _o10->vx = fx * v - fz * lat;
-      _o10->vy = vy;
-      _o10->vz = fz * v + fx * lat;
-      if (auto _m = spinOf(fx, fz, top, side)) _o10->merge(*_m);
-      _o10;
+      auto _o11 = mk<Ent>();
+      _o11->x = b0->x;
+      _o11->y = b0->y;
+      _o11->z = b0->z;
+      _o11->vx = fx * v - fz * lat;
+      _o11->vy = vy;
+      _o11->vz = fz * v + fx * lat;
+      if (auto _m = spinOf(fx, fz, top, side)) _o11->merge(*_m);
+      _o11;
     });
     Num T = 0.;
     Num B = 0.;
     Ref<StepBall> H = ({
-      auto _o11 = mk<StepBall>();
-      _o11->bounce = [&]() -> void { B = 1.; };
-      _o11->sub = [&](Num) -> Num { return B; };
-      _o11;
+      auto _o12 = mk<StepBall>();
+      _o12->bounce = [&]() -> void { B = 1.; };
+      _o12->sub = [&](Num) -> Num { return B; };
+      _o12;
     });
     while (((T < 5.) && !tr(B)) && ((b->vy > 0.) || (b->y > max_(y, BR + .01)))) {
       stepBall(b, 1. / 90., H);
@@ -195,8 +266,8 @@ Arr<Num> loftBall(Ref<Ent> b0, Num x, Num y, Num z, Num t, Num top, Num side) {
     }
     Num g = (b->x - b0->x) * fx + (b->z - b0->z) * fz;
     v *= clamp(d / ({
-                 Num _12 = g;
-                 tr(_12) ? _12 : .1;
+                 Num _13 = g;
+                 tr(_13) ? _13 : .1;
                }),
                .6, 1.6);
     vy += clamp((t - T) * GRAV / 2., -3., 3.);
@@ -209,11 +280,46 @@ Arr<Num> loftBall(Ref<Ent> b0, Num x, Num y, Num z, Num t, Num top, Num side) {
   }
   return Arr<Num>({fx * v - fz * lat, vy, fz * v + fx * lat});
 }
+/* هل تبقى الكرة داخل الملعب إن لم يلمسها أحد؟ رحلتها كلها حتى تقف*/
+Bool staysIn(Ref<Ent> b0, Num vx, Num vy, Num vz, Num top, Num side) {
+  Ref<Ent> b = ({
+    auto _o14 = mk<Ent>();
+    _o14->x = b0->x;
+    _o14->y = b0->y;
+    _o14->z = b0->z;
+    _o14->vx = vx;
+    _o14->vy = vy;
+    _o14->vz = vz;
+    if (auto _m = spinOf(vx, vz, top, side)) _o14->merge(*_m);
+    _o14;
+  });
+  for (Num i = 0.; i < 600.; i++) {
+    stepBall(b, 1. / 60., und<Ref<StepBall>>());
+    if ((fabs(b->z) > PW) || (fabs(b->x) > PL)) { return Bool(false); }
+    if ((b->y < .2) && (hypot_(b->vx, b->vz) < 1.)) { return Bool(true); }
+  }
+  return Bool(true);
+}
+/* تمريرة عالية لا تخرج وحدها: إن كانت ستخرج تُلعب أعلى وتنزل أقصر قليلاً. الدوران الخلفي له حد: فوقه تطفو الكرة وتبتعد*/
+Arr<Num> loftIn(Ref<Ent> b0, Num x, Num y, Num z, Num t, Num top, Num side, Bool keep) {
+  Ref<Stay> S = CFG->ball->pass->stay;
+  Arr<Num> v = loftBall(b0, x, y, z, t, top, side);
+  Num k = top;
+  for (Num i = 1.; (tr(keep) && (i <= S->n)) && !tr(staysIn(b0, v[0], v[1], v[2], k, side)); i++) {
+    Num f = 1. - S->short_ * i;
+    k = max_(min_(top, -S->back), top - S->spin * i);
+    v = loftBall(b0, b0->x + (x - b0->x) * f, y, b0->z + (z - b0->z) * f, min_(S->max, t * (1. + S->air * i)), k, side);
+  }
+  return Arr<Num>({v[0], v[1], v[2], k});
+}
 void init_BallPhysics() {
   /* العشب المبلل: الكرة تنزلق وتتدحرج أسرع. يضبطها محرك المباراة قبل كل خطوة*/
   /* ROLL تباطؤ الدحرجة: كرة تنزل من منحدر 1 م تتدحرج نحو 5 م، والمطلوب في ملاعب المحترفين 4 إلى 8*/
+  /* GRIP: العشب يمسك الكرة البطيئة أكثر، فتقف ولا تنساب طويلاً. لا يلمس الكرة السريعة*/
   ROLL = 1.2;
   SKID = 3.6;
+  GRIP = .11;
+  WET = 0.;
   AN = ({
     auto _o1 = mk<ANT>();
     _o1->run = 0.;
@@ -251,5 +357,8 @@ void init_BallPhysics() {
   /* السقوط: 0 إلى 2 عادي، 3 ينهض بسرعة، 4 ينهض ببطء، 5 مصاب يمسك ساقه. والارتماء: 6 عند قدمي المهاجم، 7 ينهض للتصدي الثاني، 8 وهو راجع إلى الوراء*/
   FALLEN = Arr<Num>({1.1, 1.1, 1.1, .85, 2.1, 4.4});
   DIVLEN = Arr<Num>({1.9, 1.25, 1.25, 1.5, 1.5, 1.25, 1.2, .5, 1.4});
+  /* سرعة تمريرة أرضية تصل بعد d بسرعة ve. الكرة المضروبة تنزلق أولاً فتفقد سرعتها بسرعة، ثم تتدحرج بهدوء.
+     نجرّب الفيزياء نفسها مرة واحدة لكل أرضية ولكل دوران (0 بينية تتدحرج من البداية، 1 تمريرة تنزلق)، ونحفظ الجواب في جدول*/
+  ROLLT = Arr<Arr<Num>>({Arr<Num>({}), Arr<Num>({}), Arr<Num>({}), Arr<Num>({})});
 }
 }  // namespace g

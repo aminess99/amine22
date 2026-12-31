@@ -87,13 +87,14 @@ Ref<PassTo> Match::throughSpot(Ref<Ent> p, Ref<Ent> m, Num ax, Num az, Num ideal
       Num arr = C->fast;
       Num near = 9.;
       for (Num a = C->fast; a >= C->slow; (void)(a -= .5)) {
-        Num e = fabs(2. * d / (min_(CFG->ball->pass->max, rollV(d, a)) + a) - q->tr_ + C->early);
+        Num e = fabs(2. * d / (min_(CFG->ball->pass->max, rollV(d, a, und<Num>())) + a) - q->tr_ + C->early);
         if (e < near) {
           near = e;
           arr = a;
         }
       }
-      Num v0 = min_(CFG->ball->pass->max, rollV(d, arr));
+      Num v0 = min_(CFG->ball->pass->max, rollV(d, arr, und<Num>()));
+      Num out = max_(0., arr - C->edge * sqrt(CFG->ball->pass->inside->k * this->roomTo(q->x, q->z, ux, uz))); /* قريبة من الخط وسريعة: ستخرج */
       for (Num k = 0.; k < 4.; k++) {
         Num kind = ((k == 3.) ? 2. : (tr(k) ? 1. : 0.));
         if ((mode == 1.) ? (kind != 2.) : ((mode == 2.) && (kind == 2.))) { continue; }
@@ -106,7 +107,8 @@ Ref<PassTo> Match::throughSpot(Ref<Ent> p, Ref<Ent> m, Num ax, Num az, Num ideal
         Num at = max_(q->tr_, r->t);
         Num margin = q->tf - at;
         Num v = q->v - C->wait * max_(0., r->t - q->tr_ - .1) - C->away * max_(0., q->tr_ - r->t - .5) + clamp(r->gap, -1., C->clear) * C->gap -
-                C->flee * max_(0., r->v - C->keep) - ((kind == 2.) ? C->chipCost : (tr(kind) ? C->curlCost : 0.)); /* تصل وهي مسرعة: تهرب منه */
+                C->flee * max_(0., r->v - C->keep) - out * C->out -
+                ((kind == 2.) ? C->chipCost : (tr(kind) ? C->curlCost : 0.)); /* تصل وهي مسرعة: تهرب منه */
         if (v > bv) {
           bv = v;
           best = ({
@@ -156,7 +158,7 @@ Ref<ThruTry> Match::thruTry(Num ux, Num uz, Num d, Num v0, Num kind, Num wy, Arr
         down = Bool(true);
         v *= C->bounce;
       }
-      v -= ((DRAG + ((v < 14.) ? (14. - v) * .0006 : 0.)) * v * v + ROLL) * H;
+      v -= ((DRAG + ((v < 14.) ? (14. - v) * .0006 : 0.)) * v * v + ROLL + ((v < SLOWV) ? (SLOWV - v) * GRIP : 0.)) * H;
       if (v < 1.) {
         t = 5.;
         break;
@@ -285,6 +287,8 @@ Ref<Ent> Match::meetThru(Ref<Ent> p) {
   Arr<Ref<Ent>> foes = this->act(1. - p->team).filter([&](Ref<Ent> o) -> Bool { return Bool(hypot_(o->x - p->x, o->z - p->z) < 24.); });
   Ref<Ent> best = und<Ref<Ent>>();
   Num bv = 1000000000.;
+  Ref<Ent> E = this->path[this->path.len() - 1.];
+  Num soon = ((tr(E) && ((fabs(E->x) > PL) || (fabs(E->z) > PW))) ? C->save : C->soon); /* في طريقها إلى خارج الملعب: يلحقها من أقصر طريق */
   Num safe = 9.; /* أضيق فارق حتى هذه النقطة: كرة يقطعها مدافع في أول الطريق لا تصل إلى آخره */
   for (Num i = 0.; i < this->path.len(); (void)(i += 2.)) {
     Ref<Ent> q = this->path[i];
@@ -308,7 +312,7 @@ Ref<Ent> Match::meetThru(Ref<Ent> p) {
       Num _22 = hypot_(dx, dz);
       tr(_22) ? _22 : .01;
     });
-    Num v = q->t * C->soon + (1. - (dx * ax + dz * az) / d) * C->turn * min_(1., d / 2.) + max_(0., q->t - e - .15) * C->idle +
+    Num v = q->t * soon + (1. - (dx * ax + dz * az) / d) * C->turn * min_(1., d / 2.) + max_(0., q->t - e - .15) * C->idle +
             clamp(C->safe - safe, 0., 1.2) * C->risk;
     if (v < bv) {
       bv = v;

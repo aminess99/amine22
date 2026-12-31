@@ -19,6 +19,13 @@ extend(class {
     for (const q of P) { if (q.y >= hi) continue; const d = hyp(q.x - p.x, q.z - p.z); if (d > v * q.t + .55) continue; if (d < .55 || this.eta(p, q.x, q.z) <= q.t + .5 / v) return q; }
     return { ...last, t: Math.max(last.t || 0, .2) + this.eta(p, last.x, last.z) };
   }
+  /* كرة ستمر بجانبه بخطوة: يخطو إليها ولا يتركها تعبر. كرة الخصم يقطعها، وكرة زميله الموجهة إلى غيره يأخذها إن كان صاحبها بعيداً */
+  stepIn(p) {
+    const b = this.ball, N = CFG.ball.pass.near, v2 = b.vx * b.vx + b.vz * b.vz; if (b.owner || !p.i || b.y > 1.1 || v2 < 4 || b.isShot === b.kick || b.target === p || b.last === p || p.stun > 0 || p.an && p.an !== AN.cut || p.tried === b.kick || this.thru() && b.lastTeam === p.team) return false;
+    const mate = b.lastTeam === p.team, dx = b.x - p.x, dz = b.z - p.z, t = -(dx * b.vx + dz * b.vz) / v2; if (t < .04 || t > N.t) return false; const sx = dx + b.vx * t, sz = dz + b.vz * t, m = hyp(sx, sz); if (m < N.min || m > (mate ? N.mate : N.max) || m - N.reach > t * N.v) return false;
+    if (mate) { const q = b.target; if (q && (hyp(q.x - p.x - sx, q.z - p.z - sz) < N.far || (b.t0 || 0) * Math.sqrt(v2) < N.from)) return false; } else if (this.blind(p)) return false;
+    p.look = true; this.setv(p, sx, sz, Math.min(this.top(p), Math.max(2.2, (m - .25) / t))); return true;
+  }
   /* احتمال الفوز بها أمام أسرع خصم: فارق الزمن، وفي الهواء الطول والقوة أيضاً */
   chance(p, foe) {
     if (!foe || !foe.mp || !p.mp) return 1; const A = CFG.duel.air, hi = p.mp.y > 1.2, k = hi ? (p.tall - foe.tall) * A.height + (p.str - foe.str) * A.str : (p.str - foe.str) * .25 + (p.agg - foe.agg) * .15;

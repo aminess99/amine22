@@ -99,6 +99,43 @@ Ref<Ent> Match::meet(Ref<Ent> p) {
     _o7;
   });
 }
+/* كرة ستمر بجانبه بخطوة: يخطو إليها ولا يتركها تعبر. كرة الخصم يقطعها، وكرة زميله الموجهة إلى غيره يأخذها إن كان صاحبها بعيداً*/
+Bool Match::stepIn(Ref<Ent> p) {
+  Ref<Ent> b = this->ball;
+  Ref<Near> N = CFG->ball->pass->near;
+  Num v2 = b->vx * b->vx + b->vz * b->vz;
+  if ((((((((((tr(b->owner) || !tr(p->i)) || (b->y > 1.1)) || (v2 < 4.)) || (b->isShot == b->kick)) || (b->target == p)) || (b->last == p)) ||
+         (p->stun > 0.)) ||
+        (tr(p->an) && (p->an != 12.))) ||
+       (p->tried == b->kick)) ||
+      (tr(this->thru()) && (b->lastTeam == p->team))) {
+    return Bool(false);
+  }
+  Bool mate = Bool(b->lastTeam == p->team);
+  Num dx = b->x - p->x;
+  Num dz = b->z - p->z;
+  Num t = -(dx * b->vx + dz * b->vz) / v2;
+  if ((t < .04) || (t > N->t)) { return Bool(false); }
+  Num sx = dx + b->vx * t;
+  Num sz = dz + b->vz * t;
+  Num m = hypot_(sx, sz);
+  if (((m < N->min) || (m > (tr(mate) ? N->mate : N->max))) || (m - N->reach > t * N->v)) { return Bool(false); }
+  if (tr(mate)) {
+    Ref<Ent> q = b->target;
+    if (tr(q) && ((hypot_(q->x - p->x - sx, q->z - p->z - sz) < N->far) || (({
+                                                                              Num _9 = b->t0;
+                                                                              tr(_9) ? _9 : 0.;
+                                                                            }) * sqrt(v2) <
+                                                                            N->from))) {
+      return Bool(false);
+    }
+  } else if (tr(this->blind(p))) {
+    return Bool(false);
+  }
+  p->look = Bool(true);
+  this->setv(p, sx, sz, min_(this->top(p), max_(2.2, (m - .25) / t)));
+  return Bool(true);
+}
 /* احتمال الفوز بها أمام أسرع خصم: فارق الزمن، وفي الهواء الطول والقوة أيضاً*/
 Num Match::chance(Ref<Ent> p, Ref<Ent> foe) {
   if ((!tr(foe) || !tr(foe->mp)) || !tr(p->mp)) { return 1.; }
@@ -115,9 +152,9 @@ void Match::seek() {
     Ref<Ent> sec = und<Ref<Ent>>();
     Num s2 = 1000000000.;
     {
-      auto _9 = this->act(t);
-      for (size_t _10 = 0; _10 < _9.n(); _10++) {
-        Ref<Ent> p = _9.v()[_10];
+      auto _10 = this->act(t);
+      for (size_t _11 = 0; _11 < _10.n(); _11++) {
+        Ref<Ent> p = _10.v()[_11];
         if ((p->stun > .5) || (!tr(p->i) && (tr(b->owner) || !tr(this->keeperZone(p, b))))) { continue; }
         Num v = und<Num>();
         if (tr(b->owner)) {
@@ -152,9 +189,9 @@ void Match::seek() {
   });
   this->last = Arr<Ref<Ent>>({this->chase[0][0], this->chase[1][0]});
   {
-    auto _11 = Arr<Num>({0., 1.});
-    for (size_t _12 = 0; _12 < _11.n(); _12++) {
-      Num t = _11.v()[_12];
+    auto _12 = Arr<Num>({0., 1.});
+    for (size_t _13 = 0; _13 < _12.n(); _13++) {
+      Num t = _12.v()[_13];
       Ref<Ent> p = this->chase[t][0];
       if (tr(p)) { p->win = (tr(b->owner) ? 0. : this->chance(p, this->chase[1. - t][0])); }
     }
@@ -165,8 +202,8 @@ Bool Match::blind(Ref<Ent> p) {
   Ref<Reaction> R = CFG->player->reaction;
   Num k = ((tr(this->hum(p->team)) || (this->human < 0.)) ? .85 : this->D->react * 3.4);
   return Bool(({
-                Num _13 = this->ball->t0;
-                tr(_13) ? _13 : 0.;
+                Num _14 = this->ball->t0;
+                tr(_14) ? _14 : 0.;
               }) < (R->slow - (R->slow - R->fast) * p->rea) * (1. + CFG->player->fatigue->react * (1. - p->stam)) * k);
 }
 void init_BallSeekingAI() {}

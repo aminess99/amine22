@@ -164,8 +164,21 @@ void Match::gain(Ref<Ent> p, Str by, Str part) {
     dir = this->nextWay(p, hu, near); /* القدم القوية ما أمكن، والأخرى إن جاءت الكرة بعيدة في جهتها أو ضاق الوقت */
     Num rel = angd(atan2_(b->x - p->x, b->z - p->z), p->rot);
     Num R = fabs(rel);
-    Num foot =
-        ((((((k == s_foot) && (R > .5)) && (R < 2.6)) && (((rel < 0.) ? -1. : 1.) != p->foot)) && ((near < 2.) || (R > 1.15))) ? -p->foot : p->foot);
+    Num R0 = angd(dir, p->rot);
+    Num A = fabs(R0);
+    Ref<Ways> Y = C->ways;
+    Num way =
+        (((((k != s_foot) || tr(p->an)) || (p->sp > Y->sp)) || (rv < Y->v))
+             ? 0.
+             : ((A > Y->half)
+                    ? 2.
+                    : ((A > Y->open) ? (((near < Y->near) || (A < Y->side)) ? 3. : 1.)
+                                     : (((((near > Y->calm) && (rv < Y->sole)) && (p->sp < 2.4)) && (fmod(this->ball->kick, 2.) == 0.)) ? 4. : 0.))));
+    Num foot = ((tr(way) && (way < 4.))
+                    ? ((R0 > 0.) ? -1. : 1.)
+                    : ((((((k == s_foot) && (R > .5)) && (R < 2.6)) && (((rel < 0.) ? -1. : 1.) != p->foot)) && ((near < 2.) || (R > 1.15)))
+                           ? -p->foot
+                           : p->foot)); /* كيف يستلم؟ حسب الجهة التي سيلعب إليها: يدور معها، أو يفتح وركه، أو يدفعها بخارج قدمه، أو يوقفها بأسفلها */
     p->weak = Bool((k == s_foot) && (foot != p->foot));
     if (k == s_foot) { p->tf = foot; }
     err = C->err * pow_(2., (C->mid - p->dri) * C->skill) * (.5 + rv / C->fast) * (1. + CFG->player->fatigue->touch * (1. - p->stam)) *
@@ -199,9 +212,10 @@ void Match::gain(Ref<Ent> p, Str by, Str part) {
     if (!tr(p->an) && (k != s_foot)) {
       this->anim(p, 14., und<Num>());
       p->mv = ((k == s_chest) ? 1. : ((k == s_thigh) ? 2. : 3.));
-    } else if ((!tr(p->an) && (p->sp < 2.4)) && (rv > 6.)) {
+    } else if (!tr(p->an) && (tr(way) || ((p->sp < 2.4) && (rv > C->trap)))) {
       this->anim(p, 14., foot);
       p->mv = 4.;
+      p->kd = way;
     }
     this->on(s_touch, ({
                auto _15 = mk<Ev>();
@@ -399,7 +413,7 @@ void Match::dribble(Ref<Ent> p, Num h) { /* قدمه في طريقها إلى ا
     p->cat_ = und<Ref<Cat>>();
     this->firstTouch(p, Q->a, Q->e, Q->f, Q->how);
   }
-  if ((((p->an == 14.) && (p->mv == 4.)) && (p->at > .1)) && (p->sp > 2.8)) {
+  if ((((p->an == 14.) && (p->mv == 4.)) && (p->at > (tr(p->kd) ? .26 : .1))) && (p->sp > (tr(p->kd) ? 3.4 : 2.8))) {
     p->an = 0.;
     p->at = 0.;
   } /* أوقفها ثم انطلق: لا تبقى حركة الوقوف */
@@ -814,6 +828,19 @@ void Match::carry(Num h) {
     b->z = Z + (az + cz * h) * E;
     U->vx = p->vx + (ux - w * cx * h) * E;
     U->vz = p->vz + (uz - w * cz * h) * E;
+    if (tr(T) && tr(p->i)) { /* على صدره أو فخذه: لا تمر خلال جسمه */
+      Num B = CFG->player->touch->body;
+      Num f = (b->x - p->x) * S + (b->z - p->z) * C;
+      Num vf = (U->vx - p->vx) * S + (U->vz - p->vz) * C;
+      if (f < B) {
+        b->x += S * (B - f);
+        b->z += C * (B - f);
+        if (vf < 0.) {
+          U->vx -= S * vf;
+          U->vz -= C * vf;
+        }
+      }
+    }
   } else if (((((tr(h) && tr(T)) && (T->k != s_foot)) && tr(p->i)) && !tr(p->wind)) && (sk < 0.)) { /* تسقط بوزنها أمامه */
     p->cush = und<Ref<Cush>>();
     T->vy -= GRAV * h;

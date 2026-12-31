@@ -18,11 +18,11 @@ extend(class {
       if (q.v < -90) continue; const d = q.d, ux = (q.x - b.x) / d, uz = (q.z - b.z) / d, sx = b.x, sz = b.z;
       /* قوة الكرة: تصل إلى النقطة مع المستلم، وتكون قد هدأت فلا تهرب منه */
       let arr = C.fast, near = 9; for (let a = C.fast; a >= C.slow; a -= .5) { const e = Math.abs(2 * d / (Math.min(CFG.ball.pass.max, rollV(d, a)) + a) - q.tr + C.early); if (e < near) { near = e; arr = a; } }
-      const v0 = Math.min(CFG.ball.pass.max, rollV(d, arr));
+      const v0 = Math.min(CFG.ball.pass.max, rollV(d, arr)), out = Math.max(0, arr - C.edge * Math.sqrt(CFG.ball.pass.inside.k * this.roomTo(q.x, q.z, ux, uz))); /* قريبة من الخط وسريعة: ستخرج */
       for (let k = 0; k < 4; k++) {
         const kind = k === 3 ? 2 : k ? 1 : 0; if (mode === 1 ? kind !== 2 : mode === 2 && kind === 2) continue; if (kind === 1 && (d < C.curlMin || p.pas < C.curlSkill) || kind === 2 && mode === 0 && (d < C.chipMin || p.pas < C.chipSkill)) continue;
         const wy = kind === 1 ? (k === 1 ? C.curl : -C.curl) : 0, r = this.thruTry(ux, uz, d, v0, kind, wy, foes), at = Math.max(q.tr, r.t), margin = q.tf - at;
-        const v = q.v - C.wait * Math.max(0, r.t - q.tr - .1) - C.away * Math.max(0, q.tr - r.t - .5) + clamp(r.gap, -1, C.clear) * C.gap - C.flee * Math.max(0, r.v - C.keep) /* تصل وهي مسرعة: تهرب منه */ - (kind === 2 ? C.chipCost : kind ? C.curlCost : 0);
+        const v = q.v - C.wait * Math.max(0, r.t - q.tr - .1) - C.away * Math.max(0, q.tr - r.t - .5) + clamp(r.gap, -1, C.clear) * C.gap - C.flee * Math.max(0, r.v - C.keep) /* تصل وهي مسرعة: تهرب منه */ - out * C.out - (kind === 2 ? C.chipCost : kind ? C.curlCost : 0);
         if (v > bv) { bv = v; best = { x: q.x, z: q.z, v, arr, margin, tr: q.tr, tb: r.t, lane: r.gap, k: kind, wy }; }
       }
     } return best;
@@ -32,7 +32,7 @@ extend(class {
   thruTry(ux, uz, d, v0, kind, wy, foes) {
     const b = this.ball, C = CFG.ball.thru, H = .08, A = [], L = [], g = d * C.land, T = this.chipTime(g), hi = kind === 2; let v = hi ? g / T : v0 * .955, a = 0, l = 0, f = 0, w = wy, t = 0, gap = 9, down = false;
     while (t < 3.6 && a < d) {
-      if (hi && t < T) a += v * H; else { if (hi && !down) { down = true; v *= C.bounce; } v -= ((DRAG + (v < 14 ? (14 - v) * .0006 : 0)) * v * v + ROLL) * H; if (v < 1) { t = 5; break; } f += w * MAG * H; w *= 1 - 1.8 * H; a += v * Math.cos(f) * H; l += v * Math.sin(f) * H; }
+      if (hi && t < T) a += v * H; else { if (hi && !down) { down = true; v *= C.bounce; } v -= ((DRAG + (v < 14 ? (14 - v) * .0006 : 0)) * v * v + ROLL + (v < SLOWV ? (SLOWV - v) * GRIP : 0)) * H; if (v < 1) { t = 5; break; } f += w * MAG * H; w *= 1 - 1.8 * H; a += v * Math.cos(f) * H; l += v * Math.sin(f) * H; }
       t += H; A.push(a); L.push(l);
     }
     const e = Math.atan2(l, a || 1), c = Math.cos(e), n = Math.sin(e);
@@ -57,11 +57,11 @@ extend(class {
   /* أين يلتقيها المستلم؟ لا أول نقطة يصلها، بل التي يأخذها فيها وهو يجري: في اتجاه جريه، بلا انتظار، وقبل أي خصم */
   meetThru(p) {
     const b = this.ball, C = CFG.ball.thru, gx = b.thX - p.x, gz = b.thZ - p.z, g = hyp(gx, gz) || 1, s = this.dir[p.team], far = g > 1.5, ax = far ? gx / g : s, az = far ? gz / g : 0, foes = this.act(1 - p.team).filter(o => hyp(o.x - p.x, o.z - p.z) < 24); let best = null, bv = 1e9;
-    let safe = 9; /* أضيق فارق حتى هذه النقطة: كرة يقطعها مدافع في أول الطريق لا تصل إلى آخره */
+    const E = this.path[this.path.length - 1], soon = E && (Math.abs(E.x) > PL || Math.abs(E.z) > PW) ? C.save : C.soon; /* في طريقها إلى خارج الملعب: يلحقها من أقصر طريق */ let safe = 9; /* أضيق فارق حتى هذه النقطة: كرة يقطعها مدافع في أول الطريق لا تصل إلى آخره */
     for (let i = 0; i < this.path.length; i += 2) {
       const q = this.path[i]; if (Math.abs(q.x) > PL - .6 || Math.abs(q.z) > PW - .4) break; if (q.y > 1.3) continue; let tf = 9; for (const o of foes) { const t = o.i ? this.eta(o, q.x, q.z) + .12 : Math.max(0, hyp(q.x - o.x, q.z - o.z) - 1) / 7.2 + .15; if (t < tf) tf = t; } safe = Math.min(safe, tf - q.t);
       const e = this.eta(p, q.x, q.z); if (e > q.t + .12) continue; const dx = q.x - p.x, dz = q.z - p.z, d = hyp(dx, dz) || .01;
-      const v = q.t * C.soon + (1 - (dx * ax + dz * az) / d) * C.turn * Math.min(1, d / 2) + Math.max(0, q.t - e - .15) * C.idle + clamp(C.safe - safe, 0, 1.2) * C.risk; if (v < bv) { bv = v; best = q; }
+      const v = q.t * soon + (1 - (dx * ax + dz * az) / d) * C.turn * Math.min(1, d / 2) + Math.max(0, q.t - e - .15) * C.idle + clamp(C.safe - safe, 0, 1.2) * C.risk; if (v < bv) { bv = v; best = q; }
     } return best;
   }
   /* جري المستلم إلى نقطة اللقاء دون أن يبطئ عندها: سرعته تصل به مع الكرة، ثم يكمل نحو المرمى */

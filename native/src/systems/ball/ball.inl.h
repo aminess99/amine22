@@ -2,8 +2,10 @@
 #pragma once
 namespace g {
 inline void ground(Bool wet) {
+  WET = (tr(wet) ? 1. : 0.);
   ROLL = (tr(wet) ? .88 : 1.2);
   SKID = (tr(wet) ? 2.4 : 3.6);
+  GRIP = (tr(wet) ? .06 : .11);
 }
 inline Num clamp(Num v, Num a, Num b) { return ((v < a) ? a : ((v > b) ? b : v)); }
 inline Num rnd(Num a, Num b) { return a + rand_() * (b - a); }
@@ -37,11 +39,6 @@ inline Ref<Ent> spinOf(Num vx, Num vz, Num top, Num side) {
 }
 inline Num STRIDE(Num v) {
   return ((v < 1.5) ? 1.34 : ((v < 3.6) ? 1.34 + (v - 1.5) * .552 : ((v < 5.8) ? 2.5 + (v - 3.6) * .4545 : 3.5 + (min_(v, 9.) - 5.8) * .375)));
-}
-inline Num rollV(Num d, Num ve) {
-  Num c = .0145;
-  Num a = ROLL / c;
-  return sqrt((ve * ve + a) * exp_(2. * c * d) - a);
 }
 inline Arr<Num> handPath(Num mv, Num u) {
   Arr<Arr<Num>> K = HANDP[mv];

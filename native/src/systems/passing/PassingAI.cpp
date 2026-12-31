@@ -47,7 +47,7 @@ Num Match::passChance(Ref<Ent> p, Ref<Ent> m, Num x, Num z, Bool high, Arr<Ref<E
   });
   Ref<Pass> B = CFG->ball->pass;
   Num ar = this->weigh(m, L, 4., p);
-  Num v0 = (tr(high) ? B->air : min_(B->max, rollV(L, ar)));
+  Num v0 = (tr(high) ? B->air : min_(B->max, rollV(L, ar, 1.)));
   Num v1 = (tr(high) ? B->air - 2. : ar);
   Num worst = 9.;
   Num open = 9.;
@@ -70,7 +70,7 @@ Num Match::passChance(Ref<Ent> p, Ref<Ent> m, Num x, Num z, Bool high, Arr<Ref<E
       if ((!tr(high) && (u * L < 2.8)) && (l < fr)) {
         worst = min_(worst, (l - fr) * .8);
       } /* واقف في وجه الكرة عند خروجها: جسمه يسدّها ولا يحتاج رد فعل */
-      Num tb = u * L / (v0 - (v0 - v1) * u * .5);
+      Num tb = u * L / (v0 - (v0 - v1) * u * .5) * (tr(high) ? 1. : 1. + u * L * B->lag);
       Num to = max_(0., l - (tr(o->i) ? .85 : 1.3)) / 7. + (.34 - o->rea * .18);
       Num g = to - tb;
       if (g < worst) { worst = g; }
@@ -108,7 +108,7 @@ Ref<Ent> Match::pickTarget(Ref<Ent> p, Num ax, Num az, Num ideal, Bool through, 
       Num dx = m->x - p->x;
       Num dz = m->z - p->z;
       Num d = hypot_(dx, dz);
-      if ((d < 3.) || (d > 48.)) { continue; }
+      if ((d < ((cone > 3.) ? 1.5 : 3.)) || (d > 48.)) { continue; }
       Num a = fabs(angd(atan2_(dx, dz), a0));
       if (a > cone) { continue; }
       Num t = d / 16.;
@@ -126,10 +126,10 @@ Ref<Ent> Match::pickTarget(Ref<Ent> p, Num ax, Num az, Num ideal, Bool through, 
         best = m;
       }
     }
-  }
+  } /* لا زميل في جهة العصا؟ نوسّع البحث، ثم أقرب زميل مناسب ولو كان خلفه: لا يرسل الكرة إلى الفراغ */
   return ({
     Ref<Ent> _9 = best;
-    tr(_9) ? _9 : (((cone < 1.5) && !tr(pro)) ? this->pickTarget(p, ax, az, ideal, through, 1.75) : und<Ref<Ent>>());
+    tr(_9) ? _9 : (((cone < 3.) && !tr(pro)) ? this->pickTarget(p, ax, az, ideal, through, ((cone < 1.5) ? 1.75 : 3.2)) : und<Ref<Ent>>());
   });
 }
 void Match::pass(Ref<Ent> p, Num ax, Num az, Num pow, Str type, Str mod) {
@@ -203,6 +203,14 @@ Ref<AimPass> Match::aimPass(Ref<Ent> p, Num ax, Num az, Num pow, Str type, Str m
   });
 }
 /* بأي جزء من القدم؟ كعب إلى من خلفه، وخارج القدم القوية بدل الضعيفة وهو يجري، ومقدمة القدم للبعيدة، ورفعة فوق ساق مدافع قريب، وإلا فباطن القدم*/
+/* كم متراً من هذه النقطة إلى خط الملعب في اتجاه الكرة؟*/
+Num Match::roomTo(Num x, Num z, Num dx, Num dz) {
+  Num a = ((fabs(dz) > .01) ? ((dz > 0.) ? PW - z : z + PW) / fabs(dz) : 99.);
+  Num b = ((fabs(dx) > .01) ? ((dx > 0.) ? PL - x : x + PL) / fabs(dx) : 99.);
+  return max_(0., min_(a, b));
+}
+/* زمن تدحرج التمريرة: تنزلق وتبطئ أول الطريق، فتحتاج البعيدة أكثر من متوسط السرعتين*/
+Num Match::rollT(Num d, Num v0, Num v1) { return 2. * d / (v0 + v1) * (1. + d * CFG->ball->pass->lag); }
 Str Match::passStyle(Ref<Ent> p, Num dir, Num far, Num ft) {
   if ((this->state != s_play) || !tr(p->i)) { return sE; }
   Ref<Style> S = CFG->ball->pass->style;
@@ -276,7 +284,8 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
     tz = m->z;
     for (Num k = 0.; k < 3.; k++) {
       Num d = hypot_(tx - b->x, tz - b->z);
-      Num t = ((type == s_lob) ? clamp(d / CFG->ball->pass->air, .85, 2.9) : 2. * d / (min_(CFG->ball->pass->max, rollV(d, arr)) + arr));
+      Num t = ((type == s_lob) ? clamp(d / CFG->ball->pass->air, .85, 2.9)
+                               : this->rollT(d, min_(CFG->ball->pass->max, rollV(d, arr, ((type == s_through) ? 0. : 1.))), arr));
       tx = m->x + m->vx * t * .95;
       tz = m->z + m->vz * t * .95;
     } /* إلى القدم البعيدة عن المدافع */
@@ -364,13 +373,37 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
     auto _29 = (dx * n + dz * c) / d;
     dx = _28;
     dz = _29;
+  } /* التمريرة لا تخرج من الملعب وحدها: نقطتها داخل الخط، وتصل بسرعة تموت قبله إن لم يلحقها أحد */
+  Ref<Inside> IN = CFG->ball->pass->inside;
+  Bool keep = Bool((((this->state == s_play) && tr(p->i)) && !tr(thr)) && !(tr(free) && tr(this->hum(p->team))));
+  Num cap = 99.;
+  Num near = 0.;
+  if (tr(keep)) {
+    Num ex = b->x + dx * d;
+    Num ez = b->z + dz * d;
+    Num ix = clamp(ex, -PL + IN->goal, PL - IN->goal);
+    Num iz = clamp(ez, -PW + IN->side, PW - IN->side);
+    if ((ix != ex) || (iz != ez)) {
+      dx = ix - b->x;
+      dz = iz - b->z;
+      d = ({
+        Num _30 = hypot_(dx, dz);
+        tr(_30) ? _30 : 1.;
+      });
+      dx /= d;
+      dz /= d;
+    }
+    Num room = max_(0., this->roomTo(ix, iz, dx, dz) - IN->stop);
+    cap = max_(IN->min, sqrt(IN->k * room));
+    near = clamp(1. - room / IN->lob, 0., 1.);
   } /* العرضية من الطرف: مقوسة بحسب القدم. اليمنى تلفها إلى يسار الممرر، واليسرى بالعكس. وlow: أرضية سريعة أمام المرمى */
+  Bool safe = Bool(tr(keep) && tr(this->hum(p->team))); /* لمستخدم لا يرى الخط: لا تخرج وحدها */
   Ref<Cross> X = CFG->ball->cross;
   Num lx = b->x * s;
   Bool wing =
       Bool(((((((type == s_lob) && tr(p->i)) && !tr(thr)) && (fabs(b->z) > X->wide)) && (lx > X->deep)) && (tx * s > 33.)) && (fabs(tz) < 16.));
   if ((type == s_lob) && (mod == s_low)) {
-    Num v = min_(CFG->ball->pass->max, rollV(d, CFG->ball->pass->arrive) * X->low);
+    Num v = min_(CFG->ball->pass->max, rollV(d, CFG->ball->pass->arrive, und<Num>()) * X->low);
     this->kick(p, dx * v, rnd(0., .8), dz * v, s_pass, m, v / BR * .6, und<Num>());
     this->ball->cross = this->ball->kick;
     return;
@@ -378,10 +411,10 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
   if (tr(thr)) {
     d = min_(d, 24.);
     b->y = 2.;
-    auto _30 = loftBall(b, b->x + dx * d, .8, b->z + dz * d, clamp(d / 13., .5, 1.5), -8., und<Num>());
-    Num vx = _30[0];
-    Num vy = _30[1];
-    Num vz = _30[2];
+    auto _31 = loftBall(b, b->x + dx * d, .8, b->z + dz * d, clamp(d / 13., .5, 1.5), -8., und<Num>());
+    Num vx = _31[0];
+    Num vy = _31[1];
+    Num vz = _31[2];
     this->kick(p, vx, vy, vz, s_lob, m, -8., und<Num>());
     return;
   }
@@ -389,65 +422,79 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
     Ref<Thru> Q = CFG->ball->thru;
     Num g = d * hvy * (tr(spot) ? Q->land : 1.);
     Num t = (tr(spot) ? this->chipTime(g) : clamp(d / 17., .95, 2.5));
-    auto _31 = loftBall(b, b->x + dx * g, BR, b->z + dz * g, t, Q->back, und<Num>());
-    Num vx = _31[0];
-    Num vy = _31[1];
-    Num vz = _31[2];
+    auto _32 = loftBall(b, b->x + dx * g, BR, b->z + dz * g, t, Q->back, und<Num>());
+    Num vx = _32[0];
+    Num vy = _32[1];
+    Num vz = _32[2];
     p->last_pass = s_chip;
     this->kick(p, vx, vy, vz, s_lob, m, Q->back, und<Num>());
     if (tr(spot) && tr(m)) { this->thruMark(m, tx, tz); }
     return;
   }
   if (type == s_lob) {
-    d = clamp(d * hvy, 8., 55.);
+    d = clamp(d * (tr(keep) ? 1. + (hvy - 1.) * (1. - near) : hvy), 8., 55.);
+    Num bk0 = (tr(wing) ? -X->back : -22.);
     Bool box = Bool((tr(m) && (PL - tx * s < 16.)) && (fabs(tz) < 14.));
-    auto _32 = loftBall(b, b->x + dx * d, ((tr(box) && (d > 13.)) ? 1.75 : BR), b->z + dz * d,
-                        clamp(d / (tr(wing) ? CFG->ball->cross->air : CFG->ball->pass->air), .85, 2.9), -22., (tr(wing) ? X->curl * p->side : 0.));
-    Num vx = _32[0];
-    Num vy = _32[1];
-    Num vz = _32[2];
-    this->kick(p, vx, vy, vz, s_lob, m, -22., (tr(wing) ? X->curl * p->side : 0.));
+    auto _33 = loftIn(b, b->x + dx * d, ((tr(box) && (d > 13.)) ? 1.75 : BR), b->z + dz * d,
+                      clamp(d / (tr(wing) ? CFG->ball->cross->air : CFG->ball->pass->air), .85, 2.9), bk0, (tr(wing) ? X->curl * p->side : 0.), safe);
+    Num vx = _33[0];
+    Num vy = _33[1];
+    Num vz = _33[2];
+    Num bk = _33[3];
+    this->kick(p, vx, vy, vz, s_lob, m, bk, (tr(wing) ? X->curl * p->side : 0.));
     if (tr(wing)) { this->ball->cross = this->ball->kick; }
     return;
   } /* شبه مساعدة: القوة التي ضغطتها تسرّع التمريرة أو تبطئها حول القوة المناسبة */
   Num mix = (((((!tr(free) && tr(m)) && tr(ideal)) && !tr(spot)) && tr(this->hum(p->team))) ? AST(this->U[p->team]->help)->powMix : 0.);
-  Num v =
-      min_(CFG->ball->pass->max, rollV(d, (tr(spot) ? spot->arr : (tr(free) ? 6.5 : soon))) * soft * hvy * ((mod == s_power) ? TUNE->passHard : 1.) *
-                                     (((mix > 0.) && (mix < 1.)) ? 1. + mix * clamp((ideal - d) / d, -.4, .6) * .45
-                                                                 : 1.)); /* النوع نفسه يغيّر الكرة: الكعب قصير وهادئ، والقوية تنزلق فوق العشب، وخارج
-                                                                            القدم والملتفة تنحنيان، والرفعة تعبر فوق الساق ثم تتدحرج */
+  Num v = min_(CFG->ball->pass->max, rollV(d, (tr(spot) ? spot->arr : min_(cap, (tr(free) ? CFG->ball->pass->free : soon))), (tr(spot) ? 0. : 1.)) *
+                                         soft * (((cap < soon) && !tr(spot)) ? min_(1.03, hvy) : hvy) * ((mod == s_power) ? TUNE->passHard : 1.) *
+                                         (((mix > 0.) && (mix < 1.)) ? 1. + mix * clamp((ideal - d) / d, -.4, .6) * .45
+                                                                     : 1.)); /* النوع نفسه يغيّر الكرة: الكعب قصير وهادئ، والقوية تنزلق فوق العشب،
+                                                                                وخارج القدم والملتفة تنحنيان، والرفعة تعبر فوق الساق ثم تتدحرج */
   Ref<Style> ST = CFG->ball->pass->style;
   Str k = p->sty;
   if (((this->state == s_play) && tr(p->i)) && (type == s_pass)) {
-    if (k == s_dink) {
+    if ((k == s_dink) && (cap > ST->beyond)) {
       Num c0 = d * .72;
-      auto _33 = loftBall(b, b->x + dx * c0, BR, b->z + dz * c0, clamp(d / 14., .55, 1.2), -14., und<Num>());
-      Num vx = _33[0];
-      Num vy = _33[1];
-      Num vz = _33[2];
+      auto _34 = loftIn(b, b->x + dx * c0, BR, b->z + dz * c0, clamp(d / 14., .55, 1.7), -ST->dinkBack, 0., safe);
+      Num vx = _34[0];
+      Num vy = _34[1];
+      Num vz = _34[2];
+      Num bk = _34[3];
       p->last_pass = k;
-      this->kick(p, vx, vy, vz, s_pass, m, -14., und<Num>());
+      this->kick(p, vx, vy, vz, s_pass, m, bk, und<Num>());
+      return;
+    }
+    if (((k == s_drive) && (d > ST->low)) && (cap > ST->beyond)) { /* طويلة منخفضة: تطير بارتفاع الصدر ثم تنزلق إلى قدمه */
+      Num g = d * ST->lowLand;
+      auto _35 = loftIn(b, b->x + dx * g, BR, b->z + dz * g, g / ST->lowAir, -ST->lowBack, 0., safe);
+      Num vx = _35[0];
+      Num vy = _35[1];
+      Num vz = _35[2];
+      Num bk = _35[3];
+      p->last_pass = s_low;
+      this->kick(p, vx, vy, vz, s_pass, m, bk, und<Num>());
       return;
     }
     Num bd = this->bendSide(p, dx, dz, d);
     Num wy = ((k == s_out) ? ST->outSpin * p->side : (((k != s_heel) && tr(bd)) ? ST->curl * bd : 0.));
     Num V = ((k == s_heel) ? min_(v, ST->heelMax) : ((k == s_drive) ? min_(CFG->ball->pass->max, v * 1.04) : v));
     p->last_pass = ({
-      Str _34 = k;
-      tr(_34) ? _34 : (tr(wy) ? s_curl : s_inside);
+      Str _36 = k;
+      tr(_36) ? _36 : (tr(wy) ? s_curl : s_inside);
     });
     if (tr(wy)) {
-      Num e2 = bendAim(b, dx * V, dz * V, wy, d);
+      Num e2 = bendAim(b, dx * V, dz * V, wy, d, PSPIN);
       Num c2 = cos_(e2);
       Num n2 = sin_(e2);
       {
-        auto _35 = dx * c2 + dz * n2;
-        auto _36 = dz * c2 - dx * n2;
-        dx = _35;
-        dz = _36;
+        auto _37 = dx * c2 + dz * n2;
+        auto _38 = dz * c2 - dx * n2;
+        dx = _37;
+        dz = _38;
       }
     }
-    this->kick(p, dx * V, ((k == s_drive) ? rnd(.9, 1.9) : 0.), dz * V, s_pass, m, V / BR * ((k == s_drive) ? .25 : .75), wy);
+    this->kick(p, dx * V, ((k == s_drive) ? rnd(.9, 1.9) : 0.), dz * V, s_pass, m, V / BR * PSPIN, wy);
     return;
   }
   p->last_pass = type;
@@ -455,7 +502,7 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
     Num ux = dx;
     Num uz = dz;
     if (tr(spot->wy)) {
-      Num e2 = bendAim(b, dx * v, dz * v, spot->wy, d);
+      Num e2 = bendAim(b, dx * v, dz * v, spot->wy, d, und<Num>());
       Num c2 = cos_(e2);
       Num n2 = sin_(e2);
       ux = dx * c2 + dz * n2;
@@ -466,7 +513,7 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
     this->thruMark(m, tx, tz);
     return;
   }
-  this->kick(p, dx * v, 0., dz * v, s_pass, m, v / BR * .75, und<Num>());
+  this->kick(p, dx * v, 0., dz * v, s_pass, m, v / BR * PSPIN, und<Num>());
 }
 void init_PassingAI() {}
 }  // namespace g

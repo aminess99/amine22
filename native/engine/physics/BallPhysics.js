@@ -3,7 +3,8 @@
 const PL = 52.5, PW = 34, GW = 3.66, GH = 2.44, BR = .11, GRAV = 9.8;
 /* العشب المبلل: الكرة تنزلق وتتدحرج أسرع. يضبطها محرك المباراة قبل كل خطوة */
 /* ROLL تباطؤ الدحرجة: كرة تنزل من منحدر 1 م تتدحرج نحو 5 م، والمطلوب في ملاعب المحترفين 4 إلى 8 */
-let ROLL = 1.2, SKID = 3.6; const ground = wet => { ROLL = wet ? .88 : 1.2; SKID = wet ? 2.4 : 3.6; };
+/* GRIP: العشب يمسك الكرة البطيئة أكثر، فتقف ولا تنساب طويلاً. لا يلمس الكرة السريعة */
+let ROLL = 1.2, SKID = 3.6, GRIP = .11, WET = 0; const SLOWV = 9, ground = wet => { WET = wet ? 1 : 0; ROLL = wet ? .88 : 1.2; SKID = wet ? 2.4 : 3.6; GRIP = wet ? .06 : .11; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const hyp = Math.hypot;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -23,7 +24,7 @@ const SLEN = [.52, .56, .46, .5, .42, .52, .5, .46, .46, .44, .5, .56, .54, .78,
 const DRAG = .0105, MAG = .0042, MU = .42;
 const spinOf = (vx, vz, top, side) => { const l = hyp(vx, vz) || 1; return { wx: vz / l * top, wy: side || 0, wz: -vx / l * top }; };
 /* تمريرة أرضية بدوران جانبي تنحني في طريقها: نعيد زاوية التصويب التي توصلها إلى الهدف نفسه */
-const bendAim = (b, vx, vz, wy, d) => { const q = { x: 0, y: BR, z: 0, vx, vy: 0, vz, wx: vz / BR * .75, wy, wz: -vx / BR * .75 }; for (let i = 0; i < 150 && hyp(q.x, q.z) < d && hyp(q.vx, q.vz) > 1; i++) stepBall(q, 1 / 60); return angd(Math.atan2(vx, vz), Math.atan2(q.x, q.z)); };
+const bendAim = (b, vx, vz, wy, d, top = .75) => { const q = { x: 0, y: BR, z: 0, vx, vy: 0, vz, wx: vz / BR * top, wy, wz: -vx / BR * top }; for (let i = 0; i < 150 && hyp(q.x, q.z) < d && hyp(q.vx, q.vz) > 1; i++) stepBall(q, 1 / 60); return angd(Math.atan2(vx, vz), Math.atan2(q.x, q.z)); };
 const STRIDE = v => v < 1.5 ? 1.34 : v < 3.6 ? 1.34 + (v - 1.5) * .552 : v < 5.8 ? 2.5 + (v - 3.6) * .4545 : 3.5 + (Math.min(v, 9) - 5.8) * .375;
 function stepBall(b, h, hooks) {
   const n = Math.max(1, Math.ceil(hyp(b.vx, b.vy, b.vz) * h / .12)), k = h / n;
@@ -35,7 +36,7 @@ function stepBall(b, h, hooks) {
       /* كرة قوية بلا دوران تتذبذب */
       if (air && b.knuck && v > 17) { const w = Math.sin(b.x * .55 + b.knuck) * b.knuck2 * k / v; b.vx -= vz * w; b.vz += vx * w; }
     }
-    if (air) b.vy -= GRAV * k; b.wy *= 1 - .35 * k;
+    if (air) b.vy -= GRAV * k; else b.y = BR; /* مرفوعة مليمترات: هي على العشب، وإلا انزلقت بلا احتكاك */ b.wy *= 1 - .35 * k;
     b.x += b.vx * k; b.y += b.vy * k; b.z += b.vz * k;
     if (b.y <= BR) {
       b.y = BR; const ux = b.vx + b.wz * BR, uz = b.vz - b.wx * BR, u = hyp(ux, uz);
@@ -45,14 +46,23 @@ function stepBall(b, h, hooks) {
       } else {
         b.vy = 0; b.knuck = 0;
         if (u > .12) { const J = Math.min(SKID * k, .4 * u), jx = -J * ux / u, jz = -J * uz / u; b.vx += jx; b.vz += jz; b.wz += 1.5 * jx / BR; b.wx -= 1.5 * jz / BR; }
-        const q = hyp(b.vx, b.vz), d = Math.max(0, q - ROLL * k); if (q > 0) { b.vx *= d / q; b.vz *= d / q; } if (u <= .12) { b.wz = -b.vx / BR; b.wx = b.vz / BR; } b.wy *= 1 - 1.5 * k;
+        const q = hyp(b.vx, b.vz), d = Math.max(0, q - (ROLL + (q < SLOWV ? (SLOWV - q) * GRIP : 0)) * k); if (q > 0) { b.vx *= d / q; b.vz *= d / q; } if (u <= .12) { b.wz = -b.vx / BR; b.wx = b.vz / BR; } b.wy *= 1 - 1.5 * k;
       }
     }
     if (hooks && hooks.sub(k)) return;
   }
 }
-/* سرعة تمريرة أرضية تصل بعد d بسرعة ve */
-const rollV = (d, ve) => { const c = .0145, a = ROLL / c; return Math.sqrt((ve * ve + a) * Math.exp(2 * c * d) - a); };
+/* سرعة تمريرة أرضية تصل بعد d بسرعة ve. الكرة المضروبة تنزلق أولاً فتفقد سرعتها بسرعة، ثم تتدحرج بهدوء.
+   نجرّب الفيزياء نفسها مرة واحدة لكل أرضية ولكل دوران (0 بينية تتدحرج من البداية، 1 تمريرة تنزلق)، ونحفظ الجواب في جدول */
+const PSPIN = .08, RD = 56, RV = 34, ROLLT = [[], [], [], []];
+const rollTab = id => {
+  const T = ROLLT[id], top = id > 1 ? PSPIN : .75, S = []; for (let j = 0; j < 58; j++) { const v0 = 1.5 + j * .5, q = { x: 0, y: BR, z: 0, vx: 0, vy: 0, vz: v0, wx: v0 / BR * top, wy: 0, wz: 0 }; let at = 0; const L = []; for (let n = 0; n < 1200 && at <= RD; n++) { const z0 = q.z, w0 = q.vz; stepBall(q, 1 / 60); while (at <= RD && q.z >= at && q.z > z0) { L.push(w0 + (q.vz - w0) * (at - z0) / (q.z - z0)); at++; } if (q.vz < .05) break; } while (L.length <= RD) L.push(0); S.push(L); }
+  for (let d = 0; d <= RD; d++) for (let e = 0; e < RV; e++) { const ve = e * .5; let v = 30; for (let j = 0; j < 58; j++) if (S[j][d] >= ve && S[j][d] > 0) { const a = j ? S[j - 1][d] : 0; v = 1.5 + (j ? j - 1 : 0) * .5 + (j && S[j][d] > a ? (ve - a) / (S[j][d] - a) * .5 : 0); break; } T.push(v); }
+};
+const rollV = (d, ve, pass = 0) => {
+  const id = WET + pass * 2, T = ROLLT[id]; if (!T.length) rollTab(id); const a = Math.min(RD - .001, Math.max(0, d)), e = Math.min(RV - 1.001, Math.max(0, ve) * 2), i = Math.floor(a), j = Math.floor(e), u = a - i, w = e - j, k = i * RV + j;
+  return (T[k] * (1 - w) + T[k + 1] * w) * (1 - u) + (T[k + RV] * (1 - w) + T[k + RV + 1] * w) * u;
+};
 /* يحل اتجاه الركلة بالمحاكاة: كرة بسرعة أفقية v تمر بالنقطة (x, y, z) مع حساب السحب والدوران */
 function aimBall(b0, x, y, z, v, top, side) {
   const dx = x - b0.x, dz = z - b0.z, d = hyp(dx, dz) || .1, fx = dx / d, fz = dz / d; let t = d / v, vy = (y - b0.y + GRAV * t * t / 2) / t, lat = 0;
@@ -72,4 +82,16 @@ function loftBall(b0, x, y, z, t, top, side = 0) {
     const g = (b.x - b0.x) * fx + (b.z - b0.z) * fz; v *= clamp(d / (g || .1), .6, 1.6); vy += clamp((t - T) * GRAV / 2, -3, 3); let el = 0; if (side) { el = (b.z - b0.z) * fx - (b.x - b0.x) * fz; lat -= el / T; } if (Math.abs(g - d) < .1 && Math.abs(t - T) < .03 && Math.abs(el) < .1) break;
   }
   return [fx * v - fz * lat, vy, fz * v + fx * lat];
+}
+/* هل تبقى الكرة داخل الملعب إن لم يلمسها أحد؟ رحلتها كلها حتى تقف */
+function staysIn(b0, vx, vy, vz, top, side) {
+  const b = { x: b0.x, y: b0.y, z: b0.z, vx, vy, vz, ...spinOf(vx, vz, top, side) };
+  for (let i = 0; i < 600; i++) { stepBall(b, 1 / 60, null); if (Math.abs(b.z) > PW || Math.abs(b.x) > PL) return false; if (b.y < .2 && hyp(b.vx, b.vz) < 1) return true; }
+  return true;
+}
+/* تمريرة عالية لا تخرج وحدها: إن كانت ستخرج تُلعب أعلى وتنزل أقصر قليلاً. الدوران الخلفي له حد: فوقه تطفو الكرة وتبتعد */
+function loftIn(b0, x, y, z, t, top, side, keep) {
+  const S = CFG.ball.pass.stay; let v = loftBall(b0, x, y, z, t, top, side), k = top;
+  for (let i = 1; keep && i <= S.n && !staysIn(b0, v[0], v[1], v[2], k, side); i++) { const f = 1 - S.short * i; k = Math.max(Math.min(top, -S.back), top - S.spin * i); v = loftBall(b0, b0.x + (x - b0.x) * f, y, b0.z + (z - b0.z) * f, Math.min(S.max, t * (1 + S.air * i)), k, side); }
+  return [v[0], v[1], v[2], k];
 }

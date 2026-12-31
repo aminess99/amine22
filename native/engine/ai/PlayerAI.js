@@ -12,7 +12,7 @@ extend(class {
         this.hunt(p, q, top); return; }
       /* كرة ردّها الحارس: المدافع الثاني يندفع إليها أيضاً من جهة المرمى، ولا يقف يتفرج */
       if (ch[1] === p && p.mp && b.kind === 'loose' && this.t - (b.reb ?? -9) < CFG.keeper.block.rush && this.t - (b.reb ?? -9) > .16 && p.mp.x * s < -PL + 24 && p.mp.t < 2.4) { p.look = false; const g = -PL * s, l = hyp(g - p.mp.x, p.mp.z) || 1; this.go(p, p.mp.x + (g - p.mp.x) / l * .9, p.mp.z - p.mp.z / l * .9, top, .1); return; }
-      if (this.thru() && b.lastTeam !== T && p.ln === 'df' && this.coverThru(p, top, ch[1] === p)) return;
+      if (this.thru() && b.lastTeam !== T && p.ln === 'df' && this.coverThru(p, top, ch[1] === p)) return; if (this.stepIn(p)) return;
     } else if (own.team !== T) {
       const userT = this.hum(T), ctl = this.U[T].ctl, press = ch[0] === p || ch[1] === p && ch[0] === ctl;
       if (press && !(own.an === AN.hold)) { if (p === ch[0] && p.sx !== undefined && !userT && hyp(own.x - p.x, own.z - p.z) > 7) { p.look = false; this.go(p, p.sx + own.vx * .4, p.sz + own.vz * .4, top, .2); return; } /* من بعيد: يقترب من زاوية الظل */
