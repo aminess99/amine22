@@ -215,7 +215,7 @@ void init_config() {
         _o21->noise = .055;
         _o21->min = .075;
         _o21->face = 1.;
-        _o21->keep = .13;
+        _o21->keep = .2;
         _o21->early = .03;
         _o21;
       });
@@ -305,7 +305,7 @@ void init_config() {
       });
       _o28->stand = .3;
       _o28->slide = .55;
-      _o28->rate = 2.3;
+      _o28->rate = 1.9;
       _o28->readUser = 1.;
       _o28->rateUser = .9;
       _o28->ratePress = 2.5;
@@ -829,8 +829,8 @@ void init_config() {
         _o79->settle = .3;
         _o79->ahead = .05;
         _o79->side = 1.1;
-        _o79->pop = 15.;
-        _o79->wild = 4.;
+        _o79->pop = 9.;
+        _o79->wild = 2.6;
         _o79->again = 3.;
         _o79->steer = .3;
         _o79->turnIn = .09;
@@ -1047,7 +1047,7 @@ void init_config() {
         _o98->turn = .5;
         _o98->free = 3.6;
         _o98->open = .85;
-        _o98->clear = 1.6;
+        _o98->clear = 2.4;
         _o98->lane = 2.6;
         _o98->trap = 2.6;
         _o98->ahead = .4;
@@ -1057,10 +1057,12 @@ void init_config() {
         _o98->hide = 2.5;
         _o98->move = .35;
         _o98->stay = 1.5;
-        _o98->many = 3.;
+        _o98->many = 4.;
         _o98->near = 7.;
         _o98->far = 19.;
         _o98->lead = .4;
+        _o98->wake = .9;
+        _o98->pace = 2.2;
         _o98;
       });
       _o92->mark = ({

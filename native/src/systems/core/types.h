@@ -2392,7 +2392,7 @@ struct Adapt : Obj {
 };
 struct Support : Obj {
   Num wide = NaN_, turn = NaN_, free = NaN_, open = NaN_, clear = NaN_, lane = NaN_, trap = NaN_, ahead = NaN_, reach = NaN_, grow = NaN_, hid = NaN_,
-      hide = NaN_, move = NaN_, stay = NaN_, many = NaN_, near = NaN_, far = NaN_, lead = NaN_;
+      hide = NaN_, move = NaN_, stay = NaN_, many = NaN_, near = NaN_, far = NaN_, lead = NaN_, wake = NaN_, pace = NaN_;
 };
 struct Mark : Obj {
   Num zone = NaN_, mix = NaN_, man = NaN_;

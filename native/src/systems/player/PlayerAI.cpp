@@ -222,7 +222,8 @@ void Match::aiOff(Ref<Ent> p, Num h) {
     }
   }
   Num d = hypot_(x - p->x, z - p->z);
-  if (tr(p->rest) ? (d < 1.7) : (d < .7)) {
+  Bool sup = Bool((p->role == s_sup) || (p->role == s_back));
+  if (tr(p->rest) ? (d < (tr(sup) ? CFG->team->support->wake : 1.7)) : (d < (tr(sup) ? .5 : .7))) {
     p->rest = Bool(true);
     p->ws = 0.;
     return;
@@ -232,11 +233,10 @@ void Match::aiOff(Ref<Ent> p, Num h) {
     this->setv(p, x - p->x, z - p->z, min_(top * .92, 2. + d * 1.6));
     return;
   } /* قريب جداً من زميله: يبتعد بسرعة ويفتح له التمرير */
-  this->setv(p, x - p->x, z - p->z,
-             min_(top * ((tr(run) || tr(stick)) ? 1. : p->tv),
-                  1. + d * ((tr(run) || tr(stick))
-                                ? 3.
-                                : ((p->tv > .9) ? 1.5 : ((p->ln == s_df) ? 1.9 : (((p->role == s_sup) || (p->role == s_back)) ? 1.4 : .85))))));
+  this->setv(
+      p, x - p->x, z - p->z,
+      min_(top * ((tr(run) || tr(stick)) ? 1. : p->tv),
+           1. + d * ((tr(run) || tr(stick)) ? 3. : ((p->tv > .9) ? 1.5 : ((p->ln == s_df) ? 1.9 : (tr(sup) ? CFG->team->support->pace : .85))))));
 }
 void init_PlayerAI() {}
 }  // namespace g
