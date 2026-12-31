@@ -25,7 +25,7 @@ inline int nCrowd;
 inline int pr[12];
 enum { POST, STAY, NET, FLAG, BOARD, BALL };
 inline Prog pBody, pHead, pBodyD, pTurf, pSta, pGlow, pCrowd, pObj, pObjD, pSky, pBlob, pPick, pBlur, pLast, pMark;
-inline GLuint vSta, vCrowd, vObj, vBlob, vNone, bPid, bBlob, vMark, bMark, ubo, btT[3], tMt, tWhite, tNoise, tHead, tHeadN, tKit, tDig, tDet, tDetN, tTurf, tTurfN, tPl, tCon, tMet, tCr, tBall, tBallN, tNet, tLed, tScr, fbScr, tSky[6], shT, shF;
+inline GLuint vSta, vCrowd, vObj, vBlob, vNone, bPid, bCrowd, bBlob, vMark, bMark, ubo, btT[3], tMt, tWhite, tNoise, tHead, tHeadN, tKit, tDig, tDet, tDetN, tTurf, tTurfN, tPl, tCon, tMet, tCr, tBall, tBallN, tNet, tLed, tScr, fbScr, tSky[6], shT, shF;
 inline GLuint fbo = 0, fboR = 0, scT = 0, rbC = 0, rbD = 0, blF[2], blT[2];
 inline int SW = 0, SH = 0, RW = 0, RH = 0;
 inline bool dirty = true, implicitMS = false;

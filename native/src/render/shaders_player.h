@@ -42,6 +42,6 @@ al=vC.rgb*pow(texture(det,vD).rgb*2.,vec3(1.6));if(vC.a>1.5)al*=texture(kit,vU).
 dU=dFdx(vL);dV=dFdy(vL);if(vL.x>=0.&&vNum.x>.5){float n=dg((vL-vec2(.108,.27))/vec2(.142,.34),vNum.x,vec2(.142,.34));n=max(n,dg((vL-vec2(.61,.29))/vec2(.055,.13),vNum.x,vec2(.055,.13)));al=mix(al,texture(kit,vec2(.985,vU.y)).rgb*vC.rgb,n);}
 NM=texture(detN,vD).rgb;N=bump(N,vD,(NM.xy*2.-1.)*.9);
 #endif
-float r=clamp(.86-NM.z*1.25,.34,.95);vec3 w=vR+cam.xyz,V=-normalize(vR);float nl=max(dot(N,sunD.xyz),0.),sh=nl>0.?shadow(w,normalize(vN)):1.;
+vec3 w=vR+cam.xyz;/* ملامسة الأرض: نصال العشب أمام الحذاء، وظلمة خفيفة قربها */ if(w.y<.3){float u=(w.x*1.31+w.z*.93)*95.,i=floor(u),hh=fract(sin(i*12.9898)*43758.5),fw=fwidth(u),bl=(.014+.034*hh)*(1.-abs(fract(u)*2.-1.)*.8);bl=mix(bl,.016,smoothstep(.5,1.2,fw));al=mix(al,vec3(.036,.09,.016)*(.7+.8*hh),(1.-smoothstep(bl-.004,bl+.004,w.y))*.92);al*=mix(.62,1.,smoothstep(.0,.3,w.y));}float r=clamp(.86-NM.z*1.25,.34,.95);vec3 V=-normalize(vR);float nl=max(dot(N,sunD.xyz),0.),sh=nl>0.?shadow(w,normalize(vN)):1.;
 vec3 c=al/PI*(sunC.rgb*nl*sh+filC.rgb*max(dot(N,filD.xyz),0.)+hemi(N));c+=sunC.rgb*nl*sh*ggx(sunD.xyz,V,N,vec3(.04),r);O=fin(c,w,1.,1.);})";
 static const char *S_PDV = R"(void main(){mat4 SM=skin4();gl_Position=SMat*vec4((SM*vec4(pos*psc,1.)).xyz,1.);})";
