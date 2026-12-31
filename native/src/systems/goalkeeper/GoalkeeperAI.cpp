@@ -320,9 +320,9 @@ void Match::keeper(Ref<Ent> p, Num h) {
                        Num _34 = q->y;
                        tr(_34) ? _34 : 0.;
                      }) > 1.1);
-    Num m =
-        (tr(box) ? (tr(high) ? CFG->keeper->cross->margin * (p->gk + p->pos) * .6 : .25)
-                 : -CFG->keeper->sweep->margin * (1.7 - p->com)); /* في المنطقة: يخرج للعرضية إن سبق المهاجم. خارجها: يخرج كليبرو فقط إن كان متأكداً */
+    Num m = (tr(box) ? (tr(high) ? CFG->keeper->cross->margin * (p->gk + p->pos) * .6 : .25)
+                     : -(tr(this->thru()) ? CFG->ball->thru->sweep : CFG->keeper->sweep->margin) * (1.7 - p->com));
+        /* بينية خلف خطه: يقرؤها ويخرج إليها أبكر */ /* في المنطقة: يخرج للعرضية إن سبق المهاجم. خارجها: يخرج كليبرو فقط إن كان متأكداً */
     if (((!tr(o) || !tr(o->mp)) || (q->t < o->mp->t + m)) || (tr(box) && (hypot_(b->x - gx, b->z) < 7.))) {
       this->go(p, q->x, q->z, top, .1);
       return;

@@ -34,6 +34,7 @@ extend(class {
     }
     else if (a === 'clear') { if (p.an === AN.hold || set) this.strike(p, 2, null, () => this.pass(p, x, z, .9, 'lob'), Math.atan2(x, z)); else { const s = this.dir[p.team]; if (I.mag < .25) { x = s; z = Math.sign(p.z || 1) * .45; } this.strike(p, this.pressure(p) < CFG.ball.clear.near ? 15 : 2, null, () => this.clear(p, x, z), Math.atan2(x, z)); } }
     else if (a === 'skill') this.skill(p, x, z, mod);
+    else if (a === 'through' && this.state === 'play' && this.U[p.team].help !== 2 && p.an !== AN.hold) { const q = this.aimThrough(p, x, z, pow, 14 + pow * 24, mod === 'chip' ? 1 : 0), hi = q && q.spot.k === 2; p.thk = hi ? 1 : 2; if (q) this.thruRun(q.m, q.spot.x, q.spot.z, 1); this.strike(p, hi ? 2 : 0, null, () => this.pass(p, x, z, pow, a, mod), Math.atan2(x, z), 0, a); }
     else if (a === 'pass' || a === 'through' || a === 'lob') this.strike(p, a === 'lob' ? 2 : 0, null, () => this.pass(p, x, z, pow, a, mod), Math.atan2(x, z), a === 'pass' && !mod && !set ? 9 + pow * 24 : 0, a);
   }
   /* اندفاع: قفزة سرعة قصيرة. بالكرة تبتعد عن القدم فيسهل قطعها، وتكلف من اللياقة */
@@ -46,7 +47,7 @@ extend(class {
     if (p.hand > 0) { const k = 1 - p.hand / TUNE.hand, X = x + (p.wx * p.ws - x) * k, Z = z + (p.wz * p.ws - z) * k; p.hand -= h; if (this.ball.owner !== p) this.setv(p, X, Z, hyp(X, Z)); }
   }
   drive(p, h) {
-    const b = this.ball, I = this.U[p.team].inp, mine = b.owner === p, top = this.top(p), R = TUNE.sprint; p.spr = clamp((p.spr || 0) + (I.sprint && I.mag > .15 ? h / R.up : -h / R.down), 0, 1); let sp = (R.jog + (top - R.jog) * p.spr * (2 - p.spr)) * (mine ? .94 : 1) * Math.min(1, .35 + I.mag * .75); if (p.dash > 0) sp = top * TUNE.dash.v; const auto = AST(this.U[p.team].help).press;
+    const b = this.ball, I = this.U[p.team].inp, mine = b.owner === p, top = this.top(p), R = TUNE.sprint; p.spr = clamp((p.spr || 0) + ((I.sprint || p.flow > this.t && I.mag > .6) && I.mag > .15 ? h / R.up : -h / R.down), 0, 1); let sp = (R.jog + (top - R.jog) * p.spr * (2 - p.spr)) * (mine ? .94 : 1) * Math.min(1, .35 + I.mag * .75); if (p.dash > 0) sp = top * TUNE.dash.v; const auto = AST(this.U[p.team].help).press;
     if (p.an === AN.hold) { if (p.rel) { p.ws = 0; return; } p.holdT += h; p.ws = 0; if (I.mag > .25) p.rot += clamp(angd(Math.atan2(I.x, I.z), p.rot), -6 * h, 6 * h); if (p.holdT > 5) this.keepThrow(p); return; }
     if (mine) {
       p.keep = 0; if (p.boost > 0) sp = Math.max(sp, top * 1.12); if (I.mag > .15) this.setv(p, I.x, I.z, sp); else if (p.boost > 0 || p.dash > 0) this.setv(p, Math.sin(p.rot), Math.cos(p.rot), sp); else { p.ws = 0; const [o, d] = this.near(p.x, p.z, this.act(1 - p.team)); p.shield = 0; if (o && d < 2.3 && !p.an && !p.wind) { p.shield = .1; this.shield(p, o, d); } } return; /* ترك العصا وخصم قريب: يحمي الكرة بجسمه */
@@ -59,6 +60,7 @@ extend(class {
       else if (I.mag > .15) this.setv(p, I.x, I.z, sp); else if (p.dash > 0) this.setv(p, Math.sin(p.rot), Math.cos(p.rot), sp); else p.ws = 0; return;
     }
     const q = this.meet(p), dx = q.x - p.x, dz = q.z - p.z, d = hyp(dx, dz) || 1, tgt = b.target === p; if (b.lastTeam === p.team && !tgt && b.target) { if (I.mag > .15) this.setv(p, I.x, I.z, sp); else p.ws = 0; return; }
+    if (this.thru() && b.thR === p && (I.mag < .15 || I.x * dx + I.z * dz > 0)) { p.mp = q; this.chaseThru(p, top); if (I.mag > .15) this.setv(p, p.wx * .85 + I.x * .15, p.wz * .85 + I.z * .15, p.ws); return; }
     if (I.mag < .15) { if (d > .2) this.hunt(p, q, top); else p.ws = 0; return; }
     const dot = (I.x * dx + I.z * dz) / d / (hyp(I.x, I.z) || 1), k = tgt ? (dot > -.5 ? .8 : .3) : dot > .3 ? .7 : 0;
     this.setv(p, dx / d * k + I.x * (1 - k), dz / d * k + I.z * (1 - k), k > .6 ? Math.max(sp, Math.min(top, d * 3 + 2)) : sp); { const b = this.ball, C = CFG.team.chase, ex = b.x - p.x, ez = b.z - p.z, e = hyp(ex, ez) || 1; if (k > .6 && e < C.mine && b.y < 1 && (I.x * ex + I.z * ez) / e > .3) this.hunt(p, q, top); } /* الكرة عند قدميه ويجري نحوها: يلحقها */

@@ -49,7 +49,7 @@ extend(class {
     }
     const ch = this.chase && this.chase[p.team][0] === p;
     if (!own && ch && b.isShot !== b.kick && this.keeperZone(p, p.mp || b)) {
-      const q = p.mp || b, o = this.chase[1 - p.team][0], box = this.inBox(q, p.team), high = (q.y || 0) > 1.1, m = box ? (high ? CFG.keeper.cross.margin * (p.gk + p.pos) * .6 : .25) : -CFG.keeper.sweep.margin * (1.7 - p.com);
+      const q = p.mp || b, o = this.chase[1 - p.team][0], box = this.inBox(q, p.team), high = (q.y || 0) > 1.1, m = box ? (high ? CFG.keeper.cross.margin * (p.gk + p.pos) * .6 : .25) : -(this.thru() ? CFG.ball.thru.sweep : CFG.keeper.sweep.margin) * (1.7 - p.com) /* بينية خلف خطه: يقرؤها ويخرج إليها أبكر */;
       /* في المنطقة: يخرج للعرضية إن سبق المهاجم. خارجها: يخرج كليبرو فقط إن كان متأكداً */
       if (!o || !o.mp || q.t < o.mp.t + m || box && hyp(b.x - gx, b.z) < 7) { this.go(p, q.x, q.z, top, .1); return; }
     }

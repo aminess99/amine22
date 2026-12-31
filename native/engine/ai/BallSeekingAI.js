@@ -15,7 +15,7 @@ extend(class {
   }
   /* أول نقطة على مسار الكرة يصل إليها اللاعب معها أو قبلها */
   meet(p) {
-    const v = this.top(p), P = this.path, hi = p.i ? 1.9 : 2.3; let last = P[P.length - 1] || this.ball;
+    if (this.thru() && this.ball.thR === p) { const q = this.meetThru(p); if (q) return q; } const v = this.top(p), P = this.path, hi = p.i ? 1.9 : 2.3; let last = P[P.length - 1] || this.ball;
     for (const q of P) { if (q.y >= hi) continue; const d = hyp(q.x - p.x, q.z - p.z); if (d > v * q.t + .55) continue; if (d < .55 || this.eta(p, q.x, q.z) <= q.t + .5 / v) return q; }
     return { ...last, t: Math.max(last.t || 0, .2) + this.eta(p, last.x, last.z) };
   }

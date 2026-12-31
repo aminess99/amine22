@@ -286,6 +286,7 @@ void Match::contact() {
         }
         continue;
       }
+      if (tr(this->letRun(p))) { continue; }
       Bool tgt = Bool(b->target == p);
       Bool leg = Bool((((!tr(tgt) && (p->team != b->lastTeam)) && (b->kind != s_loose)) && (v > 5.)) && (b->y < .9));
       Num reach = (tr(tgt) ? 1.05 : (tr(leg) ? CFG->player->control->stretch : .8));

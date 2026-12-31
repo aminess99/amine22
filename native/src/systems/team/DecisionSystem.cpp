@@ -170,15 +170,24 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
           k = s_lob;
         }
       }
-      if (((m->run > 0.) && tr(m->runTo)) && (m->runK != s_back)) {
-        Num x = m->runTo[0];
-        Num z = m->runTo[1];
-        Num q = this->passChance(p, m, x, z, Bool(false), this->field(1. - T), nd) * C->trust->through * ((m->runK == s_decoy) ? .8 : 1.);
-        Num u = q * (this->worth(x * s, z) + .06 + ((tr(K->counter) && (K->phase == s_counter)) ? .05 : 0.) + (p->vis - .78) * .2) -
-                (1. - q) * lose(x * s, z) * .8;
-        if (u > v) {
-          v = u;
-          k = s_through;
+      if ((((m->run > 0.) && tr(m->runTo)) && (m->runK != s_back)) && tr(m->i)) {
+        Num rx = m->runTo[0] - p->x;
+        Num rz = m->runTo[1] - p->z;
+        Num rl = ({
+          Num _13 = hypot_(rx, rz);
+          tr(_13) ? _13 : 1.;
+        });
+        Ref<PassTo> S = this->throughSpot(p, m, rx / rl, rz / rl, rl, 0.);
+        if (tr(S)) {
+          Num x = S->x;
+          Num z = S->z;
+          Num q = 1. / (1. + exp_(-(min_(S->margin, S->lane) + .05) / .2)) * C->trust->through * ((m->runK == s_decoy) ? .8 : 1.);
+          Num u = q * (this->worth(x * s, z) + .06 + ((tr(K->counter) && (K->phase == s_counter)) ? .05 : 0.) + (p->vis - .78) * .2) -
+                  (1. - q) * lose(x * s, z) * .8 + ((p->cue == m) ? CFG->ball->thru->cueWorth : 0.);
+          if (u > v) {
+            v = u;
+            k = s_through;
+          }
         }
       } else if ((((((m->ln != s_df) && (fx * s > lx + 5.)) && (lx > -8.)) && (line < 42.)) && (g > .55)) &&
                  (this->near(clamp(m->x + 9. * s, -50., 50.), m->z, this->field(1. - T), und<Ref<Ent>>())->_1 > 6.)) {
@@ -268,14 +277,25 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
     Num ax = ((k == s_through) ? ((tr(m->runTo) && (m->run > 0.)) ? m->runTo[0] : m->x + 9. * s) - p->x : m->x - p->x);
     Num az = ((k == s_through) ? ((tr(m->runTo) && (m->run > 0.)) ? m->runTo[1] : m->z) - p->z : m->z - p->z);
     Num l = ({
-      Num _13 = hypot_(ax, az);
-      tr(_13) ? _13 : 1.;
+      Num _14 = hypot_(ax, az);
+      tr(_14) ? _14 : 1.;
     });
     p->hold = 0.;
+    Ref<Thru> Q = CFG->ball->thru;
+    if (((k == s_through) && !(m->run > 0.)) && (p->cue != m)) { /* لم ينطلق بعد: يناديه بعينه، ينطلق، ثم تخرج الكرة */
+      p->cue = m;
+      this->thruRun(m, m->x + 9. * s, m->z, 1.8);
+      p->think = rnd(Q->cue[0], Q->cue[1]);
+      return Bool(false);
+    }
+    p->cue = und<Ref<Ent>>();
+    Ref<PassTo> S = ((k == s_through) ? this->throughSpot(p, m, ax / l, az / l, l, 0.) : und<Ref<PassTo>>());
+    Num hi = ((tr(S) && (S->k == 2.)) ? 1. : 0.);
+    if (tr(S)) { this->thruRun(m, S->x, S->z, 1.); }
     this->strike(
-        p, ((k == s_lob) ? 2. : 0.), atan2_(ax, az),
+        p, (((k == s_lob) || tr(hi)) ? 2. : 0.), atan2_(ax, az),
         [=, this]() mutable -> Num {
-          Ref<PassTo> q = ((k == s_through) ? this->throughSpot(p, m, ax / l, az / l, l, Bool(false)) : und<Ref<PassTo>>());
+          Ref<PassTo> q = ((k == s_through) ? this->throughSpot(p, m, ax / l, az / l, l, (tr(hi) ? 1. : 2.)) : und<Ref<PassTo>>());
           this->passTo(p, m, k, ax / l, az / l, und<Num>(), Bool(false), sE, ((tr(q) && (q->margin > -.35)) ? q : und<Ref<PassTo>>()));
           m->gave = p;
           this->giveGo(p, m, C->giveGo);

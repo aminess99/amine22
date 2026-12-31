@@ -66,6 +66,10 @@ Num Match::eta(Ref<Ent> p, Num x, Num z) {
 }
 /* أول نقطة على مسار الكرة يصل إليها اللاعب معها أو قبلها*/
 Ref<Ent> Match::meet(Ref<Ent> p) {
+  if (tr(this->thru()) && (this->ball->thR == p)) {
+    Ref<Ent> q = this->meetThru(p);
+    if (tr(q)) { return q; }
+  }
   Num v = this->top(p);
   Arr<Ref<Ent>> P = this->path;
   Num hi = (tr(p->i) ? 1.9 : 2.3);

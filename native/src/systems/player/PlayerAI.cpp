@@ -16,6 +16,10 @@ void Match::aiOff(Ref<Ent> p, Num h) {
         (((b->target == p) || ((ch[0] == p) && !((tr(attacking) && tr(b->target)) && (b->target->team == T)))) || ((ch[0] == p) && (b->t0 > 1.6)))) {
       /* لا أمل في السباق ولا أحد يغطي: يقف بين الكرة والمرمى بدل أن يركض خلفها */ /* يفهم الكرة قبل وصولها: إن كانت ستصل إلى قدمه بدأ خطوته في اتجاه
                                                                                       لعبه التالي، بدل أن يركض نحوها ثم يستدير */
+      if (tr(this->thru()) && (b->thR == p)) {
+        this->chaseThru(p, top);
+        return;
+      }
       Ref<Reaction> R = CFG->player->reaction;
       if (((b->target == p) && (b->y < 1.)) && !tr(p->an)) {
         Num dx = b->x - p->x;
@@ -84,6 +88,7 @@ void Match::aiOff(Ref<Ent> p, Num h) {
       this->go(p, p->mp->x + (g - p->mp->x) / l * .9, p->mp->z - p->mp->z / l * .9, top, .1);
       return;
     }
+    if (((tr(this->thru()) && (b->lastTeam != T)) && (p->ln == s_df)) && tr(this->coverThru(p, top, Bool(ch[1] == p)))) { return; }
   } else if (own->team != T) {
     Bool userT = this->hum(T);
     Ref<Ent> ctl = this->U[T]->ctl;
@@ -186,12 +191,22 @@ void Match::aiOff(Ref<Ent> p, Num h) {
   }
   Num x = p->qx;
   Num z = p->qz;
-  if (((tr(run) && tr(own)) && (own->team == T)) && !tr(own->wind)) {
-    Num lim = this->offLine(T) - .35 + ({
+  if ((tr(run) && tr(own)) && (own->team == T)) { /* رفع قدمه للبينية: ينطلق الآن، بشرط ألا يسبق الخط لحظة خروج الكرة */
+    Bool go = Bool(tr(own->wind) && (own->kd == 4.));
+    Num lim = this->offLine(T) - (tr(go) ? .05 : .35) + (tr(go) ? 0. : ({
                 Num _15 = p->slack;
                 tr(_15) ? _15 : 0.;
-              }); /* توقيت الجري بشري: قد يسبق الخط قليلاً */
-    if (x * s > lim) { x = lim * s; }
+              })); /* توقيت الجري بشري: قد يسبق الخط قليلاً */
+    if (tr(go) ? ((p->x + p->vx * own->wind->t) * s > lim) : (!tr(own->wind) && (x * s > lim))) {
+      x = lim * s; /* ينتظر وهو يجري بمحاذاة الخط، لا واقفاً */
+      if (((fabs(p->x - x) < 2.5) && (p->runK != s_back)) && (fabs(z - p->z) < 3.)) {
+        z = clamp(p->z + ({
+                           Num _16 = sign_(z - p->z);
+                           tr(_16) ? _16 : 1.;
+                         }) * 4.,
+                  -30., 30.);
+      }
+    }
   }
   if (tr(stick)) {
     Ref<Ent> o = this->pl[p->mark];
@@ -199,13 +214,13 @@ void Match::aiOff(Ref<Ent> p, Num h) {
     z += o->vz * .3;
   } /* رقابة لصيقة: يتحرك معه لا خلفه */
   p->look = ({
-    Bool _16 = Bool(tr(own) && (own->team != T));
-    tr(_16) ? _16 : Bool(!tr(own) && !tr(attacking));
+    Bool _17 = Bool(tr(own) && (own->team != T));
+    tr(_17) ? _17 : Bool(!tr(own) && !tr(attacking));
   }); /* لا يزاحم حامل الكرة ولا من يجري إليها: يبقى على مسافة تفتح التمرير، والمدافع الزائد يحمي المساحة */
   Ref<Crowd> F = CFG->team->crowd;
   Ref<Ent> c = ({
-    Ref<Ent> _17 = own;
-    tr(_17) ? _17 : ((tr(ch[0]) && (ch[0] != p)) ? ch[0] : und<Ref<Ent>>());
+    Ref<Ent> _18 = own;
+    tr(_18) ? _18 : ((tr(ch[0]) && (ch[0] != p)) ? ch[0] : und<Ref<Ent>>());
   });
   if ((((((tr(c) && (c != p)) && (p->role != s_cover)) && (p->role != s_over)) && (p->role != s_under)) && !tr(run)) && !(b->target == p)) {
     Num R = ((tr(own) && (own->team != T)) ? ((p->role == s_mark) ? 0. : F->def) : F->att);

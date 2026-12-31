@@ -32,7 +32,7 @@ extend(class {
       const g0 = this.passChance(p, m, fx, fz, false, foes, nd), g = g0 + (1 - g0) * trust, extra = rush * clamp(fx * s - lx, -12, 18) * C.rush.fwd + (m.call > 0 ? .02 : 0) + (m === p.gave && fx * s > lx + 3 ? .02 : 0) + (K.wings && Math.abs(fz) > 19 && fx * s > lx - 8 ? .03 : 0) + Math.min(.05, open * .007) + clamp(fx * s - lx, -14, 22) * (K.fwd - .06) * .06 - (m.i ? 0 : .07), W = this.worth(fx * s, fz);
       let v = g * (W + extra) - (1 - g) * lose(fx * s, fz), k = 'pass';
       if (d > 17) { const q = this.passChance(p, m, fx, fz, true, foes, nd) * C.trust.lob, u = q * (W + extra - .015 + K.long * .06 + (crowd > 3 && open > 6 && (fz - p.z) * Math.sign(p.z || 1) < -22 ? C.swap : 0)) - (1 - q) * lose(fx * s, fz) * .75; if (u > v) { v = u; k = 'lob'; } }
-      if (m.run > 0 && m.runTo && m.runK !== 'back') { const x = m.runTo[0], z = m.runTo[1], q = this.passChance(p, m, x, z, false, this.field(1 - T), nd) * C.trust.through * (m.runK === 'decoy' ? .8 : 1), u = q * (this.worth(x * s, z) + .06 + (K.counter && K.phase === 'counter' ? .05 : 0) + (p.vis - .78) * .2) - (1 - q) * lose(x * s, z) * .8; if (u > v) { v = u; k = 'through'; } }
+      if (m.run > 0 && m.runTo && m.runK !== 'back' && m.i) { const rx = m.runTo[0] - p.x, rz = m.runTo[1] - p.z, rl = hyp(rx, rz) || 1, S = this.throughSpot(p, m, rx / rl, rz / rl, rl, 0); if (S) { const x = S.x, z = S.z, q = 1 / (1 + Math.exp(-(Math.min(S.margin, S.lane) + .05) / .2)) * C.trust.through * (m.runK === 'decoy' ? .8 : 1), u = q * (this.worth(x * s, z) + .06 + (K.counter && K.phase === 'counter' ? .05 : 0) + (p.vis - .78) * .2) - (1 - q) * lose(x * s, z) * .8 + (p.cue === m ? CFG.ball.thru.cueWorth : 0); if (u > v) { v = u; k = 'through'; } } }
       else if (m.ln !== 'df' && fx * s > lx + 5 && lx > -8 && line < 42 && g > .55 && this.near(clamp(m.x + 9 * s, -50, 50), m.z, this.field(1 - T))[1] > 6) { v += .018; k = 'through'; }
       v += noise(); if (v > bp) { bp = v; best = m; kind = k; }
     }
@@ -51,8 +51,9 @@ extend(class {
     if (act === 'shot') { const q = this.shotPlan(p); p.hold = 0; this.strike(p, 1, Math.atan2(PL * s - p.x, q.az * 3.3 - p.z), () => this.shoot(p, q.pow, q.az, undefined, q.mod), undefined, 0, q.mod); if (q.mod === 'power' && p.wind) p.wind.t += TUNE.shots.power.wind; return true; }
     if (act === 'cross') { const { m, t } = cross; p.hold = 0; this.strike(p, t === 'lob' ? 2 : 0, Math.atan2(m.x - p.x, m.z - p.z), () => this.passTo(p, m, 'lob', undefined, undefined, undefined, false, t === 'pass' ? 'low' : '')); return true; }
     if (act === 'pass') {
-      const m = best, k = kind, ax = k === 'through' ? (m.runTo && m.run > 0 ? m.runTo[0] : m.x + 9 * s) - p.x : m.x - p.x, az = k === 'through' ? (m.runTo && m.run > 0 ? m.runTo[1] : m.z) - p.z : m.z - p.z, l = hyp(ax, az) || 1; p.hold = 0; this.strike(p, k === 'lob' ? 2 : 0, Math.atan2(ax, az), () => {
-        const q = k === 'through' ? this.throughSpot(p, m, ax / l, az / l, l, false) : null; this.passTo(p, m, k, ax / l, az / l, undefined, false, '', q && q.margin > -.35 ? q : null); m.gave = p;
+      const m = best, k = kind, ax = k === 'through' ? (m.runTo && m.run > 0 ? m.runTo[0] : m.x + 9 * s) - p.x : m.x - p.x, az = k === 'through' ? (m.runTo && m.run > 0 ? m.runTo[1] : m.z) - p.z : m.z - p.z, l = hyp(ax, az) || 1; p.hold = 0; const Q = CFG.ball.thru; if (k === 'through' && !(m.run > 0) && p.cue !== m) { /* لم ينطلق بعد: يناديه بعينه، ينطلق، ثم تخرج الكرة */ p.cue = m; this.thruRun(m, m.x + 9 * s, m.z, 1.8); p.think = rnd(Q.cue[0], Q.cue[1]); return false; } p.cue = null; const S = k === 'through' ? this.throughSpot(p, m, ax / l, az / l, l, 0) : null, hi = S && S.k === 2 ? 1 : 0; if (S) this.thruRun(m, S.x, S.z, 1);
+      this.strike(p, k === 'lob' || hi ? 2 : 0, Math.atan2(ax, az), () => {
+        const q = k === 'through' ? this.throughSpot(p, m, ax / l, az / l, l, hi ? 1 : 2) : null; this.passTo(p, m, k, ax / l, az / l, undefined, false, '', q && q.margin > -.35 ? q : null); m.gave = p;
         this.giveGo(p, m, C.giveGo);
       }, undefined, k === 'pass' ? l : 0, k); return true;
     }

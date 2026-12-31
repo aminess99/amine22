@@ -154,7 +154,7 @@ Ref<AimPass> Match::aimPass(Ref<Ent> p, Num ax, Num az, Num pow, Str type, Str m
   Num ideal = ((type == s_lob) ? 16. + pow * 28. : 9. + pow * 24.);
   Bool hu = this->hum(p->team);
   if ((((type == s_through) && tr(hu)) && (this->state == s_play)) && (this->U[p->team]->help != 2.)) {
-    Ref<AimThrough> q = this->aimThrough(p, ax, az, pow, ideal + 5., mod);
+    Ref<AimThrough> q = this->aimThrough(p, ax, az, pow, ideal + 5., (((mod == s_chip) || (p->thk == 1.)) ? 1. : p->thk));
     if (tr(q)) {
       return ({
         auto _o10 = mk<AimPass>();
@@ -300,10 +300,7 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
     if (tr(spot)) {
       tx = spot->x;
       tz = spot->z;
-      m->run = 2.2;
-      m->runTo = Arr<Num>({tx, tz});
-      m->role = s_run;
-      m->call = 0.;
+      this->thruRun(m, tx, tz, 2.6);
     } else if (type == s_through) {
       if ((m->run > 0.) && tr(m->runTo)) {
         Num rx = m->runTo[0] - m->x;
@@ -388,13 +385,17 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
     this->kick(p, vx, vy, vz, s_lob, m, -8., und<Num>());
     return;
   }
-  if ((type == s_through) && (mod == s_chip)) {
-    Num t = (tr(spot) ? clamp(d / 16.5, .95, 2.5) : clamp(d / 17., .95, 2.5));
-    auto _31 = loftBall(b, b->x + dx * d, BR, b->z + dz * d, t, -30., und<Num>());
+  if ((type == s_through) && (tr(spot) ? (spot->k == 2.) : (mod == s_chip))) { /* تهبط قبل نقطة اللقاء ثم تتدحرج إليها */
+    Ref<Thru> Q = CFG->ball->thru;
+    Num g = d * hvy * (tr(spot) ? Q->land : 1.);
+    Num t = (tr(spot) ? this->chipTime(g) : clamp(d / 17., .95, 2.5));
+    auto _31 = loftBall(b, b->x + dx * g, BR, b->z + dz * g, t, Q->back, und<Num>());
     Num vx = _31[0];
     Num vy = _31[1];
     Num vz = _31[2];
-    this->kick(p, vx, vy, vz, s_lob, m, -30., und<Num>());
+    p->last_pass = s_chip;
+    this->kick(p, vx, vy, vz, s_lob, m, Q->back, und<Num>());
+    if (tr(spot) && tr(m)) { this->thruMark(m, tx, tz); }
     return;
   }
   if (type == s_lob) {
@@ -409,7 +410,7 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
     if (tr(wing)) { this->ball->cross = this->ball->kick; }
     return;
   } /* شبه مساعدة: القوة التي ضغطتها تسرّع التمريرة أو تبطئها حول القوة المناسبة */
-  Num mix = ((((!tr(free) && tr(m)) && tr(ideal)) && tr(this->hum(p->team))) ? AST(this->U[p->team]->help)->powMix : 0.);
+  Num mix = (((((!tr(free) && tr(m)) && tr(ideal)) && !tr(spot)) && tr(this->hum(p->team))) ? AST(this->U[p->team]->help)->powMix : 0.);
   Num v =
       min_(CFG->ball->pass->max, rollV(d, (tr(spot) ? spot->arr : (tr(free) ? 6.5 : soon))) * soft * hvy * ((mod == s_power) ? TUNE->passHard : 1.) *
                                      (((mix > 0.) && (mix < 1.)) ? 1. + mix * clamp((ideal - d) / d, -.4, .6) * .45
@@ -450,6 +451,21 @@ void Match::passTo(Ref<Ent> p, Ref<Ent> m, Str type, Num ax, Num az, Num ideal, 
     return;
   }
   p->last_pass = type;
+  if (tr(spot) && tr(m)) {
+    Num ux = dx;
+    Num uz = dz;
+    if (tr(spot->wy)) {
+      Num e2 = bendAim(b, dx * v, dz * v, spot->wy, d);
+      Num c2 = cos_(e2);
+      Num n2 = sin_(e2);
+      ux = dx * c2 + dz * n2;
+      uz = dz * c2 - dx * n2;
+      p->last_pass = s_bend;
+    }
+    this->kick(p, ux * v, 0., uz * v, s_pass, m, v / BR * .75, spot->wy);
+    this->thruMark(m, tx, tz);
+    return;
+  }
   this->kick(p, dx * v, 0., dz * v, s_pass, m, v / BR * .75, und<Num>());
 }
 void init_PassingAI() {}

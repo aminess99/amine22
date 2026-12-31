@@ -5,7 +5,7 @@ Arr<Num> MMT;
 Arr<Num> MMW;
 Arr<Arr<Num>> MIRP;
 void MotionDB::ctor(Str js, Arr<int16_t> v0) {
-  Ref<Rec3> H = fromJ<Ref<Rec3>>(js);
+  Ref<Rec4> H = fromJ<Ref<Rec4>>(js);
   this->ok = Bool(H->nd == ND);
   if (!tr(this->ok)) { return; }
   Arr<int16_t> v = (this->v = v0);

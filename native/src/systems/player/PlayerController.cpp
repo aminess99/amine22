@@ -161,6 +161,18 @@ void Match::exec(Ref<Ent> p, Str a, Num pow, Str mod) {
     }
   } else if (a == s_skill) {
     this->skill(p, x, z, mod);
+  } else if ((((a == s_through) && (this->state == s_play)) && (this->U[p->team]->help != 2.)) && (p->an != 7.)) {
+    Ref<AimThrough> q = this->aimThrough(p, x, z, pow, 14. + pow * 24., ((mod == s_chip) ? 1. : 0.));
+    Bool hi = Bool(tr(q) && (q->spot->k == 2.));
+    p->thk = (tr(hi) ? 1. : 2.);
+    if (tr(q)) { this->thruRun(q->m, q->spot->x, q->spot->z, 1.); }
+    this->strike(
+        p, (tr(hi) ? 2. : 0.), und<Num>(),
+        [=, this]() mutable -> Num {
+          this->pass(p, x, z, pow, a, mod);
+          return und<Num>();
+        },
+        atan2_(x, z), 0., a);
   } else if (((a == s_pass) || (a == s_through)) || (a == s_lob)) {
     this->strike(
         p, ((a == s_lob) ? 2. : 0.), und<Num>(),
@@ -219,7 +231,7 @@ void Match::drive(Ref<Ent> p, Num h) {
   p->spr = clamp(({
                    Num _8 = p->spr;
                    tr(_8) ? _8 : 0.;
-                 }) + ((tr(I_->sprint) && (I_->mag > .15)) ? h / R->up : -h / R->down),
+                 }) + (((tr(I_->sprint) || ((p->flow > this->t) && (I_->mag > .6))) && (I_->mag > .15)) ? h / R->up : -h / R->down),
                  0., 1.);
   Num sp = (R->jog + (top - R->jog) * p->spr * (2. - p->spr)) * (tr(mine) ? .94 : 1.) * min_(1., .35 + I_->mag * .75);
   if (p->dash > 0.) { sp = top * TUNE->dash->v; }
@@ -305,6 +317,12 @@ void Match::drive(Ref<Ent> p, Num h) {
     } else {
       p->ws = 0.;
     }
+    return;
+  }
+  if ((tr(this->thru()) && (b->thR == p)) && ((I_->mag < .15) || (I_->x * dx + I_->z * dz > 0.))) {
+    p->mp = q;
+    this->chaseThru(p, top);
+    if (I_->mag > .15) { this->setv(p, p->wx * .85 + I_->x * .15, p->wz * .85 + I_->z * .15, p->ws); }
     return;
   }
   if (I_->mag < .15) {

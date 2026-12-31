@@ -118,6 +118,7 @@ Bool Match::backPass(Ref<Ent> p) {
 void Match::gain(Ref<Ent> p, Str by, Str part) {
   p->got = this->t;
   Ref<Ent> b = this->ball;
+  if ((b->thK == b->kick) && (b->thR == p)) { p->flow = this->t + CFG->ball->thru->flow; } /* أخذ البينية وهو يجري: يكمل بسرعته */
   Ref<Ent> prev = b->passBy;
   Str how = ({
     Str _9 = by;

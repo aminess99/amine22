@@ -24,7 +24,7 @@ extend(class {
   backPass(p) { const b = this.ball; return !p.i && b.lastTeam === p.team && !!b.last && b.last !== p && !!b.last.i && (b.kind === 'pass' || b.kind === 'lob'); }
   /* الاستلام: يحدد جزء الجسم من ارتفاع الكرة، والقدم من جهتها، وجودة اللمسة من المهارة والسرعة والضغط، ثم يوجه الكرة إلى الحركة التالية */
   gain(p, by, part) {
-    p.got = this.t; const b = this.ball, prev = b.passBy, how = by || (b.lastTeam !== p.team && b.kind !== 'loose' && b.kind !== '' ? 'intercept' : prev && prev.team === p.team && prev !== p ? 'receive' : 'loose'); if (b.flags && b.flags.has(p.id) && b.lastTeam === p.team) { this.stats[p.team].off++; this.dead('freekick', 1 - p.team, clamp(p.x, -50, 50), clamp(p.z, -32, 32), { offside: true, p }); return; }
+    p.got = this.t; const b = this.ball; if (b.thK === b.kick && b.thR === p) p.flow = this.t + CFG.ball.thru.flow; /* أخذ البينية وهو يجري: يكمل بسرعته */ const prev = b.passBy, how = by || (b.lastTeam !== p.team && b.kind !== 'loose' && b.kind !== '' ? 'intercept' : prev && prev.team === p.team && prev !== p ? 'receive' : 'loose'); if (b.flags && b.flags.has(p.id) && b.lastTeam === p.team) { this.stats[p.team].off++; this.dead('freekick', 1 - p.team, clamp(p.x, -50, 50), clamp(p.z, -32, 32), { offside: true, p }); return; }
     if (prev && prev.team === p.team && prev !== p) this.stats[p.team].ok++; b.passBy = null; b.flags = null;
     if (prev && prev.team === p.team) p.assist = prev; else p.assist = null;
     const u = this.U[p.team], hu = this.hum(p.team), C = CFG.player.touch, y = b.y, k = part || (y > .95 ? 'chest' : y > .5 ? 'thigh' : 'foot'); let away = 0, dir = p.rot, err = C.err * .5;
