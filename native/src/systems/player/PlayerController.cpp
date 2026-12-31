@@ -111,7 +111,7 @@ void Match::exec(Ref<Ent> p, Str a, Num pow, Str mod) {
             this->pass(p, x, z, .9, s_lob, und<Str>());
             return und<Num>();
           },
-          atan2_(x, z), und<Num>());
+          atan2_(x, z), und<Num>(), und<Str>());
     } else {
       Ref<Ent> b = this->ball;
       Num s = this->dir[p->team];
@@ -129,7 +129,7 @@ void Match::exec(Ref<Ent> p, Str a, Num pow, Str mod) {
                                   Num _5 = aim;
                                   isU(_5) ? (tr(az) ? sign_(az) * 2.6 : 0.) : _5;
                                 }) - b->z),
-          und<Num>());
+          0., mod);
       if ((mod == s_power) && tr(p->wind)) { p->wind->t += TUNE->shots[s_power]->wind; }
     }
   } else if (a == s_clear) {
@@ -140,7 +140,7 @@ void Match::exec(Ref<Ent> p, Str a, Num pow, Str mod) {
             this->pass(p, x, z, .9, s_lob, und<Str>());
             return und<Num>();
           },
-          atan2_(x, z), und<Num>());
+          atan2_(x, z), und<Num>(), und<Str>());
     } else {
       Num s = this->dir[p->team];
       if (I_->mag < .25) {
@@ -157,7 +157,7 @@ void Match::exec(Ref<Ent> p, Str a, Num pow, Str mod) {
             this->clear(p, x, z, und<Bool>());
             return und<Num>();
           },
-          atan2_(x, z), und<Num>());
+          atan2_(x, z), und<Num>(), und<Str>());
     }
   } else if (a == s_skill) {
     this->skill(p, x, z, mod);
@@ -168,7 +168,7 @@ void Match::exec(Ref<Ent> p, Str a, Num pow, Str mod) {
           this->pass(p, x, z, pow, a, mod);
           return und<Num>();
         },
-        atan2_(x, z), ((((a == s_pass) && !tr(mod)) && !tr(set)) ? 9. + pow * 24. : 0.));
+        atan2_(x, z), ((((a == s_pass) && !tr(mod)) && !tr(set)) ? 9. + pow * 24. : 0.), a);
   }
 }
 /* اندفاع: قفزة سرعة قصيرة. بالكرة تبتعد عن القدم فيسهل قطعها، وتكلف من اللياقة*/
@@ -333,13 +333,14 @@ void Match::drive(Ref<Ent> p, Num h) {
     if ((((k > .6) && (e < C->mine)) && (b->y < 1.)) && ((I_->x * ex + I_->z * ez) / e > .3)) { this->hunt(p, q, top); }
   }
 }
-void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far) {
+void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far, Str kd) {
   if (isU(dir))
     dir = ({
       Num _14 = ang;
       isU(_14) ? p->rot : _14;
     });
   if (isU(far)) far = 0.;
+  if (isU(kd)) kd = sE;
   Num ft = ((this->state == s_play) ? this->footFor(p, dir) : p->foot);
   Str sty = (p->sty = (((mv == 0.) && tr(far)) ? this->passStyle(p, dir, far, ft) : sE));
   if (sty == s_out) {
@@ -396,7 +397,11 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far)
               ((tr(shotMv(mv)) || !tr(p->i)) ? 1. : 1. - (p->pas - CFG->ball->pass->weight->mid) * CFG->ball->pass->weight->swing) +
           ((tr(p->i) && !tr(back)) ? clamp((fabs(angd(dir, p->rot)) - T->free) * T->wait, 0., T->max) : 0.); /* والماهر رجله أسرع */
   this->anim(p, 1., ft);
-  p->mv = mv;
+  p->mv = mv; /* نوع الضربة، للعرض وحده */
+  p->kd = ({
+    Num _17 = Dict<Num>::make().put(s_curve, 1.).put(s_low, 2.).put(s_power, 3.).put(s_through, 4.)[kd];
+    tr(_17) ? _17 : 0.;
+  });
   if (tr(p->roll) && (this->ball->owner == p)) {
     d += clamp((hypot_(this->ball->x - p->x, this->ball->z - p->z) - T->near) * T->step, 0., T->stepMax) * ((mv == 2.) ? 1.5 : 1.);
   } /* الكرة أمامه بخطوة: يصل إليها ثم يضرب */
@@ -412,13 +417,13 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far)
   } /* الكرة قادمة بسرعتها: لمسة واحدة، تذهب القدم إليها مباشرة */
   p->at = HIT[mv] - d;
   p->wind = ({
-    auto _o17 = mk<Wind>();
-    _o17->t = d;
-    _o17->fn = fn;
-    _o17->w = 0.;
-    _o17->c = 0.;
-    _o17->come = come;
-    _o17;
+    auto _o18 = mk<Wind>();
+    _o18->t = d;
+    _o18->fn = fn;
+    _o18->w = 0.;
+    _o18->c = 0.;
+    _o18->come = come;
+    _o18;
   });
   if (tr(shotMv(mv))) { this->lunge(p, dir); }
   if ((!tr(back) && (sty != s_out)) && (!isU(ang) || (fabs(angd(dir, p->rot)) > T->free))) {
@@ -470,9 +475,9 @@ Num Match::footFor(Ref<Ent> p, Num dir) {
   if ((fabs(rel) > F->turn) && (fabs(rel) < 2.2)) {
     f = ((rel < 0.) ? -1. : 1.);
   } else {
-    auto _18 = this->near(p->x, p->z, this->act(1. - p->team), und<Ref<Ent>>());
-    Ref<Ent> o = _18->_0;
-    Num d = _18->_1;
+    auto _19 = this->near(p->x, p->z, this->act(1. - p->team), und<Ref<Ent>>());
+    Ref<Ent> o = _19->_0;
+    Num d = _19->_1;
     if (tr(o) && (d < F->near)) {
       Num a = angd(atan2_(o->x - p->x, o->z - p->z), p->rot);
       if (((fabs(a) > .5) && (fabs(a) < 2.4)) && (((a < 0.) ? 1. : -1.) == f)) { f = -f; }

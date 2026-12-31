@@ -68,6 +68,7 @@ Ref<Ent> Sim::view(Bool raw) {
     v->an = p->an;
     v->at = p->at;
     v->mv = p->mv;
+    v->kd = p->kd;
     v->call = ((p->i == 0.) ? (((p->setT > 0.) || (tr(::g::m->online) && (p->call > 0.))) ? 1. : 0.) : p->call);
     v->gd = p->gd;
     v->look = p->look;

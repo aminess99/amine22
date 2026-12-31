@@ -64,6 +64,7 @@ void Match::kick(Ref<Ent> p, Num vx, Num vy, Num vz, Str kind, Ref<Ent> target, 
       if (!tr(p->wound)) {
         p->sty = sE;
         this->anim(p, 1., und<Num>());
+        p->kd = 0.;
         p->mv = ((kind == s_shot) ? 1. : (((kind == s_lob) || (kind == s_clear)) ? 2. : 0.));
         p->at = HIT[p->mv];
       }
@@ -636,7 +637,7 @@ void Match::carry(Num h) {
       }
       return;
     }
-    Num f = (tr(p->grab) ? min_(1., ((p->grab->t += h)) / ((p->mv == 3.) ? .3 + .25 * clamp(p->grab->y - .6, 0., 1.) : CFG->keeper->gather)) : 1.);
+    Num f = (tr(p->grab) ? min_(1., ((p->grab->t += h)) / ((p->mv == 3.) ? .3 + clamp((p->grab->y - .95) * .5, 0., .28) : CFG->keeper->gather)) : 1.);
     Num g = f * f * (3. - 2. * f); /* يسحبها من حيث أمسكها إلى صدره، ولا تقفز */
     Bool deep = Bool(p->mv == 7.);
     Num ly = (((p->mv == 3.) || tr(deep)) ? 1. - smooth01((p->at - (tr(deep) ? .5 : 1.35)) / .6) : 0.);

@@ -1437,6 +1437,7 @@ void Match::penKick() {
   Num v = (15. + 13. * P->pow) * (tr(M) ? M->v : 1.);
   Num d = hypot_(11., z);
   this->anim(k, 1., und<Num>());
+  k->kd = ((P->mod == s_low) ? 2. : ((P->mod == s_power) ? 3. : ((P->mod == s_curve) ? 1. : 0.)));
   {
     auto _102 = ((P->mod == s_chip) ? loftBall(b, PL * s, y, z, 1.05, 6., und<Num>()) : aimBall(b, PL * s, y, z, v, 6., 0.));
     b->vx = _102[0];

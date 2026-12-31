@@ -169,7 +169,7 @@ void Match::keeper(Ref<Ent> p, Num h) {
                             und<Bool>());
                 return und<Num>();
               },
-              und<Num>(), und<Num>());
+              und<Num>(), und<Num>(), und<Str>());
         } else {
           this->keepThrow(p);
         }

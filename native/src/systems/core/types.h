@@ -364,7 +364,7 @@ struct Match : Obj {
   Bool dash(Ref<Ent> p);
   void userMove(Ref<Ent> p, Num h);
   void drive(Ref<Ent> p, Num h);
-  void strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far);
+  void strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far, Str kd);
   void windUp(Ref<Ent> p, Num h);
   Num finish(Ref<Ent> p, Num dir, Num mv);
   Num footFor(Ref<Ent> p, Num dir);
@@ -823,12 +823,12 @@ struct Ent : Obj {
       pace = NaN_, sho = NaN_, hurt = NaN_, ws = NaN_, wx = NaN_, wz = NaN_, hand = NaN_, spr = NaN_, mass = NaN_, agg = NaN_, shield = NaN_,
       stun = NaN_, pullF = NaN_, slow = NaN_, foot = NaN_, cd = NaN_, dash = NaN_, face = NaN_, qx = NaN_, qz = NaN_, skillCd = NaN_, boost = NaN_,
       dashCd = NaN_, tkCd = NaN_, cutCd = NaN_, acc = NaN_, pl0 = NaN_, tu = NaN_, ph = NaN_, faceT = NaN_, sta = NaN_, lowT = NaN_, bk = NaN_,
-      dh = NaN_, pos = NaN_, tried = NaN_, tall = NaN_, awr = NaN_, blk = NaN_, nut = NaN_, grz = NaN_, holdT = NaN_, got = NaN_, tf = NaN_,
-      com = NaN_, wf = NaN_, think = NaN_, keep = NaN_, hold = NaN_, safe = NaN_, dd = NaN_, stp = NaN_, taps = NaN_, ts = NaN_, sway = NaN_,
-      swA = NaN_, wy = NaN_, knuck = NaN_, knuck2 = NaN_, kick = NaN_, reb = NaN_, bt = NaN_, t0 = NaN_, isShot = NaN_, duel = NaN_, who = NaN_,
-      num = NaN_, def = NaN_, vis = NaN_, win = NaN_, tv = NaN_, setT = NaN_, stretch = NaN_, netK = NaN_, hurtT = NaN_, util = NaN_, sx = NaN_,
-      sz = NaN_, wait = NaN_, shAt = NaN_, sh0 = NaN_, fake = NaN_, slack = NaN_, cov = NaN_, cross = NaN_, combo = NaN_, sa = NaN_, hopT = NaN_,
-      react = NaN_, reactKick = NaN_, reflex = NaN_, late = NaN_, fell = NaN_, aim = NaN_;
+      dh = NaN_, pos = NaN_, tried = NaN_, tall = NaN_, awr = NaN_, blk = NaN_, nut = NaN_, grz = NaN_, holdT = NaN_, kd = NaN_, got = NaN_,
+      tf = NaN_, com = NaN_, wf = NaN_, think = NaN_, keep = NaN_, hold = NaN_, safe = NaN_, dd = NaN_, stp = NaN_, taps = NaN_, ts = NaN_,
+      sway = NaN_, swA = NaN_, wy = NaN_, knuck = NaN_, knuck2 = NaN_, kick = NaN_, reb = NaN_, bt = NaN_, t0 = NaN_, isShot = NaN_, duel = NaN_,
+      who = NaN_, num = NaN_, def = NaN_, vis = NaN_, win = NaN_, tv = NaN_, setT = NaN_, stretch = NaN_, netK = NaN_, hurtT = NaN_, util = NaN_,
+      sx = NaN_, sz = NaN_, wait = NaN_, shAt = NaN_, sh0 = NaN_, fake = NaN_, slack = NaN_, cov = NaN_, cross = NaN_, combo = NaN_, sa = NaN_,
+      hopT = NaN_, react = NaN_, reactKick = NaN_, reflex = NaN_, late = NaN_, fell = NaN_, aim = NaN_;
   Ref<Ent> owner, passBy, last, target, assist, touchBy, mp, gave;
   Bool off, wall, sent, ref, look, feet, slid, wound, hands, weak, inNet, shotOn, wset, gone, rest;
   Str ln, role, runK, kind, sty, name, act, last_pass, last_skill, mod, how;
@@ -974,6 +974,7 @@ struct Ent : Obj {
     hands = o.hands;
     holdT = o.holdT;
     sty = o.sty;
+    kd = o.kd;
     got = o.got;
     weak = o.weak;
     tf = o.tf;
@@ -1172,6 +1173,7 @@ struct Ent : Obj {
     if (!isU(o.hands)) hands = o.hands;
     if (!isU(o.holdT)) holdT = o.holdT;
     if (!isU(o.sty)) sty = o.sty;
+    if (!isU(o.kd)) kd = o.kd;
     if (!isU(o.got)) got = o.got;
     if (!isU(o.weak)) weak = o.weak;
     if (!isU(o.tf)) tf = o.tf;
@@ -1339,6 +1341,7 @@ struct Ent : Obj {
     f_("nut", nut);
     f_("grz", grz);
     f_("holdT", holdT);
+    f_("kd", kd);
     f_("got", got);
     f_("tf", tf);
     f_("com", com);
@@ -1907,9 +1910,9 @@ struct MmWish : Obj {
   Bool g2, gT;
 };
 struct MmWish2 : Obj {
-  Num sp = NaN_, i = NaN_, dy = NaN_, ws = NaN_, wx = NaN_, wz = NaN_, x = NaN_, z = NaN_, an = NaN_, tf = NaN_, ph = NaN_, id = NaN_, mv = NaN_,
-      at = NaN_, vx = NaN_, vz = NaN_, side = NaN_, cd = NaN_, dive = NaN_, stun = NaN_, rot = NaN_, hurt = NaN_, lean = NaN_, gd = NaN_, call = NaN_,
-      team = NaN_, foot = NaN_;
+  Num kd = NaN_, sp = NaN_, i = NaN_, dy = NaN_, ws = NaN_, wx = NaN_, wz = NaN_, x = NaN_, z = NaN_, an = NaN_, tf = NaN_, ph = NaN_, id = NaN_,
+      mv = NaN_, at = NaN_, vx = NaN_, vz = NaN_, side = NaN_, cd = NaN_, dive = NaN_, stun = NaN_, rot = NaN_, hurt = NaN_, lean = NaN_, gd = NaN_,
+      call = NaN_, team = NaN_, foot = NaN_;
   Ref<Soon> roll;
   Bool look, off, ref;
 };

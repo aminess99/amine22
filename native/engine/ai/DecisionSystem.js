@@ -48,13 +48,13 @@ extend(class {
     /* الإبعاد تحت الضغط قرب المرمى */
     if (lx < -30 && nd < 2.2) see(.1 + (1 - p.com) * .12 + (lx < -42 ? .05 : 0) + (K.lead > 0 && K.final ? .04 : 0), 'clear');
     p.dd = ba; p.act = act; p.util = U;
-    if (act === 'shot') { const q = this.shotPlan(p); p.hold = 0; this.strike(p, 1, Math.atan2(PL * s - p.x, q.az * 3.3 - p.z), () => this.shoot(p, q.pow, q.az, undefined, q.mod)); if (q.mod === 'power' && p.wind) p.wind.t += TUNE.shots.power.wind; return true; }
+    if (act === 'shot') { const q = this.shotPlan(p); p.hold = 0; this.strike(p, 1, Math.atan2(PL * s - p.x, q.az * 3.3 - p.z), () => this.shoot(p, q.pow, q.az, undefined, q.mod), undefined, 0, q.mod); if (q.mod === 'power' && p.wind) p.wind.t += TUNE.shots.power.wind; return true; }
     if (act === 'cross') { const { m, t } = cross; p.hold = 0; this.strike(p, t === 'lob' ? 2 : 0, Math.atan2(m.x - p.x, m.z - p.z), () => this.passTo(p, m, 'lob', undefined, undefined, undefined, false, t === 'pass' ? 'low' : '')); return true; }
     if (act === 'pass') {
       const m = best, k = kind, ax = k === 'through' ? (m.runTo && m.run > 0 ? m.runTo[0] : m.x + 9 * s) - p.x : m.x - p.x, az = k === 'through' ? (m.runTo && m.run > 0 ? m.runTo[1] : m.z) - p.z : m.z - p.z, l = hyp(ax, az) || 1; p.hold = 0; this.strike(p, k === 'lob' ? 2 : 0, Math.atan2(ax, az), () => {
         const q = k === 'through' ? this.throughSpot(p, m, ax / l, az / l, l, false) : null; this.passTo(p, m, k, ax / l, az / l, undefined, false, '', q && q.margin > -.35 ? q : null); m.gave = p;
         this.giveGo(p, m, C.giveGo);
-      }, undefined, k === 'pass' ? l : 0); return true;
+      }, undefined, k === 'pass' ? l : 0, k); return true;
     }
     if (act === 'clear') { const q = Math.abs(p.z) > 9 ? Math.sign(p.z) * rnd(.1, .8) : rnd(-.7, .7); p.hold = 0; this.strike(p, nd < CFG.ball.clear.near ? 15 : 2, Math.atan2(s, q), () => this.clear(p, s, q)); return true; }
     if (act === 'shield') { p.shield = rnd(.3, .55); return false; } p.shield = 0;

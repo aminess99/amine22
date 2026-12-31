@@ -248,7 +248,7 @@ extend(class {
   }
   penKick() {
     const P = this.pen, b = this.ball, { k, gk, s } = P, M = TUNE.pen[P.mod], e = (1.15 - k.sho) * (P.pow > .88 ? 2.4 : 1) * (P.human ? .8 : 1) * (M ? M.err : 1), side = s; let z = P.az * side + gauss() * e, y = Math.max(.12, (P.mod === 'low' ? .14 : P.mod === 'chip' ? 1.35 : P.ay) + gauss() * e * .6 + (P.pow > .88 ? rnd(0, 1.5) : 0));
-    const v = (15 + 13 * P.pow) * (M ? M.v : 1), d = hyp(11, z); this.anim(k, AN.kick); [b.vx, b.vy, b.vz] = P.mod === 'chip' ? loftBall(b, PL * s, y, z, 1.05, 6) : aimBall(b, PL * s, y, z, v, 6, 0); Object.assign(b, spinOf(b.vx, b.vz, 6, 0)); b.knuck = 0; b.last = k; b.lastTeam = k.team; b.kick++; b.kind = 'shot'; P.ph = 'fly'; P.t = 0; k.assist = null;
+    const v = (15 + 13 * P.pow) * (M ? M.v : 1), d = hyp(11, z); this.anim(k, AN.kick); k.kd = P.mod === 'low' ? 2 : P.mod === 'power' ? 3 : P.mod === 'curve' ? 1 : 0; [b.vx, b.vy, b.vz] = P.mod === 'chip' ? loftBall(b, PL * s, y, z, 1.05, 6) : aimBall(b, PL * s, y, z, v, 6, 0); Object.assign(b, spinOf(b.vx, b.vz, 6, 0)); b.knuck = 0; b.last = k; b.lastTeam = k.team; b.kick++; b.kind = 'shot'; P.ph = 'fly'; P.t = 0; k.assist = null;
     this.stats[k.team].shots++; this.shotBy = { p: k, on: Math.abs(z) < GW && y < GH, t: this.t }; if (this.shotBy.on) this.stats[k.team].on++; this.on('kick', { p: k, kind: 'shot', pow: v });
     let dz, dy; if (P.keep) { const I = this.U[gk.team].inp, ix = I.sx; dz = Math.abs(ix) < .3 ? 0 : Math.sign(ix) * -s * 2.3 * -1; dy = I.sy < -.35 ? 1.8 : .6; } else { const lv = [.14, .24, .33, .4][this.cfg.diff], ok = Math.random() < lv; dz = ok ? clamp(z, -2.7, 2.7) : [-2.3, 0, 2.3][Math.random() * 3 | 0]; dy = ok ? y : 1; }
     P.dz = dz; if (Math.abs(dz) > .4) { this.dive(gk, dz, dy, .42); }

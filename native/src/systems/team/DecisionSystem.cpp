@@ -245,7 +245,7 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
           this->shoot(p, q->pow, q->az, und<Str>(), q->mod, und<Num>());
           return und<Num>();
         },
-        und<Num>(), und<Num>());
+        und<Num>(), 0., q->mod);
     if ((q->mod == s_power) && tr(p->wind)) { p->wind->t += TUNE->shots[s_power]->wind; }
     return Bool(true);
   }
@@ -259,7 +259,7 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
           this->passTo(p, m, s_lob, und<Num>(), und<Num>(), und<Num>(), Bool(false), ((t == s_pass) ? s_low : sE), und<Ref<PassTo>>());
           return und<Num>();
         },
-        und<Num>(), und<Num>());
+        und<Num>(), und<Num>(), und<Str>());
     return Bool(true);
   }
   if (act == s_pass) {
@@ -281,7 +281,7 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
           this->giveGo(p, m, C->giveGo);
           return und<Num>();
         },
-        und<Num>(), ((k == s_pass) ? l : 0.));
+        und<Num>(), ((k == s_pass) ? l : 0.), k);
     return Bool(true);
   }
   if (act == s_clear) {
@@ -293,7 +293,7 @@ Bool Match::decide(Ref<Ent> p, Num T, Num s, Arr<Ref<Ent>> foes, Num dg, Ref<Ent
           this->clear(p, s, q, und<Bool>());
           return und<Num>();
         },
-        und<Num>(), und<Num>());
+        und<Num>(), und<Num>(), und<Str>());
     return Bool(true);
   }
   if (act == s_shield) {
