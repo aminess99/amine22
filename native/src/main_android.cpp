@@ -67,11 +67,15 @@ static int32_t input(android_app *a, AInputEvent *e) {
   if (AInputEvent_getType(e) != AINPUT_EVENT_TYPE_MOTION || !p.ok) return 0; int32_t A = AMotionEvent_getAction(e), k = A & AMOTION_EVENT_ACTION_MASK; size_t i = (A & AMOTION_EVENT_ACTION_POINTER_INDEX_MASK) >> AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT; auto go = [&](int t, size_t q) { gameTouch(t, AMotionEvent_getPointerId(e, q), AMotionEvent_getX(e, q), AMotionEvent_getY(e, q)); };
   if (k == AMOTION_EVENT_ACTION_DOWN || k == AMOTION_EVENT_ACTION_POINTER_DOWN) go(T_DOWN, i); else if (k == AMOTION_EVENT_ACTION_MOVE) for (size_t q = 0; q < AMotionEvent_getPointerCount(e); q++) go(T_MOVE, q); else if (k == AMOTION_EVENT_ACTION_POINTER_UP) go(T_UP, i); else if (k == AMOTION_EVENT_ACTION_UP) { go(T_UP, i); gameTouch(T_CANCEL, -1, 0, 0); } else if (k == AMOTION_EVENT_ACTION_CANCEL) gameTouch(T_CANCEL, -1, 0, 0); return 1;
 }
+/* يعالج كل ما وصل من النظام: لمس ونافذة. يعيد خطأ إن أُغلقت اللعبة */
+static bool events(App &p) {
+  android_app *a = p.a; int ev; android_poll_source *src; while (ALooper_pollOnce(p.ok && p.focus ? 0 : -1, nullptr, &ev, (void **)&src) >= 0) { if (src) src->process(a, src); if (a->destroyRequested) { term(p); gameStop(); if (p.as) AAsset_close(p.as); return false; } } return true;
+}
 void android_main(android_app *a) {
   App p; p.a = a; app_ = a; gameDir(a->activity->internalDataPath); gamePaste = [] { return clip(nullptr); }; gameCopy = [](const std::string &t) { clip(&t); }; gameBuzz(buzz); a->userData = &p; a->onAppCmd = cmd; a->onInputEvent = input; focusWas = a->activity->callbacks->onWindowFocusChanged; a->activity->callbacks->onWindowFocusChanged = onFocus; ANativeActivity_setWindowFlags(a->activity, 0x00000480, 0); /* ملء الشاشة + لا تنطفئ */
   while (true) {
-    int ev; android_poll_source *src; while (ALooper_pollOnce(p.ok && p.focus ? 0 : -1, nullptr, &ev, (void **)&src) >= 0) { if (src) src->process(a, src); if (a->destroyRequested) { term(p); gameStop(); if (p.as) AAsset_close(p.as); return; } }
-    if (!p.ok || !resize(p)) continue; int cap = gameFps(); if (cap >= 20 && cap < 120) { /* حدّ السرعة الذي اختاره اللاعب: ننام حتى قبيل موعد اللقطة، والعرض يضبط الباقي */ double left = p.last + 1. / cap - .003 - now(); if (left > 0 && left < .1) { timespec z{0, (long)(left * 1e9)}; nanosleep(&z, nullptr); } }
+    if (!events(p)) return;
+    if (!p.ok || !resize(p)) continue; int cap = gameFps(); if (cap >= 20 && cap < 120) { /* حدّ السرعة الذي اختاره اللاعب: ننام حتى قبيل موعد اللقطة، والعرض يضبط الباقي */ double left = p.last + 1. / cap - .003 - now(); if (left > 0 && left < .1) { timespec z{0, (long)(left * 1e9)}; nanosleep(&z, nullptr); /* ما لمسه الإصبع ونحن نائمون يدخل في هذه اللقطة لا في التي بعدها */ if (!events(p)) return; if (!p.ok || !p.focus) continue; } }
     double t = now(), dt = t - p.last; p.last = t; gameFrame(dt, 0);
     if (!eglSwapBuffers(p.d, p.s)) { EGLint e = eglGetError(); LOG("عرض 0x%x", e); if (e == EGL_CONTEXT_LOST) { term(p); if (a->window) init(p); } }
   }

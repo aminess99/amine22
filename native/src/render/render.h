@@ -13,7 +13,7 @@ struct View { V3 p{0, 15, 36}, x{1, 0, 0}, y{0, 1, 0}, z{0, 0, 1}; float fov = 3
 /* نقطة من الملعب إلى الشاشة (0..1)؛ وتعيد هل هي أمام العدسة */
 bool project(V3 w, float &x, float &y); inline V3 focusAt{0, 0, 0}; inline float shadowX = 34, shadowY = 27; inline bool faces = false;
 /* الضوء: 0 نهار، 1 غروب، 2 ليل. joy: فرحة المدرج */
-inline int lightMode = 1; inline float rain = 0; /* 0 جاف، 1 مطر */ inline float joy = 0;
+inline int lightMode = 1; inline float rain = 0; /* 0 جاف، 1 مطر */ inline float joy = 0; inline float lensGap = 0; /* في اللقطات القريبة: من التصق بالعدسة لا يُرسم */
 /* اللاعبون: أوصاف اللاعب (الرأس والرقم والألوان)، ثم وضعيته كل لقطة */
 struct Look { int head = 0, kit = 0, num = 0; bool gk = false; float skin[3], id[3], tone = 1, boot[3], shirt[3], build = 0, scale = 1; };
 int heads(); const float *headSkin(int h); void dress(int i, const Look &l); void hide(int i);
