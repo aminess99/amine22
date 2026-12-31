@@ -4,7 +4,7 @@ const PL = 52.5, PW = 34, GW = 3.66, GH = 2.44, BR = .11, GRAV = 9.8;
 /* العشب المبلل: الكرة تنزلق وتتدحرج أسرع. يضبطها محرك المباراة قبل كل خطوة */
 /* ROLL تباطؤ الدحرجة: كرة تنزل من منحدر 1 م تتدحرج نحو 5 م، والمطلوب في ملاعب المحترفين 4 إلى 8 */
 /* GRIP: العشب يمسك الكرة البطيئة أكثر، فتقف ولا تنساب طويلاً. لا يلمس الكرة السريعة */
-let ROLL = 1.2, SKID = 3.6, GRIP = .11, WET = 0; const SLOWV = 9, ground = wet => { WET = wet ? 1 : 0; ROLL = wet ? .88 : 1.2; SKID = wet ? 2.4 : 3.6; GRIP = wet ? .06 : .11; };
+let ROLL = 1.2, SKID = 3.6, GRIP = .07, WET = 0; const SLOWV = 9, ground = wet => { WET = wet ? 1 : 0; ROLL = wet ? .88 : 1.2; SKID = wet ? 2.4 : 3.6; GRIP = wet ? .04 : .07; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const hyp = Math.hypot;
 const rnd = (a, b) => a + Math.random() * (b - a);

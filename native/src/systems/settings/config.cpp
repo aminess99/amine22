@@ -14,7 +14,7 @@ void init_config() {
         _o3->oneTouch = .2;
         _o3->err = 1.;
         _o3->max = 25.;
-        _o3->arrive = 8.;
+        _o3->arrive = 9.6;
         _o3->stay = ({
           auto _o4 = mk<Stay>();
           _o4->n = 9.;
@@ -25,7 +25,7 @@ void init_config() {
           _o4->max = 3.1;
           _o4;
         });
-        _o3->free = 4.5;
+        _o3->free = 5.8;
         _o3->lag = .0045;
         _o3->inside = ({
           auto _o5 = mk<Inside>();
@@ -53,8 +53,8 @@ void init_config() {
         });
         _o3->weight = ({
           auto _o7 = mk<Weight>();
-          _o7->near = 5.9;
-          _o7->far = 8.1;
+          _o7->near = 7.3;
+          _o7->far = 12.4;
           _o7->from = 6.;
           _o7->over = 18.;
           _o7->press = 1.7;
@@ -98,7 +98,7 @@ void init_config() {
           _o9->drive = 21.;
           _o9->low = 27.;
           _o9->far = 31.;
-          _o9->lowAir = 18.;
+          _o9->lowAir = 20.5;
           _o9->lowLand = .76;
           _o9->lowBack = 30.;
           _o9->dinkBack = 18.;

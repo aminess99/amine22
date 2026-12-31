@@ -5,7 +5,7 @@ inline void ground(Bool wet) {
   WET = (tr(wet) ? 1. : 0.);
   ROLL = (tr(wet) ? .88 : 1.2);
   SKID = (tr(wet) ? 2.4 : 3.6);
-  GRIP = (tr(wet) ? .06 : .11);
+  GRIP = (tr(wet) ? .04 : .07);
 }
 inline Num clamp(Num v, Num a, Num b) { return ((v < a) ? a : ((v > b) ? b : v)); }
 inline Num rnd(Num a, Num b) { return a + rand_() * (b - a); }
