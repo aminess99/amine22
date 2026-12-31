@@ -219,12 +219,29 @@ void Match::gain(Ref<Ent> p, Str by, Str part) {
   })
                                    : und<Ref<Cush>>());
   this->own(p, how);
+  p->cat_ = und<Ref<Cat>>();
   if (tr(ft)) {
-    this->firstTouch(p, dir, err, ({
-                       Num _17 = p->tf;
-                       tr(_17) ? _17 : p->foot;
-                     }),
-                     how);
+    Num f = ({
+      Num _17 = p->tf;
+      tr(_17) ? _17 : p->foot;
+    });
+    Num vx = b->vx - p->vx;
+    Num vz = b->vz - p->vz; /* ما زالت قادمة إلى قدمه: تكمل طريقها، وتلمسها القدم حين تصل */
+    if ((hypot_(vx, vz) > C->catch_->v) && (how != s_tackle)) {
+      p->cat_ = ({
+        auto _o18 = mk<Cat>();
+        _o18->t = 0.;
+        _o18->a = dir;
+        _o18->e = err;
+        _o18->f = f;
+        _o18->how = how;
+        _o18;
+      });
+      p->roll = und<Ref<Soon>>();
+      p->fst = und<Ref<Fst>>();
+    } else {
+      this->firstTouch(p, dir, err, f, how);
+    }
   } else {
     b->vx = 0.;
     b->vz = 0.;
@@ -246,9 +263,9 @@ void Match::gain(Ref<Ent> p, Str by, Str part) {
       this->carry(0.);
       if (q->a == s_shoot) {
         this->on(s_first, ({
-                   auto _18 = mk<Ev>();
-                   _18->e_first = p;
-                   _18;
+                   auto _19 = mk<Ev>();
+                   _19->e_first = p;
+                   _19;
                  }));
       }
       this->exec(p, q->a, q->pow, q->mod);
@@ -260,8 +277,8 @@ Num Match::nextWay(Ref<Ent> p, Bool hu, Num near) {
   Ref<Inp> I_ = this->U[p->team]->inp;
   if (tr(hu)) { return ((I_->mag > .2) ? atan2_(I_->x, I_->z) : p->rot); }
   Num s = this->dir[p->team];
-  auto _19 = this->near(p->x, p->z, this->act(1. - p->team), und<Ref<Ent>>());
-  Ref<Ent> o = _19->_0;
+  auto _20 = this->near(p->x, p->z, this->act(1. - p->team), und<Ref<Ent>>());
+  Ref<Ent> o = _20->_0;
   Num g = atan2_(s * 18., -p->z * .35);
   if (near > 5.) { return g; }
   Num f = atan2_(p->x - o->x, p->z - o->z);
@@ -289,8 +306,8 @@ void Match::firstTouch(Ref<Ent> p, Num dir, Num err, Num foot, Str how) {
   Num ex = dx * want - p->vx;
   Num ez = dz * want - p->vz;
   Num e = ({
-    Num _20 = hypot_(ex, ez);
-    tr(_20) ? _20 : 1.;
+    Num _21 = hypot_(ex, ez);
+    tr(_21) ? _21 : 1.;
   });
   Num A = D->acc;
   Num ta = min_(T, e / A);
@@ -301,8 +318,8 @@ void Match::firstTouch(Ref<Ent> p, Num dir, Num err, Num foot, Str how) {
   Num vx = (X - bx) / T;
   Num vz = (Z - bz) / T;
   Num v0 = ({
-    Num _21 = hypot_(vx, vz);
-    tr(_21) ? _21 : .01;
+    Num _22 = hypot_(vx, vz);
+    tr(_22) ? _22 : .01;
   });
   Num v = min_(v0, max_(((p->an == 12.) ? 0. : want), min_(p->sp, 5.)) + C->gain);
   Num g = fabs(gauss()) * err;
@@ -312,24 +329,24 @@ void Match::firstTouch(Ref<Ent> p, Num dir, Num err, Num foot, Str how) {
   vz = cos_(a) * V;
   if ((tr(p->touch) && (g * C->pop > C->heavy)) && (how != s_tackle)) { p->touch->q = s_heavy; }
   p->fst = ({
-    auto _o22 = mk<Fst>();
-    _o22->t = 0.;
-    _o22->vx = vx;
-    _o22->vz = vz;
-    _o22;
+    auto _o23 = mk<Fst>();
+    _o23->t = 0.;
+    _o23->vx = vx;
+    _o23->vz = vz;
+    _o23;
   });
   p->roll = ({
-    auto _o23 = mk<Soon>();
-    _o23->t = 0.;
-    _o23->n = T;
-    _o23->s = und<Num>();
-    _o23->f = foot;
-    _o23->w = 1.;
-    _o23->due = 0.;
-    _o23->a = dir;
-    _o23->e = err;
-    _o23->k = 0.;
-    _o23;
+    auto _o24 = mk<Soon>();
+    _o24->t = 0.;
+    _o24->n = T;
+    _o24->s = und<Num>();
+    _o24->f = foot;
+    _o24->w = 1.;
+    _o24->due = 0.;
+    _o24->a = dir;
+    _o24->e = err;
+    _o24->k = 0.;
+    _o24;
   });
   p->tf = -foot;
 }
@@ -340,7 +357,46 @@ Bool Match::rolls(Ref<Ent> p, Num sk, Ref<Rolls> T) {
               !(tr(C) && (C->t < CFG->player->control->cushion)));
 }
 /* المراوغة لمسة بلمسة: القدم تدفع الكرة عند خطوتها، ثم تتدحرج الكرة وحدها وتبطئ حتى يلحق بها. لا شيء يشدها بين اللمستين*/
-void Match::dribble(Ref<Ent> p, Num h) {
+void Match::dribble(Ref<Ent> p, Num h) { /* قدمه في طريقها إلى الكرة وهي أبعد من مدى ساقه بشبر: يخطو إليها */
+  {
+    Ref<Step> G = CFG->player->touch->step;
+    Ref<Ent> b = this->ball;
+    Num x = b->x - p->x;
+    Num z = b->z - p->z;
+    Num g = hypot_(x, z);
+    if ((((tr(p->cat_) || tr(p->fst)) || (tr(p->roll) && (p->roll->due > 0.))) && (g > G->at)) && !(p->stun > 0.)) {
+      Num v = min_(G->v, (g - G->at) * G->k);
+      p->stp = min_(v, ({
+                         Num _25 = p->stp;
+                         tr(_25) ? _25 : 0.;
+                       }) + G->a * h);
+      Num s = p->stp * h / g;
+      p->x += x * s;
+      p->z += z * s;
+    } else {
+      p->stp = 0.;
+    }
+  }
+  Ref<Cat> Q = p->cat_;
+  if (tr(Q)) {
+    Ref<Ent> b = this->ball;
+    Ref<Catch> C = CFG->player->touch->catch_;
+    Num x = b->x - p->x - sin_(p->rot) * C->at;
+    Num z = b->z - p->z - cos_(p->rot) * C->at;
+    Num vx = b->vx - p->vx;
+    Num vz = b->vz - p->vz;
+    if (((Q->t += h) < C->max) && (x * vx + z * vz < -C->near * hypot_(vx, vz))) {
+      Num v = hypot_(b->vx, b->vz);
+      Num k = ((v > .01) ? max_(0., v - CFG->player->dribble->drag * h) / v : 0.);
+      b->vx *= k;
+      b->vz *= k;
+      b->x += b->vx * h;
+      b->z += b->vz * h;
+      return;
+    }
+    p->cat_ = und<Ref<Cat>>();
+    this->firstTouch(p, Q->a, Q->e, Q->f, Q->how);
+  }
   if ((((p->an == 14.) && (p->mv == 4.)) && (p->at > .1)) && (p->sp > 2.8)) {
     p->an = 0.;
     p->at = 0.;
@@ -348,14 +404,14 @@ void Match::dribble(Ref<Ent> p, Num h) {
   Ref<Ent> b = this->ball;
   Ref<Dribble> D = CFG->player->dribble;
   Ref<Soon> R = ({
-    Ref<Soon> _24 = p->roll;
-    tr(_24) ? _24 : (p->roll = ({
-                       auto _o25 = mk<Soon>();
-                       _o25->t = 9.;
-                       _o25->n = 0.;
-                       _o25->s = und<Num>();
-                       _o25->due = 0.;
-                       _o25;
+    Ref<Soon> _26 = p->roll;
+    tr(_26) ? _26 : (p->roll = ({
+                       auto _o27 = mk<Soon>();
+                       _o27->t = 9.;
+                       _o27->n = 0.;
+                       _o27->s = und<Num>();
+                       _o27->due = 0.;
+                       _o27;
                      }));
   });
   R->t += h;
@@ -373,6 +429,23 @@ void Match::dribble(Ref<Ent> p, Num h) {
   if (((((tr(R->w) && !isU(R->a)) && (R->k < CFG->player->touch->again)) && (R->t < CFG->player->touch->steer)) && (p->stun <= 0.)) && (p->ws > 1.)) {
     Num a = atan2_(p->wx, p->wz);
     if ((fabs(angd(a, R->a)) > .4) && (hypot_(b->x - p->x, b->z - p->z) < CFG->player->touch->near)) {
+      Num lt = (b->x - p->x) * cos_(p->rot) - (b->z - p->z) * sin_(p->rot);
+      Num q = ((fabs(lt) > D->sideFoot) ? ((lt > 0.) ? -1. : 1.) : ((R->due > 0.) ? p->tf : R->f));
+      if (!(R->due > 0.)) {
+        R->due = CFG->player->touch->turnIn;
+        p->tf = q;
+      }
+      R->due -= h;
+      if (R->due > 0.) {
+        Num v = hypot_(b->vx, b->vz);
+        Num k = ((v > .01) ? max_(0., v - D->drag * h) / v : 0.);
+        b->vx *= k;
+        b->vz *= k;
+        b->x += b->vx * h;
+        b->z += b->vz * h;
+        return;
+      }
+      R->f = q;
       Num k = R->k + 1.;
       Num e = R->e;
       this->firstTouch(p, a, e, R->f, s_again);
@@ -387,11 +460,13 @@ void Match::dribble(Ref<Ent> p, Num h) {
     b->vz *= k;
     b->x += b->vx * h;
     b->z += b->vz * h;
-  }
-  Num c = floor((p->ph / 6.2832 - .42) * 2.);
+  } /* الخطوة التي ستقع بعد أن تصل القدم إلى الكرة */
+  Num lead = ((R->due > 0.) ? R->due : D->lift);
+  Num c = floor((p->ph / 6.2832 + lead * p->sp / STRIDE(max_(1.5, p->sp)) - .42) * 2.);
   Bool step = Bool(!isU(R->s) && (c != R->s));
   R->s = c;
-  Num foot = (tr((Num)(i32(c) & i32(1.))) ? -1. : 1.);
+  Num sl = (b->x - p->x) * cos_(p->rot) - (b->z - p->z) * sin_(p->rot);
+  Num foot0 = ((fabs(sl) > D->sideFoot) ? ((sl > 0.) ? -1. : 1.) : (tr((Num)(i32(c) & i32(1.))) ? -1. : 1.));
   Bool go = Bool(p->ws > 1.);
   Num dx = (tr(go) ? p->wx : sin_(p->rot));
   Num dz = (tr(go) ? p->wz : cos_(p->rot));
@@ -400,18 +475,18 @@ void Match::dribble(Ref<Ent> p, Num h) {
   Num gap = hypot_(rx, rz);
   Num f = rx * dx + rz * dz;
   Num bv = hypot_(b->vx, b->vz);
-  Num want = (tr(go) ? p->ws : 0.);
+  Num want = (tr(go) ? p->ws : 0.); /* كرة على جنب: القدم التي في جهتها */
   if ((gap > D->lose) && ((gap > D->lost) || (this->near(b->x, b->z, this->act(1. - p->team), und<Ref<Ent>>())->_1 < gap + D->free))) {
     this->free();
     ({
-      auto _26 = b;
-      _26->kind = s_loose;
-      _26->passBy = und<Ref<Ent>>();
-      _26->flags = und<SetK<Num>>();
-      _26->last = p;
-      _26->lastTeam = p->team;
-      _26->target = p;
-      _26;
+      auto _28 = b;
+      _28->kind = s_loose;
+      _28->passBy = und<Ref<Ent>>();
+      _28->flags = und<SetK<Num>>();
+      _28->last = p;
+      _28->lastTeam = p->team;
+      _28->target = p;
+      _28;
     });
     b->kick++;
     b->touchBy = p;
@@ -441,12 +516,12 @@ void Match::dribble(Ref<Ent> p, Num h) {
     if (tr(this->soon(p, R, lf, h))) { return; }
     Num V = min_(S->max, od / S->t + D->drag * S->t / 2.);
     b->vx = p->vx * .5 + ox / ({
-                           Num _27 = od;
-                           tr(_27) ? _27 : 1.;
+                           Num _29 = od;
+                           tr(_29) ? _29 : 1.;
                          }) * V;
     b->vz = p->vz * .5 + oz / ({
-                           Num _28 = od;
-                           tr(_28) ? _28 : 1.;
+                           Num _30 = od;
+                           tr(_30) ? _30 : 1.;
                          }) * V;
     R->t = 0.;
     R->due = 0.;
@@ -456,27 +531,28 @@ void Match::dribble(Ref<Ent> p, Num h) {
     p->tapT = this->t;
     return;
   }
-  if (!((tr(near) && (R->t > .1)) ||
-        ((gap < D->reach) && ((tr(step) && (tr(off) || (R->t > R->n - .06))) || ((tr(off) && (p->an == 12.)) && (R->t > .12)))))) {
+  if ((gap > D->reach + .25) ||
+      !(((R->due > 0.) || (tr(near) && (R->t > .1))) ||
+        ((gap < D->reach) && ((tr(step) && (tr(off) || (R->t > R->n - .06 - D->lift))) || ((tr(off) && (p->an == 12.)) && (R->t > .12)))))) {
     R->due = 0.;
     return;
   }
-  if ((R->t < R->n - .1) && tr(this->soon(p, R, foot, h))) {
-    return;
-  } /* لمسة لم تكن منتظرة: القدم تحتاج لحظة لتصل */ /* أين سيكون بعد T ثانية وهو يتجه حيث يريد؟ هناك تلاقيه الكرة، أمام القدم التي ستلمس */
+  if (tr(this->soon(p, R, ((R->due > 0.) ? p->tf : foot0), h))) { return; }
+  Num foot = p->tf;
+      /* القدم تحتاج لحظة لتصل، ومتى بدأت أكملت */ /* أين سيكون بعد T ثانية وهو يتجه حيث يريد؟ هناك تلاقيه الكرة، أمام القدم التي ستلمس */
   Num wx = dx * want;
   Num wz = dz * want;
   Num ex = wx - p->vx;
   Num ez = wz - p->vz;
   Num e = ({
-    Num _29 = hypot_(ex, ez);
-    tr(_29) ? _29 : 1.;
+    Num _31 = hypot_(ex, ez);
+    tr(_31) ? _31 : 1.;
   });
   Num sp = max_(1.5, p->sp);
   Num P = STRIDE(sp) / sp / 2.;
-  auto _30 = this->near(b->x, b->z, this->act(1. - p->team), und<Ref<Ent>>());
-  Ref<Ent> o = _30->_0;
-  Num od = _30->_1;
+  auto _32 = this->near(b->x, b->z, this->act(1. - p->team), und<Ref<Ent>>());
+  Ref<Ent> o = _32->_0;
+  Num od = _32->_1;
   Num tight = ((tr(o) && (od < D->press)) ? D->tight : 1.);
   Num n = max_(1., rint_((D->time + D->perSpeed * max_(0., sp - 3.)) * tight * (1.24 - .3 * p->dri) / P));
   Num T = n * P;
@@ -491,8 +567,8 @@ void Match::dribble(Ref<Ent> p, Num h) {
   Num vx = (X - b->x) / T;
   Num vz = (Z - b->z) / T;
   Num v = ({
-    Num _31 = hypot_(vx, vz);
-    tr(_31) ? _31 : .01;
+    Num _33 = hypot_(vx, vz);
+    tr(_33) ? _33 : .01;
   });
   Num bad = D->err * (1.3 - p->dri) * (1. + this->shaken(p) * D->shaken) * (1. + max_(0., sp - 6.) * .35) * (1. + (1. - p->stam) * .4);
   Num V = min_(D->max, (v + D->drag * T / 2.) * (1. + gauss() * bad));
@@ -510,8 +586,8 @@ void Match::dribble(Ref<Ent> p, Num h) {
   p->tf = next;
   p->tapT = this->t;
   p->taps = ({
-              Num _32 = p->taps;
-              tr(_32) ? _32 : 0.;
+              Num _34 = p->taps;
+              tr(_34) ? _34 : 0.;
             }) +
             1.;
 }
@@ -541,10 +617,10 @@ void Match::carry(Num h) {
       Ref<Rel> R = p->rel;
       Num e = angd(R->dir, p->rot);
       p->rot += clamp(e, -9. * h, 9. * h);
-      auto _33 = handPath(p->mv, 1. - max_(0., R->t) / HIT[p->mv + 3.]);
-      Num fw = _33[0];
-      Num y = _33[1];
-      Num sd = _33[2];
+      auto _35 = handPath(p->mv, 1. - max_(0., R->t) / HIT[p->mv + 3.]);
+      Num fw = _35[0];
+      Num y = _35[1];
+      Num sd = _35[2];
       Num S = sin_(p->rot);
       Num C = cos_(p->rot);
       Num k = ((p->side < 0.) ? 1. : -1.);
@@ -603,20 +679,20 @@ void Match::carry(Num h) {
   Num w = ((sk < 0.) ? 0. : sin_(min_(1., p->at / SLEN[sk]) * M_PI));
   Ref<Control> G = CFG->player->control; /* القدم التي تلمس الكرة: تتغير مع اتجاه الدوران، وتبعد الكرة عن أقرب خصم */
   if ((u < .08) || isU(p->tf)) {
-    auto _34 = this->near(p->x, p->z, this->act(1. - p->team), und<Ref<Ent>>());
-    Ref<Ent> o = _34->_0;
-    Num d = _34->_1;
+    auto _36 = this->near(p->x, p->z, this->act(1. - p->team), und<Ref<Ent>>());
+    Ref<Ent> o = _36->_0;
+    Num d = _36->_1;
     Num a = (tr(o) ? angd(atan2_(o->x - p->x, o->z - p->z), p->rot) : 0.);
     Num turn = ((p->ws > 1.) ? angd(atan2_(p->wx, p->wz), p->rot) : 0.);
     p->tf = ((((d < 2.6) && (fabs(a) > .35)) && (fabs(a) < 2.6)) ? ((a > 0.) ? -1. : 1.) : ((fabs(turn) > .3) ? ((turn > 0.) ? -1. : 1.) : p->foot));
   }
   p->ts = ({
-            Num _35 = p->ts;
-            tr(_35) ? _35 : 0.;
+            Num _37 = p->ts;
+            tr(_37) ? _37 : 0.;
           }) +
           (p->tf - ({
-             Num _36 = p->ts;
-             tr(_36) ? _36 : 0.;
+             Num _38 = p->ts;
+             tr(_38) ? _38 : 0.;
            })) *
               min_(1., h * 7.);
   Ref<Rolls> T = p->tch;
@@ -625,24 +701,24 @@ void Match::carry(Num h) {
   if (tr(h)) {
     Num a = ((p->sp > 1.) ? atan2_(p->vx, p->vz) : p->rot);
     p->sway = ({
-                Num _37 = p->sway;
-                tr(_37) ? _37 : 0.;
+                Num _39 = p->sway;
+                tr(_39) ? _39 : 0.;
               }) * exp_(-h / .35) +
               fabs(angd(a, ({
-                          Num _38 = p->swA;
-                          isU(_38) ? a : _38;
+                          Num _40 = p->swA;
+                          isU(_40) ? a : _40;
                         })));
     p->swA = a;
   } /* كم غيّر اتجاهه للتو */
   Num heavy = 1. + (.82 - p->dri) * G->loose + ((p->sp > 6.2) ? .12 : 0.);
-  auto _39 = ((sk >= 0.) ? this->skillBall(p, sk, w)
+  auto _41 = ((sk >= 0.) ? this->skillBall(p, sk, w)
                          : (tr(p->wind) ? Arr<Num>({(((p->an == 1.) && ((p->mv == 3.) || (p->mv == 13.))) ? G->heel : G->plant),
                                                     (((p->an == 1.) && (p->mv == 12.)) ? .16 : -.12) * p->side})
                                         : Arr<Num>({.4 + G->front * min_(4., p->sp) + (G->push + G->perSpeed * p->sp) * push * heavy +
                                                         ((p->dash > 0.) ? .25 * push : 0.),
                                                     -.1 * p->ts})));
-  Num r = _39[0];
-  Num sd = _39[1];
+  Num r = _41[0];
+  Num sd = _41[1];
   Num k = min_(1., h * (tr(p->wind) ? G->step : ((p->sp > 3.) ? G->lagRun : G->lag)) * (.72 + .36 * p->dri));
   Num S = sin_(p->rot);
   Num C = cos_(p->rot); /* قبل الركلة تقع قدم الارتكاز بجانب الكرة، فتصير في مدى الساق */
@@ -654,11 +730,11 @@ void Match::carry(Num h) {
     p->roll = und<Ref<Soon>>();
     if (!tr(p->wind)) {
       p->cush = ({
-        auto _o40 = mk<Cush>();
-        _o40->t = 0.;
-        _o40->vx = b->vx;
-        _o40->vz = b->vz;
-        _o40;
+        auto _o42 = mk<Cush>();
+        _o42->t = 0.;
+        _o42->vx = b->vx;
+        _o42->vz = b->vz;
+        _o42;
       });
     }
   }
@@ -673,7 +749,12 @@ void Match::carry(Num h) {
     Num v = hypot_(b->vx, b->vz);
     Num q = ((v > .01) ? max_(0., v - D->drag * h) / v : 0.);
     Num t = max_(.04, p->wind->t);
-    if (hypot_(b->vx - p->vx, b->vz - p->vz) > G->wait->v) { p->wind->c = 1.; }
+    {
+      Num cx = b->vx - p->vx;
+      Num cz = b->vz - p->vz;
+      Num cv = hypot_(cx, cz); /* قادمة بسرعتها: تتدحرج حتى تصل إلى القدم، ثم تلاقيها */
+      if (tr(p->wind->come) && ((b->x - p->x - S * r) * cx + (b->z - p->z - C * r) * cz > -G->wait->at * cv)) { p->wind->c = 1.; }
+    }
     if (!tr(p->wind->c)) {
       b->vx *= q;
       b->vz *= q;
@@ -682,6 +763,7 @@ void Match::carry(Num h) {
     }
     p->cush = und<Ref<Cush>>();
     p->fst = und<Ref<Fst>>();
+    p->cat_ = und<Ref<Cat>>();
     p->roll = und<Ref<Soon>>(); /* مكان الوقوف حسب الاتجاه الذي سيواجهه لحظة الضرب */
     Num fr = ((p->faceT > 0.) ? p->rot + clamp(angd(p->face, p->rot), -G->plantTurn * t, G->plantTurn * t) : p->rot);
     Num fs = sin_(fr);
@@ -689,8 +771,8 @@ void Match::carry(Num h) {
     Num ex = b->x + b->vx * t * .8 - p->x - fs * r - fc * sd - p->vx * t;
     Num ez = b->z + b->vz * t * .8 - p->z - fc * r + fs * sd - p->vz * t;
     Num e = ({
-      Num _41 = hypot_(ex, ez);
-      tr(_41) ? _41 : 1.;
+      Num _43 = hypot_(ex, ez);
+      tr(_43) ? _43 : 1.;
     });
     Num s = (tr(p->wind->c) ? 0. : min_(e / t, G->adjust) * h);
     p->x += ex / e * s;
@@ -742,21 +824,25 @@ void Match::carry(Num h) {
     if (b->y <= BR + .01) {
       p->tch = und<Ref<Rolls>>();
       p->roll = ({
-        auto _o42 = mk<Soon>();
-        _o42->t = .3;
-        _o42->n = .3;
-        _o42->s = und<Num>();
-        _o42->f = ({
-          Num _43 = p->tf;
-          tr(_43) ? _43 : p->foot;
+        auto _o44 = mk<Soon>();
+        _o44->t = .3;
+        _o44->n = .3;
+        _o44->s = und<Num>();
+        _o44->f = ({
+          Num _45 = p->tf;
+          tr(_45) ? _45 : p->foot;
         });
-        _o42->w = 0.;
-        _o42->due = 0.;
-        _o42;
+        _o44->w = 0.;
+        _o44->due = 0.;
+        _o44;
       });
     }
   } else {
     if (tr(h)) { p->cush = und<Ref<Cush>>(); }
+    if (tr(h) && (sk >= 0.)) {
+      b->x += p->vx * h;
+      b->z += p->vz * h;
+    } /* في المهارة تسير الكرة معه، ولا تلحقه متأخرة */
     b->x += (X - b->x) * k;
     b->z += (Z - b->z) * k;
   }
@@ -774,9 +860,9 @@ void Match::carry(Num h) {
   p->safe -= h;
   if (tr(this->lines(und<Num>()))) { return; }
   {
-    auto _44 = this->act(1. - p->team);
-    for (size_t _45 = 0; _45 < _44.n(); _45++) {
-      Ref<Ent> o = _44.v()[_45];
+    auto _46 = this->act(1. - p->team);
+    for (size_t _47 = 0; _47 < _46.n(); _47++) {
+      Ref<Ent> o = _46.v()[_47];
       if (((o->stun > 0.) || (o->cd > 0.)) || (o->an == 2.)) { continue; }
       Num d = hypot_(o->x - b->x, o->z - b->z);
       if (d > G->steal) { continue; }

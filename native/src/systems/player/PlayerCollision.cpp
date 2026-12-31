@@ -475,13 +475,14 @@ void Match::move(Ref<Ent> p, Num h) {
   Num v0 = hypot_(p->vx, p->vz);
   Num top = 8.6;
   Bool user = Bool(p == this->U[p->team]->ctl); /* الكرة تدحرجت أبعد من قدمه: يصل إليها أولاً ثم يغيّر اتجاهه أو يبطئ */
-  if (tr(p->roll) && (this->ball->owner == p)) {
+  Bool wd = Bool(((tr(p->i) && tr(p->wind)) && !tr(p->wind->come)) && (this->state == s_play)); /* وقبل الركلة: يلحق كرته أولاً */
+  if ((tr(p->roll) || tr(wd)) && (this->ball->owner == p)) {
     Ref<Dribble> D = CFG->player->dribble;
     Ref<Ent> b = this->ball;
     Num rx = b->x - p->x;
     Num rz = b->z - p->z;
     Num g = hypot_(rx, rz);
-    Num q = clamp((g - D->chase) / .3, 0., 1.);
+    Num q = clamp((g - (tr(wd) ? CFG->player->control->plant : D->chase)) / .3, 0., 1.);
     if (q > 0.) {
       Num v = max_(p->ws, min_(top, hypot_(b->vx, b->vz) + 1.2));
       Num al = ((p->ws > .5) ? max_(0., (rx * p->wx + rz * p->wz) / g) : 0.);

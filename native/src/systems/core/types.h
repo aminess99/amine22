@@ -17,6 +17,7 @@ struct POSST;
 struct TAC0T;
 struct COMBOT;
 struct UPRT;
+struct DIPT;
 struct STEPT;
 struct BENDT;
 struct MOODT;
@@ -104,6 +105,7 @@ struct Rel;
 struct Vol;
 struct Touch;
 struct Fst;
+struct Cat;
 struct Grab;
 struct SafeG;
 struct Hit;
@@ -207,6 +209,8 @@ struct Wait;
 struct Still;
 struct Low;
 struct Idle;
+struct Step;
+struct Catch;
 struct Fake;
 struct Styles;
 struct Wide;
@@ -695,6 +699,9 @@ struct COMBOT : Obj {
 struct UPRT : Obj {
   Num base = NaN_, acc = NaN_, brake = NaN_, jock = NaN_, ball = NaN_, k = NaN_;
 };
+struct DIPT : Obj {
+  Num from = NaN_, k = NaN_, max = NaN_;
+};
 struct STEPT : Obj {
   Num h0 = NaN_, h1 = NaN_, v = NaN_, near = NaN_, reach = NaN_, gap = NaN_, up = NaN_, lift = NaN_, k = NaN_, solo = NaN_, ahead = NaN_, lead = NaN_;
 };
@@ -817,11 +824,11 @@ struct Ent : Obj {
       stun = NaN_, pullF = NaN_, slow = NaN_, foot = NaN_, cd = NaN_, dash = NaN_, face = NaN_, qx = NaN_, qz = NaN_, skillCd = NaN_, boost = NaN_,
       dashCd = NaN_, tkCd = NaN_, cutCd = NaN_, acc = NaN_, pl0 = NaN_, tu = NaN_, ph = NaN_, faceT = NaN_, sta = NaN_, lowT = NaN_, bk = NaN_,
       dh = NaN_, pos = NaN_, tried = NaN_, tall = NaN_, awr = NaN_, blk = NaN_, nut = NaN_, grz = NaN_, holdT = NaN_, got = NaN_, tf = NaN_,
-      com = NaN_, wf = NaN_, think = NaN_, keep = NaN_, hold = NaN_, safe = NaN_, dd = NaN_, taps = NaN_, ts = NaN_, sway = NaN_, swA = NaN_,
-      wy = NaN_, knuck = NaN_, knuck2 = NaN_, kick = NaN_, reb = NaN_, bt = NaN_, t0 = NaN_, isShot = NaN_, duel = NaN_, who = NaN_, num = NaN_,
-      def = NaN_, vis = NaN_, win = NaN_, tv = NaN_, setT = NaN_, stretch = NaN_, netK = NaN_, hurtT = NaN_, util = NaN_, sx = NaN_, sz = NaN_,
-      wait = NaN_, shAt = NaN_, sh0 = NaN_, fake = NaN_, slack = NaN_, cov = NaN_, cross = NaN_, combo = NaN_, sa = NaN_, hopT = NaN_, react = NaN_,
-      reactKick = NaN_, reflex = NaN_, late = NaN_, fell = NaN_, aim = NaN_;
+      com = NaN_, wf = NaN_, think = NaN_, keep = NaN_, hold = NaN_, safe = NaN_, dd = NaN_, stp = NaN_, taps = NaN_, ts = NaN_, sway = NaN_,
+      swA = NaN_, wy = NaN_, knuck = NaN_, knuck2 = NaN_, kick = NaN_, reb = NaN_, bt = NaN_, t0 = NaN_, isShot = NaN_, duel = NaN_, who = NaN_,
+      num = NaN_, def = NaN_, vis = NaN_, win = NaN_, tv = NaN_, setT = NaN_, stretch = NaN_, netK = NaN_, hurtT = NaN_, util = NaN_, sx = NaN_,
+      sz = NaN_, wait = NaN_, shAt = NaN_, sh0 = NaN_, fake = NaN_, slack = NaN_, cov = NaN_, cross = NaN_, combo = NaN_, sa = NaN_, hopT = NaN_,
+      react = NaN_, reactKick = NaN_, reflex = NaN_, late = NaN_, fell = NaN_, aim = NaN_;
   Ref<Ent> owner, passBy, last, target, assist, touchBy, mp, gave;
   Bool off, wall, sent, ref, look, feet, slid, wound, hands, weak, inNet, shotOn, wset, gone, rest;
   Str ln, role, runK, kind, sty, name, act, last_pass, last_skill, mod, how;
@@ -840,6 +847,7 @@ struct Ent : Obj {
   Ref<Touch> touch;
   Ref<Rolls> tch;
   Ref<Fst> fst;
+  Ref<Cat> cat_;
   Ref<Grab> grab;
   Ref<SafeG> safeG;
   Ref<TraitsOf> man;
@@ -974,11 +982,13 @@ struct Ent : Obj {
     touch = o.touch;
     tch = o.tch;
     fst = o.fst;
+    cat_ = o.cat_;
     think = o.think;
     keep = o.keep;
     hold = o.hold;
     safe = o.safe;
     dd = o.dd;
+    stp = o.stp;
     taps = o.taps;
     grab = o.grab;
     ts = o.ts;
@@ -1170,11 +1180,13 @@ struct Ent : Obj {
     if (!isU(o.touch)) touch = o.touch;
     if (!isU(o.tch)) tch = o.tch;
     if (!isU(o.fst)) fst = o.fst;
+    if (!isU(o.cat_)) cat_ = o.cat_;
     if (!isU(o.think)) think = o.think;
     if (!isU(o.keep)) keep = o.keep;
     if (!isU(o.hold)) hold = o.hold;
     if (!isU(o.safe)) safe = o.safe;
     if (!isU(o.dd)) dd = o.dd;
+    if (!isU(o.stp)) stp = o.stp;
     if (!isU(o.taps)) taps = o.taps;
     if (!isU(o.grab)) grab = o.grab;
     if (!isU(o.ts)) ts = o.ts;
@@ -1336,6 +1348,7 @@ struct Ent : Obj {
     f_("hold", hold);
     f_("safe", safe);
     f_("dd", dd);
+    f_("stp", stp);
     f_("taps", taps);
     f_("ts", ts);
     f_("sway", sway);
@@ -1880,13 +1893,13 @@ struct LoadBody : Obj {
 struct MmWish : Obj {
   Num mf = NaN_, mm = NaN_, mt = NaN_, mc = NaN_, t = NaN_, ph = NaN_, sp = NaN_, vx = NaN_, vz = NaN_, ax = NaN_, az = NaN_, yaw = NaN_, y = NaN_,
       fy = NaN_, look = NaN_, lq = NaN_, ct = NaN_, ca = NaN_, cn = NaN_, cuw = NaN_, lp = NaN_, bm = NaN_, ex = NaN_, exo = NaN_, exv = NaN_,
-      dr = NaN_, ask = NaN_, w = NaN_, yr = NaN_, mir = NaN_, x = NaN_, z = NaN_, ry = NaN_, gc2 = NaN_, gY = NaN_, gx = NaN_, gy2 = NaN_, gz = NaN_,
-      gh = NaN_, gm = NaN_, gq = NaN_, gc = NaN_, gX = NaN_, gZ = NaN_, pL = NaN_, pR = NaN_, rc = NaN_, dt = NaN_, pvL = NaN_, pvR = NaN_, kl = NaN_,
-      ks = NaN_, rf = NaN_, rk = NaN_, kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, kf = NaN_, rt = NaN_, rx = NaN_, rz = NaN_, vl = NaN_,
-      vf = NaN_, want = NaN_, cold = NaN_, me = NaN_, va = NaN_, vc = NaN_, back = NaN_, bk = NaN_, pw = NaN_, pt = NaN_, shf = NaN_, shp = NaN_,
-      gkt = NaN_, bu = NaN_, jk = NaN_, rd = NaN_, io = NaN_, wt = NaN_, sd = NaN_, ln = NaN_, pul = NaN_, shd = NaN_, gs = NaN_, lm = NaN_,
-      jmp = NaN_, fkt = NaN_, fka = NaN_, fkq = NaN_, gw = NaN_, glo = NaN_, gup = NaN_, gsd = NaN_, al = NaN_, at = NaN_, k0t = NaN_, k0 = NaN_,
-      kd = NaN_, gd = NaN_, yo = NaN_, yk = NaN_, yl = NaN_, tw = NaN_;
+      dr = NaN_, ask = NaN_, w = NaN_, yr = NaN_, mir = NaN_, x = NaN_, z = NaN_, ry = NaN_, gc2 = NaN_, gY = NaN_, pR = NaN_, pL = NaN_, rf = NaN_,
+      rc = NaN_, sl = NaN_, gx = NaN_, gy2 = NaN_, gz = NaN_, gh = NaN_, gm = NaN_, gq = NaN_, gc = NaN_, gX = NaN_, gZ = NaN_, dt = NaN_, pvL = NaN_,
+      pvR = NaN_, kl = NaN_, ks = NaN_, rk = NaN_, kr = NaN_, kx = NaN_, ky = NaN_, kz = NaN_, kt = NaN_, kf = NaN_, rt = NaN_, rx = NaN_, rz = NaN_,
+      vl = NaN_, vf = NaN_, want = NaN_, cold = NaN_, me = NaN_, va = NaN_, vc = NaN_, back = NaN_, bk = NaN_, pw = NaN_, pt = NaN_, shf = NaN_,
+      shp = NaN_, gkt = NaN_, bu = NaN_, jk = NaN_, rd = NaN_, io = NaN_, wt = NaN_, sd = NaN_, ln = NaN_, pul = NaN_, shd = NaN_, gs = NaN_,
+      lm = NaN_, jmp = NaN_, fkt = NaN_, fka = NaN_, fkq = NaN_, gw = NaN_, glo = NaN_, gup = NaN_, gsd = NaN_, al = NaN_, at = NaN_, k0t = NaN_,
+      k0 = NaN_, kd = NaN_, gd = NaN_, yo = NaN_, yk = NaN_, yl = NaN_, tw = NaN_;
   Arr<Num> tf, tv, tl, off, src, sv, ov, ld, rl, rv, rb, cl;
   Arr<Ref<Lk>> lk;
   Str key, dv, rh, kn, vb, vn, pn, k2, k0k;
@@ -1894,9 +1907,9 @@ struct MmWish : Obj {
   Bool g2, gT;
 };
 struct MmWish2 : Obj {
-  Num sp = NaN_, i = NaN_, dy = NaN_, ws = NaN_, wx = NaN_, wz = NaN_, x = NaN_, z = NaN_, tf = NaN_, ph = NaN_, id = NaN_, an = NaN_, mv = NaN_,
-      at = NaN_, vx = NaN_, vz = NaN_, side = NaN_, cd = NaN_, dive = NaN_, stun = NaN_, foot = NaN_, rot = NaN_, hurt = NaN_, lean = NaN_, gd = NaN_,
-      call = NaN_, team = NaN_;
+  Num sp = NaN_, i = NaN_, dy = NaN_, ws = NaN_, wx = NaN_, wz = NaN_, x = NaN_, z = NaN_, an = NaN_, tf = NaN_, ph = NaN_, id = NaN_, mv = NaN_,
+      at = NaN_, vx = NaN_, vz = NaN_, side = NaN_, cd = NaN_, dive = NaN_, stun = NaN_, rot = NaN_, hurt = NaN_, lean = NaN_, gd = NaN_, call = NaN_,
+      team = NaN_, foot = NaN_;
   Ref<Soon> roll;
   Bool look, off, ref;
 };
@@ -2074,7 +2087,7 @@ struct Tk : Obj {
   Num t = NaN_;
 };
 struct Wind : Obj {
-  Num t = NaN_, c = NaN_, w = NaN_;
+  Num come = NaN_, t = NaN_, c = NaN_, w = NaN_;
   Fun<Num()> fn;
 };
 struct NextSkill : Obj {
@@ -2108,6 +2121,10 @@ struct Touch : Obj {
 };
 struct Fst : Obj {
   Num t = NaN_, vx = NaN_, vz = NaN_;
+};
+struct Cat : Obj {
+  Num t = NaN_, a = NaN_, e = NaN_, f = NaN_;
+  Str how;
 };
 struct Grab : Obj {
   Num t = NaN_, x = NaN_, y = NaN_, z = NaN_;
@@ -2317,7 +2334,7 @@ struct Control : Obj {
 struct Dribble : Obj {
   Num from = NaN_, drag = NaN_, turn = NaN_, over = NaN_, under = NaN_, reach = NaN_, lose = NaN_, lost = NaN_, free = NaN_, time = NaN_,
       perSpeed = NaN_, chase = NaN_, fetch = NaN_, press = NaN_, tight = NaN_, acc = NaN_, ahead = NaN_, reachPer = NaN_, err = NaN_, dash = NaN_,
-      max = NaN_, lift = NaN_, shaken = NaN_;
+      max = NaN_, lift = NaN_, sideFoot = NaN_, shaken = NaN_;
   Ref<Still> still;
 };
 struct Contact : Obj {
@@ -2327,8 +2344,10 @@ struct Contact : Obj {
 };
 struct Touch3 : Obj {
   Num err = NaN_, mid = NaN_, skill = NaN_, fast = NaN_, absorb = NaN_, hold = NaN_, run = NaN_, settle = NaN_, ahead = NaN_, side = NaN_, pop = NaN_,
-      wild = NaN_, again = NaN_, steer = NaN_, near = NaN_, gain = NaN_, top = NaN_, heavy = NaN_, shaken = NaN_, running = NaN_, pressed = NaN_,
-      weak = NaN_, chest = NaN_, thigh = NaN_, head = NaN_, human = NaN_, time = NaN_;
+      wild = NaN_, again = NaN_, steer = NaN_, turnIn = NaN_, near = NaN_, gain = NaN_, top = NaN_, heavy = NaN_, shaken = NaN_, running = NaN_,
+      pressed = NaN_, weak = NaN_, chest = NaN_, thigh = NaN_, head = NaN_, human = NaN_, time = NaN_;
+  Ref<Step> step;
+  Ref<Catch> catch_;
 };
 struct Stop : Obj {
   Num base = NaN_, fade = NaN_;
@@ -2500,7 +2519,7 @@ struct Dive3 : Obj {
   Num goal = NaN_, low = NaN_, high = NaN_, near = NaN_, far = NaN_, body = NaN_, reach = NaN_, try_ = NaN_, top = NaN_;
 };
 struct Wait : Obj {
-  Num near = NaN_, k = NaN_, slow = NaN_, max = NaN_, v = NaN_, absorb = NaN_, pass = NaN_, shot = NaN_;
+  Num near = NaN_, at = NaN_, in = NaN_, k = NaN_, slow = NaN_, max = NaN_, v = NaN_, absorb = NaN_, pass = NaN_, shot = NaN_;
 };
 struct Still : Obj {
   Num at = NaN_, free = NaN_, rest = NaN_, t = NaN_, v = NaN_, max = NaN_;
@@ -2510,6 +2529,12 @@ struct Low : Obj {
 };
 struct Idle : Obj {
   Num room = NaN_, low = NaN_, v = NaN_;
+};
+struct Step : Obj {
+  Num at = NaN_, v = NaN_, k = NaN_, a = NaN_;
+};
+struct Catch : Obj {
+  Num v = NaN_, at = NaN_, near = NaN_, max = NaN_;
 };
 struct Fake : Obj {
   Num near = NaN_, t = NaN_, v = NaN_, odds = NaN_;

@@ -400,12 +400,15 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far)
   if (tr(p->roll) && (this->ball->owner == p)) {
     d += clamp((hypot_(this->ball->x - p->x, this->ball->z - p->z) - T->near) * T->step, 0., T->stepMax) * ((mv == 2.) ? 1.5 : 1.);
   } /* الكرة أمامه بخطوة: يصل إليها ثم يضرب */
+  Num come = 0.;
   {
     Ref<Control> G = CFG->player->control;
     Ref<Ent> b = this->ball;
-    if ((tr(p->i) && (b->owner == p)) && (hypot_(b->vx - p->vx, b->vz - p->vz) > G->wait->v)) {
-      d = min_(d, (tr(shotMv(mv)) ? G->wait->shot : G->wait->pass));
-    }
+    Num vx = b->vx - p->vx;
+    Num vz = b->vz - p->vz;
+    Num v = hypot_(vx, vz);
+    if (((tr(p->i) && (b->owner == p)) && (v > G->wait->v)) && ((b->x - p->x) * vx + (b->z - p->z) * vz < -G->wait->in * v)) { come = 1.; }
+    if (tr(come)) { d = min_(d, (tr(shotMv(mv)) ? G->wait->shot : G->wait->pass)); }
   } /* الكرة قادمة بسرعتها: لمسة واحدة، تذهب القدم إليها مباشرة */
   p->at = HIT[mv] - d;
   p->wind = ({
@@ -414,6 +417,7 @@ void Match::strike(Ref<Ent> p, Num mv, Num ang, Fun<Num()> fn, Num dir, Num far)
     _o17->fn = fn;
     _o17->w = 0.;
     _o17->c = 0.;
+    _o17->come = come;
     _o17;
   });
   if (tr(shotMv(mv))) { this->lunge(p, dir); }
