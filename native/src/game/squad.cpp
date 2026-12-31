@@ -10,6 +10,7 @@ using namespace g;
 namespace Squad {
 static Ref<Animator> an; static std::vector<M3> bR; static std::vector<V3> bP; static Ref<Ent> bv; static float ft = 0;
 static Bytes bytes(const char *n) { File f = pakFile(n); return f.p ? Bytes(f.p, f.p + f.n) : Bytes(); } Ref<Ent> ball() { return bv; }
+void shape(int i, int v) { auto S = an->st[i]; S->vc = v - 1; S->vb = ""; } /* للفحص: الشكل القادم لحركة اللاعب */
 bool init(std::string &err) {
   if (an) return true; Bytes h = bytes("human.bin"), a = bytes("moves.bin"), b = bytes("motion.bin"); if (h.empty() || a.empty() || b.empty()) { err = pakErr; return false; } an = Animator::make(bodyOf(h, a, b)); auto s = an->sk; bR.resize(21); bP.resize(21); for (int k = 0; k < 21; k++) { for (int e = 0; e < 9; e++) bR[k].m[e] = (float)s->bR[k][e]; bP[k] = {(float)s->bP[k][0], (float)s->bP[k][1], (float)s->bP[k][2]}; } return true;
 }

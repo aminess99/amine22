@@ -636,7 +636,7 @@ void Match::carry(Num h) {
       }
       return;
     }
-    Num f = (tr(p->grab) ? min_(1., ((p->grab->t += h)) / ((p->mv == 3.) ? .3 : CFG->keeper->gather)) : 1.);
+    Num f = (tr(p->grab) ? min_(1., ((p->grab->t += h)) / ((p->mv == 3.) ? .3 + .25 * clamp(p->grab->y - .6, 0., 1.) : CFG->keeper->gather)) : 1.);
     Num g = f * f * (3. - 2. * f); /* يسحبها من حيث أمسكها إلى صدره، ولا تقفز */
     Bool deep = Bool(p->mv == 7.);
     Num ly = (((p->mv == 3.) || tr(deep)) ? 1. - smooth01((p->at - (tr(deep) ? .5 : 1.35)) / .6) : 0.);
@@ -652,7 +652,7 @@ void Match::carry(Num h) {
                                         : ((p->mv == 2.) ? 1.95 - 1.15 * smooth01((p->at - .06) / .42) + .32 * smooth01((p->at - .6) / .5) : 1.12))));
     if (f < 1.) {
       b->x += p->grab->x * (1. - g);
-      b->y += p->grab->y * (1. - g);
+      b->y += p->grab->y * (1. - ((p->mv == 3.) ? f * f : g)); /* أمسكها طائراً: تسقط معه كما يسقط جسمه */
       b->z += p->grab->z * (1. - g);
     } else {
       p->grab = und<Ref<Grab>>();

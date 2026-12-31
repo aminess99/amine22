@@ -91,6 +91,26 @@ cyc('gksl', G + 'sidestep_1', 0, .533, 60, 3, { con: 1 }); cyc('gksr', G + 'side
 cyc('limp', N + 'injured_walking', 0, 1.0, 60, 4, { con: 1 });
 take('gkwallb', G + 'directing', [[0, 2.45], [2.5, 4.95]]); take('gkwallc', G + 'directing_1', [[0, .1], [2.5, 2.75]]); take('gkcalla', G + 'directing', [[0, 4.75], [2.4, 7.3]]); take('gkcallb', G + 'directing', [[0, .1], [2.4, 2.4]]);
 
+/* ---- ستة تصديات مصنوعة بالحساب في Blender (tools/football/blender/saves.py): الكرة عند 1.6 ثانية من الملف. الارتماء والسقوط منها، والنهوض من التسجيل ---- */
+/* الجسم ممدود على جنبه: زاويتان من زوايا الحوض تدوران حول المحور نفسه، فتشردان بلا معنى ويفسد المزج. نختار أهدأ مسار لهما، والخطأ درجات قليلة */
+const calm = (T, B = .5) => {
+  const Z = new Array(ND).fill(0), rot = h => { HD.forEach((d, k) => { Z[d] = h[k]; }); K.SK.solve(Z, 0); return Array.from(K.SK.R[K.I.hips]); }, X = T.map(p => HD.map(d => p[d])), G = X.map(rot), n = T.length * 3, D = Math.PI / 180;
+  for (let it = 0; it < 14; it++) {
+    const A = Array.from({ length: n }, () => new Float64Array(8)), g = new Float64Array(n), add = (i, j, v) => { if (j >= i) A[i][j - i] += v; }; /* مصفوفة شريطية */
+    X.forEach((h, i) => { const r = rot(h), J = [0, 1, 2].map(k => { const q = h.slice(); q[k] += .5; return rot(q).map((v, e) => (v - r[e]) * 2); }); for (let a = 0; a < 3; a++) { g[i * 3 + a] -= J[a].reduce((s, v, e) => s + v * (r[e] - G[i][e]), 0); for (let b = a; b < 3; b++) add(i * 3 + a, i * 3 + b, J[a].reduce((s, v, e) => s + v * J[b][e], 0)); add(i * 3 + a, i * 3 + a, 1e-7); }
+      if (i) for (let a = 0; a < 3; a++) { const w = (B * D) ** 2 * (i < 2 || i > X.length - 3 ? .1 : 1), e = h[a] - X[i - 1][a], u = i * 3 + a, v = u - 3; g[u] -= w * e; g[v] += w * e; add(u, u, w); add(v, v, w); add(v, u, -w); } });
+    for (let i = 0; i < n; i++) for (let j = 1; j < 8 && i + j < n; j++) { const f = A[i][j] / A[i][0]; if (!f) continue; for (let k = j; k < 8; k++) A[i + j][k - j] -= f * A[i][k]; g[i + j] -= f * g[i]; }
+    for (let i = n - 1; i >= 0; i--) { for (let j = 1; j < 8 && i + j < n; j++) g[i] -= A[i][j] * g[i + j]; g[i] /= A[i][0]; }
+    X.forEach((h, i) => { for (let a = 0; a < 3; a++) h[a] += Math.max(-12, Math.min(12, g[i * 3 + a])); });
+  }
+  let worst = 0; X.forEach((h, i) => { const r = rot(h), t = r.reduce((s, v, e) => s + v * G[i][e], 0); worst = Math.max(worst, Math.acos(Math.max(-1, Math.min(1, (t - 1) / 2))) / D); HD.forEach((d, k) => { T[i][d] = h[k]; }); }); return worst;
+};
+const BL = 'blender/b_', SAVE = { dmid: ['mid2', .36, .92], dmidb: ['mid1', .36, .92], dhigh: ['high2', .36, 1.16], dhighb: ['high1', .36, 1.16], dlow: ['low2', .5, .92], dlowb: ['low1', .5, .92] };
+if (fs.existsSync(ROOT + '/football-assets/animations/' + BL + 'mid2.json')) for (const n in SAVE) { const [f, hit, up] = SAVE[n]; chain(n, [[BL + f, [[0, 1.6 - hit], [hit, 1.6], [up, 1.6 + up - hit]]], [D1, [[up - .16, 1.62], [up, 1.75], [1.9, 3.1]]]]); console.log(n, 'تهدئة الحوض، أكبر خطأ', calm(M[n].T).toFixed(1)); M[n].T.forEach(p => { p[DI.lift] = Math.max(0, p[DI.lift] - .06); }); }
+
+/* ومن أمسكها طائراً يكمل طيرانه نفسه ممدوداً حتى العشب، ثم ينهض والكرة معه. الزمن من لحظة المسك */
+if (M.dmid) for (const [n, f, up] of [['cradlem', 'mid2', .56], ['cradleh', 'high2', .8], ['cradlel', 'low2', .42]]) { chain(n, [[BL + f, [[0, 1.6], [up, 1.6 + up]]], [D1, [[up - .16, 1.62], [up, 1.75], [up + 1.25, 3.3]]]]); console.log(n, 'تهدئة الحوض، أكبر خطأ', calm(M[n].T).toFixed(1)); M[n].T.forEach((p, i) => { p[DI.lift] = Math.max(0, p[DI.lift] - .06); /* الذراعان تضمان الكرة إلى الصدر كما في التسجيل */ const u = Math.min(1, i / 15), w = u * u * (3 - 2 * u), r = M.cradle.T[Math.min(M.cradle.T.length - 1, i + 6)]; for (const d of ['aF', 'aB', 'aT', 'e', 'w']) for (const h of 'LR') { const k = DI[d + h]; if (k !== undefined) p[k] += (r[k] - p[k]) * w; } }); }
+
 /* ---- الكتابة: القديم ثم الجديد ---- */
 const m = {}, buf = []; let off = 0; const add = (n, r, rows) => { m[n] = { ...r, off, n: rows.length }; for (const p of rows) for (const v of p) buf.push(v); off += rows.length; };
 for (const n in H0.m) if (!M[n]) { const { off: o, ...r } = H0.m[n]; add(n, r, Array.from({ length: r.n }, (_, i) => V0.subarray((o + i) * ND, (o + i + 1) * ND))); }

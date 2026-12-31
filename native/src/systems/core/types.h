@@ -2127,7 +2127,7 @@ struct Cat : Obj {
   Str how;
 };
 struct Grab : Obj {
-  Num t = NaN_, x = NaN_, y = NaN_, z = NaN_;
+  Num t = NaN_, y = NaN_, x = NaN_, z = NaN_;
 };
 struct SafeG : Obj {
   Num k = NaN_, t = NaN_, team = NaN_;

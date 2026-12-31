@@ -60,14 +60,14 @@ def fr(d,p):
     d=nz(d);p=nz(p-d*(p@d));return np.stack([d,p,np.cross(d,p)],1)
 MS={'head':.08,'chest':.33,'hips':.17,'arm':.028,'fore':.023,'thigh':.105,'shin':.047,'foot':.015}
 def ik(A,T,l1,l2,pole):
-    d=T-A;L=np.linalg.norm(d);m=(l1+l2)*.997;ov=max(0,L-m);u=d/L;L=min(max(L,abs(l1-l2)+.02),m);p=nz(pole-u*(pole@u))
+    d=T-A;L=np.linalg.norm(d);m=(l1+l2)*.99;ov=max(0,L-m);u=d/L;L=min(max(L,abs(l1-l2)+.02),m);p=nz(pole-u*(pole@u))
     c=(l1*l1+L*L-l2*l2)/(2*l1*L);return A+u*l1*c+p*l1*np.sqrt(max(0,1-c*c)),A+u*L,p,ov
 LEN={}
 for s in 'LR':
     LEN['a'+s]=(np.linalg.norm(H[I['fore'+s]]-H[I['arm'+s]]),np.linalg.norm(H[I['hand'+s]]-H[I['fore'+s]]));LEN['l'+s]=(np.linalg.norm(H[I['shin'+s]]-H[I['thigh'+s]]),np.linalg.norm(H[I['foot'+s]]-H[I['shin'+s]]))
 def limb_rest(a,b,c,pole):
     A,B,C=H[a],H[b],H[c];return fr(B-A,pole),fr(C-B,pole)
-BALL=[None];look=[lambda t:np.array([0,-20,.3])]
+BH={'L':1,'R':1};T1=1.7;BALL=[None];look=[lambda t:np.array([0,-20,.3])]
 def pose(t,root,info=None):
     Q=[R.identity()]*len(N);P=np.zeros((len(N),3))
     hq=ry(lean(t))*rz(yaw(t))*rx(pit(t));Q[0]=hq;P[0]=root
@@ -85,11 +85,11 @@ def pose(t,root,info=None):
         F=np.array(fF(t))*[sg,1,1];Pn=np.array(fP(t))*[sg if t<.12 else 1 if 0 else sg,1,1]
         F=nz(cq.apply(F));Pn=cq.apply(Pn)
         T=C+cq.apply(np.array(w(t)))
-        if BALL[0] is not None and bw>0:
-            B,Ff,side=BALL[0];Tb=B+side*sg*.085*np.array([1,1,1])+np.array([0,.125,0])-Ff*.10
+        if BALL[0] is not None and bw>0 and BH[s]:
+            B,Ff,side=BALL[0];Tb=B+side*sg*.085*(BH['L']+BH['R']-1)+np.array([0,.125,0])-Ff*.10
             T=T*(1-bw)+Tb*bw
         # بعد السقوط: اليد لا تدخل في الأرض
-        g=float(step(.15,.4)(t));fl=.055;dn=float(step(.45,.72)(t)*(1-(step(1.0,1.45)(t) if s=='R' else 0)))
+        g=float(step(max(.02,TL[0]-.27),TL[0])(t));fl=.055;dn=float(step(TL[0]+.03,TL[0]+.30)(t)*(1-(step(1.0,1.45)(t) if s=='R' else 0)))
         T=np.array(T,float);T[2]=T[2]*(1-dn)+min(T[2],.055)*dn
         if T[2]<fl:T=T.copy();T[2]=fl
         if g>0 and T[2]<.2:Pn=Pn*(1-g)+np.array([0,0,-1.])*g*1.5;F=F.copy();F[2]*=(1-g);F=nz(F)
@@ -142,9 +142,10 @@ def solve(t,ground=False,r0=None,info=None):
         r=r+d
         if np.abs(d).max()<5e-4:break
     return Q,P,r
-def run(dt=1/120,t0=-1.6,t1=1.7):
+def run(dt=1/120,t0=-1.6,t1=None):
+    t1=t1 or T1
     # نقطة لقاء الكرة تُؤخذ من وضع الجسم نفسه
-    BALL[0]=None;Q,P,r=solve(0.);cq=Q[I['chest']];hc=(P[I['handL']]+P[I['handR']])/2;F=nz(cq.apply([0,-.1,1]));side=-nz(np.cross(F,[0,1,0])*1.)
+    BALL[0]=None;Q,P,r=solve(0.);cq=Q[I['chest']];hc=(P[I['handL']]*BH['L']+P[I['handR']]*BH['R'])/(BH['L']+BH['R']);F=nz(cq.apply([0,-.1,1]));side=-nz(np.cross(F,[0,1,0])*1.)
     if side@cq.apply([1,0,0])<0:side=-side
     B=hc+F*.10-np.array([0,.125,0]);BALL[0]=(B,F,side)
     # زمن الهبوط: أول لحظة تصل فيها أدنى نقطة إلى الأرض

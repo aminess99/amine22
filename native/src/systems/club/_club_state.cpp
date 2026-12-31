@@ -7,7 +7,7 @@ Num today;
 Str clubForm;
 void init__club_state() {
   /* حالة النادي: الحفظ والتاريخ تعطيهما طبقة التطبيق*/
-  LN = Dict<Str>::make().put(s_gk, s704_).put(s_df, s705_).put(s_mf, s706_).put(s_fw, s707_);
+  LN = Dict<Str>::make().put(s_gk, s713_).put(s_df, s714_).put(s_mf, s715_).put(s_fw, s716_);
   clubDirty = 0.;
   today = 0.;
   clubForm = s205_;
